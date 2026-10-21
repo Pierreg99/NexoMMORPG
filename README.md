@@ -1,1 +1,144 @@
-# NexoMMORPG
+<div align="center">
+
+# 🐉 NEXO MMORPG
+
+**Explore the Nexus · Befriend Dragons · Master the Elements**
+
+*Ein geplantes Fantasy-Online-Rollenspiel mit sammelbaren Drachen, kooperativer Erkundung und einer lebendigen elementaren Welt.*
+
+![Nexo Weltkarte – Konzept](assets/world/nexo-world-map.svg)
+
+[![Status](https://img.shields.io/badge/Status-Concept%20%2F%20Preproduction-8b5cf6)](docs/ROADMAP.md)
+[![Assets](https://img.shields.io/badge/3D-GLB%20%2F%20glTF%202.0-00c8da)](docs/ASSET_PIPELINE.md)
+[![Dragons](https://img.shields.io/badge/Bestiary-9%20Concepts-ff5f8f)](docs/DRAGON_BESTIARY.md)
+[![Roadmap](https://img.shields.io/badge/Roadmap-6%20Phases-69ca9d)](docs/ROADMAP.md)
+
+[🗺️ Weltkarte](docs/WORLD_MAP.md) · [🐲 Drachenkodex](docs/DRAGON_BESTIARY.md) · [🚀 Roadmap](docs/ROADMAP.md) · [🎨 3D-Pipeline](docs/ASSET_PIPELINE.md) · [🏗️ Architektur](docs/ARCHITECTURE.md)
+
+</div>
+
+> **Projektstatus: Konzept / Preproduction.** Der aktuelle Ausgangspunkt des Repositories war ein README mit dem Titel `NexoMMORPG`. Die hier beschriebenen Systeme, 3D-Modelle, Multiplayer-Server und Animationen sind **geplant, nicht implementiert**. Grafik und Spielwelt sind Konzeptentwürfe, keine Gameplay-Screenshots.
+
+## 🌌 Die Vision
+
+Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise zu einer kooperativen Online-Welt. Spieler erkunden elementare Biome, schließen Quests ab, gewinnen das Vertrauen von Drachen und kämpfen gemeinsam gegen Weltbosse. Der **Nexus** verbindet Regionen und die Geschichte ihrer Kreaturen.
+
+### 🎮 Geplante Kernfeatures
+
+| System | MVP / Vertical Slice | Spätere Ausbaustufe |
+|---|---|---|
+| 🌍 Welt | Eine begehbare Region, ein Dorf, ein Dungeon | Weitere Biome, Weltbosse, Events |
+| 🐉 Kreaturen | 2 Drachenkonzepte, 1 GLB-Prototyp | 8 Drachen + 1 Phönix, Evolution, Mounts |
+| ⚔️ Kampf | Ausweichen, Basisangriff, 2 Fähigkeiten | Elementkombos, Gruppen-Bosse, PvE-Balancing |
+| 🤝 Online | Zunächst lokal, danach 2–4 Spieler | Persistente Instanzen, Gilden, Handel |
+| 🎒 Fortschritt | Inventar-Skelett, Beute, Quest-Prototyp | Crafting, Sammelbuch, Talentbäume |
+| 🔥 Magie | Emissive Materialien + einfache Partikel | Animierte Wasser-, Feuer-, Frost-VFX |
+
+## 🗺️ Welt von Nexo
+
+![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
+
+**Kartentyp:** Visueller Worldbuilding-Entwurf. Positionen, Wege, Größen und Gebietsgrenzen sind noch **nicht** final. Die spielbare Startregion ist **Auralis Basin**.
+
+| Region | Element | Geplanter Schwerpunkt |
+|---|---|---|
+| Auralis Basin | Nexus | Startgebiet, Hub, Tutorials |
+| Tideglass Isles | Wasser | Wasserdrachen, Küstentempel |
+| Emberforge Range | Feuer | Vulkan, Phönix-Event |
+| Frostspire Peaks | Eis | Frostwyrm-Ruinen |
+| Verdant Canopy | Natur | Drachenhain |
+| Umbral Mire | Schatten | Verderbnis-Dungeon |
+| Sunscar Expanse | Sturm | Blitzjäger, Wüstenkarawanen |
+| Celestial Reaches | Astral | Endgame-Raid, uralter Wächter |
+
+Mehr Details: **[World Map & Biome Design](docs/WORLD_MAP.md)**.
+
+## 🐲 Bestiarium – erste neun Konzepte
+
+| Kreatur | Element | Biome | Rolle |
+|---|---|---|---|
+| **Neralyth, Tideweaver** | 💧 Wasser | Tideglass Isles | Support / Control |
+| **Pyrax, Ashwing** | 🔥 Feuer | Emberforge Range | Burst / Bruiser |
+| **Cryovar, Frosthorn** | ❄️ Eis | Frostspire Peaks | Tank / Slow |
+| **Sylvara, Rootkeeper** | 🌿 Natur | Verdant Canopy | Healer / Zone |
+| **Nocthyr, Duskscale** | 🌑 Schatten | Umbral Mire | Assassin / Debuff |
+| **Voltaryn, Stormpiercer** | ⚡ Sturm | Sunscar Expanse | Mobility / Burst |
+| **Astraeon, Starwarden** | ✨ Astral | Celestial Reaches | Legendary Boss |
+| **Terragon, Stoneback** | 🪨 Erde | Auralis Basin | Guardian / Mount |
+| **Nyxflame, Neon Phoenix** | 💗 Seelenfeuer | Emberforge Range | Mythic aerial companion |
+
+**Nyxflame** ist ausdrücklich ein Phönix, kein Drache. **Neralyth** greift das türkis-violette Wasserdrachen-Design auf; **Nyxflame** die schwarz-pinke Feuerphönix-Referenz. Namen und Mechaniken sind Arbeitstitel. [Vollständiger Drachenkodex →](docs/DRAGON_BESTIARY.md)
+
+## 🧭 Entwicklungsfahrplan
+
+```mermaid
+flowchart LR
+  P0["P0 · Foundation"] --> P1["P1 · Playable Slice"]
+  P1 --> P2["P2 · Online Prototype"]
+  P2 --> P3["P3 · Dragon Systems"]
+  P3 --> P4["P4 · Content Alpha"]
+  P4 --> P5["P5 · Closed Beta"]
+```
+
+**Erster spielbarer Beweis:** Charakter in Auralis bewegen → Drachen-GLB laden → eine Begegnung bestreiten → Loot erhalten → Spielzustand lokal speichern. Kein MMO-Branding ohne messbaren Multiplayer-Prototyp. [Roadmap mit Definition of Done →](docs/ROADMAP.md)
+
+## 🧩 Vorgeschlagener Tech-Stack (nicht installiert)
+
+| Bereich | Empfehlung | Entscheidung |
+|---|---|---|
+| Browser-Client | TypeScript, Vite, Three.js | **Vorschlag**; mit P0-Prototyp validieren |
+| 3D/Animation | Blender → glTF 2.0 / GLB | **Vorschlag** |
+| Physik | Rapier JS | **Vorschlag** |
+| API / Netzwerk | Node.js, Fastify, WebSocket | **Vorschlag** |
+| Persistenz | PostgreSQL | **Vorschlag, erst nach P2** |
+| Tests | Vitest, Playwright | **Vorschlag** |
+| CI | GitHub Actions | **Vorschlag, noch nicht vorhanden** |
+
+```mermaid
+flowchart TD
+  A["Concept / Model Sheet"] --> B["Blender Mesh + UV + Rig"]
+  B --> C["GLB Validator + LOD + Animations"]
+  C --> D["Three.js Prototype"]
+  D --> E["Local Combat + Quest Slice"]
+  E --> F["Authoritative Server"]
+  F --> G["Persistence + Instancing"]
+  G --> H["Co-op / MMORPG Expansion"]
+```
+
+**Hinweis:** Es gibt bislang keinen installierbaren Spiel-Build. Daher sind hier bewusst keine fiktiven `npm install`- oder Startanweisungen angegeben. Sobald P0 abgeschlossen ist, ergänzt ein echter Quickstart mit überprüften Kommandos diese README.
+
+## 🛠️ Vorgesehene Projektstruktur
+
+```text
+NexoMMORPG/
+├─ README.md                    # Vision / Einstieg
+├─ assets/world/
+│  └─ nexo-world-map.svg       # konzeptionelle Regionskarte
+├─ data/
+│  └─ dragons.json             # Design-Datensätze (kein Gameplay-Code)
+├─ docs/
+│  ├─ ROADMAP.md
+│  ├─ WORLD_MAP.md
+│  ├─ DRAGON_BESTIARY.md
+│  ├─ ASSET_PIPELINE.md
+│  ├─ ARCHITECTURE.md
+│  └─ RESEARCH_NOTES.md
+└─ .github/ISSUE_TEMPLATE/
+   └─ feature_request.yml
+```
+
+Client/Server-Verzeichnisse entstehen erst mit lauffähiger Implementierung.
+
+## ✅ Nächster konkreter Schritt
+
+**P0 / Issue 1:** Tech-Stack-Entscheidung dokumentieren, minimale Three.js-Szene starten, Test- und Build-Schritte in CI verifizieren. Danach 1 spielbares Biome-Chunk und das erste tatsächlich animierte GLB-Asset integrieren.
+
+## 🤝 Contribution & Rechte
+
+Bis eine Projektlizenz ausgewählt ist, **kein** automatisches Recht zur Wiederverwendung oder Weiterverteilung ableiten. Für generierte, gekaufte oder fremde 3D-Assets Herkunft, Nutzungsrechte, Referenzen und zulässige Spiel-/Weitervertriebsnutzung prüfen. Keine fremden Sammelkartenmotive oder geschützten Figuren 1:1 übernehmen. Die hier entworfenen Kreaturen sollen eigenständige Designs werden.
+
+**Quellen / technische Standards:** [Khronos glTF 2.0](https://registry.khronos.org/glTF/) · [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html) · [OWASP WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html).
+
+---
+
+<div align="center"><sub>NEXO MMORPG • Worldbuilding and technical preproduction blueprint • 2026</sub></div>

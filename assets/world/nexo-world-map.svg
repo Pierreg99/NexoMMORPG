@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-label="NexoMMORPG fantasy world concept map: Auralis Basin, Tideglass Isles, Emberforge Range, Frostspire Peaks, Verdant Canopy, Umbral Mire, Sunscar Expanse and Celestial Reaches">
+<title>NEXO WORLD · The Eight Elemental Realms (Concept)</title>
+<defs>
+<linearGradient id="sea" x2="1" y2="1"><stop stop-color="#06182e"/><stop offset=".55" stop-color="#103654"/><stop offset="1" stop-color="#071423"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#26c6db" stop-opacity=".36"/><stop offset="1" stop-color="#26c6db" stop-opacity="0"/></radialGradient>
+<linearGradient id="land" x2="1" y2=".7"><stop stop-color="#29585c"/><stop offset=".55" stop-color="#25465b"/><stop offset="1" stop-color="#423355"/></linearGradient>
+<linearGradient id="lava" x2="1" y2="1"><stop stop-color="#fc8a51"/><stop offset="1" stop-color="#8a2649"/></linearGradient>
+<linearGradient id="ice" x2="1" y2="1"><stop stop-color="#c7f7ff"/><stop offset="1" stop-color="#467ba9"/></linearGradient>
+<filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".5"/></filter>
+<filter id="halo"><feGaussianBlur stdDeviation="12"/></filter>
+<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#63c7e0" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="1200" height="720" fill="url(#sea)"/><rect width="1200" height="720" fill="url(#grid)"/>
+<circle cx="550" cy="340" r="340" fill="url(#glow)"/>
+<g fill="#66cad7" opacity=".24"><circle cx="82" cy="200" r="3"/><circle cx="1030" cy="142" r="4"/><circle cx="1102" cy="597" r="2"/><circle cx="160" cy="588" r="2"/><circle cx="876" cy="510" r="3"/></g>
+<text x="52" y="68" fill="#effdff" font-family="Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="7">NEXO WORLD</text>
+<text x="55" y="98" fill="#7ad4e7" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">THE EIGHT ELEMENTAL REALMS · CONCEPT MAP</text>
+<g filter="url(#shadow)">
+<path d="M133 242 162 174 218 151 282 169 310 217 293 259 327 301 314 357 271 380 223 362 172 387 132 348 108 292Z" fill="url(#ice)" stroke="#b9f4ff" stroke-width="4"/>
+<path d="m157 296 52-113 30 73 28-52 30 100-57-42-33 54-21-39Z" fill="#e5f8ff" opacity=".92"/>
+<path d="M333 260 388 219 455 209 490 246 544 231 616 269 626 336 594 379 534 390 502 441 432 429 388 452 332 422 326 366 298 320Z" fill="url(#land)" stroke="#62c6ad" stroke-width="4"/>
+<path d="M336 424 386 456 397 512 371 557 312 557 290 512 302 469Z" fill="#305b45" stroke="#79d99b" stroke-width="4"/>
+<path d="M647 211 696 152 765 158 816 197 848 250 825 316 755 328 703 299 655 304 634 257Z" fill="url(#lava)" stroke="#ff9c60" stroke-width="5"/>
+<path d="m697 266 31-81 33 64 27-49 25 76-50-26-32 40Z" fill="#2a2334"/><path d="m738 188 16 67-15-15-13 19Z" fill="#ffdb92"/>
+<path d="M701 371 752 354 823 395 857 442 830 490 788 507 747 473 710 490 679 441Z" fill="#ad8254" stroke="#ffd27e" stroke-width="4"/>
+<path d="M913 398 968 355 1016 385 1048 442 1026 508 965 523 923 480 896 452Z" fill="#3e2b62" stroke="#bd80f2" stroke-width="4"/>
+<path d="M169 438 216 405 268 427 288 480 257 525 214 538 168 509 148 467Z" fill="#35294c" stroke="#9b83db" stroke-width="4"/>
+<path d="M393 514 439 488 470 511 500 501 533 534 513 576 474 592 420 568Z" fill="#216c7c" stroke="#62e2e9" stroke-width="4"/>
+<path d="M530 126 572 104 601 121 634 108 665 137 645 175 593 185 556 171Z" fill="#566caa" stroke="#cbcbff" stroke-width="4"/>
+</g>
+<g fill="none" stroke="#e3f8ff" stroke-opacity=".47" stroke-width="3" stroke-dasharray="6 10"><path d="M520 332 Q400 308 233 270"/><path d="M520 332 Q568 254 739 239"/><path d="M520 332 Q657 388 781 434"/><path d="M520 332 Q687 480 961 448"/><path d="M520 332 Q395 433 223 469"/><path d="M520 332 Q451 444 455 544"/><path d="M520 332 Q551 218 594 148"/></g>
+<g filter="url(#shadow)"><circle cx="520" cy="332" r="38" fill="#132f50" stroke="#62edfa" stroke-width="5"/><circle cx="520" cy="332" r="24" fill="url(#glow)"/><path d="m520 308 9 23-9 24-9-24Z" fill="#b4fbff"/><circle cx="520" cy="332" r="6" fill="white"/></g>
+<g font-family="Arial,sans-serif" text-anchor="middle" font-weight="700">
+<g fill="#f5ffff" font-size="16"><text x="520" y="397">AURALIS BASIN</text><text x="221" y="332">FROSTSPIRE</text><text x="229" y="352">PEAKS</text><text x="737" y="332">EMBERFORGE</text><text x="765" y="461">SUNSCAR</text><text x="971" y="547">TIDEGLASS</text><text x="971" y="568">ISLES</text><text x="218" y="559">UMBRAL MIRE</text><text x="454" y="616">VERDANT</text><text x="593" y="212">CELESTIAL</text></g>
+<g font-size="11" fill="#b9e0e8" letter-spacing="2"><text x="520" y="414">START / NEXUS</text><text x="220" y="369">FROST</text><text x="735" y="351">FIRE</text><text x="765" y="480">STORM</text><text x="970" y="584">WATER</text><text x="217" y="578">SHADOW</text><text x="454" y="633">NATURE</text><text x="595" y="229">ASTRAL</text></g></g>
+<g font-family="Arial,sans-serif"><rect x="854" y="42" width="296" height="96" rx="15" fill="#06162b" fill-opacity=".78" stroke="#43718a"/><text x="876" y="70" fill="#bdebf5" font-weight="700" font-size="14">WORLD DESIGN V0.1</text><text x="876" y="93" fill="#94b3c6" font-size="12">Not-to-scale • Regions are proposals</text><text x="876" y="114" fill="#44e6ce" font-size="12">● MVP: Auralis Basin only</text></g>
+<path d="M45 675H1155" stroke="#4b9cae"/><text x="53" y="701" font-family="Arial,sans-serif" font-size="12" fill="#83b9c8">WORLD BUILDING  •  BIOMES  •  DRAGON HABITATS  •  PORTAL ROUTES</text><text x="1142" y="701" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#83b9c8">CONCEPT / 2026</text>
+</svg>

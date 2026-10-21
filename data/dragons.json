@@ -1,0 +1,252 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "design-only",
+  "date": "2026-10-22",
+  "description": "Concept creatures, not implemented assets or gameplay",
+  "creatures": [
+    {
+      "id": "neralyth",
+      "name": "Neralyth",
+      "title": "Tideweaver",
+      "kind": "dragon",
+      "element": "water",
+      "biome": "tideglass",
+      "rarity": "legendary",
+      "role": "support_control",
+      "colors": [
+        "#00cedb",
+        "#7439db",
+        "#f9fafb",
+        "#e8b850"
+      ],
+      "abilities": [
+        "tidal_veil",
+        "undertow"
+      ],
+      "evolutions": [
+        "ripple",
+        "tideweaver",
+        "leviathan"
+      ],
+      "loot": "aqua_pearl",
+      "mountCandidate": true,
+      "bossCandidate": false
+    },
+    {
+      "id": "pyrax",
+      "name": "Pyrax",
+      "title": "Ashwing",
+      "kind": "dragon",
+      "element": "fire",
+      "biome": "emberforge",
+      "rarity": "rare",
+      "role": "bruiser_burst",
+      "colors": [
+        "#22202c",
+        "#f16130",
+        "#ebaf55"
+      ],
+      "abilities": [
+        "ember_dive",
+        "magma_pulse"
+      ],
+      "evolutions": [
+        "spark",
+        "ashwing",
+        "inferno"
+      ],
+      "loot": "ember_core",
+      "mountCandidate": false,
+      "bossCandidate": true
+    },
+    {
+      "id": "cryovar",
+      "name": "Cryovar",
+      "title": "Frosthorn",
+      "kind": "dragon",
+      "element": "ice",
+      "biome": "frostspire",
+      "rarity": "rare",
+      "role": "tank_slow",
+      "colors": [
+        "#d9f7ff",
+        "#5bbce9",
+        "#788ba5"
+      ],
+      "abilities": [
+        "frost_wall",
+        "glacial_rush"
+      ],
+      "evolutions": [
+        "rime",
+        "frosthorn",
+        "glacier"
+      ],
+      "loot": "frost_rune",
+      "mountCandidate": true,
+      "bossCandidate": false
+    },
+    {
+      "id": "sylvara",
+      "name": "Sylvara",
+      "title": "Rootkeeper",
+      "kind": "dragon",
+      "element": "nature",
+      "biome": "verdant",
+      "rarity": "epic",
+      "role": "healer_zone",
+      "colors": [
+        "#297a4b",
+        "#aedf72",
+        "#e5b95b"
+      ],
+      "abilities": [
+        "verdant_bloom",
+        "root_snare"
+      ],
+      "evolutions": [
+        "bud",
+        "rootkeeper",
+        "eldergrove"
+      ],
+      "loot": "heartwood_seed",
+      "mountCandidate": false,
+      "bossCandidate": false
+    },
+    {
+      "id": "nocthyr",
+      "name": "Nocthyr",
+      "title": "Duskscale",
+      "kind": "dragon",
+      "element": "shadow",
+      "biome": "umbral",
+      "rarity": "epic",
+      "role": "assassin_debuff",
+      "colors": [
+        "#201a34",
+        "#694299",
+        "#a1a5e6"
+      ],
+      "abilities": [
+        "shadowstep",
+        "eclipse_fang"
+      ],
+      "evolutions": [
+        "shade",
+        "duskscale",
+        "nightfall"
+      ],
+      "loot": "umbral_shard",
+      "mountCandidate": false,
+      "bossCandidate": true
+    },
+    {
+      "id": "voltaryn",
+      "name": "Voltaryn",
+      "title": "Stormpiercer",
+      "kind": "dragon",
+      "element": "storm",
+      "biome": "sunscar",
+      "rarity": "epic",
+      "role": "mobility_burst",
+      "colors": [
+        "#f9d64c",
+        "#227db4",
+        "#4d5279"
+      ],
+      "abilities": [
+        "arc_lance",
+        "cyclone"
+      ],
+      "evolutions": [
+        "static",
+        "stormpiercer",
+        "tempest"
+      ],
+      "loot": "stormglass",
+      "mountCandidate": true,
+      "bossCandidate": false
+    },
+    {
+      "id": "astraeon",
+      "name": "Astraeon",
+      "title": "Starwarden",
+      "kind": "dragon",
+      "element": "astral",
+      "biome": "celestial",
+      "rarity": "mythic",
+      "role": "raid_boss",
+      "colors": [
+        "#6f46c7",
+        "#c7a9ff",
+        "#e6dba2"
+      ],
+      "abilities": [
+        "gravity_well",
+        "starfall"
+      ],
+      "evolutions": [
+        "dormant",
+        "warden",
+        "ascendant"
+      ],
+      "loot": "astral_sigil",
+      "mountCandidate": false,
+      "bossCandidate": true
+    },
+    {
+      "id": "terragon",
+      "name": "Terragon",
+      "title": "Stoneback",
+      "kind": "dragon",
+      "element": "earth",
+      "biome": "auralis",
+      "rarity": "common",
+      "role": "guardian_control",
+      "colors": [
+        "#756350",
+        "#9ba57b",
+        "#56abb1"
+      ],
+      "abilities": [
+        "stone_ward",
+        "tremor"
+      ],
+      "evolutions": [
+        "pebble",
+        "stoneback",
+        "monolith"
+      ],
+      "loot": "geo_crystal",
+      "mountCandidate": true,
+      "bossCandidate": false
+    },
+    {
+      "id": "nyxflame",
+      "name": "Nyxflame",
+      "title": "Neon Phoenix",
+      "kind": "phoenix",
+      "element": "soulfire",
+      "biome": "emberforge",
+      "rarity": "mythic",
+      "role": "flying_companion_burst",
+      "colors": [
+        "#1d1723",
+        "#ff3b85",
+        "#b71446"
+      ],
+      "abilities": [
+        "soulflare",
+        "ember_rebirth"
+      ],
+      "evolutions": [
+        "ember",
+        "neon_phoenix",
+        "everflame"
+      ],
+      "loot": "rosefire_feather",
+      "mountCandidate": false,
+      "bossCandidate": true
+    }
+  ]
+}

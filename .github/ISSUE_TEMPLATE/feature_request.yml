@@ -1,0 +1,37 @@
+name: Feature / Epic
+description: Eine geplante Aufgabe im NexoMMORPG-Backlog erfassen
+title: "[EPIC] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Roadmap-Phase
+      options:
+        - P0 - Foundation
+        - P1 - Vertical Slice
+        - P2 - Online Prototype
+        - P3 - Dragon Systems
+        - P4 - Content Alpha
+        - P5 - Closed Beta
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Ziel und Umfang
+      description: Konkretes Ziel, betroffene Systeme und Abhängigkeiten
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Akzeptanzkriterien
+      description: Messbare Definition of Done
+      placeholder: "- [ ] Demo funktioniert\n- [ ] Tests vorhanden"
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risiken / Rechte / Sicherheit
