@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="628" viewBox="0 0 1600 628" role="img" aria-labelledby="title desc">
+<title id="title">NexoMMORPG character skins: four original 2D vector designs</title>
+<desc id="desc">Four original flat vector costume concepts in cyan, ember red, blue violet and magenta. They are not playable 3D or GLB models.</desc>
+<rect width="1600" height="628" fill="#081525"/>
+<path d="M0 95H1600" stroke="#2d4b62"/>
+<text x="35" y="57" fill="#f3fcff" font-family="system-ui,sans-serif" font-size="31" font-weight="900" letter-spacing="2">NEXO <tspan fill="#4be9ef">/ CHARACTER SKINS</tspan></text>
+<text x="1560" y="57" text-anchor="end" fill="#9ab5c9" font-family="system-ui,sans-serif" font-size="14" letter-spacing="1">ORIGINAL VECTOR CONCEPTS · NOT 3D / GLB ASSETS</text>
+<g font-family="system-ui,sans-serif"><g><rect x="30" y="116" width="367" height="465" rx="20" fill="#0c2b3c" stroke="#32c9de" stroke-opacity=".45" stroke-width="2"/><circle cx="213" cy="339" r="137" fill="#32c9de" opacity=".07"/><circle cx="213" cy="339" r="111" fill="none" stroke="#32c9de" stroke-opacity=".3"/><circle cx="213" cy="339" r="87" fill="none" stroke="#32c9de" stroke-opacity=".18"/>
+ <text x="55" y="156" fill="#5af0fc" font-size="12" font-weight="800" letter-spacing="2">01 / 04</text>
+ <g transform="translate(213 363)" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="0" cy="155" rx="94" ry="13" fill="#000" opacity=".3"/>
+ <path d="M-56-72 L-94-45 L-109 143 L-32 100 L0 83 L32 100 L109 143 L94-45 L56-72Z" fill="#284c7d" stroke="#32c9de" stroke-width="3"/>
+ <path d="M-52 34 L-10 34 L-13 126 L-47 126Z M10 34 L52 34 L47 126 L13 126Z" fill="#284c7d" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-52 120 L-8 120 L-7 145 L-56 145Z M8 120 L52 120 L56 145 L7 145Z" fill="#111a2d" stroke="#32c9de" stroke-width="3"/>
+ <path d="M-56-68 L-80-40 L-74 34 L-54 42 L-42-34Z M56-68 L80-40 L74 34 L54 42 L42-34Z" fill="#284c7d" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-54-75 L54-75 L46 53 L0 68 L-46 53Z" fill="#32c9de" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-36-59 L36-59 L29 31 L0 47 L-29 31Z" fill="#284c7d"/>
+ <path d="M-56-66 L-95-50 L-81-25 L-56-32Z M56-66 L95-50 L81-25 L56-32Z" fill="#32c9de"/>
+ <rect x="-20" y="-136" width="40" height="19" rx="5" fill="#e0edf2"/>
+ <ellipse cx="0" cy="-135" rx="37" ry="43" fill="#d8b5a7" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-30-126 L-38-164 L0-184 L38-164 L30-126Z" fill="#284c7d" stroke="#32c9de" stroke-width="4"/><path d="M-30-159 L0-175 L30-159" fill="none" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-28-125 L28-125 L20-112 L-20-112Z" fill="#101827"/><path d="M-20-123 L-8-123 M8-123 L20-123" stroke="#5af0fc" stroke-width="4"/>
+ <path d="M-27-38 L0-17 L27-38 L0-2Z" fill="#5af0fc" stroke="#e0edf2" stroke-width="3"/>
+ <path d="M-50 37 L-26 52 L0 58 L26 52 L50 37" fill="none" stroke="#e0edf2" stroke-width="4"/>
+ </g>
+ <text x="55" y="541" fill="#f4fbff" font-size="23" font-weight="800">NEXUS SCOUT</text>
+ <text x="55" y="562" fill="#5af0fc" font-size="11" font-weight="700" letter-spacing="2">AURALIS BASIN</text></g><g><rect x="421" y="116" width="367" height="465" rx="20" fill="#321b27" stroke="#e85d6d" stroke-opacity=".45" stroke-width="2"/><circle cx="604" cy="339" r="137" fill="#e85d6d" opacity=".07"/><circle cx="604" cy="339" r="111" fill="none" stroke="#e85d6d" stroke-opacity=".3"/><circle cx="604" cy="339" r="87" fill="none" stroke="#e85d6d" stroke-opacity=".18"/>
+ <text x="446" y="156" fill="#ff9770" font-size="12" font-weight="800" letter-spacing="2">02 / 04</text>
+ <g transform="translate(604 363)" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="0" cy="155" rx="94" ry="13" fill="#000" opacity=".3"/>
+ <path d="M-56-72 L-94-45 L-109 143 L-32 100 L0 83 L32 100 L109 143 L94-45 L56-72Z" fill="#60283e" stroke="#e85d6d" stroke-width="3"/>
+ <path d="M-52 34 L-10 34 L-13 126 L-47 126Z M10 34 L52 34 L47 126 L13 126Z" fill="#60283e" stroke="#eebd81" stroke-width="3"/>
+ <path d="M-52 120 L-8 120 L-7 145 L-56 145Z M8 120 L52 120 L56 145 L7 145Z" fill="#111a2d" stroke="#e85d6d" stroke-width="3"/>
+ <path d="M-56-68 L-80-40 L-74 34 L-54 42 L-42-34Z M56-68 L80-40 L74 34 L54 42 L42-34Z" fill="#60283e" stroke="#eebd81" stroke-width="3"/>
+ <path d="M-54-75 L54-75 L46 53 L0 68 L-46 53Z" fill="#e85d6d" stroke="#eebd81" stroke-width="3"/>
+ <path d="M-36-59 L36-59 L29 31 L0 47 L-29 31Z" fill="#60283e"/>
+ <path d="M-53-69 L-107-105 L-94-36 L-53-32Z M53-69 L107-105 L94-36 L53-32Z" fill="#e85d6d"/>
+ <rect x="-20" y="-136" width="40" height="19" rx="5" fill="#eebd81"/>
+ <ellipse cx="0" cy="-135" rx="37" ry="43" fill="#d8b5a7" stroke="#eebd81" stroke-width="3"/>
+ <path d="M-40-130 L-52-175 L-21-162 L-11-182 L0-164 L11-182 L21-162 L52-175 L40-130Z" fill="#60283e" stroke="#e85d6d" stroke-width="4"/><path d="M-25-158 L25-158" stroke="#eebd81" stroke-width="5"/>
+ <path d="M-28-125 L28-125 L20-112 L-20-112Z" fill="#101827"/><path d="M-20-123 L-8-123 M8-123 L20-123" stroke="#ff9770" stroke-width="4"/>
+ <path d="M-27-38 L0-17 L27-38 L0-2Z" fill="#ff9770" stroke="#eebd81" stroke-width="3"/>
+ <path d="M-50 37 L-26 52 L0 58 L26 52 L50 37" fill="none" stroke="#eebd81" stroke-width="4"/>
+ </g>
+ <text x="446" y="541" fill="#f4fbff" font-size="23" font-weight="800">EMBER WARDEN</text>
+ <text x="446" y="562" fill="#ff9770" font-size="11" font-weight="700" letter-spacing="2">EMBERFORGE RANGE</text></g><g><rect x="812" y="116" width="367" height="465" rx="20" fill="#1b2350" stroke="#5b90ea" stroke-opacity=".45" stroke-width="2"/><circle cx="995" cy="339" r="137" fill="#5b90ea" opacity=".07"/><circle cx="995" cy="339" r="111" fill="none" stroke="#5b90ea" stroke-opacity=".3"/><circle cx="995" cy="339" r="87" fill="none" stroke="#5b90ea" stroke-opacity=".18"/>
+ <text x="837" y="156" fill="#61ebdc" font-size="12" font-weight="800" letter-spacing="2">03 / 04</text>
+ <g transform="translate(995 363)" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="0" cy="155" rx="94" ry="13" fill="#000" opacity=".3"/>
+ <path d="M-56-72 L-94-45 L-109 143 L-32 100 L0 83 L32 100 L109 143 L94-45 L56-72Z" fill="#653aaa" stroke="#5b90ea" stroke-width="3"/>
+ <path d="M-52 34 L-10 34 L-13 126 L-47 126Z M10 34 L52 34 L47 126 L13 126Z" fill="#653aaa" stroke="#e0e4fc" stroke-width="3"/>
+ <path d="M-52 120 L-8 120 L-7 145 L-56 145Z M8 120 L52 120 L56 145 L7 145Z" fill="#111a2d" stroke="#5b90ea" stroke-width="3"/>
+ <path d="M-56-68 L-80-40 L-74 34 L-54 42 L-42-34Z M56-68 L80-40 L74 34 L54 42 L42-34Z" fill="#653aaa" stroke="#e0e4fc" stroke-width="3"/>
+ <path d="M-54-75 L54-75 L46 53 L0 68 L-46 53Z" fill="#5b90ea" stroke="#e0e4fc" stroke-width="3"/>
+ <path d="M-36-59 L36-59 L29 31 L0 47 L-29 31Z" fill="#653aaa"/>
+ <path d="M-56-65 Q-107-76-110-36 L-56-30Z M56-65 Q107-76 110-36 L56-30Z" fill="#5b90ea"/>
+ <rect x="-20" y="-136" width="40" height="19" rx="5" fill="#e0e4fc"/>
+ <ellipse cx="0" cy="-135" rx="37" ry="43" fill="#d8b5a7" stroke="#e0e4fc" stroke-width="3"/>
+ <path d="M-45-128 Q-62-177-15-184 Q38-190 49-138 L33-114 L27-158 L-27-158 L-33-114Z" fill="#653aaa" stroke="#5b90ea" stroke-width="4"/><path d="M-48-134 Q-69-115-54-82" fill="none" stroke="#61ebdc" stroke-width="4"/>
+ <path d="M-28-125 L28-125 L20-112 L-20-112Z" fill="#101827"/><path d="M-20-123 L-8-123 M8-123 L20-123" stroke="#61ebdc" stroke-width="4"/>
+ <path d="M-27-38 L0-17 L27-38 L0-2Z" fill="#61ebdc" stroke="#e0e4fc" stroke-width="3"/>
+ <path d="M-50 37 L-26 52 L0 58 L26 52 L50 37" fill="none" stroke="#e0e4fc" stroke-width="4"/>
+ </g>
+ <text x="837" y="541" fill="#f4fbff" font-size="23" font-weight="800">TIDE MYSTIC</text>
+ <text x="837" y="562" fill="#61ebdc" font-size="11" font-weight="700" letter-spacing="2">TIDEGLASS ISLES</text></g><g><rect x="1203" y="116" width="367" height="465" rx="20" fill="#17172d" stroke="#8d69d9" stroke-opacity=".45" stroke-width="2"/><circle cx="1386" cy="339" r="137" fill="#8d69d9" opacity=".07"/><circle cx="1386" cy="339" r="111" fill="none" stroke="#8d69d9" stroke-opacity=".3"/><circle cx="1386" cy="339" r="87" fill="none" stroke="#8d69d9" stroke-opacity=".18"/>
+ <text x="1228" y="156" fill="#ff6da8" font-size="12" font-weight="800" letter-spacing="2">04 / 04</text>
+ <g transform="translate(1386 363)" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="0" cy="155" rx="94" ry="13" fill="#000" opacity=".3"/>
+ <path d="M-56-72 L-94-45 L-109 143 L-32 100 L0 83 L32 100 L109 143 L94-45 L56-72Z" fill="#25263e" stroke="#8d69d9" stroke-width="3"/>
+ <path d="M-52 34 L-10 34 L-13 126 L-47 126Z M10 34 L52 34 L47 126 L13 126Z" fill="#25263e" stroke="#d19dde" stroke-width="3"/>
+ <path d="M-52 120 L-8 120 L-7 145 L-56 145Z M8 120 L52 120 L56 145 L7 145Z" fill="#111a2d" stroke="#8d69d9" stroke-width="3"/>
+ <path d="M-56-68 L-80-40 L-74 34 L-54 42 L-42-34Z M56-68 L80-40 L74 34 L54 42 L42-34Z" fill="#25263e" stroke="#d19dde" stroke-width="3"/>
+ <path d="M-54-75 L54-75 L46 53 L0 68 L-46 53Z" fill="#8d69d9" stroke="#d19dde" stroke-width="3"/>
+ <path d="M-36-59 L36-59 L29 31 L0 47 L-29 31Z" fill="#25263e"/>
+ <path d="M-56-66 L-95-50 L-81-25 L-56-32Z M56-66 L95-50 L81-25 L56-32Z" fill="#8d69d9"/>
+ <rect x="-20" y="-136" width="40" height="19" rx="5" fill="#d19dde"/>
+ <ellipse cx="0" cy="-135" rx="37" ry="43" fill="#d8b5a7" stroke="#d19dde" stroke-width="3"/>
+ <path d="M-43-133 L-61-179 L-20-162 L0-184 L20-162 L61-179 L43-133 L25-151 L-25-151Z" fill="#25263e" stroke="#8d69d9" stroke-width="4"/><path d="M-31-124 L31-124 L22-112 L-22-112Z" fill="#101727" stroke="#ff6da8" stroke-width="3"/>
+ <path d="M-28-125 L28-125 L20-112 L-20-112Z" fill="#101827"/><path d="M-20-123 L-8-123 M8-123 L20-123" stroke="#ff6da8" stroke-width="4"/>
+ <path d="M-27-38 L0-17 L27-38 L0-2Z" fill="#ff6da8" stroke="#d19dde" stroke-width="3"/>
+ <path d="M-50 37 L-26 52 L0 58 L26 52 L50 37" fill="none" stroke="#d19dde" stroke-width="4"/>
+ </g>
+ <text x="1228" y="541" fill="#f4fbff" font-size="23" font-weight="800">SHADOW SEEKER</text>
+ <text x="1228" y="562" fill="#ff6da8" font-size="11" font-weight="700" letter-spacing="2">UMBRAL MIRE</text></g></g>
+<text x="35" y="613" fill="#9ab5c9" font-family="system-ui,sans-serif" font-size="12">NEXOMMORPG · DESIGN STUDY · 22 OCT 2026</text>
+<text x="1560" y="613" text-anchor="end" fill="#9ab5c9" font-family="system-ui,sans-serif" font-size="12">COSMETICS ONLY · SILHOUETTES PROVISIONAL</text>
+</svg>

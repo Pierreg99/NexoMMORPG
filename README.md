@@ -34,6 +34,12 @@ Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise 
 | 🎒 Fortschritt | Inventar-Skelett, Beute, Quest-Prototyp | Crafting, Sammelbuch, Talentbäume |
 | 🔥 Magie | Emissive Materialien + einfache Partikel | Animierte Wasser-, Feuer-, Frost-VFX |
 
+## 🎨 Charakter-Skins – Originalentwürfe
+
+![NexoMMORPG – vier originale 2D-Charakterentwürfe](assets/characters/skin-concepts.svg)
+
+**Konzeptgrafik, keine 3D-/GLB-Datei.** Vier kosmetische Farbvarianten sind bereits im WebGL-Prototyp umschaltbar. [12 Skin-Ideen und Forschungszwischenstand](docs/RESEARCH_AVATARS_2026-10-22.md) · [GLB-Assetvertrag](docs/AVATAR_GLB_CONTRACT.md) · [Skin-Katalog](data/character-skins.json).
+
 ## 🗺️ Welt von Nexo
 
 ![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
@@ -92,7 +98,7 @@ flowchart LR
 | API / Netzwerk | Node.js, Fastify, WebSocket | **Vorschlag** |
 | Persistenz | PostgreSQL | **Vorschlag, erst nach P2** |
 | Tests | Vitest, Playwright | **Vorschlag** |
-| CI | GitHub Actions | **Vorschlag, noch nicht vorhanden** |
+| CI | GitHub Actions | **Statischer Syntax-/Skin-Smoke-Test; Browser-/GPU-Test ausstehend** |
 
 ```mermaid
 flowchart TD
@@ -105,7 +111,7 @@ flowchart TD
   G --> H["Co-op / MMORPG Expansion"]
 ```
 
-**Hinweis:** Es gibt bislang keinen installierbaren Spiel-Build. Daher sind hier bewusst keine fiktiven `npm install`- oder Startanweisungen angegeben. Sobald P0 abgeschlossen ist, ergänzt ein echter Quickstart mit überprüften Kommandos diese README.
+**Aktueller Stand:** Ein eigenständig startbarer WebGL-2-Browserprototyp liegt unter [`client/index.html`](client/index.html). Das ist noch kein installierbarer Produktions-Build; GLB-Assets fehlen.
 
 ## 🛠️ Vorgesehene Projektstruktur
 
