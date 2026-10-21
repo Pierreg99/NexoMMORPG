@@ -46,3 +46,8 @@ Dann `http://localhost:8000/client/` aufrufen.
 ## Realistische Roadmap
 
 **P0** Foundation → **P1** begehbarer Vertical Slice mit GLB-Avatar und erstem Drachen → **P2** 2–4 Spieler → **P3** Drachensysteme → **P4** Content Alpha → **P5** Closed Beta. Diese Stufen sind **Ziele**, keine bereits erreichten Featurestände.
+
+
+## Update: Designs und statische CI
+
+Die vier originalen 2D-Designentwürfe, ein JSON-Palettenkatalog, der GLB-Assetvertrag und ein GitHub-Actions-Workflow für JavaScript-Syntax/Datensatz-/SVG-Prüfung wurden in einem Folgebranch ergänzt. **Das ersetzt keinen echten Browser-/GPU-Smoke-Test**; dieser bleibt offen.

@@ -53,3 +53,10 @@ Felder dienen der Schnittstellendefinition, **nicht** als bereits existierende M
 - [ ] Mobile-Profiling: Speicherbudget, GPU-Zeit, Texturgröße
 - [ ] Rechte und Herkunft jedes Assets dokumentiert
 - [ ] Durchgespielter Web-Viewer-Test mit echten GLB-Dateien
+
+
+## Originales Designboard und erweiterte Planung
+
+![Vier originale 2D-Charakterentwürfe](../assets/characters/skin-concepts.svg)
+
+Dies ist **zweidimensionale Vektorkonzeptkunst**, keine spielbare GLB-Datei. Der neue [Skin-Datenkatalog](../data/character-skins.json) beschreibt vier Farbpaletten; die Demo enthält noch hardcodierte Paletten, deren IDs der statische CI-Smoke-Test abgleicht. Acht zusätzliche vorgeschlagene Designs und die technische Einordnung stehen im [Forschungszwischenstand](RESEARCH_AVATARS_2026-10-22.md). Der [GLB-Assetvertrag](AVATAR_GLB_CONTRACT.md) definiert Anforderungen für die spätere Avatar-Implementierung.

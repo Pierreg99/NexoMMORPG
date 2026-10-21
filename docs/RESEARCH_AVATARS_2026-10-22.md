@@ -39,7 +39,7 @@ Rarity, unlocks, rarity effects and monetization are **not implemented or approv
 | 90 days | Local Auralis vertical slice with first dragon GLB | Encounter, basic reward, local save |
 | Later | 2–4-player authoritative co-op | Reproducible server/client test |
 
-Dependencies: [Issue #1](../issues/1) → [Issue #7](../issues/7) → first dragon prototype → local slice → online. The above relative issue links are descriptive and may be replaced by full repository URLs.
+Dependencies: [Issue #1](https://github.com/Pierreg99/NexoMMORPG/issues/1) → [Issue #7](https://github.com/Pierreg99/NexoMMORPG/issues/7) → first dragon prototype → local slice → online. The above relative issue links are descriptive and may be replaced by full repository URLs.
 
 ## Risks
 
