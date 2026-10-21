@@ -142,3 +142,14 @@ Bis eine Projektlizenz ausgewählt ist, **kein** automatisches Recht zur Wiederv
 ---
 
 <div align="center"><sub>NEXO MMORPG • Worldbuilding and technical preproduction blueprint • 2026</sub></div>
+
+
+## 🎮 Playable WebGL Prototype – gestartet am 22.10.2026
+
+> **Neu:** Ein lokaler, installationsfreier 3D-Client befindet sich unter **[`client/index.html`](client/index.html)**. Der Browser zeigt ein Auralis-Blockout mit steuerbarem Prototyp-Avatar, Orbit-Kamera, Sprint, Touch-Steuerung und vier umschaltbaren Charakter-Farbskins. Er ist **keine vollständige MMO-/GLB-Implementation**.
+
+**Sofortstart:** `client/index.html` in einem Browser mit WebGL 2 öffnen. Alternativ im Repository-Root `python3 -m http.server 8000` ausführen und `http://localhost:8000/client/` besuchen.
+
+**Controls:** WASD / Pfeiltasten → Bewegen · Shift → Sprint · Maus ziehen → Kamera · Rad → Zoom. **Noch nicht implementiert:** authentische Drachen-GLB-Assets, geriggte Avatare, persistente Quests und Multiplayer.
+
+[📍 Roadmap: Start heute](docs/START_TODAY.md) · [👤 Character Skins Research](docs/CHARACTER_SKINS.md) · [⚙️ ADR-001 Client](docs/ADR-001-client.md)

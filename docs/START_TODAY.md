@@ -1,0 +1,48 @@
+# 📍 Start heute – Donnerstag, 22.10.2026
+
+## Heute begonnen
+
+1. **P0 / Issue #1**: Der erste eigenständig startbare 3D-Client ist als **Vanilla-WebGL-2-Prototyp ohne Installationsabhängigkeiten** vorbereitet: Auralis-Blockout, Kamera, WASD, Sprint, mobile Touch-Tasten und 4 umschaltbare prozedurale Avatar-Farbskins.
+2. **Character Research**: Designziele, 4 Skin-Konzepte, Materialvarianten, rig-basierte Slots, GLB-Runtime-Strategie in [CHARACTER_SKINS.md](CHARACTER_SKINS.md).
+3. **Plan geändert**: Der frühe Prototyp nutzt nicht sofort Three.js, damit ein echter Start ohne npm/Internet möglich ist. Eine Three.js/Vite-Migration und GLTFLoader-Integration wird **nach Validierung** als nächste Iteration empfohlen.
+
+## Startanleitung
+
+### Option A – ohne Installation
+
+`client/index.html` lokal mit einem **WebGL-2-fähigen Desktop-Browser** öffnen. Kein Build-Schritt und kein Netzwerk erforderlich.
+
+### Option B – mit lokalem Entwicklungsserver
+
+Vom Repository-Root aus:
+
+```bash
+python3 -m http.server 8000
+```
+
+Dann `http://localhost:8000/client/` aufrufen.
+
+**Steuerung:** WASD/Pfeiltasten für Bewegung, Shift zum Sprinten, Maus ziehen zum Orbit, Rad zum Zoom, Skin-Auswahl links unten. Auf Mobilgeräten werden Steuerpfeile angezeigt.
+
+## Einschränkungen (wichtig!)
+
+- Das ist **ein WebGL-Blockout, noch kein MMORPG**.
+- Die Avatarfigur besteht aus Grundkörpern. Es gibt weder importierte GLB-Skins noch Quests, Inventar, NPC-AI, Server oder echte Multiplayer-Verbindungen.
+- Der Projektstart ist dokumentiert; Browser-/Device-Testmatrix und CI sind nachzuführen.
+- Weltkarte, Bestiarium und Skin-Farben sind **Konzept**, keine garantierten Gameplay-Inhalte.
+
+## P0 – nächste sieben Arbeitsschritte
+
+| Reihenfolge | Aufgabe | Abnahme |
+|---|---|---|
+| 1 | Client im Browser auf Desktop und Android prüfen | Figur, Gelände, UI sichtbar |
+| 2 | WebGL-Fallback und Resize prüfen | korrekte Fehlermeldung, kein verzerrtes Bild |
+| 3 | Tests/CI definieren | mind. Browser-Smoke-Test und Lint grün |
+| 4 | ADR Three.js vs Vanilla WebGL finalisieren | dokumentierte Entscheidung |
+| 5 | Canvas-Prototyp auf modularen Client umbauen | Szene/Renderer/Input/Avatar getrennt |
+| 6 | GLTFLoader-Integration hinzufügen | Beispiel-GLB tatsächlich geladen |
+| 7 | Avatar-Skins in Datenmodell verschieben | Slot-System / Preset-Gültigkeit getestet |
+
+## Realistische Roadmap
+
+**P0** Foundation → **P1** begehbarer Vertical Slice mit GLB-Avatar und erstem Drachen → **P2** 2–4 Spieler → **P3** Drachensysteme → **P4** Content Alpha → **P5** Closed Beta. Diese Stufen sind **Ziele**, keine bereits erreichten Featurestände.
