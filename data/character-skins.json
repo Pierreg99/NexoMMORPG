@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "prototype-palette-only",
+  "cosmeticOnly": true,
+  "plannedRigFamily": "nexo-humanoid-v1",
+  "note": "No rigged GLB avatars or real clothing meshes. The standalone WebGL demo still embeds its four palette colors.",
+  "skins": [
+    {
+      "id": "nexus",
+      "name": "Nexus Scout",
+      "biome": "Auralis Basin",
+      "rarity": "starter",
+      "prototype": true,
+      "colors": {
+        "base": "#32c9de",
+        "secondary": "#284c7d",
+        "trim": "#e0edf2",
+        "glow": "#5af0fc"
+      }
+    },
+    {
+      "id": "ember",
+      "name": "Ember Warden",
+      "biome": "Emberforge Range",
+      "rarity": "starter",
+      "prototype": true,
+      "colors": {
+        "base": "#e85d6d",
+        "secondary": "#60283e",
+        "trim": "#eebd81",
+        "glow": "#ff9770"
+      }
+    },
+    {
+      "id": "tide",
+      "name": "Tide Mystic",
+      "biome": "Tideglass Isles",
+      "rarity": "starter",
+      "prototype": true,
+      "colors": {
+        "base": "#5b90ea",
+        "secondary": "#653aaa",
+        "trim": "#e0e4fc",
+        "glow": "#61ebdc"
+      }
+    },
+    {
+      "id": "shade",
+      "name": "Shadow Seeker",
+      "biome": "Umbral Mire",
+      "rarity": "starter",
+      "prototype": true,
+      "colors": {
+        "base": "#8d69d9",
+        "secondary": "#25263e",
+        "trim": "#d19dde",
+        "glow": "#ff6da8"
+      }
+    }
+  ]
+}
