@@ -27,3 +27,13 @@ test('two unique rigged pilot GLBs are selectable from a safe data manifest',()=
  assert.match(html,/nexus-scout-full-pilot/);
  assert.match(html,/characters\\\/pilot/);
 });
+
+test('pilot QA exposes genuine GLTF runtime diagnostics and disposes discarded loads',()=>{
+ const html=readFileSync('client/play-glb.html','utf8');
+ assert.match(html,/__nexoPilotQa/);
+ assert.match(html,/skeleton\.dispose\(\)/);
+ assert.match(html,/dispose\(\{root:gltf\.scene\}\)/);
+ assert.match(html,/assetId:id/);
+ const validator=readFileSync('tools/validate/validate-pilot.mjs','utf8');
+ assert.match(validator,/row\.errors\|\|row\.warnings/);
+});
