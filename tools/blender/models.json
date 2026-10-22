@@ -959,6 +959,16 @@
       "budget": {
         "tris": 770
       }
+    },
+    {
+      "id": "pyrax-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "pyrax",
+      "rig": "nexo-dragon-v1",
+      "budget": {
+        "tris": 815
+      }
     }
   ]
 }

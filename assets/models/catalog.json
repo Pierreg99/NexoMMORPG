@@ -526,6 +526,30 @@
         "socket_hand_r",
         "socket_head"
       ]
+    },
+    {
+      "id": "pyrax-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "pyrax",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/pyrax-blocky.glb",
+      "preview": "assets/models/previews/pyrax-blocky.png",
+      "tris": 672,
+      "bytes": 256076,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
