@@ -490,6 +490,19 @@
       ]
     },
     {
+      "id": "item-helmet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-helmet.glb",
+      "preview": "assets/models/previews/item-helmet.png",
+      "tris": 560,
+      "bytes": 15248,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
