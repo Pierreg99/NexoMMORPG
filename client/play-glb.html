@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NexoMMORPG · Playable GLB Auralis</title>
+<meta name="description" content="Spielbarer NexoMMORPG GLB-Testlevel: Originalmodelle bewegen und Drachen begegnen.">
+<style>
+:root{color-scheme:dark;font:14px/1.5 system-ui,sans-serif;--neon:#69eaf1}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#081625;color:#e6f9ff}
+canvas{display:block;touch-action:none}
+.panel{position:fixed;z-index:5;background:#07172be8;border:1px solid #4be9ef66;border-radius:15px;padding:12px 15px;backdrop-filter:blur(12px);box-shadow:0 10px 30px #0006}
+header{top:10px;left:10px}
+header strong{font-size:18px;letter-spacing:.7px}
+header strong span{color:var(--neon)}
+a{color:#8bf3ff}
+#status{top:10px;right:10px;max-width:200px;font-size:11px}
+#status.error{border-color:#ff7484;color:#ffd5dc}
+#menu{left:10px;bottom:10px;width:min(292px,58vw)}
+#menu label{display:block;color:#a8d2df;font-size:11px;margin-top:8px}
+select{width:100%;display:block;background:#143349;color:white;border:1px solid #477285;padding:8px;border-radius:8px;font:inherit}
+p,small{margin:8px 0 0;color:#a8cddd;font-size:11px}
+#quest{bottom:10px;right:10px;max-width:235px;font-size:12px}
+#quest b{display:block;color:var(--neon)}
+#touch{display:none;position:fixed;z-index:6;right:10px;bottom:140px;grid-template-columns:repeat(3,44px);gap:4px}
+#touch button{width:44px;height:44px;touch-action:none;border:1px solid #4bafcf;background:#143f53d9;color:white;border-radius:10px;font-size:17px}
+#touch button.e{background:#21636b;font-size:12px}
+@media(max-width:700px){header strong{font-size:14px}#status{max-width:130px;font-size:10px}#touch{display:grid}#menu{width:54vw}#menu p{display:none}#quest{width:40vw;font-size:10px}}
+@media(max-height:510px){#quest{display:none}#touch{bottom:65px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header class="panel"><strong>NEXO <span>GLB • AURALIS</span></strong><br><small><a href="./index.html">Offline</a> · <a href="./models-viewer.html?model=neralyth">3D-Viewer</a></small></header>
+<div id="status" class="panel" role="status" aria-live="polite">Starte Three.js … Internet erforderlich.</div>
+<aside id="menu" class="panel"><b>🎮 3D Testlevel</b>
+<label for="hero">Spielbarer Avatar</label><select id="hero"><option>Lade Modellkatalog …</option></select>
+<label for="dragon">Drache / Begegnung</label><select id="dragon"><option>Lade Modellkatalog …</option></select>
+<p>WASD / Pfeile bewegen · Shift sprintet · E spricht mit Drache · Maus/Touch dreht Kamera. Noch kein Kampf, Loot, Server.</p>
+</aside>
+<div id="quest" class="panel"><b>✦ Erster Kontakt</b><span id="questText">Erreiche den Drachen neben dem Portal und drücke E.</span></div>
+<div id="touch" aria-label="Bewegung">
+<i></i><button data-key="KeyW" aria-label="Vorwärts">▲</button><i></i>
+<button data-key="KeyA" aria-label="Links">◀</button><button data-key="KeyS" aria-label="Zurück">▼</button><button data-key="KeyD" aria-label="Rechts">▶</button>
+<i></i><button class="e" id="interact">E</button><i></i>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),keys=new Set();
+const position=new THREE.Vector3(0,0,5),dragonPosition=new THREE.Vector3(3,0,-9),portalPosition=new THREE.Vector3(0,0,-13);
+let heroActor=null,dragonActor=null,heroVersion=0,dragonVersion=0,heroOK=false,dragonOK=false,found=false;
+const params=new URLSearchParams(location.search);
+const catalogPath='../assets/models/catalog.json';
+function report(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
+if(!document.createElement('canvas').getContext('webgl2')){report('WebGL 2 nicht verfügbar',true);document.body.dataset.loaded='error';throw Error('WebGL2 unavailable');}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b2333);scene.fog=new THREE.Fog(0x174153,20,85);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/Math.max(innerHeight,1),.1,130);camera.position.set(10,10,17);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enablePan=false;orbit.enableDamping=true;orbit.target.set(0,1.5,5);orbit.minDistance=5;orbit.maxDistance=21;orbit.maxPolarAngle=Math.PI*.48;orbit.update();
+scene.add(new THREE.HemisphereLight(0xbdecff,0x244038,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(9,18,6);scene.add(sun);
+const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.87});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),material(0x2b6659));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const walkway=new THREE.Mesh(new THREE.PlaneGeometry(6,24),material(0x58727b));walkway.rotation.x=-Math.PI/2;walkway.position.set(0,.015,-4);scene.add(walkway);
+for(let i=0;i<24;i++){const t=i*2.399,r=10+Math.sqrt(i)*3.5,x=Math.cos(t)*r,z=Math.sin(t)*r;
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.29,2,6),material(0x4b443e));trunk.position.set(x,1,z);
+const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.3,4,7),material(i%2?0x1b8172:0x286c6a));leaves.position.set(x,3,z);scene.add(trunk,leaves);}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.2,12,34),new THREE.MeshStandardMaterial({color:0x64cce5,emissive:0x137b99,emissiveIntensity:1.4}));ring.position.set(0,2.15,-13);scene.add(ring);
+const loader=new GLTFLoader(),clock=new THREE.Clock(),assets=[];
+function setLoaded(){document.body.dataset.loaded=heroOK&&dragonOK?'ready':heroOK||dragonOK?'partial':'loading';}
+function safe(e,category){return e&&e.category===category&&/^[a-z0-9-]+$/.test(e.id)&&/^assets\/models\/[a-z0-9-]+\.glb$/.test(e.file);}
+function dispose(a){if(!a)return;a.mixer?.stopAllAction();if(a.mixer)a.mixer.uncacheRoot(a.root);scene.remove(a.root);
+a.root.traverse(o=>{if(!o.isMesh)return;o.geometry?.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;for(const val of Object.values(m))if(val?.isTexture)val.dispose();m.dispose();}});}
+function animation(a,wanted){if(!a?.mixer)return;const clips=a.clips.map(c=>c.name),name=(wanted==='Run'?['Run','Walk','Idle']:wanted==='Walk'?['Walk','Run','Idle']:['Idle','Walk','Run','Fly']).find(c=>clips.includes(c))||clips[0];
+if(!name||a.current===name)return;const act=a.mixer.clipAction(a.clips.find(c=>c.name===name));act.reset().fadeIn(.22).play();a.action?.fadeOut(.22);a.action=act;a.current=name;}
+function fallback(pos,color){const root=new THREE.Group();const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,6,10),material(color));mesh.position.y=1.1;root.add(mesh);root.position.copy(pos);scene.add(root);return {root,mixer:null,clips:[],current:null};}
+function fill(select,list,prefer){select.replaceChildren();for(const m of list)select.add(new Option(m.id,m.id));select.value=list.some(m=>m.id===prefer)?prefer:list[0].id;return select.value;}
+async function load(kind,id){const player=kind==='hero',version=player?++heroVersion:++dragonVersion,pos=player?position:dragonPosition;
+if(player){dispose(heroActor);heroActor=null;heroOK=false;}else{dispose(dragonActor);dragonActor=null;dragonOK=false;}
+setLoaded();const entry=assets.find(x=>x.id===id&&x.category===(player?'avatar':'creature'));
+if(!entry){report('Ungültige Modell-ID',true);return;}report('Lade '+entry.id+' …');
+try{const gltf=await loader.loadAsync('../'+entry.file);
+if(version!==(player?heroVersion:dragonVersion))return;
+const root=gltf.scene;root.position.copy(pos);scene.add(root);const clips=gltf.animations||[];
+const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null};animation(actor,'Idle');
+if(player){heroActor=actor;heroOK=true;}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
+}catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
+setLoaded();report(entry.id+' konnte nicht geladen werden · Platzhalter aktiv',true);console.error(e);}}
+function interact(){const d=position.distanceTo(dragonPosition),p=position.distanceTo(portalPosition);
+if(d<3.8){found=true;$('questText').textContent='Erster Kontakt abgeschlossen! Kein Kampf, Loot oder Save implementiert.';}
+else if(p<3.8)$('questText').textContent='Nexus-Portal erreicht. Gehe zum Drachen daneben.';
+else $('questText').textContent='Gehe näher zum Drachen und drücke E.';}
+$('interact').addEventListener('click',interact);
+const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
+document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;
+if(e.code==='KeyE'&&!e.repeat){interact();e.preventDefault();return;}if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}});
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(b.dataset.key);b.setPointerCapture(e.pointerId);});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
+hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
+try{const response=await fetch(catalogPath);if(!response.ok)throw Error('HTTP '+response.status);
+const data=await response.json(),avatars=(data.assets||[]).filter(e=>safe(e,'avatar')),creatures=(data.assets||[]).filter(e=>safe(e,'creature'));
+if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
+const a=fill(hero,avatars,params.get('avatar')||'nexo-explorer-01'),d=fill(dragon,creatures,params.get('dragon')||'neralyth');
+await Promise.all([load('hero',a),load('dragon',d)]);
+}catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
+let lastTarget=new THREE.Vector3(0,1.5,5),time=0,count=0;function frame(){
+requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
+const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const speed=dt*(sprint?6:3.3);position.x=THREE.MathUtils.clamp(position.x+x/len*speed,-25,25);position.z=THREE.MathUtils.clamp(position.z+z/len*speed,-25,25);}
+if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=Math.atan2(-x,-z);animation(heroActor,len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
+dragonActor?.mixer?.update(dt);ring.rotation.z+=dt*.22;if(found)ring.material.emissiveIntensity=1.2+.4*Math.sin(clock.elapsedTime*2);
+const target=new THREE.Vector3(position.x,1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
+renderer.render(scene,camera);count++;time+=dt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report('GLB Avatar ✓ · Drache ✓ · '+Math.round(count/time)+' FPS');time=0;count=0;}}
+frame();window.addEventListener('resize',()=>{camera.aspect=innerWidth/Math.max(innerHeight,1);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
