@@ -4,7 +4,8 @@
   "categories": [
     "avatar",
     "creature",
-    "mount"
+    "mount",
+    "prop"
   ],
   "styles": [
     "stylized-lowpoly"
@@ -284,6 +285,17 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "prop-crate",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/prop-crate.glb",
+      "preview": "assets/models/previews/prop-crate.png",
+      "tris": 300,
+      "bytes": 17080,
+      "clips": [],
+      "sockets": []
     }
   ]
 }

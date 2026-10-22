@@ -325,6 +325,20 @@
         "#eebd81",
         "#ff9770"
       ]
+    },
+    {
+      "id": "prop-crate",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#9a6b3f",
+        "#5c3b22",
+        "#8c9299"
+      ]
     }
   ]
 }
