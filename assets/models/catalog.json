@@ -550,6 +550,30 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "sylvara-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "sylvara",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/sylvara-blocky.glb",
+      "preview": "assets/models/previews/sylvara-blocky.png",
+      "tris": 720,
+      "bytes": 260468,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }

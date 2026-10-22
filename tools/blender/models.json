@@ -969,6 +969,16 @@
       "budget": {
         "tris": 815
       }
+    },
+    {
+      "id": "sylvara-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "sylvara",
+      "rig": "nexo-dragon-v1",
+      "budget": {
+        "tris": 916
+      }
     }
   ]
 }
