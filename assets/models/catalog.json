@@ -516,6 +516,19 @@
       ]
     },
     {
+      "id": "item-gauntlets",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-gauntlets.glb",
+      "preview": "assets/models/previews/item-gauntlets.png",
+      "tris": 324,
+      "bytes": 11540,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
