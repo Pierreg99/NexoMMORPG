@@ -32,7 +32,7 @@ python3 -m http.server 8000
 
 | Einstieg | Link lokal | Status / Abhängigkeiten |
 |---|---|---|
-| **Auralis GLB-Testlevel** | [`/client/play-glb.html`](client/play-glb.html) | 3D-Avatar + Drache, Kamera, WASD, Sprint, Kontakt. Benötigt Internet für Three.js-Module |
+| **Auralis GLB-Testlevel** | [`/client/play-glb.html`](client/play-glb.html) | Bewegung mit Baumkollision, lokale Quest/Loot/Save; Browser-/GPU-QA offen. Three.js benötigt Internet |
 | **Offline-WebGL-Client** | [`/client/`](client/index.html) | Startregion als Geometrie-Blockout, 4 Farbpresets, ohne CDN |
 | **GLB-Modellviewer** | [`/client/models-viewer.html?model=neralyth`](client/models-viewer.html?model=neralyth) | 3D-Modelle, Rigs und Animationsclip-Auswahl; Three.js-CDN notwendig |
 | **Projektpräsentation** | [`/client/presentation/`](client/presentation/index.html) | Regionenkarten, Trailer-/Konzeptseiten; kein Gameplay |
@@ -49,7 +49,7 @@ Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`ht
 | Maus ziehen / Touch | Orbit-Kamera |
 | Touch-Pad | Richtungstasten und E auf Mobilgeräten |
 
-Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json`** wählen. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
+Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json`** wählen. Der lokale Solo-Loop bietet Weltgrenzen-/Baumkollision, die Quest **Erster Kontakt**, drei Nexus-Splitter, eine einmalige Belohnung von 25 Essenz und einen versionierten lokalen Spielstand mit Reset. **Noch nicht im Browser abgenommen**; Kampf, Serverautorität und Multiplayer fehlen.
 
 ## ✨ Erstes echtes 3D-Avatar-Paar: Nexus Scout Full & Mini
 
@@ -79,8 +79,8 @@ Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren*
 
 - Bestehende glTF-/GLB-Dateien, Rig- und Clipnamen sowie Export-/Validierungsskripte.
 - Modellviewer mit wählbaren Katalogeinträgen und Animationsclips.
-- GLB-Testlevel mit Kamera, Bewegung und einfachem NPC-Kontakt.
-- Noch nachzuweisen: ein grüner GitHub-Actions-Lauf, echte Desktop-/Android-Screenshots, stabile Performance, Character Skin-Switch mit GLB-Outfits, zuverlässige Animationen und ein spielbarer Kampf-/Questloop.
+- GLB-Testlevel mit Kamera, Bewegung, Baumkollision, lokaler Quest, Loot und Save.
+- Noch nachzuweisen: ein grüner GitHub-Actions-Lauf, echte Desktop-/Android-Screenshots, stabile Performance, Character Skin-Switch mit GLB-Outfits, zuverlässige Animationen sowie Kampf- und Multiplayer-Logik. Quest/Loot/Save benötigen noch Browser-QA.
 - Blender-/glTF-Validator-Ergebnisse aus automatisch erzeugten JSON-Reports sind **nicht** gleichbedeutend mit einer unabhängigen aktuellen Freigabe aller Modelle.
 
 </details>
@@ -132,13 +132,13 @@ Die Karte ist ein **Konzeptplan**, keine vollständig begehbare MMO-Karte. [Worl
 flowchart LR
   A["P0: Offline Auralis<br/>✓ umgesetzt"] --> B["P1: GLB-Testlevel<br/>Code vorhanden · QA offen"]
   B --> C["GLB-/Animations-/Android-QA"]
-  C --> D["Auralis Begegnung + Loot + Save"]
+  C --> D["Auralis Quest + Loot + Local Save<br/>Code vorhanden · QA offen"]
   C --> E["1 echtes Skin-/Mini-Rigpaar"]
   D --> F["2–4-Spieler Online-Slice"]
   E --> G["12 Pilotpaare → 100 Paare"]
 ```
 
-**Nächste Prioritäten:** (1) Runner-/CI-Problem [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9), (2) GLB-Testlevel auf Desktop und Android real prüfen, (3) ein tatsächliches Full-/Mini-Skinpaar integrieren, (4) Auralis mit Quest/Loot/Save erweitern. [Datierte Roadmap](docs/ROADMAP_2026-10-22.md).
+**Nächste Prioritäten:** (1) Runner-/CI-Problem [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9), (2) den neuen Solo-Loop samt GLBs auf Desktop und Android real prüfen, (3) ein tatsächliches Full-/Mini-Skinpaar integrieren. Quest, Loot, Kollision und lokaler Save sind im Quellcode umgesetzt, aber noch nicht als Laufzeitergebnis bestätigt. [Datierte Roadmap](docs/ROADMAP_2026-10-22.md).
 
 ## 🛠️ Entwicklung, Tests und Grenzen
 
