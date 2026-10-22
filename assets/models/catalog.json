@@ -75,6 +75,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "cryovar",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/cryovar.glb",
+      "preview": "assets/models/previews/cryovar.png",
+      "tris": 2054,
+      "bytes": 271684,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
