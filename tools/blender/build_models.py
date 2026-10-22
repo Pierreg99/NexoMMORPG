@@ -619,8 +619,24 @@ def animate_quadruped(an, creature, winged=True):
     an.clip('Idle', 90, idle, step=3)
     an.clip('Walk', 36, gait(0.35, 0.5, 0.03), step=2)
     an.clip('Run', 20, gait(0.6, 0.9, 0.08, gallop=True, wing_k=0.8), step=1)
+    def jump(t):
+        crouch = ease(t / 0.2) * (1 - ease((t - 0.2) / 0.1)) + ease((t - 0.8) / 0.08) * (1 - ease((t - 0.88) / 0.12))
+        air = math.sin(math.pi * min(1.0, max(0.0, (t - 0.25) / 0.55)))
+        p = {'root': RL((-0.15 * air * math.cos(math.pi * (t - 0.25) / 0.55), 0, 0), (0, 0.0, 0.65 * air - 0.18 * crouch)),
+             'neck_01': R(-0.2 * air + 0.15 * crouch), 'head': R(0.15 * air)}
+        for side in ('l', 'r'):
+            p[f'upperarm_{side}'] = R(0.5 * crouch - 0.7 * air)
+            p[f'forearm_{side}'] = R(-0.9 * crouch + 1.0 * air)
+            p[f'thigh_{side}'] = R(-0.6 * crouch + 0.6 * air)
+            p[f'shin_{side}'] = R(0.9 * crouch - 0.9 * air)
+        for i in range(4):
+            p[f'tail_0{i + 1}'] = R(0.12 * air - 0.05 * crouch)
+        return p
+
     if winged:
         an.clip('Fly', 24, fly, step=1)
+    else:
+        an.clip('Jump', 30, jump, step=1)
     an.clip('Attack_A', 30, attack, step=1)
     an.clip('Hit', 15, hit, step=1)
     an.clip('Death', 45, death, step=1)

@@ -17,7 +17,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-POSES = {'nexo-humanoid-v1': ('Walk', 0.3), 'nexo-quadruped-v1': ('Run', 0.3), 'nexo-dragon-v1': ('Fly', 0.25), 'nexo-phoenix-v1': ('Fly', 0.3)}
+POSES = {'nexo-humanoid-v1': ('Walk', 0.3), 'nexo-quadruped-v1': ('Jump', 0.5), 'nexo-dragon-v1': ('Fly', 0.25), 'nexo-phoenix-v1': ('Fly', 0.3)}
 OVERRIDE = {'pyrax': ('Attack_A', 0.45), 'terragon': ('Attack_A', 0.45)}
 
 

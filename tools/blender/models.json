@@ -180,7 +180,8 @@
         "Run",
         "Attack_A",
         "Hit",
-        "Death"
+        "Death",
+        "Jump"
       ],
       "meshes": [
         "body",
