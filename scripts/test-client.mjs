@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
-const source = readFileSync('client/index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const source = readFileSync('client/main.js', 'utf8');
 function boot({ available = true } = {}) {
   const handlers = new Map();
   function element() {

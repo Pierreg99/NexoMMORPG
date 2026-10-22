@@ -9,6 +9,7 @@ Stand: 22.10.2026
 - Mobile Richtungstasten liegen oberhalb der Skin-Auswahl, um Überlagerungen auf schmalen Displays zu reduzieren; visuelle Geräteprüfung steht aus.
 - Abhängigkeitsfreie Node-Runtime-Smoke-Tests für WebGL-Fallback, Frames, Resize und exklusive Skin-Auswahl. Tastatureingabe und Fokusverlust werden ausgeführt, Bewegung ist noch nicht separat vermessen.
 - CI führt Syntax-, Daten-, Runtime- und SVG-Prüfungen aus; manuelles Auslösen und fünf Minuten Timeout ergänzt.
+- **Client modularisiert:** Spiel-Logik aus `client/index.html` in `client/main.js` extrahiert. Bereit für weitere Aufteilung und GLTFLoader/Three.js.
 
 ## Lokal validiert
 
@@ -24,7 +25,7 @@ Alle drei Befehle bestanden; zwei Runtime-Tests. Testdoubles simulieren DOM/WebG
 
 1. CI-Runner-Problem in Issue #9: letzter untersuchter main-Lauf 39695015597 fehlgeschlagen. Check enthält zwei Annotationen; Annotationen-Endpunkt wird vom Connector abgelehnt. Ursache nicht bestätigt und durch diese Änderungen nicht behoben.
 2. Desktop- und Android-Browsertests inklusive schmaler Hoch-/Querformate und echter WebGL-2-Fehlersituation durchführen.
-3. Client modularisieren, dann GLTFLoader und erstes animiertes GLB integrieren. Keine GLB-Datei oder Multiplayer-Implementation vorhanden.
+3. GLTFLoader und erstes animiertes GLB integrieren. Keine GLB-Datei oder Multiplayer-Implementation vorhanden.
 
 ## Nächster Meilenstein
 
