@@ -9,8 +9,8 @@
 ![NexoMMORPG Weltkarte – schematisches Worldbuilding](assets/world/nexo-world-map.svg)
 
 [![Stage](https://img.shields.io/badge/Stage-3D%20Pre--Alpha-7c61df)](docs/ROADMAP_2026-10-22.md)
-[![GLB](https://img.shields.io/badge/GLB%20files-32-36c6d6)](assets/models/)
-[![Catalog](https://img.shields.io/badge/Model%20catalog-30-48aa93)](assets/models/catalog.json)
+[![GLB](https://img.shields.io/badge/GLB%20files-44-36c6d6)](assets/models/)
+[![Catalog](https://img.shields.io/badge/Model%20catalog-40-48aa93)](assets/models/catalog.json)
 [![Skins](https://img.shields.io/badge/Skin%20pairs-100%20concepts-e976a0)](docs/SKIN_FACTORY.md)
 [![CI](https://img.shields.io/badge/CI-not%20green-d7934c)](https://github.com/Pierreg99/NexoMMORPG/issues/9)
 
@@ -18,7 +18,7 @@
 
 </div>
 
-> **Status am 22.10.2026:** Spielbare Offline-WebGL-Blockout-Szene, neuer separater GLB-Testlevel mit realem `GLTFLoader`/`AnimationMixer`-Code, 30 Einträge im 3D-Modellkatalog und 32 committed GLB-Dateien einschließlich zweier Basistestfiguren. **Nicht** als fertig getestet: vollständiges Gameplay, Animationen auf realen Geräten, MMO-/Serverfunktionen und 100 individuelle 3D-Skin-Paare. GitHub Actions ist noch nicht grün.
+> **Status am 22.10.2026:** Spielbare Offline-WebGL-Blockout-Szene, neuer separater GLB-Testlevel mit realem `GLTFLoader`/`AnimationMixer`-Code, 40 Einträge im Hauptmodellkatalog sowie 44 GLB-Dateien (42 bestehende inklusive zwei Blockouts + 2 individuelle Pilot-Charaktere) einschließlich zweier Basistestfiguren. **Nicht** als fertig getestet: vollständiges Gameplay, Animationen auf realen Geräten, MMO-/Serverfunktionen und 100 individuelle 3D-Skin-Paare. GitHub Actions ist noch nicht grün.
 
 ## 🎮 Schnellstart – drei Wege ins Spiel
 
@@ -51,6 +51,14 @@ Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`ht
 
 Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json`** wählen. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
 
+## ✨ Erstes echtes 3D-Avatar-Paar: Nexus Scout Full & Mini
+
+Der nächste Produktionsschritt ist als **Pilot umgesetzt**: zwei getrennte, skinnte 3D-Meshes statt nur SVG-Konzeptblättern. **16 Gelenke, 10 PBR-Materialien, Idle / Walk / Run;** Full- und Mini-Version besitzen eigenständige Proportionen und Silhouetten. Beide werden über `data/character-pilot-models.json` in den spielbaren Auralis-GLB-Client aufgenommen.
+
+**[▶ Nexus Scout Full in Auralis starten](client/play-glb.html?avatar=nexus-scout-full-pilot&dragon=neralyth)** · **[▶ Chibi-Mini starten](client/play-glb.html?avatar=nexus-scout-mini-pilot&dragon=neralyth)** · [GLB-Produktionsbericht](docs/NEXUS_SCOUT_PILOT.md)
+
+Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren**, aber keine finalen, auf Browser/GPU getesteten *game-ready*-Skins. Die bisherige 100+100-Skin-Designserie bleibt ein eigenständiger Konzeptkatalog. Renderer-Screenshots, Khronos-/Blender-Validierung und Mobile-FPS sind noch offen.
+
 ## 🐲 Modelle: von Konzept zur GLB
 
 <div align="center">
@@ -62,7 +70,7 @@ Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json
 
 </div>
 
-**30 katalogisierte Assets** umfassen Avatare, Drachen, weitere Kreaturen, Mounts, Fauna, Props und ein Item. Das Repository enthält insgesamt **32 GLB-Dateien**, darunter zwei separate generische Rig-Blockouts. Weitere Blocky-Modelle ergänzen die Stile. Die Bilder sind generierte Modellvorschauen; sie ersetzen keine dokumentierten Browser- oder Android-Animationstests.
+**40 katalogisierte Assets** umfassen Avatare, Drachen, weitere Kreaturen, Mounts, Fauna, Props und ein Item. Das Repository enthält einschließlich der zwei eigenen Avatar-Piloten **44 GLB-Dateien**, darunter zwei separate generische Rig-Blockouts. Weitere Blocky-Modelle ergänzen die Stile. Die Bilder sind generierte Modellvorschauen; sie ersetzen keine dokumentierten Browser- oder Android-Animationstests.
 
 [Alle Modelleinträge](assets/models/catalog.json) · [Technischer Viewer](client/models-viewer.html) · [GLB-Vertrag](docs/AVATAR_GLB_CONTRACT.md) · [Blender-/Validator-Pipeline](docs/ASSET_PIPELINE.md)
 

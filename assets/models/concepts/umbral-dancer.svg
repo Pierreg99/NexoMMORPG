@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Umbral Dancer — 3D modeling concept"
+     data-concept-name="Umbral Dancer" data-concept-file="umbral-dancer" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Umbral Dancer — 3D modeling concept</title>
+  <desc>Bare-armed and open, with a rigid fan of mirror shards at the left hip and short mirrored blades at the wrists, all built from flat reflective plates. The shard edges and the fan hub are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF8FBE" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Umbral Dancer</text>
+  <text x="24" y="62" font-size="13" fill="#FF8FBE" data-label="subtitle">Umbral Mire · Duelist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF8FBE">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#9A6FDD" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF8FBE" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="76" ry="10" fill="#000" opacity=".3"/>
+    <path d="M -20 66 L -28 148 L -26 230 M 24 66 L 40 146 L 44 230" fill="none" stroke="#2E2C4A" stroke-width="18"/>
+    <path d="M -40 234 L -12 234 L -12 220 L -38 218 Z M 30 234 L 58 234 L 58 218 L 32 220 Z" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="2"/>
+    <circle cx="40" cy="146" r="6" fill="#E4BCEC"/>
+    <path d="M -34 70 C -40 -6 -26 -76 4 -96 L 42 -70 C 18 -44 8 -6 12 70 Z" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="3.5"/>
+    <path d="M -18 60 C -24 -6 -12 -60 6 -76 L 22 -62 C 6 -42 -2 -2 0 60 Z" fill="#2E2C4A"/>
+    <path d="M -34 36 L 26 36 L 22 84 L -30 84 Z" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="3"/>
+    <path d="M 40 -66 L 74 -104 L 92 -84 M -28 -60 L -62 -30 L -58 6" fill="none" stroke="#9A6FDD" stroke-width="13"/>
+    <circle cx="74" cy="-104" r="5" fill="#E4BCEC"/>
+    <path d="M 92 -92 L 122 -106 L 112 -78 Z M -60 4 L -88 18 L -78 34 Z" fill="#E4BCEC"/>
+    <path d="M 92 -92 L 122 -106 M -60 4 L -88 18" fill="none" stroke="#FF8FBE" stroke-width="2.5"/>
+    <path d="M -32 46 L -86 14 L -40 66 Z M -32 54 L -92 46 L -42 76 Z M -32 66 L -84 78 L -38 84 Z" fill="#E4BCEC"/>
+    <circle cx="-32" cy="58" r="9" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="2"/>
+    <circle cx="-32" cy="58" r="3.5" fill="#FF8FBE"/>
+    <path d="M -24 -104 C -24 -142 -4 -160 12 -160 C 32 -160 46 -140 46 -112 C 46 -90 30 -78 8 -78 C -12 -78 -24 -86 -24 -104 Z" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="3.5"/>
+    <path d="M -20 -122 C -6 -134 24 -134 42 -120 L 40 -106 C 22 -118 -6 -118 -19 -110 Z" fill="#2E2C4A"/>
+    <path d="M -8 -120 h6 v4 h-6 Z M 10 -122 h6 v4 h-6 Z" fill="#E4BCEC"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 306 130 L 284 206" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="284" cy="206" r="2.5" fill="#9AD2E8"/>
+    <text x="310" y="134" font-size="10" fill="#9AD2E8" data-label="callout">elbow pivot</text>
+    <path d="M 78 296 L 122 328" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="122" cy="328" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="300" font-size="10" fill="#9AD2E8" data-label="callout">wrist blade</text>
+    <path d="M 78 380 L 172 368" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="172" cy="368" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="384" font-size="10" fill="#9AD2E8" data-label="callout">shard fan hub</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF8FBE">umbral-dancer</text>
+</svg>

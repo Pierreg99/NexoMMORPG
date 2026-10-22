@@ -71,13 +71,13 @@ const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.3,4,7),material(i%2?0x1b817
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.2,12,34),new THREE.MeshStandardMaterial({color:0x64cce5,emissive:0x137b99,emissiveIntensity:1.4}));ring.position.set(0,2.15,-13);scene.add(ring);
 const loader=new GLTFLoader(),clock=new THREE.Clock(),assets=[];
 function setLoaded(){document.body.dataset.loaded=heroOK&&dragonOK?'ready':heroOK||dragonOK?'partial':'loading';}
-function safe(e,category){return e&&e.category===category&&/^[a-z0-9-]+$/.test(e.id)&&/^assets\/models\/[a-z0-9-]+\.glb$/.test(e.file);}
+function safe(e,category){return e&&e.category===category&&/^[a-z0-9-]+$/.test(e.id)&&/^assets\/(?:models|characters\/pilot)\/[a-z0-9-]+\.glb$/.test(e.file);}
 function dispose(a){if(!a)return;a.mixer?.stopAllAction();if(a.mixer)a.mixer.uncacheRoot(a.root);scene.remove(a.root);
 a.root.traverse(o=>{if(!o.isMesh)return;o.geometry?.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;for(const val of Object.values(m))if(val?.isTexture)val.dispose();m.dispose();}});}
 function animation(a,wanted){if(!a?.mixer)return;const clips=a.clips.map(c=>c.name),name=(wanted==='Run'?['Run','Walk','Idle']:wanted==='Walk'?['Walk','Run','Idle']:['Idle','Walk','Run','Fly']).find(c=>clips.includes(c))||clips[0];
 if(!name||a.current===name)return;const act=a.mixer.clipAction(a.clips.find(c=>c.name===name));act.reset().fadeIn(.22).play();a.action?.fadeOut(.22);a.action=act;a.current=name;}
 function fallback(pos,color){const root=new THREE.Group();const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,6,10),material(color));mesh.position.y=1.1;root.add(mesh);root.position.copy(pos);scene.add(root);return {root,mixer:null,clips:[],current:null};}
-function fill(select,list,prefer){select.replaceChildren();for(const m of list)select.add(new Option(m.id,m.id));select.value=list.some(m=>m.id===prefer)?prefer:list[0].id;return select.value;}
+function fill(select,list,prefer){select.replaceChildren();for(const m of list)select.add(new Option(m.label||m.id,m.id));select.value=list.some(m=>m.id===prefer)?prefer:list[0].id;return select.value;}
 async function load(kind,id){const player=kind==='hero',version=player?++heroVersion:++dragonVersion,pos=player?position:dragonPosition;
 if(player){dispose(heroActor);heroActor=null;heroOK=false;}else{dispose(dragonActor);dragonActor=null;dragonOK=false;}
 setLoaded();const entry=assets.find(x=>x.id===id&&x.category===(player?'avatar':'creature'));
@@ -101,10 +101,13 @@ document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListene
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(b.dataset.key);b.setPointerCapture(e.pointerId);});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
 hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
-try{const response=await fetch(catalogPath);if(!response.ok)throw Error('HTTP '+response.status);
-const data=await response.json(),avatars=(data.assets||[]).filter(e=>safe(e,'avatar')),creatures=(data.assets||[]).filter(e=>safe(e,'creature'));
+try{const [response,pilotResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json')]);
+if(!response.ok)throw Error('Catalog HTTP '+response.status);
+const data=await response.json(),pilotData=pilotResponse.ok?await pilotResponse.json():{assets:[]};
+const allAssets=[...(data.assets||[]),...(pilotData.assets||[])];
+const avatars=allAssets.filter(e=>safe(e,'avatar')),creatures=allAssets.filter(e=>safe(e,'creature'));
 if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
-const a=fill(hero,avatars,params.get('avatar')||'nexo-explorer-01'),d=fill(dragon,creatures,params.get('dragon')||'neralyth');
+const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill(dragon,creatures,params.get('dragon')||'neralyth');
 await Promise.all([load('hero',a),load('dragon',d)]);
 }catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
 let lastTarget=new THREE.Vector3(0,1.5,5),time=0,count=0;function frame(){

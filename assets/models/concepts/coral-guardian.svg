@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Coral Guardian — 3D modeling concept"
+     data-concept-name="Coral Guardian" data-concept-file="coral-guardian" data-group="tideglass-tides"
+     data-region="Tideglass Isles" data-element="Water">
+  <title>Coral Guardian — 3D modeling concept</title>
+  <desc>A solid rectangular guard body with fan-shaped coral branches breaking the shoulder line from behind, so the silhouette is unique in the batch. The coral branches and the shield fork stay coral pink, and only the branch tips glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#61EBDC" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Coral Guardian</text>
+  <text x="24" y="62" font-size="13" fill="#61EBDC" data-label="subtitle">Tideglass Isles · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#61EBDC">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#F0808C" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#61EBDC" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="78" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-32 -46 L-86 -108 L-64 -102 L-56 -132 L-38 -98 L-26 -64 Z" fill="#7A2F52" stroke="#FFE3D6" stroke-width="3"/>
+    <path d="M32 -46 L94 -116 L66 -108 L60 -144 L40 -100 L26 -62 Z" fill="#7A2F52" stroke="#FFE3D6" stroke-width="3"/>
+    <circle cx="-56" cy="-132" r="5" fill="#61EBDC"/>
+    <circle cx="60" cy="-144" r="5" fill="#61EBDC"/>
+    <path d="M-38 132 L-44 10 L-46 -60 L-24 -84 L24 -84 L46 -60 L44 10 L38 132 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3.5"/>
+    <path d="M-22 -60 L22 -60 L26 40 L-26 40 Z" fill="#7A2F52"/>
+    <path d="M-46 -60 L-66 -52 L-62 -12 L-44 -24 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3"/>
+    <path d="M46 -60 L64 -54 L60 -26 L44 -30 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3"/>
+    <path d="M-20 -84 L-22 -122 L0 -136 L22 -122 L20 -84 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3.5"/>
+    <path d="M-20 -110 L0 -122 L20 -110 L18 -88 L-18 -88 Z" fill="#7A2F52"/>
+    <path d="M-10 -106 h7 v4 h-7 Z M4 -106 h7 v4 h-7 Z" fill="#61EBDC"/>
+    <path d="M-62 -18 L-54 44 L-34 48 L-42 -14 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3"/>
+    <path d="M60 -30 L56 34 L38 40 L42 -26 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3"/>
+    <path d="M-53 -12 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M43 -26 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="none" stroke="#FFE3D6" stroke-width="2.5"/>
+    <path d="M30 62 L76 58 L80 132 L54 172 L28 132 Z" fill="#FFE3D6" stroke="#7A2F52" stroke-width="3"/>
+    <path d="M48 66 L62 66 L62 96 L55 84 L48 96 Z" fill="#7A2F52"/>
+    <path d="M-28 130 L-26 224 L-4 224 L-2 130 Z M6 130 L8 224 L30 224 L28 130 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="3"/>
+  </g>
+  <g data-callouts="main" stroke="#9AD2E8" stroke-width="1.4" fill="none" opacity=".9">
+    <path d="M300 124 L276 160"/>
+    <path d="M318 360 L270 388"/>
+    <path d="M100 250 L188 296"/>
+  </g>
+  <text x="304" y="120" font-size="10" fill="#9AD2E8" data-label="callout">coral fan</text>
+  <text x="322" y="356" font-size="10" fill="#9AD2E8" data-label="callout">shield fork</text>
+  <text x="40" y="246" font-size="10" fill="#9AD2E8" data-label="callout">back plate</text>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#61EBDC">coral-guardian</text>
+</svg>

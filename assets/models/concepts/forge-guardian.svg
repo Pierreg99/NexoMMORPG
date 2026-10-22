@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Forge Guardian — 3D modeling concept"
+     data-concept-name="Forge Guardian" data-concept-file="forge-guardian" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Forge Guardian — 3D modeling concept</title>
+  <desc>The largest silhouette of the batch: a square block of a body with the head sunk between two huge shoulder plates and a round shield covering the front. The shield boss is a raised anvil shape; the crack lines around it are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF7A45" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Forge Guardian</text>
+  <text x="24" y="62" font-size="13" fill="#FF7A45" data-label="subtitle">Emberforge Range · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF7A45">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#6E2A26" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF7A45" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="106" ry="10" fill="#000" opacity=".3"/>
+    <path d="M-56,-24 L-64,198 L-16,198 L-14,-24 Z" fill="#6E2A26" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M52,-24 L66,196 L20,196 L18,-24 Z" fill="#6E2A26" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M-70,192 L-12,192 L-12,226 L-76,226 Z" fill="#351722" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M16,192 L70,192 L76,224 L16,224 Z" fill="#351722" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M-96,-126 L96,-126 L104,-8 L-104,-8 Z" fill="#6E2A26" stroke="#D9A05C" stroke-width="5"/>
+    <path d="M-70,-108 L70,-110 L76,-40 L-72,-38 Z" fill="#351722"/>
+    <path d="M-112,-134 L-38,-140 L-34,-88 L-116,-86 Z" fill="#351722" stroke="#D9A05C" stroke-width="5"/>
+    <path d="M106,-130 L40,-138 L36,-88 L110,-86 Z" fill="#351722" stroke="#D9A05C" stroke-width="5"/>
+    <path d="M-22,-126 L22,-128 L24,-72 L-20,-70 Z" fill="#6E2A26" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M8,-127 L22,-128 L24,-72 L8,-71 Z" fill="#351722"/>
+    <rect x="-12" y="-112" width="8" height="5" fill="#FF7A45"/>
+    <rect x="6" y="-110" width="8" height="5" fill="#FF7A45"/>
+    <path d="M70,-96 L52,-40" stroke="#6E2A26" stroke-width="22" fill="none"/>
+    <circle cx="52" cy="-40" r="8" fill="#D9A05C"/>
+    <circle cx="-18" cy="34" r="94" fill="#6E2A26" stroke="#D9A05C" stroke-width="5"/>
+    <circle cx="-18" cy="34" r="74" fill="#351722"/>
+    <path d="M-46,18 L10,18 L10,32 L26,32 L26,46 L-30,46 L-30,32 L-46,32 Z" fill="#6E2A26" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M-16,58 L-6,92" stroke="#FF7A45" stroke-width="3" fill="none"/>
+    <path d="M-52,12 L-80,-2" stroke="#FF7A45" stroke-width="3" fill="none"/>
+    <path d="M-40,-30 L-58,-54" stroke="#FF7A45" stroke-width="3" fill="none"/>
+    <circle cx="50" cy="-28" r="10" fill="#351722" stroke="#D9A05C" stroke-width="4"/>
+    <path d="M-18,-96 L-166,-110" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">sunk head</text>
+    <path d="M-24,30 L-160,30" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">anvil boss</text>
+    <path d="M56,96 L156,120" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="124" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">tower shield</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF7A45">forge-guardian</text>
+</svg>

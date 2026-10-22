@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "purpose": "First unique 3D pilot character pair, separate from the 100 final production skin catalog",
+  "generatedAt": "2026-10-22",
+  "assetStatus": "modeled-and-structurally-validated; browser-render-unverified",
+  "conceptId": "chr-nexus-scout-001",
+  "rigFamily": "nexo-scout-pilot-rig-16",
+  "animations": [
+    "Idle",
+    "Walk",
+    "Run"
+  ],
+  "assets": [
+    {
+      "id": "nexus-scout-full-pilot",
+      "label": "Nexus Scout — Full 3D pilot",
+      "category": "avatar",
+      "style": "styled-nexus-pilot",
+      "file": "assets/characters/pilot/nexus-scout-full-v1.glb",
+      "conceptId": "chr-nexus-scout-001",
+      "variant": "full",
+      "modelStatus": "3d-pilot-not-game-ready",
+      "preview": null
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "label": "Nexus Scout — Mini Chibi 3D pilot",
+      "category": "avatar",
+      "style": "styled-nexus-pilot",
+      "file": "assets/characters/pilot/nexus-scout-mini-v1.glb",
+      "conceptId": "chr-nexus-scout-001",
+      "variant": "mini",
+      "modelStatus": "3d-pilot-not-game-ready",
+      "preview": null
+    }
+  ],
+  "productionDefinition": "Does not imply 100 final 3D skin pairs; structural GLB tests passed; Khronos glTF Validator + Blender + Three.js GPU/Android tests pending."
+}

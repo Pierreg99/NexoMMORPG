@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Starweaver — 3D modeling concept"
+     data-concept-name="Starweaver" data-concept-file="starweaver" data-group="celestial-reaches"
+     data-region="Celestial Reaches" data-element="Astral">
+  <title>Starweaver — 3D modeling concept</title>
+  <desc>Slender and quiet, with sleeves long enough to trail past the hands and a crown of flat chips around the brow. One eye is a lens and is the brightest point on the figure; the chips stay unlit.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#A0B0FF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Starweaver</text>
+  <text x="24" y="62" font-size="13" fill="#A0B0FF" data-label="subtitle">Celestial Reaches · Arcanist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#A0B0FF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#1A2150" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#A0B0FF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="60" ry="8" fill="#000" opacity=".3"/>
+    <!-- long trailing sleeves, uneven in length -->
+    <path d="M -18 -156 C -34 -140 -46 -104 -46 -66 C -46 -26 -40 20 -34 66 L -12 58 C -20 20 -24 -28 -22 -66 C -20 -100 -16 -136 -12 -152 Z" fill="#6E4CC4" stroke="#EBD47A" stroke-width="3.5"/>
+    <path d="M 18 -156 C 32 -142 42 -108 42 -72 C 42 -38 36 -8 30 22 L 10 16 C 16 -14 20 -42 18 -72 C 16 -104 13 -134 10 -150 Z" fill="#6E4CC4" stroke="#EBD47A" stroke-width="3.5"/>
+    <circle cx="-23" cy="62" r="6" fill="#EBD47A"/>
+    <circle cx="20" cy="19" r="6" fill="#EBD47A"/>
+    <!-- slim torso with high collar -->
+    <path d="M -21 -160 C -23 -122 -19 -84 -15 -50 L 15 -50 C 19 -84 23 -122 21 -160 C 11 -170 -11 -170 -21 -160 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="3.5"/>
+    <path d="M -8 -152 L 8 -152 L 7 -110 L -7 -110 Z" fill="#6E4CC4"/>
+    <path d="M -17 -164 L 17 -164 L 13 -142 L -13 -142 Z" fill="#6E4CC4" stroke="#EBD47A" stroke-width="2.5"/>
+    <!-- shard crown, flat unlit chips around the brow -->
+    <path d="M -26 -198 L -20 -214 L -12 -200 Z" fill="#EBD47A"/>
+    <path d="M -14 -205 L -6 -223 L 2 -206 Z" fill="#EBD47A"/>
+    <path d="M 6 -206 L 13 -219 L 18 -200 Z" fill="#EBD47A"/>
+    <path d="M 21 -199 L 29 -208 L 30 -194 Z" fill="#EBD47A"/>
+    <!-- head with one lens eye -->
+    <path d="M -8 -166 L 8 -166 L 9 -154 L -9 -154 Z" fill="#6E4CC4"/>
+    <ellipse cx="0" cy="-186" rx="19" ry="24" fill="#1A2150" stroke="#EBD47A" stroke-width="3.5"/>
+    <path d="M 3 -208 C 14 -205 19 -196 16 -184 C 14 -175 9 -168 3 -166 Z" fill="#6E4CC4"/>
+    <circle cx="-7" cy="-187" r="9.5" fill="none" stroke="#EBD47A" stroke-width="2.5"/>
+    <circle cx="-7" cy="-187" r="5.5" fill="#A0B0FF"/>
+    <path d="M 4 -190 h 7 v 3 h -7 Z" fill="#EBD47A"/>
+    <!-- legs -->
+    <path d="M -14 -50 L -2 -50 L -5 60 L -7 140 L -8 200 L -22 200 L -20 138 L -18 58 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="3.5"/>
+    <path d="M 3 -50 L 15 -50 L 13 60 L 11 140 L 14 200 L 0 200 L 2 138 L 5 58 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="3.5"/>
+    <path d="M -8 196 L -22 196 L -29 212 L -4 212 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="3"/>
+    <path d="M 0 196 L 14 196 L 21 212 L -5 212 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="3"/>
+    <g data-label="callout" font-size="10" fill="#9AD2E8">
+      <path d="M -174 -184 L -22 -186" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="-178" y="-180">lens iris</text>
+      <path d="M 56 -212 L 32 -206" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="60" y="-208">crown chip</text>
+      <path d="M -166 86 L -38 64" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="-170" y="90">sleeve hem</text>
+    </g>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#A0B0FF">starweaver</text>
+</svg>

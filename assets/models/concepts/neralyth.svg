@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Neralyth, Tideweaver — 3D modeling concept"
+     data-concept-name="Neralyth, Tideweaver" data-concept-file="neralyth" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Water">
+  <title>Neralyth, Tideweaver — 3D modeling concept</title>
+  <desc>Elegant water-dragon proportions: a deep chest, a long S-curved neck and a slim four-segment tail that stays in one readable curve. The cheek fin-crests and the mane are the identifying silhouette pieces, the chest is a white inner mass, and only the eye slits, the throat and the fin edges carry glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#61EBDC" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Neralyth, Tideweaver</text>
+  <text x="24" y="62" font-size="13" fill="#61EBDC" data-label="subtitle">Nexo · Support/Control</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#61EBDC">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#00cedb" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#61EBDC" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="36" cy="228" rx="88" ry="9" fill="#000" opacity=".3"/>
+    <path d="M -6 -6 C 30 -52 92 -80 132 -62 C 116 -44 90 -28 58 -16 C 36 -8 12 -4 -2 -2 Z M 30 6 C 58 -22 100 -32 126 -18 C 110 2 78 16 44 18 C 34 14 28 10 30 6 Z" fill="#00cedb" opacity=".7" stroke="#f9fafb" stroke-width="3"/>
+    <path d="M -12 66 C -16 104 -16 140 -20 172 L -22 198 L -2 200 C 0 166 4 128 8 92 L 10 68 Z M 112 70 C 116 108 114 142 108 176 L 104 200 L 126 202 C 130 166 132 128 134 76 Z" fill="#00cedb" opacity=".6" stroke="#f9fafb" stroke-width="2.5"/>
+    <path d="M -60 30 C -58 -6 -20 -20 36 -16 C 88 -12 122 4 130 34 C 136 62 96 88 44 88 C -6 88 -62 68 -60 30 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="4"/>
+    <path d="M -56 10 C -50 -12 -26 -22 0 -20 C 2 10 -6 40 -20 62 C -34 76 -52 56 -56 10 Z" fill="#f9fafb"/>
+    <path d="M 122 30 C 148 36 170 48 182 66 L 166 76 C 152 58 132 46 112 40 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="3.5"/>
+    <path d="M 180 64 C 192 58 202 48 208 34 L 194 26 C 188 38 178 46 166 50 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="3"/>
+    <path d="M -20 -30 C -46 -50 -74 -74 -88 -108 L -60 -124 C -48 -92 -24 -64 -2 -40 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="4"/>
+    <path d="M -80 -136 C -62 -110 -44 -78 -34 -46 C -28 -26 -32 -6 -44 4 C -48 -22 -44 -52 -54 -78 C -64 -104 -74 -122 -80 -136 Z" fill="#7439db" stroke="#f9fafb" stroke-width="3"/>
+    <path d="M -142 -126 C -136 -150 -110 -168 -84 -162 C -60 -156 -56 -128 -74 -114 C -98 -96 -132 -102 -142 -126 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="4"/>
+    <path d="M -138 -112 C -120 -96 -96 -90 -76 -98 L -82 -80 C -104 -72 -128 -82 -140 -102 Z" fill="#7439db" stroke="#f9fafb" stroke-width="3"/>
+    <path d="M -104 -156 C -84 -176 -58 -182 -38 -174 C -56 -158 -78 -146 -100 -144 Z M -102 -142 C -84 -162 -60 -168 -42 -160 C -58 -146 -80 -136 -102 -134 Z M -104 -128 C -88 -144 -66 -150 -50 -144 C -64 -130 -84 -124 -104 -120 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="3"/>
+    <path d="M -18 -30 C 22 -82 96 -112 146 -92 C 132 -70 112 -50 88 -36 C 62 -20 28 -2 0 10 C -12 4 -18 -14 -18 -30 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="4"/>
+    <path d="M -46 60 C -50 96 -50 134 -54 170 L -58 200 L -28 204 C -26 168 -22 132 -18 96 L -16 62 Z M 88 66 C 94 104 92 142 86 176 L 82 202 L 110 204 C 114 168 116 132 118 74 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="3.5"/>
+    <path d="M -45 138 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 93 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#f9fafb"/>
+    <path d="M -126 -132 h12 v7 h-12 Z M -110 -128 h12 v7 h-12 Z M -102 -156 C -82 -174 -58 -179 -40 -172 L -43 -166 C -60 -172 -82 -168 -100 -151 Z M -132 -116 C -116 -103 -94 -97 -78 -105 L -81 -96 C -98 -88 -118 -95 -134 -112 Z" fill="#61EBDC"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -142 -166 L -104 -150" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">cheek crest</text>
+    <path d="M 120 -30 L -20 -16" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">wing root</text>
+    <path d="M 158 116 L 152 60" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="120" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">tail_02</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#61EBDC">neralyth</text>
+</svg>

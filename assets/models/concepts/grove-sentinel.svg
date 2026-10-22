@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Grove Sentinel — 3D modeling concept"
+     data-concept-name="Grove Sentinel" data-concept-file="grove-sentinel" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Grove Sentinel — 3D modeling concept</title>
+  <desc>Narrow, vertical and quiet, with a bark-shell plate held off the back like a second skin and a branch-woven spear in both hands. The spear is a straight shaft with a forked tip; only the forked tip glows.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#7CE894" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Grove Sentinel</text>
+  <text x="24" y="62" font-size="13" fill="#7CE894" data-label="subtitle">Verdant Canopy · Sentinel</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#7CE894">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#4E8E5A" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#7CE894" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="6" cy="232" rx="46" ry="7" fill="#000" opacity=".3"/>
+    <!-- bark-shell plate standing off the back, offset to one side -->
+    <path d="M-26 -68 C-58 -60 -74 -32 -72 0 C-70 28 -56 44 -36 42 C-20 40 -18 22 -20 0 C-22 -30 -22 -54 -26 -68 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="4"/>
+    <path d="M-62 -50 C-48 -30 -48 12 -52 34 M-44 -60 C-32 -34 -32 14 -38 38" fill="none" stroke="#C7AA5C" stroke-width="3"/>
+    <!-- long narrow legs -->
+    <path d="M-24 88 L-32 156 L-30 218 L-12 218 L-14 156 L-10 88 Z" fill="#22402A" stroke="#C7AA5C" stroke-width="3.5"/>
+    <path d="M2 88 L16 156 L12 218 L-8 218 L-6 156 L-8 88 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="3.5"/>
+    <!-- hips -->
+    <path d="M-22 44 L24 44 L20 100 L-18 100 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="3.5"/>
+    <!-- narrow torso -->
+    <path d="M-28 -66 L28 -66 L30 48 L-30 48 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="3.5"/>
+    <!-- inner mass -->
+    <path d="M-10 -54 L12 -54 L14 36 L-8 36 Z" fill="#22402A"/>
+    <!-- head -->
+    <path d="M-18 -122 L18 -122 L16 -58 L-16 -58 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="3.5"/>
+    <path d="M-7 -124 L7 -124 L5 -150 L-5 -150 Z" fill="#C7AA5C"/>
+    <path d="M6 -122 L18 -122 L16 -58 L6 -58 Z" fill="#22402A"/>
+    <path d="M-12 -106 h7 v6 h-7 Z M1 -106 h7 v6 h-7 Z" fill="#22402A"/>
+    <!-- spear shaft and glowing fork -->
+    <path d="M40 210 L42 -132" fill="none" stroke="#C7AA5C" stroke-width="7"/>
+    <path d="M42 -132 L30 -180 M42 -132 L56 -178" fill="none" stroke="#7CE894" stroke-width="6"/>
+    <!-- arms: right straight on the shaft, left crossing the body -->
+    <path d="M26 -52 L40 -12 M40 -12 L42 30" fill="none" stroke="#C7AA5C" stroke-width="17"/>
+    <path d="M26 -52 L40 -12" fill="none" stroke="#4E8E5A" stroke-width="10"/>
+    <path d="M40 -12 L42 30" fill="none" stroke="#4E8E5A" stroke-width="9"/>
+    <path d="M-26 -52 L-10 -24 L34 -6" fill="none" stroke="#C7AA5C" stroke-width="17"/>
+    <path d="M-26 -52 L-10 -24 L34 -6" fill="none" stroke="#4E8E5A" stroke-width="10"/>
+    <!-- hands on the shaft -->
+    <path d="M36 24 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M32 -12 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#C7AA5C"/>
+    <!-- callouts -->
+    <path d="M-166 -100 L-134 -84 L-74 -46" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">bark shell plate</text>
+    <path d="M78 -188 L64 -168 L46 -142" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="82" y="82" font-size="10" fill="#9AD2E8" data-label="callout">forked tip</text>
+    <path d="M66 132 L32 104 L-14 94" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="70" y="136" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#7CE894">grove-sentinel</text>
+</svg>

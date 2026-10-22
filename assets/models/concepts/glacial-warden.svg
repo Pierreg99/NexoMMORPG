@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Glacial Warden — 3D modeling concept"
+     data-concept-name="Glacial Warden" data-concept-file="glacial-warden"
+     data-group="frostspire-peaks" data-region="Frostspire Peaks" data-element="Frost">
+  <title>Glacial Warden — 3D modeling concept</title>
+  <desc>A hunched, heavy mass behind a single wide pentagon of ice, with a cracked crystal spine that stays visible between the shoulders. The shield is one flat faceted plate; the spine cracks are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#EAFBFF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Glacial Warden</text>
+  <text x="24" y="62" font-size="13" fill="#EAFBFF" data-label="subtitle">Frostspire Peaks · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#EAFBFF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#D6F0FF" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#EAFBFF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="234" rx="96" ry="11" fill="#000" opacity=".3"/>
+    <!-- far leg -->
+    <path d="M20 62 L56 56 L66 132 L70 220 L34 220 L30 134 Z" fill="#34447A" stroke="#7FB6E4" stroke-width="3"/>
+    <!-- near leg, weight forward -->
+    <path d="M-64 64 L-22 60 L-18 134 L-16 220 L-54 220 L-58 136 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="4"/>
+    <!-- left arm, fist down -->
+    <path d="M-78 -18 L-100 26" fill="none" stroke="#7FB6E4" stroke-width="26"/>
+    <path d="M-78 -18 L-100 26" fill="none" stroke="#D6F0FF" stroke-width="15"/>
+    <!-- hunched core mass -->
+    <path d="M-80 -34 L-34 -68 L34 -70 L82 -38 L88 32 L44 70 L-40 76 L-84 34 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="4"/>
+    <path d="M-58 6 L44 -2 L52 38 L20 62 L-34 66 L-66 34 Z" fill="#34447A"/>
+    <!-- shoulder hump -->
+    <path d="M-30 -72 L24 -84 L62 -52 L46 -22 L-12 -26 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="4"/>
+    <!-- head tucked low between the shoulders -->
+    <path d="M-30 -108 L30 -108 L34 -54 L16 -30 L-16 -30 L-34 -54 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="4"/>
+    <path d="M6 -108 L30 -108 L34 -54 L16 -30 L4 -30 Z" fill="#34447A"/>
+    <path d="M-16 -84 h10 v8 h-10 Z M4 -86 h10 v8 h-10 Z" fill="#EAFBFF"/>
+    <!-- cracked crystal spine ridge -->
+    <path d="M44 -70 L58 -118 L74 -72 Z M70 -52 L84 -98 L98 -44 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="3"/>
+    <path d="M58 -118 L57 -88 M84 -98 L83 -66" fill="none" stroke="#EAFBFF" stroke-width="3"/>
+    <!-- wide faceted shield plate -->
+    <path d="M34 -26 L108 -54 L120 32 L78 96 L30 70 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="4"/>
+    <path d="M50 -18 L98 -42 L106 28 L76 78 L44 60 Z" fill="#34447A"/>
+    <circle cx="74" cy="18" r="13" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="3"/>
+    <!-- gripping hand on the shield -->
+    <path d="M36 2 L58 8 L54 30 L34 24 Z" fill="#D6F0FF" stroke="#7FB6E4" stroke-width="3"/>
+    <!-- joint marks -->
+    <path d="M-43 136 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M45 134 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#7FB6E4"/>
+    <!-- modelling callouts -->
+    <path d="M102 -34 L124 -44" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="128" y="82" font-size="10" fill="#9AD2E8" data-label="callout">shield facet</text>
+    <path d="M60 -104 L36 -138" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="77.8" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">spine crack</text>
+    <path d="M-42 58 L-70 84" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="66.2" y="90" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#EAFBFF">glacial-warden</text>
+</svg>

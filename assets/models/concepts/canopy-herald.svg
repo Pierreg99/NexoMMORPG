@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Canopy Herald — 3D modeling concept"
+     data-concept-name="Canopy Herald" data-concept-file="canopy-herald" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Canopy Herald — 3D modeling concept</title>
+  <desc>One wide mass under an enormous cloak of broad flat feathers that splits down the back, with a horned mask above it. The mask horns and one band across the chest are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#57C774" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Canopy Herald</text>
+  <text x="24" y="62" font-size="13" fill="#57C774" data-label="subtitle">Verdant Canopy · Herald</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#57C774">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2F6B41" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#57C774" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="233" rx="102" ry="11" fill="#000" opacity=".3"/>
+    <!-- body glimpsed through the split of the cloak -->
+    <path d="M-12 -66 L16 -66 L18 200 L-14 200 Z" fill="#17291E"/>
+    <!-- left feather panel -->
+    <path d="M-6 -82 C-74 -74 -102 -12 -102 66 C-102 116 -94 152 -84 178 L-84 206 L-70 184 L-68 204 L-54 182 L-50 202 L-36 184 L-30 198 L-14 192 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="4"/>
+    <!-- right feather panel, flared wider and lower (asymmetry) -->
+    <path d="M14 -82 C42 -70 84 -40 100 4 C112 42 110 96 100 140 C94 168 86 190 80 200 L80 218 L66 196 L64 214 L50 192 L48 210 L34 192 L28 206 L18 198 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="4"/>
+    <!-- shoulder feather mantle -->
+    <path d="M-58 -74 C-30 -96 36 -96 64 -74 C48 -54 -42 -54 -58 -74 Z" fill="#17291E" stroke="#A88F42" stroke-width="4"/>
+    <!-- feather divisions -->
+    <path d="M-72 12 C-62 62 -52 114 -46 174 M-42 2 C-34 58 -28 114 -24 174 M48 6 C56 64 66 120 72 178" fill="none" stroke="#A88F42" stroke-width="3"/>
+    <!-- feet below the hem -->
+    <path d="M-46 196 L-42 222 L-24 222 L-26 196 Z M24 198 L28 222 L48 222 L50 196 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="3.5"/>
+    <!-- horned mask -->
+    <path d="M-17 -140 L17 -140 L15 -88 L-15 -88 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="3.5"/>
+    <path d="M-19 -130 L19 -130 L17 -100 L-17 -100 Z" fill="#A88F42"/>
+    <path d="M-11 -122 h8 v5 h-8 Z M3 -122 h8 v5 h-8 Z" fill="#17291E"/>
+    <!-- mask horns, unequal length -->
+    <path d="M-14 -136 C-28 -154 -32 -174 -24 -190" fill="none" stroke="#57C774" stroke-width="6"/>
+    <path d="M14 -136 C26 -150 28 -162 24 -172" fill="none" stroke="#57C774" stroke-width="6"/>
+    <!-- single glow band across the chest -->
+    <path d="M-88 -22 L16 -32 L16 -19 L-88 -9 Z" fill="#57C774"/>
+    <!-- callouts -->
+    <path d="M-166 -186 L-110 -180 L-32 -172" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">mask horn</text>
+    <path d="M-166 4 L-120 -4 L-70 -14" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">chest band</text>
+    <path d="M74 204 L36 172 L4 118" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="78" y="208" font-size="10" fill="#9AD2E8" data-label="callout">feather split</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#57C774">canopy-herald</text>
+</svg>

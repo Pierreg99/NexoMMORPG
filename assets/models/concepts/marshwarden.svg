@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Marshwarden — 3D modeling concept"
+     data-concept-name="Marshwarden" data-concept-file="marshwarden" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Marshwarden — 3D modeling concept</title>
+  <desc>A hunched mass behind a spread of narrow reeds used as a shield, the cloak dragging long at the heels to anchor the figure. Only the reed tips glow, the rest is wet-looking dark and untextured.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#E85C96" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Marshwarden</text>
+  <text x="24" y="62" font-size="13" fill="#E85C96" data-label="subtitle">Umbral Mire · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#E85C96">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#6E52B4" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#E85C96" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="4" cy="235" rx="98" ry="11" fill="#000" opacity=".3"/>
+    <path d="M -46 52 C -84 100 -116 140 -140 176 L -102 200 C -78 164 -46 126 -16 86 Z" fill="#1D1E30" stroke="#C08FD0" stroke-width="3"/>
+    <path d="M -74 98 C -88 44 -70 -30 -30 -60 L 16 -22 C -12 4 -22 56 -18 98 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="3.5"/>
+    <path d="M -50 86 C -60 40 -46 -12 -16 -36 L 0 -20 C -22 4 -34 48 -30 88 Z" fill="#1D1E30"/>
+    <path d="M -72 -62 C -72 -92 -54 -108 -34 -108 C -12 -108 0 -92 0 -70 C 0 -54 -14 -44 -34 -44 C -54 -44 -72 -48 -72 -62 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="3.5"/>
+    <path d="M -64 -70 C -58 -86 -40 -90 -24 -78 L -26 -60 C -40 -68 -52 -66 -60 -56 Z" fill="#1D1E30"/>
+    <path d="M -50 -74 h8 v4 h-8 Z M -34 -76 h8 v4 h-8 Z" fill="#C08FD0" opacity=".75"/>
+    <path d="M -50 94 L -58 156 L -54 230 M -6 96 L 8 156 L 14 230" fill="none" stroke="#1D1E30" stroke-width="18"/>
+    <circle cx="8" cy="156" r="6" fill="#C08FD0"/>
+    <path d="M -68 234 L -40 234 L -40 220 L -66 218 Z M 4 234 L 32 234 L 32 218 L 6 220 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="2"/>
+    <path d="M 6 -34 L 30 6 L 42 46" fill="none" stroke="#1D1E30" stroke-width="13"/>
+    <path d="M -46 -20 C -34 22 -32 62 -38 94 L -20 90 C -16 56 -20 20 -30 -14 Z" fill="#1D1E30"/>
+    <path d="M -76 44 L 6 44 L 4 60 L -74 60 Z" fill="#1D1E30"/>
+    <path d="M 22 54 L 30 54 L -23.5 -142 L -28.5 -142 Z M 28 52 L 36 52 L 4.5 -192 L -0.5 -192 Z M 34 50 L 42 50 L 40.5 -224 L 35.5 -224 Z M 40 48 L 48 48 L 78.5 -212 L 73.5 -212 Z M 46 46 L 54 46 L 112.5 -178 L 107.5 -178 Z M 52 44 L 60 44 L 138.5 -130 L 133.5 -130 Z M 57 42 L 65 42 L 156.5 -74 L 151.5 -74 Z M 61 40 L 69 40 L 164.5 -16 L 159.5 -16 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="2"/>
+    <path d="M -2 -196 L 6 -196 L 5 -184 L -3 -184 Z M 34 -228 L 42 -228 L 41 -216 L 35 -216 Z M 106 -182 L 114 -182 L 113 -170 L 107 -170 Z M 150 -78 L 158 -78 L 157 -66 L 151 -66 Z" fill="#E85C96"/>
+    <circle cx="45" cy="50" r="14" fill="#6E52B4" stroke="#C08FD0" stroke-width="2.5"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 78 146 L 236 96" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="236" cy="96" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="150" font-size="10" fill="#9AD2E8" data-label="callout">reed tip glow</text>
+    <path d="M 306 416 L 254 358" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="254" cy="358" r="2.5" fill="#9AD2E8"/>
+    <text x="310" y="420" font-size="10" fill="#9AD2E8" data-label="callout">shield hub</text>
+    <path d="M 78 496 L 110 460" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="110" cy="460" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="500" font-size="10" fill="#9AD2E8" data-label="callout">cloak drag</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#E85C96">marshwarden</text>
+</svg>

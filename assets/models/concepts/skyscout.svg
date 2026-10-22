@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Skyscout — 3D modeling concept"
+     data-concept-name="Skyscout" data-concept-file="skyscout" data-group="sunscar-expanse"
+     data-region="Sunscar Expanse" data-element="Storm" font-family="system-ui,sans-serif">
+  <title>Skyscout — 3D modeling concept</title>
+  <desc>Eye of the Thermal Line. Lean and asymmetrical, with one arm raised as a signal and a flat delta glider folded at the hip. The glider is a single flat wing shape and its leading edge is the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#A6F5F8" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Skyscout</text>
+  <text x="24" y="62" font-size="13" fill="#A6F5F8" data-label="subtitle">Sunscar Expanse · Scout</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#A6F5F8">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#F0D07A" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#A6F5F8" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="238" rx="62" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-16 -6 L14 12 L2 56 L-16 52 L-8 24 L-28 4 Z M14 0 L36 12 L24 52 L10 50 L20 20 L4 6 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-16 52 L2 56 L-10 200 L-28 200 Z M10 50 L24 52 L30 200 L14 200 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-28 194 L-10 194 L-8 224 L-30 224 Z M14 194 L30 194 L34 220 L12 220 Z" fill="#47919C" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M2 56 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M24 52 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FFEEAE"/>
+    <path d="M-16 -72 L18 -78 L24 -6 L-20 8 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="4"/>
+    <path d="M-8 -64 L10 -68 L12 -18 L-10 -12 Z" fill="#47919C" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-14 -106 L14 -110 L16 -78 L-12 -74 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="4"/>
+    <path d="M-19 -112 L16 -116 L20 -94 L-17 -90 Z" fill="#47919C" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-6 -100 h10 v7 h-10 Z" fill="#47919C"/>
+    <path d="M16 -76 L42 -106 L40 -138 L56 -142 L58 -102 L28 -60 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="3"/>
+    <circle cx="48" cy="-144" r="8" fill="#F0D07A" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-16 -72 L-38 -42 L-36 -8 L-50 -4 L-52 -40 L-30 -68 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-20 6 L-78 -40 L-44 -68 Z" fill="#F0D07A" stroke="#FFEEAE" stroke-width="4"/>
+    <path d="M-78 -40 L-44 -68" fill="none" stroke="#A6F5F8" stroke-width="3"/>
+    <path d="M-20 6 L-44 -68" fill="none" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-22 -62 L-42 -52 L-40 -20 L-18 -24 Z" fill="#47919C" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-22 -8 L24 -14 L26 -2 L-20 4 Z" fill="#47919C" stroke="#FFEEAE" stroke-width="3"/>
+    <path d="M-124 -92 L-58 -60" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">glider fold</text>
+    <path d="M68 -146 L44 -138" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="72" y="82" font-size="10" fill="#9AD2E8" data-label="callout">signal arm</text>
+    <path d="M54 40 L28 50" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="58" y="82" font-size="10" fill="#9AD2E8" data-label="callout">knee break</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#A6F5F8">skyscout</text>
+</svg>

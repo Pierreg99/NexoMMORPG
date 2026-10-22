@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Whisperwood Ranger — 3D modeling concept"
+  data-concept-name="Whisperwood Ranger" data-concept-file="whisperwood-ranger" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Whisperwood Ranger — 3D modeling concept</title>
+  <desc>Light, long-limbed and low, with one oversized leaf-shaped shoulder cape that breaks the shoulder line. The staff is a simple straight taper; the leaf edge and the compass head of the staff are the only glow accents.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#5BE0F0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Whisperwood Ranger</text>
+  <text x="24" y="62" font-size="13" fill="#5BE0F0" data-label="subtitle">Auralis Basin · Scout</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#5BE0F0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2F93AC" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#5BE0F0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <ellipse cx="0" cy="235" rx="70" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-16,-4 L-2,-4 L-5,104 L-8,180 L-8,212 L-24,212 L-24,180 L-21,104 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+    <path d="M2,-4 L16,-4 L21,104 L24,180 L24,212 L8,212 L8,180 L5,104 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+    <circle cx="-11" cy="104" r="5" fill="#A9C9D4"/>
+    <circle cx="11" cy="104" r="5" fill="#A9C9D4"/>
+    <path d="M-26,176 L-6,176 L-6,212 L-32,212 Z" fill="#24405F" stroke="#A9C9D4" stroke-width="3"/>
+    <path d="M6,176 L26,176 L28,212 L2,212 Z" fill="#24405F" stroke="#A9C9D4" stroke-width="3"/>
+    <path d="M-21,-148 C-11,-157 11,-157 21,-148 L17,-4 L-17,-4 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+    <path d="M-19,-142 L15,-72 L9,-66 L-21,-136 Z" fill="#24405F" stroke="#A9C9D4" stroke-width="2.5"/>
+    <path d="M-17,-162 C-19,-182 -10,-206 0,-210 C10,-206 19,-182 17,-162 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+    <rect x="-8" y="-186" width="8" height="4" fill="#5BE0F0"/>
+    <rect x="3" y="-184" width="8" height="4" fill="#5BE0F0"/>
+    <path d="M-17,-150 C-54,-146 -84,-120 -96,-78 C-66,-70 -32,-90 -15,-124 Z" fill="#24405F" stroke="#A9C9D4" stroke-width="3.5"/>
+    <path d="M-17,-150 C-54,-146 -84,-120 -96,-78" stroke="#5BE0F0" stroke-width="2.5" fill="none"/>
+    <path d="M54,-198 L62,-198 L63,212 L57,212 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="2.5"/>
+    <circle cx="58" cy="-206" r="9" fill="none" stroke="#5BE0F0" stroke-width="2.5"/>
+    <path d="M-21,-144 C-30,-122 -30,-96 -24,-72 L-14,-76 C-18,-98 -17,-120 -12,-136 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+    <path d="M21,-144 C32,-114 42,-80 50,-42 L40,-38 C34,-78 24,-116 13,-136 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="3"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-92,-80 L-125,-140" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-92" cy="-80" r="2" fill="#9AD2E8"/>
+    <text x="66.2" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">leaf edge</text>
+        <path d="M58,-206 L175,-200" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="58" cy="-206" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">staff head</text>
+        <path d="M-16,190 L-125,160" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-16" cy="190" r="2" fill="#9AD2E8"/>
+    <text x="77.8" y="164" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">ankle strap</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#5BE0F0">whisperwood-ranger</text>
+</svg>

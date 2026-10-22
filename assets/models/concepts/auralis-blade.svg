@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Auralis Blade — 3D modeling concept"
+  data-concept-name="Auralis Blade" data-concept-file="auralis-blade" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Auralis Blade — 3D modeling concept</title>
+  <desc>Read as one vertical line split in two by the glaive, with the coat tails cut into thin points that echo the blade. The glaive is a flat mirror-bright plane with a split emissive edge; the visor slit is the only secondary glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#46D8EE" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Auralis Blade</text>
+  <text x="24" y="62" font-size="13" fill="#46D8EE" data-label="subtitle">Auralis Basin · Duelist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#46D8EE">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2AAEC6" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#46D8EE" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <ellipse cx="0" cy="235" rx="58" ry="8" fill="#000" opacity=".3"/>
+    <path d="M-15,-4 L-3,-4 L-6,100 L-8,176 L-8,212 L-22,212 L-22,176 L-20,100 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M3,-4 L15,-4 L20,100 L22,176 L22,212 L8,212 L8,176 L6,100 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <circle cx="-13" cy="100" r="4.5" fill="#BFD9E2"/>
+    <circle cx="13" cy="100" r="4.5" fill="#BFD9E2"/>
+    <path d="M-20,-140 C-10,-148 10,-148 20,-140 L16,-4 L-16,-4 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3.5"/>
+    <path d="M-3,-128 L3,-128 L2,-56 L-2,-56 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="2.5"/>
+    <path d="M-16,-10 L-4,-10 L-12,150 L-24,110 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M4,-10 L16,-10 L22,96 L12,134 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M-19,-142 L19,-142 L16,-108 L-16,-108 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M-17,-164 C-18,-186 -11,-206 0,-210 C11,-206 18,-186 17,-164 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3.5"/>
+    <rect x="-10" y="-182" width="20" height="4" fill="#46D8EE"/>
+    <path d="M18,-142 C28,-144 32,-134 30,-122 L18,-118 C20,-130 19,-136 14,-137 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M-20,-134 C-26,-112 -26,-84 -22,-58 L-12,-62 C-15,-86 -14,-108 -11,-126 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M20,-134 C28,-112 32,-84 32,-60 L21,-62 C21,-86 18,-108 12,-126 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M26,-40 L34,-40 L43,150 L35,150 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M32,150 L54,150 L50,226 L43,186 L36,226 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="3"/>
+    <path d="M43,156 L48,222 M43,156 L38,222" stroke="#46D8EE" stroke-width="2" fill="none"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M45,205 L175,160" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="45" cy="205" r="2" fill="#9AD2E8"/>
+    <text x="170" y="164" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">glaive split</text>
+        <path d="M-16,60 L-125,30" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-16" cy="60" r="2" fill="#9AD2E8"/>
+    <text x="66.2" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">coat tail</text>
+        <path d="M0,-180 L175,-200" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="0" cy="-180" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">visor slit</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#46D8EE">auralis-blade</text>
+</svg>

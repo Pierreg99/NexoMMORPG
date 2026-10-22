@@ -40,3 +40,8 @@ Weitere technische Aufgaben: [Client #1](https://github.com/Pierreg99/NexoMMORPG
 ## Neuer GLB-Client-Handover · 22. Oktober 2026
 
 Neu ist [`client/play-glb.html`](client/play-glb.html) als separater Three.js-Testlevel mit datengetriebenem Avatar-/Dragon-GLB-Import, AnimationMixer, WASD/Touch-Kamera und einer lokalen Kontakt-Interaktion. Der ältere Offline-WebGL-Prototyp bleibt erhalten. Das Spiel kann noch **keinen Kampf, keine persistente Quest und kein Multiplayer**. Der neue Code ersetzt weder reale Browser-/GPU-Validierung noch den offenen CI-Runner-Blocker #9. [Implementierung / Testplan](docs/PLAYABLE_GLB_CLIENT.md).
+
+
+## 3D-Modell-Integration · 22.10.2026
+
+Neu: [Nexus Scout Full und Mini GLBs](docs/NEXUS_SCOUT_PILOT.md) mit geometrischen 3D-Meshes, 16-Joint-Rigs und Idle/Walk/Run, integriert in die Auralis-Avatar-Auswahl. Noch **Pilot**, keine abschließende Validator-/GPU-/Mobile-Freigabe. Zusätzlich sind die eigenständigen PNG-/SVG-Konzeptblätter und fehlenden GLB-Items aus alten Branches integriert. [Pilot-Manifest](data/character-pilot-models.json) ist getrennt vom 100+100-Skin-Konzeptkatalog.

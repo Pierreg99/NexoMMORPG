@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Ashen Forgemaster — 3D modeling concept"
+     data-concept-name="Ashen Forgemaster" data-concept-file="ashen-forgemaster" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Ashen Forgemaster — 3D modeling concept</title>
+  <desc>A wide working body whose landmark is the rack of un-forged blades on the back frame, so the smith reads as a walking forge. The hammer is a plain dark slab, the apron is charred black and the forge-light between the blades is the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF8A3D" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Ashen Forgemaster</text>
+  <text x="24" y="62" font-size="13" fill="#FF8A3D" data-label="subtitle">Emberforge Range · Artisan</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF8A3D">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2A2028" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF8A3D" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="84" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-70,-128 L70,-128 L60,-236 L-60,-236 Z" fill="#6B3A2E" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-52,-228 L-36,-228 L-38,-176 L-50,-176 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <path d="M-14,-232 L2,-232 L4,-172 L-12,-172 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <path d="M26,-226 L42,-226 L40,-178 L28,-178 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <rect x="-26" y="-222" width="6" height="42" fill="#FF8A3D"/>
+    <rect x="10" y="-224" width="6" height="44" fill="#FF8A3D"/>
+    <path d="M-36,-34 L-44,198 L-8,198 L-6,-34 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M24,-34 L36,198 L2,198 L4,-34 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-50,192 L-4,192 L-4,226 L-56,226 Z" fill="#6B3A2E" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M0,192 L42,192 L48,226 L0,226 Z" fill="#6B3A2E" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-58,-130 L56,-132 L48,-16 L-50,-14 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-36,-120 L34,-122 L28,-62 L-32,-60 Z" fill="#6B3A2E"/>
+    <path d="M-44,-64 L42,-66 L34,28 L-38,26 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <path d="M-64,-136 L-30,-140 L-26,-102 L-66,-100 Z" fill="#6B3A2E" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M62,-138 L30,-142 L28,-104 L66,-102 Z" fill="#6B3A2E" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-58,-124 L-76,-76" stroke="#6B3A2E" stroke-width="18" fill="none"/>
+    <circle cx="-76" cy="-76" r="7" fill="#C9A46A"/>
+    <path d="M-76,-76 L-66,-24" stroke="#6B3A2E" stroke-width="15" fill="none"/>
+    <circle cx="-66" cy="-20" r="8" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <path d="M56,-128 L84,-106" stroke="#6B3A2E" stroke-width="18" fill="none"/>
+    <circle cx="84" cy="-106" r="7" fill="#C9A46A"/>
+    <path d="M84,-106 L96,-140" stroke="#6B3A2E" stroke-width="15" fill="none"/>
+    <circle cx="96" cy="-144" r="8" fill="#2A2028" stroke="#C9A46A" stroke-width="3"/>
+    <path d="M96,-146 L86,-204" stroke="#C9A46A" stroke-width="9" fill="none"/>
+    <rect x="52" y="-234" width="74" height="32" rx="5" fill="#2A2028" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M-24,-170 L24,-170 L20,-112 L-20,-112 Z" fill="#2A2028" stroke="#C9A46A" stroke-width="4"/>
+    <path d="M6,-170 L24,-170 L20,-112 L6,-112 Z" fill="#6B3A2E"/>
+    <rect x="-16" y="-148" width="7" height="6" fill="#FF8A3D"/>
+    <rect x="5" y="-146" width="7" height="6" fill="#FF8A3D"/>
+    <path d="M-30,-206 L-168,-192" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">blade rack</text>
+    <path d="M88,-214 L172,-224" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hammer slab</text>
+    <path d="M40,-20 L170,-6" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">apron seam</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF8A3D">ashen-forgemaster</text>
+</svg>

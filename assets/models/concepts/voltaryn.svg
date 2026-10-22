@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Voltaryn, Stormpiercer — 3D modeling concept"
+     data-concept-name="Voltaryn, Stormpiercer" data-concept-file="voltaryn" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Storm">
+  <title>Voltaryn, Stormpiercer — 3D modeling concept</title>
+  <desc>An aerodynamic silhouette: narrow chest, swept wings held in a clean delta and a thin tail that ends in a split bolt shape. The yellow hide sits over a blue inner layer, the bolt horns are angular and flat, and only the horn tips and the fork crack glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#74E0E7" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Voltaryn, Stormpiercer</text>
+  <text x="24" y="62" font-size="13" fill="#74E0E7" data-label="subtitle">Nexo · Mobility/Burst</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#74E0E7">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#f9d64c" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#74E0E7" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="26" cy="228" rx="80" ry="8" fill="#000" opacity=".3"/>
+    <path d="M 2 -22 L 42 -56 L 128 -64 L 60 -26 L 22 -4 Z M 44 -6 L 74 -28 L 118 -30 L 78 -6 L 50 8 Z" fill="#f9d64c" opacity=".5" stroke="#4d5279" stroke-width="2.5"/>
+    <path d="M -10 30 C -14 78 -14 122 -18 162 L -20 200 L -2 202 C 0 158 4 114 8 72 L 10 32 Z M 96 30 C 102 78 100 120 94 160 L 92 200 L 110 202 C 114 158 116 114 118 38 Z" fill="#f9d64c" opacity=".6" stroke="#4d5279" stroke-width="2.5"/>
+    <path d="M -54 -6 C -50 -30 -14 -42 34 -38 C 76 -34 100 -18 100 2 C 100 30 68 48 24 48 C -18 48 -56 30 -54 -6 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="4"/>
+    <path d="M -48 -4 C -42 -22 -20 -32 2 -30 C 0 -2 -10 18 -26 28 C -42 38 -50 20 -48 -4 Z" fill="#227db4"/>
+    <path d="M 96 10 C 118 14 136 24 144 42 L 130 48 C 122 32 108 24 92 20 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="3.5"/>
+    <path d="M 142 40 C 152 34 160 24 164 12 L 150 8 C 146 18 140 24 132 28 Z M 142 40 C 154 44 164 54 170 66 L 158 72 C 152 60 144 52 132 48 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="3"/>
+    <path d="M -28 -28 C -50 -46 -70 -66 -82 -90 L -58 -102 C -46 -80 -28 -58 -10 -42 Z M -114 -102 C -110 -120 -92 -130 -74 -124 C -58 -119 -54 -102 -66 -92 C -82 -80 -108 -86 -114 -102 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="4"/>
+    <path d="M -110 -92 C -98 -82 -80 -78 -64 -84 L -70 -66 C -88 -60 -104 -70 -110 -84 Z" fill="#227db4" stroke="#4d5279" stroke-width="3"/>
+    <path d="M -86 -124 L -80 -162 L -62 -128 Z M -66 -126 L -62 -158 L -48 -124 Z" fill="#4d5279" stroke="#227db4" stroke-width="3"/>
+    <path d="M -10 -32 L 34 -76 L 148 -88 L 60 -40 L 16 -10 Z M -36 26 C -40 76 -40 120 -44 162 L -48 200 L -28 204 C -26 160 -22 116 -18 76 L -16 34 Z M 70 24 C 76 76 74 120 68 162 L 64 202 L 86 204 C 90 160 92 116 94 32 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="3.5"/>
+    <path d="M -41 138 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 74 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#4d5279"/>
+    <path d="M -80 -158 L -76 -170 L -68 -160 Z M -62 -154 L -58 -164 L -52 -155 Z M -92 -112 h10 v6 h-10 Z M -80 -110 h10 v6 h-10 Z M 158 68 C 150 74 142 78 134 78 L 136 70 C 144 70 152 66 158 60 Z" fill="#74E0E7"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -170 -166 L -84 -134" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">bolt horn</text>
+    <path d="M 150 -60 L 52 -46" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">delta wing</text>
+    <path d="M 186 96 L 150 56" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="100" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">tail fork</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#74E0E7">voltaryn</text>
+</svg>

@@ -63,3 +63,8 @@ Historischer Client-Handoff: [docs/HANDOFF.md](docs/HANDOFF.md). Neue Roadmap: [
 ## Auralis GLB-Testlevel · 22.10.2026
 
 Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-glb.html`. Der neue Browser-Testlevel lädt `nexo-explorer-01.glb` und `neralyth.glb` standardmäßig; Modellwechsel kommen aus `assets/models/catalog.json`. Die Three.js-Module benötigen den CDN-Zugang. **Tests:** `node --test scripts/test-glb-playground.mjs` (strukturorientiert, kein echter GPU-Test). Roadmap/Abnahme: [docs/PLAYABLE_GLB_CLIENT.md](docs/PLAYABLE_GLB_CLIENT.md). Die älteren Aussagen zu ausschließlich zwei GLB-Dateien oben beziehen sich auf den damaligen Repository-Stand.
+
+
+## Pilot 3D Full + Mini und Asset-Merge · 22.10.2026
+
+`node scripts/generate-nexus-scout-pilot.mjs` erstellt zwei eigenständige GLB-Modelle unter `assets/characters/pilot/`. `node scripts/check-nexus-pilot.mjs` prüft Geometrie-Zugriff, Joints, binäre glTF-Struktur und Animationsclips. Im Spielclient `client/play-glb.html` ist `nexus-scout-full-pilot` voreingestellt, daneben `nexus-scout-mini-pilot` als umschaltbare Avatar-Option. Der 100+100-Katalog bleibt bewusst auf Konzeptstatus, bis echte Modell- und Geräte-QA vorliegt. Fehlende Dokumentations-/Konzept-/Item-Assets aus PR #20/#21 wurden konfliktfrei übernommen; ältere README-/Workflow-Fassungen nicht überschrieben.

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Spark Ranger — 3D modeling concept"
+     data-concept-name="Spark Ranger" data-concept-file="spark-ranger" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Spark Ranger — 3D modeling concept</title>
+  <desc>A light upright rider whose high collar frames the head like a hood, so the figure reads as a mounted scout. The whip coils in a flat spiral, the flask satchel is a cluster of small cylinders, and only the coil and the flask necks glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FFB43C" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Spark Ranger</text>
+  <text x="24" y="62" font-size="13" fill="#FFB43C" data-label="subtitle">Emberforge Range · Rider</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FFB43C">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#3A2C22" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FFB43C" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="66" ry="8" fill="#000" opacity=".3"/>
+    <path d="M-22,-24 L-30,198 L-4,198 L-2,-24 Z" fill="#3A2C22" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M16,-24 L34,196 L8,196 L6,-24 Z" fill="#3A2C22" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M-36,192 L-2,192 L-2,226 L-40,226 Z" fill="#6E3A20" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M6,192 L40,192 L44,224 L6,224 Z" fill="#6E3A20" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M-34,-128 L34,-130 L30,-18 L-30,-16 Z" fill="#3A2C22" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M-20,-118 L20,-120 L18,-64 L-18,-62 Z" fill="#6E3A20"/>
+    <rect x="-32" y="-34" width="64" height="15" fill="#6E3A20" stroke="#F0CFA0" stroke-width="3"/>
+    <path d="M-40,-128 L-56,-198 L-16,-178 L-4,-132 Z" fill="#6E3A20" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M38,-130 L60,-176 L18,-170 L6,-134 Z" fill="#6E3A20" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M-16,-162 L18,-164 L20,-116 L-14,-114 Z" fill="#3A2C22" stroke="#F0CFA0" stroke-width="4"/>
+    <path d="M6,-163 L18,-164 L20,-116 L6,-115 Z" fill="#6E3A20"/>
+    <rect x="-6" y="-150" width="6" height="5" fill="#FFB43C"/>
+    <rect x="8" y="-150" width="6" height="5" fill="#FFB43C"/>
+    <path d="M-32,-118 L-46,-70" stroke="#6E3A20" stroke-width="12" fill="none"/>
+    <circle cx="-46" cy="-70" r="6" fill="#F0CFA0"/>
+    <path d="M-46,-70 L-54,-40" stroke="#6E3A20" stroke-width="10" fill="none"/>
+    <circle cx="-54" cy="-34" r="6" fill="#3A2C22" stroke="#F0CFA0" stroke-width="3"/>
+    <rect x="-78" y="-28" width="11" height="32" rx="3" fill="#6E3A20" stroke="#F0CFA0" stroke-width="3"/>
+    <rect x="-64" y="-32" width="11" height="36" rx="3" fill="#6E3A20" stroke="#F0CFA0" stroke-width="3"/>
+    <rect x="-50" y="-26" width="11" height="30" rx="3" fill="#6E3A20" stroke="#F0CFA0" stroke-width="3"/>
+    <rect x="-76" y="-36" width="5" height="9" fill="#FFB43C"/>
+    <rect x="-62" y="-40" width="5" height="9" fill="#FFB43C"/>
+    <rect x="-48" y="-34" width="5" height="9" fill="#FFB43C"/>
+    <path d="M32,-120 L52,-78" stroke="#6E3A20" stroke-width="12" fill="none"/>
+    <circle cx="52" cy="-78" r="6" fill="#F0CFA0"/>
+    <path d="M52,-78 L48,-54" stroke="#6E3A20" stroke-width="10" fill="none"/>
+    <circle cx="48" cy="-48" r="7" fill="#3A2C22" stroke="#F0CFA0" stroke-width="3"/>
+    <path d="M52,-58 C88,-56 96,-96 68,-104 C40,-112 26,-80 44,-62 C58,-48 82,-56 78,-80" stroke="#6E3A20" stroke-width="9" fill="none"/>
+    <path d="M52,-58 C88,-56 96,-96 68,-104 C40,-112 26,-80 44,-62 C58,-48 82,-56 78,-80" stroke="#FFB43C" stroke-width="3" fill="none"/>
+    <path d="M-44,-180 L-166,-196" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">standing collar</text>
+    <path d="M-62,-20 L-166,0" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">flask satchel</text>
+    <path d="M72,-84 L156,-96" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">whip coil</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FFB43C">spark-ranger</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Canopy Scout — 3D modeling concept"
+     data-concept-name="Canopy Scout" data-concept-file="canopy-scout" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Canopy Scout — 3D modeling concept</title>
+  <desc>Light, low and bare-armed, with a hood shaped like a single leaf and a spool of wound rope at the hip. The spool is a plain cylinder of fibre; the leaf clasp and the harness knots carry the only faint glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#6FDD8A" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Canopy Scout</text>
+  <text x="24" y="62" font-size="13" fill="#6FDD8A" data-label="subtitle">Verdant Canopy · Scout</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#6FDD8A">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#3F7A4C" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#6FDD8A" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="-4" cy="234" rx="58" ry="8" fill="#000" opacity=".3"/>
+    <!-- raised trailing leg (asymmetric climbing pose) -->
+    <path d="M-12 104 L-46 134 L-30 172" fill="none" stroke="#BFA04C" stroke-width="21"/>
+    <path d="M-12 104 L-46 134 L-30 172" fill="none" stroke="#3F7A4C" stroke-width="14"/>
+    <path d="M-42 166 L-18 160 L-16 176 L-40 182 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="3"/>
+    <!-- standing leg -->
+    <path d="M4 112 L24 168 L20 216 L-2 216 L0 168 L-8 112 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="3.5"/>
+    <!-- hips -->
+    <path d="M-26 54 L26 54 L22 122 L-18 122 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="3.5"/>
+    <!-- lean torso -->
+    <path d="M-24 -42 L30 -56 L36 62 L-20 76 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="3.5"/>
+    <!-- inner mass -->
+    <path d="M-4 -30 L22 -38 L28 22 L2 34 Z" fill="#1E3024"/>
+    <!-- harness strap across the chest -->
+    <path d="M-26 -26 L24 -40" fill="none" stroke="#BFA04C" stroke-width="6"/>
+    <!-- leaf hood, tip leaning forward -->
+    <path d="M-10 -60 C-18 -104 2 -140 48 -150 C52 -112 28 -70 -4 -54 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="3.5"/>
+    <!-- face in the hood shadow -->
+    <ellipse cx="14" cy="-78" rx="15" ry="17" fill="#1E3024"/>
+    <path d="M6 -84 h7 v5 h-7 Z M18 -82 h7 v5 h-7 Z" fill="#3F7A4C"/>
+    <!-- rear arm: sleeve plus bare forearm -->
+    <path d="M-16 -32 L-38 -6" fill="none" stroke="#1E3024" stroke-width="13"/>
+    <path d="M-38 -6 L-52 22" fill="none" stroke="#BFA04C" stroke-width="15"/>
+    <path d="M-38 -6 L-52 22" fill="none" stroke="#3F7A4C" stroke-width="9"/>
+    <!-- leading arm: sleeve plus bare forearm -->
+    <path d="M26 -38 L46 -6" fill="none" stroke="#1E3024" stroke-width="13"/>
+    <path d="M46 -6 L58 26" fill="none" stroke="#BFA04C" stroke-width="15"/>
+    <path d="M46 -6 L58 26" fill="none" stroke="#3F7A4C" stroke-width="9"/>
+    <!-- rope spool on the left hip -->
+    <path d="M-40 72 a14 5 0 1 0 28 0 a14 5 0 1 0 -28 0 Z M-40 96 a14 5 0 1 0 28 0 a14 5 0 1 0 -28 0 Z M-40 74 L-12 70 L-12 94 L-40 98 Z" fill="#BFA04C" stroke="#3F7A4C" stroke-width="3"/>
+    <!-- glow accents: leaf clasp and harness knot -->
+    <path d="M-2 -30 C4 -42 18 -40 18 -30 C18 -19 4 -19 -2 -30 Z M-29 66 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#6FDD8A"/>
+    <!-- callouts -->
+    <path d="M-166 -128 L-84 -142 L30 -146" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">leaf hood</text>
+    <path d="M-166 120 L-112 100 L-40 80" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="124" font-size="10" fill="#9AD2E8" data-label="callout">rope spool</text>
+    <path d="M66 148 L40 120 L20 96" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="70" y="152" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#6FDD8A">canopy-scout</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Frostspire Sentinel — 3D modeling concept"
+     data-concept-name="Frostspire Sentinel" data-concept-file="frost-sentinel"
+     data-group="frostspire-peaks" data-region="Frostspire Peaks" data-element="Frost">
+  <title>Frostspire Sentinel — 3D modeling concept</title>
+  <desc>Broad, upright and symmetrical except for the halberd, with a wing-shaped ice collar framing the head like two flat blades. The plates are thin, faceted and slightly translucent, with a cold rim glow along their edges.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#F6FFFF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Frostspire Sentinel</text>
+  <text x="24" y="62" font-size="13" fill="#F6FFFF" data-label="subtitle">Frostspire Peaks · Sentinel</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#F6FFFF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#E9FFFF" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#F6FFFF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="236" rx="86" ry="10" fill="#000" opacity=".3"/>
+    <!-- legs -->
+    <path d="M-44 36 L-12 36 L-18 132 L-26 216 L-58 216 L-50 128 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M44 36 L12 36 L18 132 L26 216 L58 216 L50 128 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <!-- arms: trim outline pass then body pass -->
+    <path d="M-56 -84 L-86 -28 L-80 30" fill="none" stroke="#9ED1F7" stroke-width="22"/>
+    <path d="M-56 -84 L-86 -28 L-80 30" fill="none" stroke="#E9FFFF" stroke-width="13"/>
+    <path d="M56 -84 L98 -48 L110 -8" fill="none" stroke="#9ED1F7" stroke-width="22"/>
+    <path d="M56 -84 L98 -48 L110 -8" fill="none" stroke="#E9FFFF" stroke-width="13"/>
+    <!-- torso -->
+    <path d="M-56 -100 L56 -100 L48 40 L-48 40 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M-30 -86 L30 -86 L22 6 L-22 6 Z" fill="#3C4D8A"/>
+    <rect x="-50" y="18" width="100" height="16" fill="#3C4D8A" stroke="#9ED1F7" stroke-width="3"/>
+    <!-- wing collar: two flat ice blades framing the head -->
+    <path d="M-34 -58 L-66 -96 L-96 -150 L-76 -172 L-44 -104 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M34 -58 L66 -96 L96 -150 L76 -172 L44 -104 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M-66 -96 L-96 -150 M66 -96 L96 -150" fill="none" stroke="#F6FFFF" stroke-width="4"/>
+    <!-- head -->
+    <path d="M-30 -100 L30 -100 L34 -160 L20 -192 L-20 -192 L-34 -160 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M8 -104 L26 -104 L29 -158 L18 -188 L6 -188 Z M-12 -106 L12 -106 L12 -74 L-12 -74 Z" fill="#3C4D8A"/>
+    <path d="M-19 -158 h12 v9 h-12 Z M7 -158 h12 v9 h-12 Z" fill="#F6FFFF"/>
+    <!-- halberd over the right shoulder -->
+    <path d="M96 226 L112 226 L122 -190 L106 -190 Z" fill="#3C4D8A" stroke="#9ED1F7" stroke-width="3"/>
+    <path d="M106 -184 L114 -232 L122 -184 Z M108 -190 L52 -216 L62 -158 Z M120 -186 L154 -150 L126 -164 Z" fill="#E9FFFF" stroke="#9ED1F7" stroke-width="4"/>
+    <path d="M52 -216 L62 -158" fill="none" stroke="#F6FFFF" stroke-width="4"/>
+    <!-- joint marks -->
+    <path d="M-91 -28 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M87 -48 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M-40 130 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#9ED1F7"/>
+    <!-- modelling callouts -->
+    <path d="M-82 -122 L-124 -148" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="83.6" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">collar blade</text>
+    <path d="M52 -214 L-8 -222" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="60.4" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">axe head</text>
+    <path d="M-46 24 L-70 50" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="66.2" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#F6FFFF">frost-sentinel</text>
+</svg>

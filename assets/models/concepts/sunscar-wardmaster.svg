@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Sunscar Wardmaster — 3D modeling concept"
+     data-concept-name="Sunscar Wardmaster" data-concept-file="sunscar-wardmaster" data-group="sunscar-expanse"
+     data-region="Sunscar Expanse" data-element="Storm" font-family="system-ui,sans-serif">
+  <title>Sunscar Wardmaster — 3D modeling concept</title>
+  <desc>Keeper of the Caravan Gate. Square mass, wide stance, one flat diamond kite shield, and a horned helm that repeats the shield's angles. The shield is hardened dust metal with a single raised boss; the helm horns and the boss are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#4FC6D6" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Sunscar Wardmaster</text>
+  <text x="24" y="62" font-size="13" fill="#4FC6D6" data-label="subtitle">Sunscar Expanse · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#4FC6D6">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#C08F3E" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#4FC6D6" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="236" rx="84" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-18 84 L-48 88 L-58 150 L-62 212 L-46 212 L-42 152 L-12 106 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M16 84 L48 88 L54 150 L50 212 L34 212 L36 150 L12 104 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-64 206 L-42 206 L-40 232 L-70 232 Z M34 206 L58 206 L64 232 L32 232 Z" fill="#265C68" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-44 -76 L44 -76 L40 86 L-40 86 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="4"/>
+    <path d="M-26 -58 L28 -58 L26 30 L-26 30 Z" fill="#265C68" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-42 44 L40 44 L40 62 L-42 62 Z" fill="#265C68" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-44 -82 L-78 -72 L-80 -30 L-44 -34 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M44 -82 L70 -74 L68 -40 L44 -36 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-24 -124 L24 -124 L27 -72 L-24 -72 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="4"/>
+    <path d="M-16 -104 L19 -104 L19 -95 L-16 -95 Z" fill="#265C68"/>
+    <path d="M-24 -120 L-48 -156 L-35 -164 L-17 -122 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M25 -120 L40 -144 L31 -150 L18 -122 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-48 -156 L-35 -164 L-37 -153 Z M40 -144 L31 -150 L32 -142 Z" fill="#4FC6D6"/>
+    <path d="M-64 -64 L-12 -40 L-64 76 L-118 -36 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="4"/>
+    <circle cx="-64" cy="-16" r="11" fill="#4FC6D6" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M40 -72 L58 -40 L52 -6 L38 -8 L44 -38 L30 -66 Z" fill="#C08F3E" stroke="#D9B24A" stroke-width="3"/>
+    <path d="M-50 120 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M50 120 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#D9B24A"/>
+    <path d="M-40 -160 L-44 -118" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">helm horn</text>
+    <path d="M-150 10 L-80 -8" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">shield boss</text>
+    <path d="M54 190 L48 208" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="58" y="186" font-size="10" fill="#9AD2E8" data-label="callout">wide stance</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#4FC6D6">sunscar-wardmaster</text>
+</svg>
