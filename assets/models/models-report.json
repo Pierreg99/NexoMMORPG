@@ -5,11 +5,11 @@
       "id": "nexo-explorer-01",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
-      "bytes": 133188,
+      "bytes": 133984,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 4,
         "hints": 0
       },
       "triangles": 1926,
@@ -29,6 +29,12 @@
         "slot_accessory",
         "slot_aura"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_l",
+        "socket_hand_r",
+        "socket_back"
+      ],
       "boundsMeters": {
         "min": [
           -0.588,
@@ -47,11 +53,11 @@
       "id": "neralyth",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
-      "bytes": 267080,
+      "bytes": 267428,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2066,
@@ -70,6 +76,10 @@
         "body",
         "accents",
         "wings"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
       ],
       "boundsMeters": {
         "min": [
@@ -89,11 +99,11 @@
       "id": "pyrax",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
-      "bytes": 268980,
+      "bytes": 269316,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2038,
@@ -113,6 +123,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -2.31,
@@ -131,11 +145,11 @@
       "id": "cryovar",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
-      "bytes": 271352,
+      "bytes": 271684,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2054,
@@ -154,6 +168,10 @@
         "body",
         "accents",
         "wings"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
       ],
       "boundsMeters": {
         "min": [
@@ -173,11 +191,11 @@
       "id": "sylvara",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
-      "bytes": 277104,
+      "bytes": 277448,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2292,
@@ -197,6 +215,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -2.1,
@@ -215,11 +237,11 @@
       "id": "nocthyr",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
-      "bytes": 273844,
+      "bytes": 274176,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2066,
@@ -239,6 +261,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -2.31,
@@ -257,11 +283,11 @@
       "id": "voltaryn",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
-      "bytes": 271824,
+      "bytes": 272172,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2054,
@@ -281,6 +307,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -2.1,
@@ -299,11 +329,11 @@
       "id": "astraeon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
-      "bytes": 282428,
+      "bytes": 282764,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2484,
@@ -323,6 +353,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -3.36,
@@ -341,11 +375,11 @@
       "id": "terragon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
-      "bytes": 272288,
+      "bytes": 272668,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 2100,
@@ -365,6 +399,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -2.73,
@@ -383,11 +421,11 @@
       "id": "nyxflame",
       "rig": "nexo-phoenix-v1",
       "file": "assets/models/nyxflame.glb",
-      "bytes": 231640,
+      "bytes": 232048,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 0,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 1600,
@@ -408,6 +446,10 @@
         "accents",
         "wings"
       ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
       "boundsMeters": {
         "min": [
           -1.956,
@@ -418,6 +460,96 @@
           1.956,
           2.06,
           1.551
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "mount-tidestrider",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-tidestrider.glb",
+      "bytes": 220524,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 1964,
+      "materials": 4,
+      "joints": 24,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "saddle"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.415,
+          0,
+          -1.466
+        ],
+        "max": [
+          0.415,
+          1.683,
+          2.043
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "mount-emberhound",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-emberhound.glb",
+      "bytes": 217812,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 1964,
+      "materials": 4,
+      "joints": 24,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "saddle"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.403,
+          0,
+          -1.38
+        ],
+        "max": [
+          0.403,
+          1.72,
+          1.923
         ]
       },
       "problems": []
