@@ -465,6 +465,27 @@
         "socket_hand_r",
         "socket_head"
       ]
+    },
+    {
+      "id": "enemy-bogwraith",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-bogwraith.glb",
+      "preview": "assets/models/previews/enemy-bogwraith.png",
+      "tris": 1300,
+      "bytes": 152012,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_hand_r",
+        "socket_head"
+      ]
     }
   ]
 }
