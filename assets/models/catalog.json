@@ -410,6 +410,23 @@
       "sockets": [
         "socket_head"
       ]
+    },
+    {
+      "id": "fauna-frog",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-critter-v1",
+      "file": "assets/models/fauna-frog.glb",
+      "preview": "assets/models/previews/fauna-frog.png",
+      "tris": 1036,
+      "bytes": 59192,
+      "clips": [
+        "Hop",
+        "Idle"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
     }
   ]
 }
