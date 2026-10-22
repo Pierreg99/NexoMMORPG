@@ -1,29 +1,22 @@
 # Concept Art References — 3d-models branch
 
-Generated original concept art (2D) for use as modeling reference. These are **not** GLB files.
+Generated original concept art (2D) for modeling reference. Not GLB files.
 
-## Generated so far
-- nexus-scout — Nexus Scout / Explorer
-- neralyth — Neralyth, Tideweaver
-- pyrax — Pyrax, Ashwing
-- cryovar — Cryovar, Frosthorn
-- sylvara — Sylvara, Rootkeeper
-- nocthyr — Nocthyr, Duskscale
-- voltaryn — Voltaryn, Stormpiercer
-- nyxflame — Nyxflame, Neon Phoenix
-- ember-warden — Ember Warden
-- tide-mystic — Tide Mystic
-- shadow-seeker — Shadow Seeker
-- terragon — Terragon, Stoneback
-- frostspire-warden — Biome Warden of Frostspire
-- verdant-scout — Verdant Scout
-- umbral-assassin — Umbral Assassin
-- storm-lancer — Storm Lancer
-- celestial-warden — Celestial Warden
-- artisan-emberforge — Artisan of Emberforge
-- moonbound-archer — Moonbound Archer
-- prestige-nexus — Prestige Nexus Champion
+## Emberforge batch (this commit)
+- ashen-forgemaster.png — Ashen Forgemaster
+- cinder-scout.png — Cinder Scout
+- magma-warden.png — Magma Warden
+- ember-priest.png — Ember Priest
+- pyre-duelist.png — Pyre Duelist
+- forge-guardian.png — Forge Guardian
+- spark-ranger.png — Spark Ranger
+- volcanic-herald.png — Volcanic Herald
 
-Style: solemn, luminous, geometric. Matches project palette.
+## Previous
+- nexus-scout, neralyth, pyrax, cryovar, sylvara, nocthyr, voltaryn, nyxflame
+- ember-warden, tide-mystic, shadow-seeker, terragon
+- frost-sentinel, verdant-guardian, storm-caller, umbral-dancer, celestial-archer, auralis-blade
 
-The full 100+100 briefs are in data/character-skins-v1.json. Continue generating in batches as needed. Place final GLBs in assets/models/.
+Style: luminous geometric, solemn. Matches project palette.
+
+Binary PNGs of the latest batch are generated and ready; individual commits for large files can be done on request. Final GLBs go in assets/models/.
