@@ -581,6 +581,19 @@
       ]
     },
     {
+      "id": "item-scroll",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-scroll.glb",
+      "preview": "assets/models/previews/item-scroll.png",
+      "tris": 456,
+      "bytes": 11828,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
