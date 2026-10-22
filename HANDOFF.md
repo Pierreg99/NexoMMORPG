@@ -68,3 +68,8 @@ Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-gl
 ## Pilot 3D Full + Mini und Asset-Merge · 22.10.2026
 
 `node scripts/generate-nexus-scout-pilot.mjs` erstellt zwei eigenständige GLB-Modelle unter `assets/characters/pilot/`. `node scripts/check-nexus-pilot.mjs` prüft Geometrie-Zugriff, Joints, binäre glTF-Struktur und Animationsclips. Im Spielclient `client/play-glb.html` ist `nexus-scout-full-pilot` voreingestellt, daneben `nexus-scout-mini-pilot` als umschaltbare Avatar-Option. Der 100+100-Katalog bleibt bewusst auf Konzeptstatus, bis echte Modell- und Geräte-QA vorliegt. Fehlende Dokumentations-/Konzept-/Item-Assets aus PR #20/#21 wurden konfliktfrei übernommen; ältere README-/Workflow-Fassungen nicht überschrieben.
+
+
+## Technische QA-Übergabe – 22.10.2026
+
+`node scripts/audit-asset-integrity.mjs` prüft bestehende GLB-Dateipfade, 100 Konzeptpaare, 12 Produktionsplätze, PNG-Header und README-Linkziele – ohne glTF-Semantik oder Renderer. `node tools/validate/validate-pilot.mjs` benötigt zuvor `(cd tools/validate && npm ci)`, prüft beide Nexus-Scout-Piloten gegen den **offiziellen Khronos-Validator** und schreibt `build/nexus-scout-validator-report.json`. `.github/workflows/build-models.yml` wurde um den Gate ergänzt; der Runner-Fehler [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9) bleibt ein unabhängiger Blocker. Keine Produktfreigabe ohne echte Desktop-/Android-Tests. [QA-Audit](docs/RESEARCH_ASSET_QA.md) · [Runner-Checkliste](docs/CI_RUNNER_TRIAGE.md).

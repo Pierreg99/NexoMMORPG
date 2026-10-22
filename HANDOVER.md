@@ -45,3 +45,8 @@ Neu ist [`client/play-glb.html`](client/play-glb.html) als separater Three.js-Te
 ## 3D-Modell-Integration · 22.10.2026
 
 Neu: [Nexus Scout Full und Mini GLBs](docs/NEXUS_SCOUT_PILOT.md) mit geometrischen 3D-Meshes, 16-Joint-Rigs und Idle/Walk/Run, integriert in die Auralis-Avatar-Auswahl. Noch **Pilot**, keine abschließende Validator-/GPU-/Mobile-Freigabe. Zusätzlich sind die eigenständigen PNG-/SVG-Konzeptblätter und fehlenden GLB-Items aus alten Branches integriert. [Pilot-Manifest](data/character-pilot-models.json) ist getrennt vom 100+100-Skin-Konzeptkatalog.
+
+
+## Stand 22.10.2026: Pilot-Full/Mini-Produktion
+
+Zwölf konkrete Konzeptpaare sind im [ersten Skin-Batch](data/character-production-batch-01.json) als Arbeitsvorrat definiert. Nur das Nexus-Scout-Paar besitzt zwei echte, bisher **nicht vollständig freigegebene GLB-Piloten**. Elf weitere Paare sind bisher **Konzeptkunst**. Vor Freigabe: nachgewiesener Khronos-Report, Gewichte/UV/LOD, Three.js-Ladeszenen, Android-/Desktop-Performance, Rechteprüfung und Art-Review. [Ausführlicher Produktionsplan](docs/CHARACTER_SKIN_PIPELINE.md).

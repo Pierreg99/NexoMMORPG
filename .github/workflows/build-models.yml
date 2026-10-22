@@ -62,6 +62,8 @@ jobs:
       - name: Install validator dependencies
         run: npm ci --no-audit --no-fund
         working-directory: tools/validate
+      - name: Official Khronos semantic validation of Full/Mini pilot GLBs
+        run: node tools/validate/validate-pilot.mjs
       - name: Build GLBs with Blender and validate (Khronos glTF Validator + contract checks)
         run: BLENDER=~/blender/blender tools/build_models.sh
       - name: Viewer smoke test (headless Chrome, three.js GLTFLoader)
@@ -78,4 +80,5 @@ jobs:
             assets/models/*.glb
             assets/models/models-report.json
             build/viewer-shots/*.png
+            build/nexus-scout-validator-report.json
           if-no-files-found: warn

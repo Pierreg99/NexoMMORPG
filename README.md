@@ -156,6 +156,24 @@ Das sind lokale Struktur-/Logiktests. Die eigentlichen Modellexporte und Rendere
 
 **Dokumentation:** [3D Testlevel](docs/PLAYABLE_GLB_CLIENT.md) · [Architektur](docs/ARCHITECTURE.md) · [Handover](HANDOVER.md) · [Engineering-Handoff](HANDOFF.md) · [Roadmap](docs/ROADMAP_2026-10-22.md) · [Concept Art](docs/CONCEPT_ART_STYLE.md).
 
+## 🔬 Forschung, Asset-Audit und unabhängige QA
+
+Der korrigierte Git-Baum-Stand vom **22.10.2026** umfasst **589 Dateien, 44 GLBs, 139 PNGs, 319 SVGs und 21 JSON-Dateien** (Commit `5cefeb1`). Frühere Deep-Research-Zahlen (393/32/46) sind **veraltet**. Unbelegte Aussagen, wonach 90 % der GLBs den Khronos-Validator bestanden oder echte Three.js-Ladetests bereits stattgefunden hätten, **sind keine bestätigten Ergebnisse**.
+
+```bash
+# Metadaten, 100+100 Konzepte, 12 Pilotpaare, PNG-Dateiköpfe und README-Links
+node scripts/audit-asset-integrity.mjs
+# Frühere einfache Binär-/Animationsstruktur-Prüfung
+node scripts/check-nexus-pilot.mjs
+# Offizielle glTF-Validator-Prüfung (Ergebnis erst nach Lauf gültig!)
+(cd tools/validate && npm ci)
+node tools/validate/validate-pilot.mjs
+```
+
+Der offizielle Validator schreibt `build/nexus-scout-validator-report.json` und meldet GLB-Fehler. **Nicht mit einem Browser-/Blender-/Android-Test verwechseln.** Die zugehörigen Actions laufen erst zuverlässig, wenn [Runner-Issue #9](https://github.com/Pierreg99/NexoMMORPG/issues/9) gelöst ist. Produktionsfreigaben bleiben bis dahin offen.
+
+**[QA-Forschungsbericht](docs/RESEARCH_ASSET_QA.md)** · [12 Skin-Paar-Piloten](data/character-production-batch-01.json) · [JSON Schema](schemas/character-batch-v1.schema.json) · [CI-Runner-Triage](docs/CI_RUNNER_TRIAGE.md) · [Art-Pipeline](docs/CHARACTER_SKIN_PIPELINE.md)
+
 ## ⚖️ Rechte & Contributions
 
 Bis eine Projektlizenz festgelegt wird, keine freie Wiederverwendung fremder Assets annehmen. Für jedes exportierte 3D-Modell und jede Textur muss die Herkunft/Verwendung geklärt werden. Keine exakten Kopien geschützter Karten- oder Franchise-Figuren; Skins sollen **rein kosmetisch** bleiben.
@@ -163,3 +181,7 @@ Bis eine Projektlizenz festgelegt wird, keine freie Wiederverwendung fremder Ass
 ---
 
 <div align="center"><sub>NEXO MMORPG · GLB / Character Skin / Worldbuilding Pre-Alpha · Stand: 22. Oktober 2026</sub></div>
+
+### Runner-Allocation-Diagnose
+
+Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet die neue [Runner Allocation Probe](.github/workflows/runner-probe.yml) Infrastruktur-/Berechtigungsfehler von Codefehlern. [Triage und konkrete Log-Evidenz](docs/CI_RUNNER_TRIAGE.md). **PR #24 bleibt bis zu tatsächlichen Prüfergebnissen reviewpflichtig; kein blindes Auto-Merge.**

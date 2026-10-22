@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NexoMMORPG pilot batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sourceCatalog",
+    "description",
+    "pairs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "sourceCatalog": {
+      "const": "data/character-skins-v1.json"
+    },
+    "description": {
+      "type": "string"
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/pair"
+      }
+    }
+  },
+  "$defs": {
+    "gate": {
+      "enum": [
+        "not-run",
+        "reported-pass",
+        "pass",
+        "fail",
+        "review-required"
+      ]
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fullId",
+        "miniId",
+        "stage",
+        "fullGlb",
+        "miniGlb",
+        "rigFamily",
+        "qa",
+        "provenance"
+      ],
+      "properties": {
+        "fullId": {
+          "type": "string"
+        },
+        "miniId": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "concept-only",
+            "modelled-pilot",
+            "production-approved"
+          ]
+        },
+        "fullGlb": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "miniGlb": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rigFamily": {
+          "type": "string"
+        },
+        "qa": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "structural",
+            "khronosValidator",
+            "desktopBrowser",
+            "androidDevice",
+            "artistReview",
+            "rightsReview"
+          ],
+          "properties": {
+            "structural": {
+              "$ref": "#/$defs/gate"
+            },
+            "khronosValidator": {
+              "$ref": "#/$defs/gate"
+            },
+            "desktopBrowser": {
+              "$ref": "#/$defs/gate"
+            },
+            "androidDevice": {
+              "$ref": "#/$defs/gate"
+            },
+            "artistReview": {
+              "$ref": "#/$defs/gate"
+            },
+            "rightsReview": {
+              "$ref": "#/$defs/gate"
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "source",
+            "licenseStatus"
+          ],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "licenseStatus": {
+              "enum": [
+                "review-required",
+                "cleared",
+                "rejected"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

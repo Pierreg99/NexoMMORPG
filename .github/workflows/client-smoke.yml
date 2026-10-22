@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Audit GLB references, 100 Full/Mini concepts, 12 planned pairs, PNG headers and README links
+        run: node scripts/audit-asset-integrity.mjs
       - name: Validate client JS and palette consistency
         run: node scripts/check-client.mjs
       - name: Validate original modeled full and mini 3D pilot GLBs

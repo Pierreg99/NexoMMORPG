@@ -1,0 +1,24 @@
+# Minimal runner allocation probe — no checkout, no network tools, no npm, no GLBs.
+# If this has zero steps, investigate GitHub Actions allocation/settings/billing before code.
+name: Nexo Runner Allocation Probe
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/runner-probe.yml'
+permissions:
+  contents: read
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prove runner allocation and minimal shell
+        run: |
+          echo 'RUNNER_ALLOCATED'
+          echo "runner OS: ${RUNNER_OS}"
+          echo "runner arch: ${RUNNER_ARCH}"
+          printf 'Node: '
+          node --version
+          test -d /tmp
+          echo 'RUNNER_PROBE_OK'
