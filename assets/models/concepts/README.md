@@ -2,14 +2,70 @@
 
 Generated original concept art (2D) for modeling reference. Not GLB files.
 
-## Creatures & Animals batch
-- neralyth-tideweaver — Neralyth Tideweaver (water dragon)
-- pyrax-ashwing — Pyrax Ashwing (ember dragon)
+## Blocky / Pixel Art subcategory
+- blocky-ember-warden — Blocky Ember Warden
+- blocky-tide-scout — Blocky Tide Scout
+- blocky-frost-sentinel — Blocky Frost Sentinel
+- blocky-pyrax — Blocky Pyrax
+- blocky-shadehound — Blocky Shadehound
+- blocky-ember-hammer — Blocky Ember Hammer
+- blocky-crystal-staff — Blocky Crystal Staff
+
+## Mounts & Fauna
+- sunscar-sandrunner — Sunscar Sandrunner
+- verdant-canopy-glider — Verdant Canopy Glider
+- frostspire-snowhare — Frostspire Snowhare
+- umbral-mire-skitter — Umbral Mire Skitter
+- tideglass-coralback — Tideglass Coralback
+- celestial-starstride — Celestial Starstride
+- stormspire-galehoof — Stormspire Galehoof
+- verdant-rootstrider — Verdant Rootstrider
+- umbral-duskstalker — Umbral Duskstalker
+- celestial-nebula-drake — Celestial Nebula Drake
+- stormspire-thunderbird — Stormspire Thunderbird
+
+## Smaller Fauna
+- frostspire-crystalmoth — Frostspire Crystalmoth
+- sunscar-emberling — Sunscar Emberling
+- tideglass-pearlskipper — Tideglass Pearlskipper
+- umbral-mire-wisp — Umbral Mire Wisp
+- verdant-canopy-sprite — Verdant Canopy Sprite
+
+## Armor Pieces & Items
+- emberforge-pauldron — Emberforge Pauldron
+- tideglass-gauntlets — Tideglass Gauntlets
+- celestial-circlet — Celestial Circlet
+- lumen-elixir-vial — Lumen Elixir Vial
+- ember-core-relic — Ember Core Relic
+- verdant-seed-relic — Verdant Seed Relic
+
+## Props
+- frostspire-ice-crystal-cluster — Frostspire Ice Crystal Cluster
+- verdant-canopy-vine-lantern — Verdant Canopy Vine Lantern
+- umbral-mire-shadow-totem — Umbral Mire Shadow Totem
+- sunscar-ember-brazier — Sunscar Ember Brazier
+- celestial-star-altar — Celestial Star Altar
+- emberforge-anvil — Emberforge Anvil
+- stormspire-wind-banner — Stormspire Wind Banner
+- tideglass-pearl-orb — Tideglass Pearl Orb
+- frostspire-rime-beacon — Frostspire Rime Beacon
+- emberforge-magma-forge — Emberforge Magma Forge
+
+## Environment Assets
+- stormspire-crystal-spire — Stormspire Crystal Spire
+- umbral-mire-shrine — Umbral Mire Shrine
+- verdant-canopy-bridge — Verdant Canopy Bridge
+- sunscar-oasis-spire — Sunscar Oasis Spire
+- celestial-observatory-platform — Celestial Observatory Platform
+
+## Creatures & Animals (earlier)
+- neralyth-tideweaver — Neralyth Tideweaver
+- pyrax-ashwing — Pyrax Ashwing
 - verdant-rootstalker — Verdant Rootstalker
 - umbral-shadehound — Umbral Shadehound
 - celestial-starwing — Celestial Starwing
 
-## Items & Artifacts batch
+## Items & Artifacts (earlier)
 - lumen-crystal-staff — Lumen Crystal Staff
 - emberforge-hammer — Emberforge Hammer
 - tideglass-trident — Tideglass Trident
@@ -17,10 +73,10 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - umbral-dagger-set — Umbral Dagger Set
 
 ## Region character batches
-- Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Sunscar Expanse, Celestial Reaches, Stormspire Ridge
+Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Sunscar Expanse, Celestial Reaches, Stormspire Ridge
 
-## Previous
-- nexus-scout and early dragons / skins
+## SVG References
+Simple geometric SVGs for key assets are in `assets/models/concepts/svg/` for icon and UI use.
 
 Style: luminous geometric, solemn. Matches project palette.
 
