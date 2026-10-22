@@ -98,6 +98,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "sylvara",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/sylvara.glb",
+      "preview": "assets/models/previews/sylvara.png",
+      "tris": 2292,
+      "bytes": 277448,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
