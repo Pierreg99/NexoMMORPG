@@ -121,6 +121,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "nocthyr",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/nocthyr.glb",
+      "preview": "assets/models/previews/nocthyr.png",
+      "tris": 2066,
+      "bytes": 274176,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
