@@ -1,6 +1,6 @@
-# 🐉 Auralis GLB-Testlevel – 22.10.2026
+# 🐉 Auralis GLB-Solo-Slice
 
-**Pfad:** `client/play-glb.html` · **Stand:** Implementierung im Repository, **noch kein bestätigter Browser-/Android-Test**.
+**Pfad:** `client/play-glb.html` · **Stand:** Gameplay-Logik im Repository, Browser-/Android-Abnahme noch offen.
 
 ## Starten
 
@@ -10,47 +10,37 @@ python3 -m http.server 8000
 # http://localhost:8000/client/play-glb.html
 ```
 
-Ein aktives Internet ist erforderlich, weil Three.js 0.169.0 und die zugehörigen GLTFLoader-/OrbitControls-Module über jsDelivr geladen werden. Ein reiner `file://`-Aufruf reicht wegen Modul- und GLB-Fetch nicht.
+Three.js 0.169.0 sowie GLTFLoader und OrbitControls werden über jsDelivr geladen. Für Module und GLB-Dateien ist ein lokaler HTTP-Server erforderlich; `file://` reicht nicht.
 
-## Technische Funktionen
+## Steuerung und Inhalt
 
-- Liest ausschließlich `assets/models/catalog.json`; nur sichere relative `assets/models/<id>.glb`-Pfade.
-- Wählt katalogisierte Avatare und Kreaturen (Standard `nexo-explorer-01` / `neralyth`).
-- Lädt echte Binär-GLB-Dateien mit Three.js `GLTFLoader`; die Animationen nutzen `AnimationMixer`.
-- Bewegt den Spieler mit WASD/Pfeiltasten und Shift-Sprint; folgt mit gedämpfter Orbit-Kamera.
-- Synthetisches Auralis-Blockout mit Bäumen, Weg und Nexus-Ring.
-- Drücke E innerhalb der Interaktionsdistanz für eine **lokale Kontaktmeldung**.
-- Touch-Steuerung für Bewegung und Kontakt.
-- Bei GLB-Ladefehlern wird **sichtbar ein Platzhalter** gezeigt und der Status kennzeichnet den Fehler; kein stillschweigendes Erfolgsversprechen.
+- Avatar und Drache aus dem Katalog auswählen; die zwei Nexus-Scout-Piloten stehen ebenfalls zur Auswahl.
+- WASD/Pfeiltasten bewegen, Shift sprintet, Maus/Touch steuert die Orbit-Kamera.
+- Spielerbewegung stoppt an den Weltgrenzen und gleitet an Baumstämmen entlang. Die Baumpositionen stammen aus derselben Logikquelle wie die sichtbare Szene.
+- E in Drachenreichweite startet **Erster Kontakt**.
+- Drei sichtbare Nexus-Splitter mit E aufnehmen und zum Drachen zurückkehren.
+- Abschluss gewährt einmalig 25 Nexus-Essenz.
+- Quest, Splitter, Belohnung und Position werden unter `nexo-auralis-solo-v1` in `localStorage` gespeichert. **Fortschritt zurücksetzen** löscht den lokalen Spielstand und startet die Quest neu.
 
-## URL-Beispiele
+Die Spielregeln liegen renderer-unabhängig in [`client/logic/auralisSlice.mjs`](../client/logic/auralisSlice.mjs); der [Logik-Überblick](../client/logic/README.md) beschreibt Zustände und Datenformat.
 
-- `/client/play-glb.html`
-- `/client/play-glb.html?avatar=nexo-explorer-01&dragon=neralyth`
-- Für Einzelmodell/Animationsclip: `/client/models-viewer.html?model=nyxflame&clip=WingFlap`
+## Status und Grenzen
 
-## Prüfung / nächste Gates
+Die Quest und der lokale Speicher laufen im Client. Sie sind für einen Offline-Solo-Prototyp gedacht und bieten keine Serverautorität oder Schutz vor manipulierten Speicherständen. Kampf, Fähigkeiten, Multiplayer und Account-Synchronisierung sind nicht enthalten.
 
-```bash
-node --test scripts/test-glb-playground.mjs
-```
+Die Quelllogik und UI sind implementiert, aber es gibt noch keine bestätigte Laufzeitabnahme für Kollision, Questfortschritt, Speichern nach Reload, GLB-Animation oder Mobilgeräte.
 
-Der Test prüft Quellstruktur, Eingaben und reale Katalog-IDs. Damit ist **nicht** nachgewiesen, dass eine GPU shaderseitig funktioniert oder die Modelle auf Desktop/Android fehlerfrei rendern.
+## Offene QA-Gates
 
-- [ ] GLTFLoader für Avatar und Drache im Desktop-Browser mit echtem WebGL testen
-- [ ] Idle/Walk/Run sowie Drag-/Touch-Kamera auf Android aufnehmen und prüfen
-- [ ] Model-Load-Failure und Three.js-CDN-Ausfall sichtbar demonstrieren
-- [ ] Stale GLB-Wechsel und Speicherallokation bei häufiger Auswahl profilieren
-- [ ] Khronos glTF Validator pro GLB und keine schweren Warnungen
-- [ ] Echte Quest, Loot, Save und Kollisionssystem getrennt implementieren
-- [ ] Test und CI grün; bekannte Runner-Störung [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9)
+- [ ] Desktop-Browser: GLTFLoader für Avatar und Drache mit echtem WebGL prüfen.
+- [ ] Bewegung gegen Baumstämme und Weltgrenzen prüfen.
+- [ ] Queststart, alle drei Splitter, einmalige Belohnung, Reload und Reset durchspielen.
+- [ ] Idle/Walk/Run sowie Drag-/Touch-Kamera auf Android prüfen.
+- [ ] Model-Load-Failure und Three.js-CDN-Ausfall sichtbar demonstrieren.
+- [ ] Häufigen Avatar-/Drachenwechsel und Ressourcenverbrauch profilieren.
+- [ ] Khronos glTF Validator für die Pilotmodelle ausführen.
+- [ ] CI-Checks wiederherstellen; bekannte Runner-Störung [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9).
 
-Der Offline-Prototyp unter `client/index.html` bleibt absichtlich erhalten und funktioniert ohne Three.js-CDN. Diese Demo ist **kein fertig spielbares MMORPG**.
+Die Strukturprüfung lässt sich mit `node --test scripts/test-glb-playground.mjs` starten. Sie ersetzt keine Browser-, GPU- oder Android-Abnahme.
 
-
-## Full-/Mini-Pilot in Avatar-Auswahl (22.10.2026)
-
-- Datenquelle zusätzlich zu `assets/models/catalog.json`: `data/character-pilot-models.json`.
-- `http://localhost:8000/client/play-glb.html?avatar=nexus-scout-full-pilot` oder `?avatar=nexus-scout-mini-pilot`.
-- Eigenständig modellierte GLB-Pilotfiguren mit 16 Joint-Hierarchien, Idle/Walk/Run; **nicht** als in Chrome/Android sichtbar geprüft deklariert.
-- [Modellierung, Validator-Gates und Reproduzierbarkeit](NEXUS_SCOUT_PILOT.md).
+Der Offline-Prototyp unter `client/index.html` bleibt ohne Three.js-CDN verfügbar. Der GLB-Solo-Slice ist **kein fertig spielbares MMORPG**.
