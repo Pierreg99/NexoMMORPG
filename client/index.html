@@ -21,7 +21,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 .mobile-pad{display:none;position:fixed;z-index:5;right:20px;bottom:130px;grid-template-columns:repeat(3,52px);gap:4px;touch-action:none}.mobile-pad button{width:52px;height:52px;touch-action:none;border:1px solid #5ccbd766;background:#102741cc;border-radius:13px;color:white;font-size:20px}
 .mobile-pad .empty{visibility:hidden}
 #error{position:fixed;z-index:10;inset:auto 18px 20px 18px;background:#491923;border:1px solid #fa8294;padding:20px;border-radius:12px;display:none}
-@media(max-width:720px){.top{top:10px;left:10px;right:10px}.brand{padding:12px}.brand h1{font-size:18px}.brand small{font-size:8px}.status{font-size:10px;padding:10px}.left{left:10px;bottom:10px;width:min(245px,calc(100vw - 20px));padding:12px}.left h2{font-size:13px}.skin{font-size:10px;padding:9px 6px}.sub{font-size:10px;margin-bottom:8px}.legend{font-size:9px}.right{display:none}.mobile-pad{display:grid;right:10px;bottom:14px;grid-template-columns:repeat(3,43px)}.mobile-pad button{width:43px;height:43px}}
+@media(max-width:720px){.top{top:10px;left:10px;right:10px}.brand{padding:12px}.brand h1{font-size:18px}.brand small{font-size:8px}.status{font-size:10px;padding:10px}.left{left:10px;bottom:10px;width:min(245px,calc(100vw - 20px));padding:12px}.left h2{font-size:13px}.skin{font-size:10px;padding:9px 6px}.sub{font-size:10px;margin-bottom:8px}.legend{font-size:9px}.right{display:none}.mobile-pad{display:grid;right:10px;bottom:240px;grid-template-columns:repeat(3,43px)}.mobile-pad button{width:43px;height:43px}}
 @media(max-height:570px){.left{padding:9px}.brand{padding:9px}.sub,.legend{display:none}.skin{padding:7px}.status{padding:9px}}
 </style>
 </head>
@@ -92,7 +92,7 @@ skins.forEach(function(s,i){var btn=document.createElement('button');btn.classNa
 var keys={},player={x:0,z:2,facing:0},cam={angle:.76,distance:15,drag:false,lastX:0},last=0,elapsed=0,frames=0;
 document.addEventListener('keydown',function(e){if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code)){keys[e.code]=true;e.preventDefault();}});
 document.addEventListener('keyup',function(e){keys[e.code]=false;});
-window.addEventListener('blur',function(){keys={};});
+window.addEventListener('blur',function(){keys={};cam.drag=false;});
 canvas.addEventListener('pointerdown',function(e){cam.drag=true;cam.lastX=e.clientX;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',function(e){if(cam.drag){cam.angle+=(e.clientX-cam.lastX)*.009;cam.lastX=e.clientX;}});
 canvas.addEventListener('pointerup',function(){cam.drag=false;});
@@ -135,3 +135,4 @@ requestAnimationFrame(animate);
 </script>
 </body>
 </html>
+

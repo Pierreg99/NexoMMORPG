@@ -4,11 +4,13 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   static-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,5 +18,8 @@ jobs:
           node-version: '22'
       - name: Validate client JS and palette consistency
         run: node scripts/check-client.mjs
+      - name: Exercise client startup, fallback and controls
+        run: node --test scripts/test-client.mjs
       - name: Validate concept board SVG XML
         run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/characters/skin-concepts.svg'); print('SVG XML OK')"
+
