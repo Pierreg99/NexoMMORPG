@@ -63,6 +63,26 @@ Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise 
 
 Zusätzlich: [Humanoid-Blockout-Illustration](assets/characters/base/previews/nexo-humanoid-blockout-illustration.png) und [Mini-Blockout-Illustration](assets/characters/base/previews/nexo-mini-blockout-illustration.png). **Wichtig:** Die vier PNG-Dateien sind stilisierte 2D-Illustrationsvorschauen, *keine* aus den GLB-Dateien gerenderten Screenshots und *keine* 200 fertigen 3D-Skins. [PNG-Manifest und Herkunft](docs/PNG_PREVIEWS.md).
 
+## 🧭 Modeling-Reference — 74 Konzeptblätter für die 3D-Pipeline
+
+![Kontaktbogen des Kreaturenpakets](assets/models/concepts/batch-nexo-creatures-contact-sheet.png)
+
+**2D-Modellierungs-Referenz, keine 3D-Dateien.** Unter `assets/models/concepts/` liegen **74 Konzeptblätter in 9 Gruppen** — jeweils als SVG-Quelle mit PNG-Vorschau (420 × 620) — dazu **9 Kontaktbögen** als SVG und PNG (1600 × 740). Die Blätter liefern Silhouette, Massenverteilung, Farblogik und Clip-Liste als **Designeingabe für das Modelling in Blender**; sie sind **keine GLBs, keine Texturen und kein Gameplay**. Der Bestand an spielbaren 3D-Skins bleibt bei **0** — die 10 GLBs in `assets/models/` sind prozedurale Platzhalter.
+
+| Gruppe | Region | Element | Konzepte | Kontaktbogen |
+|---|---|---|---:|---|
+| `auralis-nexus-origins` | Auralis Basin | Nexus | 8 | [SVG](assets/models/concepts/batch-auralis-nexus-origins-contact-sheet.svg) · [PNG](assets/models/concepts/batch-auralis-nexus-origins-contact-sheet.png) |
+| `celestial-reaches` | Celestial Reaches | Astral | 8 | [SVG](assets/models/concepts/batch-celestial-reaches-contact-sheet.svg) · [PNG](assets/models/concepts/batch-celestial-reaches-contact-sheet.png) |
+| `emberforge-embers` | Emberforge Range | Feuer | 8 | [SVG](assets/models/concepts/batch-emberforge-embers-contact-sheet.svg) · [PNG](assets/models/concepts/batch-emberforge-embers-contact-sheet.png) |
+| `frostspire-peaks` | Frostspire Peaks | Frost | 8 | [SVG](assets/models/concepts/batch-frostspire-peaks-contact-sheet.svg) · [PNG](assets/models/concepts/batch-frostspire-peaks-contact-sheet.png) |
+| `nexo-creatures` | Nexo (mehrere Elemente) | Multi | 10 | [SVG](assets/models/concepts/batch-nexo-creatures-contact-sheet.svg) · [PNG](assets/models/concepts/batch-nexo-creatures-contact-sheet.png) |
+| `sunscar-expanse` | Sunscar Expanse | Sturm | 8 | [SVG](assets/models/concepts/batch-sunscar-expanse-contact-sheet.svg) · [PNG](assets/models/concepts/batch-sunscar-expanse-contact-sheet.png) |
+| `tideglass-tides` | Tideglass Isles | Wasser | 8 | [SVG](assets/models/concepts/batch-tideglass-tides-contact-sheet.svg) · [PNG](assets/models/concepts/batch-tideglass-tides-contact-sheet.png) |
+| `umbral-mire` | Umbral Mire | Schatten | 8 | [SVG](assets/models/concepts/batch-umbral-mire-contact-sheet.svg) · [PNG](assets/models/concepts/batch-umbral-mire-contact-sheet.png) |
+| `verdant-canopy` | Verdant Canopy | Natur | 8 | [SVG](assets/models/concepts/batch-verdant-canopy-contact-sheet.svg) · [PNG](assets/models/concepts/batch-verdant-canopy-contact-sheet.png) |
+
+[Stilvertrag und Blattvertrag](docs/CONCEPT_ART_STYLE.md) · [Index aller 74 Blätter](assets/models/concepts/README.md) · [Datenvertrag: Briefs](data/concept-art/README.md) · [Prüfung](scripts/check-concept-art.mjs) · [Pipeline](docs/ASSET_PIPELINE.md)
+
 ## 🗺️ Welt von Nexo
 
 ![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
@@ -170,6 +190,8 @@ Lokale Prüfungen (Repository-Root, Node.js 22+):
 node scripts/check-client.mjs
 node --test scripts/test-client.mjs
 node scripts/check-skin-factory.mjs
+node scripts/check-concept-art.mjs
+node scripts/build-concept-index.mjs --check
 ```
 
 Die Runtime-Tests verwenden DOM-/WebGL-Testdoubles. Sie prüfen die Ausführung, ersetzen aber keinen echten Browser-/GPU-Test.

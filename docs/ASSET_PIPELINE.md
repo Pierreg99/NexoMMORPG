@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  A["Concept / Turnaround"] --> B["Blender: Blockout"]
+  A["Concept Sheet (2D)"] --> B["Blender: Blockout"]
   B --> C["Retopo + UV"]
   C --> D["Rig + Weights"]
   D --> E["PBR Textures"]
@@ -15,6 +15,25 @@ flowchart LR
   H -- pass --> I["Three.js Test Scene"]
   I --> J["Benchmark + Approval"]
 ```
+
+### Designeingabe: Konzeptblätter
+
+Der Schritt „Concept / Turnaround" ist mit einem konkreten Bestand hinterlegt: Die **Konzeptblätter in
+[`assets/models/concepts/`](../assets/models/concepts/)** sind die 2D-Modellierungs-Referenz für diesen
+Pipeline-Schritt. Es sind **74 Blätter in 9 Gruppen** (8 Regionsbatches mit je 8 Konzepten, 1 Kreaturenpaket
+mit 10) plus **9 Kontaktbögen**, jeweils als SVG-Quelle und PNG-Vorschau. Sie liefern Silhouette,
+Massenverteilung, Farblogik (vier Rollen `base`/`secondary`/`trim`/`glow`) und die geplante Clip-Liste
+(`Idle`, `Walk`, `Run`, bei Kreaturen zusätzlich `Fly`, `Attack_A`, `Hit`, `Death`).
+
+**Datenvertrag:** Quelle der Wahrheit sind die Briefs unter
+[`data/concept-art/`](../data/concept-art/) — eine JSON-Datei je Gruppe (`brief-<groupId>.json`) mit
+Namen, Paletten, Rollen, Silhouetten, Clip-Listen und global eindeutigen Dateistems. SVG und PNG werden
+daraus abgeleitet; `node scripts/check-concept-art.mjs` prüft Brief, Blatt, Vorschau und Metadaten, der
+Index wird mit `node scripts/build-concept-index.mjs` erzeugt.
+
+**Grenze:** Ein Konzeptblatt ist **keine 3D-Datei, keine Textur und kein UV-Set**. Es ersetzt weder
+Blockout noch Retopologie, Rigging, Materialien, Animationen oder Export — und aus seiner Existenz folgt
+kein Fertigungsgrad.
 
 ### Modellierungsgrundsätze
 
@@ -47,7 +66,8 @@ flowchart LR
 4. **Automatisierung:** Export, Metadaten-/Rig-Validierung, LOD-Bericht; **Mensch:** Ingame-Review.
 5. **GitHub:** PR mit Viewer-Screenshots, Copyright/Provenienz, Performancezahlen, Testlog.
 
-Ein generiertes **Bild allein ist keine 3D-Datei**, und ein Mesh allein noch kein **animierbares GLB**.
+Ein generiertes **Bild allein ist keine 3D-Datei**, und ein Mesh allein noch kein **animierbares GLB**. Ein
+Konzeptblatt aus `assets/models/concepts/` ist Designinput für diesen Schritt, kein fertiges Asset.
 
 **Spezifikation & Viewer:** [Khronos glTF Registry](https://registry.khronos.org/glTF/) · [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html).
 

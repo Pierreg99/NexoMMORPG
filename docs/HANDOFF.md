@@ -17,9 +17,11 @@ Stand: 22.10.2026
 node scripts/check-client.mjs
 node --test scripts/test-client.mjs
 python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/characters/skin-concepts.svg')"
+node scripts/check-concept-art.mjs
+node scripts/build-concept-index.mjs --check
 ```
 
-Alle drei Befehle bestanden; zwei Runtime-Tests. Testdoubles simulieren DOM/WebGL. Keine Aussage über Shader-Kompilierung, echte GPU-Ausgabe, FPS oder Android-Kompatibilität.
+Alle Befehle bestanden; zwei Runtime-Tests. Testdoubles simulieren DOM/WebGL. Keine Aussage über Shader-Kompilierung, echte GPU-Ausgabe, FPS oder Android-Kompatibilität.
 
 ## Offene Schranken
 
@@ -35,3 +37,17 @@ P0 abschließen: nachvollziehbar grüne CI plus dokumentierter Browser-Test. Dan
 ## Aktuelle Übergabe 100 Full + 100 Mini (22.10.2026)
 
 Siehe [HANDOVER.md](../HANDOVER.md), [HANDOFF.md](../HANDOFF.md) und [Skin Factory](SKIN_FACTORY.md) für den neuen SVG-/GLB-Blockout-Bestand. Aussagen über fehlende GLBs oben beziehen sich auf den vorherigen Entwicklungsstand. Zwei **generische** Test-GLBs sind jetzt im Git-Baum, keine fertig animierten individuellen Skins.
+
+## Aktuelle Übergabe Modeling-Reference-Konzeptkarten (22.10.2026)
+
+| Artefakt | Bestand | Qualität |
+|---|---:|---|
+| Konzeptblätter (Modeling Reference) | **74 SVG + 74 PNG** | 2D-Designreferenz (Silhouette, Palette, Clip-Liste), keine 3D-Modelle |
+| Kontaktbögen | **9 SVG + 9 PNG** | Gruppenübersicht 1600 × 740 |
+| Briefs (Datenvertrag) | **9 JSON** | `data/concept-art/brief-<groupId>.json`, Quelle der Wahrheit |
+| Individuelle game-ready 3D-Skin-GLBs | **0** | unverändert; die 10 GLBs in `assets/models/` sind prozedurale Platzhalter |
+
+Index mit allen Blättern: [`assets/models/concepts/README.md`](../assets/models/concepts/README.md) ·
+Stilvertrag: [CONCEPT_ART_STYLE.md](CONCEPT_ART_STYLE.md) · Briefs: [`data/concept-art/`](../data/concept-art/) ·
+Prüfung: `node scripts/check-concept-art.mjs` · Index erzeugen: `node scripts/build-concept-index.mjs`
+(oder `--check`, um nur den Ist-Stand zu vergleichen).

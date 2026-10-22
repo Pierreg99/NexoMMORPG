@@ -56,3 +56,7 @@ Die vier originalen 2D-Designentwürfe, ein JSON-Palettenkatalog, der GLB-Assetv
 ## Asset-Konsolidierung am 22.10.2026
 
 Vollständiger Konzeptbestand: 100 Full-SVGs, 100 Mini-SVGs, 10 Kontaktbögen und 2 generische technische GLB-Blockouts. Keine 200 individuellen, game-ready 3D-Skin-GLBs und noch kein GLTFLoader-Import in den Spielclient. [Handover](../HANDOVER.md) · [Handoff](../HANDOFF.md) · [Roadmap](ROADMAP_2026-10-22.md).
+
+## Update: Modeling-Reference-Konzeptkarten (22.10.2026)
+
+Neu im Repository: **74 Konzeptblätter in 9 Gruppen** (8 Regionsbatches zu je 8 Konzepten, 1 Kreaturenpaket zu 10) unter `assets/models/concepts/` — jedes Blatt als SVG-Quelle mit PNG-Vorschau, dazu 9 Kontaktbögen als SVG und PNG. Die Blätter sind **2D-Designreferenz für die 3D-Pipeline** (Silhouette, Palette, Clip-Liste), **keine GLBs, keine Texturen und kein Gameplay**; der Stand individueller game-ready 3D-Skin-GLBs bleibt bei 0. Quelle der Wahrheit sind die Briefs in `data/concept-art/`, der Index entsteht mit `node scripts/build-concept-index.mjs`, geprüft wird mit `node scripts/check-concept-art.mjs`. [Index](../assets/models/concepts/README.md) · [Stilvertrag](CONCEPT_ART_STYLE.md) · [Roadmap](ROADMAP_2026-10-22.md).
