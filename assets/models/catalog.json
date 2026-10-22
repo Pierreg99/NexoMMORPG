@@ -506,6 +506,22 @@
       ]
     },
     {
+      "id": "item-amulet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-amulet.glb",
+      "preview": "assets/models/previews/item-amulet.png",
+      "tris": 444,
+      "bytes": 21488,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "explorer-blocky",
       "category": "avatar",
       "style": "blocky",
