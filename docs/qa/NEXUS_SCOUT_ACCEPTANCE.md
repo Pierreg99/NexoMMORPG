@@ -37,3 +37,12 @@ The smoke visits both real pilot GLBs, checks WebGL2, SkinnedMesh/16 joints, ani
 | Art/IP, UX and production review | PENDING | reviewer/date/signoff | — |
 
 **Do not close Issue #23 or change the pilot status based on source-code checks, a static GLB test, screenshots with a fallback capsule, an emulator, SwiftShader or reports without original device provenance.**
+
+
+## Ergänzung: verbesserte GLB-Binärchecks (22.10.2026)
+
+`node scripts/check-nexus-pilot.mjs` prüft künftig neben Containergröße, Meshes und Animationsnamen auch **konkrete Buffer-/Accessor-Grenzen**, Dreieckindices, Jointreferenzen, normierte Weights, 16 Inverse-Bind-Matrizen, streng steigende Animationstimestamps und normierte Rotationsquaternionen. Es schreibt die pro Pilot dokumentierten Zähler und einen SHA-256-Fingerprint in `build/nexus-scout-binary-audit.json`. Die GitHub-Actions-GLB-Pipeline führt diesen **ohne npm-/Blender-Abhängigkeit ausführbaren Schnelltest vor Blender** aus und lädt den JSON-Report als Artefakt hoch.
+
+**Eingeschränkter unabhängiger Preflight:** Das PR-#26-Checkprogramm wurde in einem isolierten JS-Kontext mit deterministisch **neu generierten** Nexus-Scout-Full-/Mini-GLB-Bytes ausgeführt. Beide Prüfsätze bestanden dort: 180.760/180.700 Bytes, je 2.498 Vertices, 3.096 Dreiecke, 16 Joints und die drei Clips `Idle`, `Walk`, `Run`. Dieser Preflight überprüft *nicht* die originalen GitHub-Binärblobs, liefert *keine* echte Node-/GitHub-Actions-Ausführung und ist *kein* offizieller Khronos-Validator-/Blender-/GPU-/Android-Nachweis.
+
+**Aktuelle CI-Fix-Eingrenzung:** In `.github/workflows/client-smoke.yml` wurden außerdem wörtliche `\\n`-Zeichen in drei YAML-Step-Zeilen entfernt. Das war ein eigenständiger Workflow-Syntaxfehler, zusätzlich zum früher belegten Runner-Problem #9. Die echte Behebung wird erst durch einen anschließend tatsächlich laufenden Job nachgewiesen.

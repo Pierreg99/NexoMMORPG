@@ -52,6 +52,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: tools/validate/package-lock.json
+      - name: Independent Nexus Scout binary buffer and animation audit
+        run: node scripts/check-nexus-pilot.mjs
       - name: Cache Blender
         id: blender-cache
         uses: actions/cache@v4
@@ -91,4 +93,5 @@ jobs:
             assets/models/models-report.json
             build/viewer-shots/*.png
             build/nexus-scout-validator-report.json
+            build/nexus-scout-binary-audit.json
           if-no-files-found: warn
