@@ -37,3 +37,9 @@ The smoke visits both real pilot GLBs, checks WebGL2, SkinnedMesh/16 joints, ani
 | Art/IP, UX and production review | PENDING | reviewer/date/signoff | — |
 
 **Do not close Issue #23 or change the pilot status based on source-code checks, a static GLB test, screenshots with a fallback capsule, an emulator, SwiftShader or reports without original device provenance.**
+
+## Independent GLB binary checks — GitHub byte preflight, 22 October 2026
+
+Both original pilot assets from commit `18ee0be376318a979100a6447bf66891308cc577` were read using authenticated GitHub file access and checked in an independent V8 execution. Full and Mini each contain **2,498 vertices**, **3,096 triangles**, **16 joints / 16 inverse-bind matrices**, **10 material slots** and **Idle / Walk / Run** clips with monotonically increasing timestamps and normalized skin weights. No violations were found for the specific inspected binary invariants. This check is **not an official Khronos E0/W0 validation or a browser/device pass**.
+
+The enhanced `node scripts/check-nexus-pilot.mjs` checks these buffer invariants and writes `build/nexus-scout-binary-audit.json`. The actual Node and CI results still require a real runner; the new code has not yet been run in GitHub Actions. Remain `3d-pilot-not-game-ready` pending the release gates above.

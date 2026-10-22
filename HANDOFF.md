@@ -78,3 +78,7 @@ Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-gl
 ## QA-Fortsetzung nach Issue #23 (22.10.2026)
 
 [Abnahmeprotokoll](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md): Hardware-Desktop zuerst, E0/W0-Khronos, Blender-Roundtrip, Android-Szenentest und 30+ Switches. Das optionale [Playground-Browser-Smoke-Skript](tools/validate/pilot-browser-smoke.mjs) schreibt JSON und Screenshots; es wurde bei Erstellung dieser Änderung **nicht auf einer physischen GPU ausgeführt**. Issue #9 bleibt CI-Blocker. Kein automatischer Merge ohne echte Runner-Logs und Review.
+
+## Independent binary contract preflight (22 October 2026)
+
+A connector-based byte-for-byte V8 inspection found no failures for joint indices, bind matrices, vertex indices, skin weights and three animation sampler timelines in either original pilot GLB on `main`. The hardened `scripts/check-nexus-pilot.mjs` extends these checks and emits `build/nexus-scout-binary-audit.json`; this does **not** replace the still-pending Khronos, Desktop, Blender, Android, memory soak and CI evidence in [Issue #23](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
