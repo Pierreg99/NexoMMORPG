@@ -16,6 +16,12 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - blocky-aether-butterfly — Blocky Aether Butterfly
 - blocky-rootstrider — Blocky Rootstrider
 - blocky-starstride — Blocky Starstride
+- blocky-ui-shadehound — Blocky UI Shadehound
+- blocky-ui-rootstrider — Blocky UI Rootstrider
+- blocky-ui-starstride — Blocky UI Starstride
+- blocky-ui-lightning — Blocky UI Lightning Crystal
+- blocky-ui-ember-core — Blocky UI Ember Core
+- blocky-ui-tide-orb — Blocky UI Tide Orb
 
 ## Mounts & Fauna
 - sunscar-sandrunner — Sunscar Sandrunner
@@ -70,6 +76,8 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - verdant-canopy-bridge — Verdant Canopy Bridge
 - sunscar-oasis-spire — Sunscar Oasis Spire
 - celestial-observatory-platform — Celestial Observatory Platform
+- umbral-mire-shadow-grove — Umbral Mire Shadow Grove
+- frostspire-ice-bridge — Frostspire Ice Bridge
 
 ## Creatures & Animals (earlier)
 - neralyth-tideweaver — Neralyth Tideweaver
@@ -90,7 +98,7 @@ Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Suns
 
 ## SVG References
 Simple geometric SVGs for key assets are in `assets/models/concepts/svg/` for icon and UI use.
-Recent additions: blocky-shadehound.svg, blocky-rootstrider.svg, ui-ember-core.svg, ui-tide-orb.svg, ui-verdant-seed.svg
+Recent additions: ui-shadow-grove.svg, ui-ice-bridge.svg, blocky-ui-shadehound.svg, blocky-ui-starstride.svg, blocky-ui-lightning.svg
 
 Style: luminous geometric, solemn. Matches project palette.
 
