@@ -144,6 +144,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "voltaryn",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/voltaryn.glb",
+      "preview": "assets/models/previews/voltaryn.png",
+      "tris": 2054,
+      "bytes": 272172,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
