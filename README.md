@@ -59,6 +59,14 @@ Als erster Modellierungs-Pilot liegen zwei eigenständige, geriggte 3D-Modelle v
 
 Die beiden GLBs sind technische Piloten, keine freigegebenen *game-ready*-Skins. Khronos- und Blender-Validierung, Desktop-Browser- und Android-Lauftests, GPU-Performance sowie Art- und Rechtefreigabe stehen noch aus. Die 100 Full-/Mini-Skinpaare bleiben 2D-Konzepte; keines ist als individuelles GLB-Outfit produziert. [Abnahmeplan für Desktop, Android, Blender und Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
 
+## ✨ Erstes echtes 3D-Avatar-Paar: Nexus Scout Full & Mini
+
+Der nächste Produktionsschritt ist als **Pilot umgesetzt**: zwei getrennte, skinnte 3D-Meshes statt nur SVG-Konzeptblättern. **16 Gelenke, 10 PBR-Materialien, Idle / Walk / Run;** Full- und Mini-Version besitzen eigenständige Proportionen und Silhouetten. Beide werden über `data/character-pilot-models.json` in den spielbaren Auralis-GLB-Client aufgenommen.
+
+**[▶ Nexus Scout Full in Auralis starten](client/play-glb.html?avatar=nexus-scout-full-pilot&dragon=neralyth)** · **[▶ Chibi-Mini starten](client/play-glb.html?avatar=nexus-scout-mini-pilot&dragon=neralyth)** · [GLB-Produktionsbericht](docs/NEXUS_SCOUT_PILOT.md)
+
+Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren**, aber keine finalen, auf Browser/GPU getesteten *game-ready*-Skins. Die bisherige 100+100-Skin-Designserie bleibt ein eigenständiger Konzeptkatalog. Renderer-Screenshots, Khronos-/Blender-Validierung und Mobile-FPS sind noch offen.
+
 ## 🐲 Modelle: von Konzept zur GLB
 
 <div align="center">
