@@ -33,3 +33,23 @@ Vier früher bereitgestellte **PNG-Originalillustrationen** (Phönix-Einzelbild,
 2. Zwei GLB-Dateien mit Khronos glTF Validator und tatsächlichem GLTFLoader/AnimationMixer laden.
 3. Erst danach echte 3D-Viewport-Screenshots (nicht Illustration) als PNG hinzufügen.
 4. Fertige 100 Full + 100 Mini 3D-Outfits erst nach Modelling/Rigging/QA als `game-ready` markieren.
+
+
+## Softwaregerenderte Vorschauen der tatsächlich vorhandenen GLBs
+
+Ergänzend zu den illustrativen 2D-Atlanten sind **12 eigenständige PNG-Ansichten direkt aus der jeweils committed GLB-Mesh-Geometrie** erzeugt worden (320×320 px). Hier werden POSITION, Dreiecksindizes und Basis-Materialfarben aus glTF verwendet und per Software-Orthoprojektion schattiert. **Dies ist keine Grafik-Engine-Ausgabe** und prüft weder Animationen noch PBR-Texturen, Rig-Deformationen oder FPS.
+
+- [`neralyth.png`](../assets/models/previews/png/neralyth.png) – [Quellmodell](../assets/models/neralyth.glb)
+- [`astraeon.png`](../assets/models/previews/png/astraeon.png) – [Quellmodell](../assets/models/astraeon.glb)
+- [`cryovar.png`](../assets/models/previews/png/cryovar.png) – [Quellmodell](../assets/models/cryovar.glb)
+- [`nexo-explorer-01.png`](../assets/models/previews/png/nexo-explorer-01.png) – [Quellmodell](../assets/models/nexo-explorer-01.glb)
+- [`nocthyr.png`](../assets/models/previews/png/nocthyr.png) – [Quellmodell](../assets/models/nocthyr.glb)
+- [`nyxflame.png`](../assets/models/previews/png/nyxflame.png) – [Quellmodell](../assets/models/nyxflame.glb)
+- [`pyrax.png`](../assets/models/previews/png/pyrax.png) – [Quellmodell](../assets/models/pyrax.glb)
+- [`sylvara.png`](../assets/models/previews/png/sylvara.png) – [Quellmodell](../assets/models/sylvara.glb)
+- [`terragon.png`](../assets/models/previews/png/terragon.png) – [Quellmodell](../assets/models/terragon.glb)
+- [`voltaryn.png`](../assets/models/previews/png/voltaryn.png) – [Quellmodell](../assets/models/voltaryn.glb)
+- [`nexo-humanoid-v1-blockout.png`](../assets/models/previews/png/nexo-humanoid-v1-blockout.png) – [Quellmodell](../assets/characters/base/nexo-humanoid-v1-blockout.glb)
+- [`nexo-mini-v1-blockout.png`](../assets/models/previews/png/nexo-mini-v1-blockout.png) – [Quellmodell](../assets/characters/base/nexo-mini-v1-blockout.glb)
+
+Maschinenlesbarer [3D-PNG-Index](../assets/models/previews/png/manifest.json). Die ursprünglich hochaufgelösten Phoenix-/Wasserdrachen-Quellzeichnungen aus dem Chat sind dadurch **nicht automatisch auf GitHub gespeichert**; deren Originalbytes müssen weiterhin separat übertragen werden.

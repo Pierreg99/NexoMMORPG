@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1.0",
+  "asOf": "2026-10-22",
+  "count": 12,
+  "renderMethod": "dependency-free software rasterizer: orthographic view of mesh POSITION/indices; material base colors; flat lighting and z-buffer",
+  "limitations": "Not real Blender/Three.js screenshots. Animation, skin deformations, embedded textures and GPU compatibility have not been verified.",
+  "models": [
+    {
+      "id": "neralyth",
+      "model": "assets/models/neralyth.glb",
+      "png": "assets/models/previews/png/neralyth.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "astraeon",
+      "model": "assets/models/astraeon.glb",
+      "png": "assets/models/previews/png/astraeon.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "cryovar",
+      "model": "assets/models/cryovar.glb",
+      "png": "assets/models/previews/png/cryovar.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "nexo-explorer-01",
+      "model": "assets/models/nexo-explorer-01.glb",
+      "png": "assets/models/previews/png/nexo-explorer-01.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "nocthyr",
+      "model": "assets/models/nocthyr.glb",
+      "png": "assets/models/previews/png/nocthyr.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "nyxflame",
+      "model": "assets/models/nyxflame.glb",
+      "png": "assets/models/previews/png/nyxflame.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "pyrax",
+      "model": "assets/models/pyrax.glb",
+      "png": "assets/models/previews/png/pyrax.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "sylvara",
+      "model": "assets/models/sylvara.glb",
+      "png": "assets/models/previews/png/sylvara.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "terragon",
+      "model": "assets/models/terragon.glb",
+      "png": "assets/models/previews/png/terragon.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "voltaryn",
+      "model": "assets/models/voltaryn.glb",
+      "png": "assets/models/previews/png/voltaryn.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "nexo-humanoid-v1-blockout",
+      "model": "assets/characters/base/nexo-humanoid-v1-blockout.glb",
+      "png": "assets/models/previews/png/nexo-humanoid-v1-blockout.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    },
+    {
+      "id": "nexo-mini-v1-blockout",
+      "model": "assets/characters/base/nexo-mini-v1-blockout.glb",
+      "png": "assets/models/previews/png/nexo-mini-v1-blockout.png",
+      "width": 320,
+      "height": 320,
+      "method": "software raster of actual glTF mesh positions and triangles at bind/rest pose",
+      "renderedAnimations": false,
+      "renderedPBRTextures": false
+    }
+  ]
+}
