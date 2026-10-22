@@ -91,7 +91,9 @@ def import_model(path):
     bpy.ops.import_scene.gltf(filepath=path)
     objs = [o for o in bpy.data.objects if o not in before]
     arm = next((o for o in objs if o.type == 'ARMATURE'), None)   # None for rigless props
-    return arm, [o for o in objs if o.type == 'MESH']
+    # the glTF importer adds a unit 'Icosphere' bone-shape mesh; it must not count for framing
+    shapes = {pb.custom_shape for pb in arm.pose.bones if pb.custom_shape} if arm else set()
+    return arm, [o for o in objs if o.type == 'MESH' and o not in shapes]
 
 
 def set_clip(arm, clip):

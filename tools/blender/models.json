@@ -203,6 +203,142 @@
         "body"
       ],
       "sockets": []
+    },
+    "nexo-critter-v1": {
+      "bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "head",
+        "tail_01",
+        "tail_02",
+        "upperarm_l",
+        "forearm_l",
+        "thigh_l",
+        "shin_l",
+        "upperarm_r",
+        "forearm_r",
+        "thigh_r",
+        "shin_r"
+      ],
+      "clips": [
+        "Idle"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
+    },
+    "nexo-bird-v1": {
+      "bones": [
+        "root",
+        "body",
+        "neck",
+        "head",
+        "tail",
+        "wing_l",
+        "wingtip_l",
+        "wing_r",
+        "wingtip_r",
+        "leg_l",
+        "leg_r"
+      ],
+      "clips": [
+        "Idle",
+        "Fly"
+      ],
+      "meshes": [
+        "body",
+        "wings"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
+    },
+    "nexo-insect-v1": {
+      "bones": [
+        "root",
+        "thorax",
+        "abdomen",
+        "head",
+        "mandible_l",
+        "mandible_r",
+        "elytra_l",
+        "elytra_r",
+        "leg_f_l",
+        "leg_f_r",
+        "leg_m_l",
+        "leg_m_r",
+        "leg_h_l",
+        "leg_h_r"
+      ],
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
+    },
+    "nexo-brute-v1": {
+      "bones": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "shoulder_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "shoulder_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r"
+      ],
+      "clips": [
+        "Idle",
+        "Walk",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_r"
+      ],
+      "note": "bone-compatible with nexo-humanoid-v1"
+    },
+    "nexo-relic-v1": {
+      "bones": [
+        "root",
+        "spin"
+      ],
+      "clips": [
+        "Spin"
+      ],
+      "meshes": [
+        "relic"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
     }
   },
   "models": [
@@ -464,6 +600,354 @@
         "#5c3b22",
         "#ff7a2f",
         "#ffd36b"
+      ]
+    },
+    {
+      "id": "fauna-fox",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-critter-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 307200
+      },
+      "colors": [
+        "#d9752f",
+        "#f4e6d0",
+        "#2b2420",
+        "#ffd27a"
+      ],
+      "clips": [
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "fauna-bird",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-bird-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 307200
+      },
+      "colors": [
+        "#3f7fbf",
+        "#f2b25c",
+        "#e6a23c"
+      ],
+      "clips": [
+        "Fly",
+        "Idle"
+      ]
+    },
+    {
+      "id": "fauna-frog",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-critter-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 307200
+      },
+      "colors": [
+        "#4caf50",
+        "#d8e8a0",
+        "#1f5e2a",
+        "#f5e663"
+      ],
+      "clips": [
+        "Hop",
+        "Idle"
+      ]
+    },
+    {
+      "id": "fauna-beetle",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-insect-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 307200
+      },
+      "colors": [
+        "#2a6f73",
+        "#1c1f2b",
+        "#5af0fc"
+      ],
+      "clips": [
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "enemy-shardling",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-brute-v1",
+      "budget": {
+        "tris": 8000,
+        "bytes": 614400
+      },
+      "colors": [
+        "#5d6275",
+        "#7fe3ff",
+        "#2d3040",
+        "#c8f7ff"
+      ],
+      "clips": [
+        "Attack_A"
+      ],
+      "heightMeters": 1.6
+    },
+    {
+      "id": "enemy-bogwraith",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-brute-v1",
+      "budget": {
+        "tris": 8000,
+        "bytes": 614400
+      },
+      "colors": [
+        "#2f3a2c",
+        "#556b2f",
+        "#d9d2b6",
+        "#9dff6a"
+      ],
+      "clips": [
+        "Attack_A"
+      ],
+      "heightMeters": 1.9
+    },
+    {
+      "id": "item-helmet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#9aa4b1",
+        "#e0b85a",
+        "#5af0fc"
+      ],
+      "slot": "head",
+      "attachSocket": "socket_head",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-chestplate",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#9aa4b1",
+        "#e0b85a",
+        "#5af0fc",
+        "#5c3b22"
+      ],
+      "slot": "torso",
+      "attachBone": "chest",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-gauntlets",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#9aa4b1",
+        "#e0b85a",
+        "#5af0fc"
+      ],
+      "slot": "hands",
+      "attachSocket": "socket_hand_r",
+      "mirrorFor": "socket_hand_l",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-boots",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#6b4a2e",
+        "#9aa4b1",
+        "#5af0fc"
+      ],
+      "slot": "boots",
+      "attachBone": "foot_r",
+      "mirrorFor": "foot_l",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-shield",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#284c7d",
+        "#c9ced6",
+        "#5af0fc"
+      ],
+      "slot": "offhand",
+      "attachSocket": "socket_hand_l",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-potion",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#cfe8ff",
+        "#e8336d",
+        "#a0743f"
+      ],
+      "slot": "consumable",
+      "attachSocket": "socket_hand_r",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-food",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#b8642c",
+        "#8a3b22",
+        "#efe4cf"
+      ],
+      "slot": "consumable",
+      "attachSocket": "socket_hand_r",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-scroll",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#efe0b8",
+        "#6b4a2e",
+        "#c0392b"
+      ],
+      "slot": "consumable",
+      "attachSocket": "socket_hand_r",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-crystal",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-relic-v1",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#7fe3ff",
+        "#e0b85a",
+        "#c8f7ff"
+      ],
+      "slot": "relic",
+      "clips": [
+        "Spin"
+      ]
+    },
+    {
+      "id": "item-amulet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-relic-v1",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#c03a7a",
+        "#e0b85a",
+        "#ff9ad1"
+      ],
+      "slot": "relic",
+      "attachSocket": "socket_back",
+      "clips": [
+        "Spin"
+      ]
+    },
+    {
+      "id": "item-artifact",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "builder": "batch2",
+      "rig": "nexo-relic-v1",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#6f46c7",
+        "#e0b85a",
+        "#ffe9a8"
+      ],
+      "slot": "relic",
+      "clips": [
+        "Spin"
       ]
     }
   ]

@@ -1115,7 +1115,11 @@ def main():
         if only and mid not in only:
             continue
         reset_scene(mid, cfg.get('fps', 30))
-        if not model.get('rig') or model['rig'] == 'nexo-prop-v1':
+        if model.get('builder') == 'batch2':  # fauna / enemies / items, see nexo_batch2.py
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import nexo_batch2
+            nexo_batch2.build(model, cfg, repo)
+        elif not model.get('rig') or model['rig'] == 'nexo-prop-v1':
             build_prop(model, cfg)
         elif model['rig'] == 'nexo-humanoid-v1':
             build_humanoid(model, cfg, repo)

@@ -117,6 +117,23 @@ ffmpeg -framerate 30 -i build/anim/pyrax-fly/%04d.png -pix_fmt yuv420p pyrax-fly
 
 Der Renderer importiert die echten GLBs (zeigt also genau das ausgelieferte Asset), wählt eine typische Pose (Avatar `Walk`, Drachen/Phoenix `Fly`, Pyrax/Terragon `Attack_A`, Mounts `Run`), rahmt die Kamera per Bounding-Box in 3/4-Ansicht und nutzt ein neutrales Studio (Key/Fill/Rim-Area-Lights, Boden mit Schatten). PNGs werden mit `pngquant` (Fallback Pillow) unter ~300 KB gehalten. Cycles CPU, weil EEVEE headless ohne GPU nicht zuverlässig läuft.
 
+### Batch 2: Fauna, Gegner, Items (`tools/blender/nexo_batch2.py`)
+
+Modelle mit `"builder": "batch2"` in `models.json` baut `nexo_batch2.py` (nutzt Part/Animator/Socket-Helfer aus `build_models.py`). Budgets stehen pro Modell in `budget` und werden vom Validator geprüft.
+
+| Rig | Bones | Für | Clips |
+|---|---|---|---|
+| `nexo-critter-v1` | 15: root, pelvis, spine, chest, head, tail_01/02, upperarm/forearm/thigh/shin _l/_r | `fauna-fox`, `fauna-frog` | Idle + Walk (Fuchs) bzw. Hop (Frosch) |
+| `nexo-bird-v1` | 11: root, body, neck, head, tail, wing/wingtip _l/_r, leg _l/_r | `fauna-bird` | Idle, Fly |
+| `nexo-insect-v1` | 14: root, thorax, abdomen, head, mandible/elytra _l/_r, leg_{f,m,h}_{l,r} | `fauna-beetle` | Idle, Walk (Dreifuß-Gang) |
+| `nexo-brute-v1` | 20, **bone-kompatibel mit `nexo-humanoid-v1`** | `enemy-shardling`, `enemy-bogwraith` (schwebend) | Idle, Walk, Attack_A, Hit, Death |
+| `nexo-relic-v1` | 2: root (Sockel), spin | `item-crystal`, `item-amulet`, `item-artifact` | Spin (Loop, 2 s) |
+
+- Fauna: Kategorie `fauna`, ≤ 3k Tris / ≤ 300 KB, Socket `socket_head`.
+- Gegner: Kategorie `creature`, ≤ 8k Tris / ≤ 600 KB, Sockets `socket_head`, `socket_hand_r`.
+- Rüstung und Verbrauchsgüter (`item-helmet`, `-chestplate`, `-gauntlets`, `-boots`, `-shield`, `-potion`, `-food`, `-scroll`): Kategorie `item`, **ohne Rig** (statisch), ≤ 1.5k Tris / ≤ 150 KB. Jedes Item hat einen Node `socket_attach`; dieser Punkt wird auf den Avatar-Socket bzw. -Bone gelegt. Slot-Hinweise stehen in `models.json` und als glTF-Node-Extras: `slot` (head, torso, hands, boots, offhand, consumable, relic), `attachSocket` (z. B. `socket_head`, `socket_hand_r`, `socket_hand_l`) oder `attachBone` (`chest`, `foot_r`), `mirrorFor` (Handschuh/Stiefel einmal modelliert, für die linke Seite spiegeln).
+- Relikte sind Items mit `nexo-relic-v1`-Rig, damit `Spin` als Skin-Animation läuft (rigless Modelle dürfen keine Clips haben).
+
 ### Noch offen (nicht automatisierbar bzw. nicht erledigt)
 
 - Artist-Qualität: Retopo, UV-Layout, Texturen (normal/ORM), saubere Deformations-Loops, Gewichte – die Platzhalter haben nur Basisfarben.
