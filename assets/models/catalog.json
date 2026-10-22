@@ -555,6 +555,19 @@
       ]
     },
     {
+      "id": "item-potion",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-potion.glb",
+      "preview": "assets/models/previews/item-potion.png",
+      "tris": 652,
+      "bytes": 14800,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
