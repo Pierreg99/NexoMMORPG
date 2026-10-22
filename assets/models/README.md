@@ -28,6 +28,11 @@ This directory holds the game-ready GLB assets for NexoMMORPG.
 - `prop-crate.glb`, `prop-barrel.glb`, `prop-signpost.glb` — world props, no sockets
 - `prop-lantern.glb` — standing lantern with lit panes, `socket_light` (parented to the mesh) at the light centre
 
+### Props (animated, rig nexo-prop-v1, ≤ 3k tris / 250 KB)
+- `prop-chest.glb` — treasure chest, clip `Open` (plays once), `socket_loot` on `root`
+- `prop-banner.glb` — banner on a pole, cloth on bones `part_01..03`, clip `Wave` (loop)
+- `prop-campfire.glb` — stone ring, logs, three flames on `part_01..03`, clip `Loop`
+
 `catalog.json` (generated) lists every asset; previews live in `previews/<id>.png`.
 
 ## Conventions

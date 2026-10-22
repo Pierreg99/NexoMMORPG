@@ -932,7 +932,157 @@ def build_prop(model, cfg):
     return ANIMATED_PROPS[model['id']](model, c)
 
 
-ANIMATED_PROPS = {}
+def prop_chest(model, c):
+    """Treasure chest: lid on part_01 hinged at the back edge, clip Open, socket_loot inside."""
+    wood = make_material('wood', c[0], rough=0.75)
+    band = make_material('bands', c[1], rough=0.35, metal=0.85)
+    lining = make_material('lining', c[2], rough=0.9)
+    gold = make_material('gold', c[3], rough=0.3, metal=0.9, emissive=c[3], strength=0.3)
+    W, D, H = 0.9, 0.56, 0.42                             # base width (X), depth (Y, +Y = front), height
+    hy, hz = -D / 2, H                                    # hinge line at the back top edge
+    arm = build_armature(model['id'], [
+        ('root', (0, 0, 0), (0, 0.3, 0), None),
+        ('part_01', (0, hy, hz), (0, hy + D, hz), 'root'),   # lid, pivots about X at the hinge
+    ], 1.0)
+    body = Part('body')
+    body.box((0, 0, H / 2), (W, D, H), wood, 'root')
+    body.box((0, 0, H - 0.005), (W - 0.08, D - 0.08, 0.012), lining, 'root')     # inner floor seen when open
+    for x in (-W / 2 + 0.12, W / 2 - 0.12):               # metal bands around the base
+        body.box((x, 0, H / 2), (0.06, D + 0.02, H + 0.01), band, 'root')
+    body.box((0, D / 2 + 0.01, H - 0.08), (0.12, 0.03, 0.14), band, 'root')      # lock plate
+    body.box((0, D / 2 + 0.03, H - 0.1), (0.04, 0.02, 0.05), gold, 'root')       # keyhole stud
+    for x, y, sx in ((-0.18, -0.04, 0.17), (0.06, 0.05, 0.2), (0.24, -0.06, 0.12)):   # coin heaps inside
+        body.sphere((x, y, H - 0.01), (sx, sx * 0.7, 0.06), gold, 'root', seg=8, rings=4)
+
+    def lid_arc(x0, x1, r, zc, mat, seg=8):
+        """Closed half-barrel along X: semicircle profile (y, z) above the rim, squashed in z."""
+        prof = [(r * math.cos(math.pi * i / seg), zc + 0.6 * r * math.sin(math.pi * i / seg)) for i in range(seg + 1)]
+        wt = {'part_01': 1.0}
+        for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+            body.poly([(x0, y0, z0), (x0, y1, z1), (x1, y1, z1), (x1, y0, z0)], [wt] * 4, mat)
+        body.poly([(x1, y, z) for y, z in prof], [wt] * len(prof), mat)
+        body.poly([(x0, y, z) for y, z in reversed(prof)], [wt] * len(prof), mat)
+        body.poly([(x0, prof[-1][0], zc), (x1, prof[-1][0], zc), (x1, prof[0][0], zc), (x0, prof[0][0], zc)], [wt] * 4, mat)
+    # lid on part_01: flat skirt + half-barrel top + metal bands and hasp
+    body.box((0, 0, H + 0.04), (W, D, 0.08), wood, 'part_01')
+    lid_arc(-W / 2, W / 2, D / 2, H + 0.079, wood)   # 1 mm overlap: no vertex merge with the skirt
+    for x in (-W / 2 + 0.12, W / 2 - 0.12):
+        body.box((x, 0, H + 0.04), (0.06, D + 0.02, 0.085), band, 'part_01')
+        lid_arc(x - 0.03, x + 0.03, D / 2 + 0.012, H + 0.08, band)
+    body.box((0, D / 2 + 0.01, H + 0.03), (0.1, 0.03, 0.08), band, 'part_01')    # lid hasp
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    add_socket(arm, 'socket_loot', 'root', (0, 0, H + 0.08), 1.0)
+    an = Animator(arm, 1.0)
+
+    def open_(t):
+        a = ease(t / 0.55) * 1.95 - 0.12 * math.sin(math.pi * max(0.0, min(1.0, (t - 0.55) / 0.45)))
+        rattle = 0.02 * math.sin(TAU * 3 * t) * (1 - ease(t / 0.2))
+        return {'part_01': R(a), 'root': RL((0, 0, rattle), (0, 0, 0.012 * math.sin(math.pi * min(1.0, t / 0.15))))}
+    an.clip('Open', 30, open_, step=1)
+    return arm
+
+
+def prop_banner(model, c):
+    """Banner on a pole; the cloth hangs from a crossbar and is skinned to a 3-bone chain (part_01..03), clip Wave."""
+    pole = make_material('pole', c[0], rough=0.7)
+    cloth = make_material('cloth', c[1], rough=0.85, double_sided=True)
+    emblem = make_material('emblem', c[2], rough=0.4, emissive=c[2], strength=0.6, double_sided=True)
+    metal = make_material('metal', c[3], rough=0.35, metal=0.85)
+    top, bot = 2.28, 1.0
+    zs = [top, top - (top - bot) / 3, top - 2 * (top - bot) / 3, bot]
+    arm = build_armature(model['id'], [
+        ('root', (0, 0, 0), (0, 0.3, 0), None),
+        ('part_01', (0, 0.05, zs[0]), (0, 0.05, zs[1]), 'root'),
+        ('part_02', (0, 0.05, zs[1]), (0, 0.05, zs[2]), 'part_01'),
+        ('part_03', (0, 0.05, zs[2]), (0, 0.05, zs[3]), 'part_02'),
+    ], 1.0)
+    body = Part('body')
+    body.limb((0, 0, 0), (0, 0, 2.5), 0.045, 0.035, pole, 'root', seg=8)
+    body.sphere((0, 0, 2.55), (0.06, 0.06, 0.06), metal, 'root', seg=8, rings=5)
+    body.limb((-0.42, 0.05, 2.32), (0.42, 0.05, 2.32), 0.022, 0.022, pole, 'root', seg=6)
+    body.box((0, 0, 0.06), (0.32, 0.32, 0.12), metal, 'root')                    # weighted foot
+    body.box((0, 0.05, 2.32), (0.07, 0.07, 0.07), metal, 'root')                 # crossbar clamp
+
+    def w(z):  # blend weights across the bone chain so the cloth bends smoothly
+        f = (top - z) / (top - bot) * 3
+        if f <= 0.5:
+            return {'part_01': 1.0}
+        if f >= 2.5:
+            return {'part_03': 1.0}
+        i = int(f - 0.5)
+        k = (f - 0.5) - i
+        names = ['part_01', 'part_02', 'part_03']
+        return {names[i]: 1 - k, names[i + 1]: k} if k > 1e-6 else {names[i]: 1.0}
+    xs = [-0.36, -0.12, 0.12, 0.36]
+    rows = [top - i * (top - bot) / 6 for i in range(7)]
+    for z0, z1 in zip(rows, rows[1:]):
+        for x0, x1 in zip(xs, xs[1:]):
+            pts = [(x0, 0.05, z0), (x1, 0.05, z0), (x1, 0.05, z1), (x0, 0.05, z1)]
+            body.poly(pts, [w(p[2]) for p in pts], cloth)
+    tip = (0, 0.05, bot - 0.22)                                                   # swallow-tail point
+    for x0, x1 in zip(xs, xs[1:]):
+        pts = [(x0, 0.05, bot), (x1, 0.05, bot), tip]
+        body.poly(pts, [w(bot), w(bot), {'part_03': 1.0}], cloth)
+    for side in (1, -1):                                                          # emblem diamond on both faces
+        y = 0.05 + 0.006 * side
+        e = [(0, y, 1.92), (0.16, y, 1.66), (0, y, 1.4), (-0.16, y, 1.66)]
+        body.poly(e if side > 0 else list(reversed(e)), [w(p[2]) for p in e] if side > 0 else [w(p[2]) for p in reversed(e)], emblem)
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    an = Animator(arm, 1.0)
+
+    def wave(t):
+        p = {}
+        for i, b in enumerate(('part_01', 'part_02', 'part_03')):
+            ph = TAU * t - 0.9 * (i + 1)
+            p[b] = R(0.16 * math.sin(ph) * (0.6 + 0.3 * i), 0, 0.05 * math.sin(ph + 0.7))
+        return p
+    an.clip('Wave', 48, wave, step=2)
+    return arm
+
+
+def prop_campfire(model, c):
+    """Campfire: stone ring + logs on root, three flame tongues on part_01..03, clip Loop."""
+    stone = make_material('stone', c[0], rough=0.9)
+    wood = make_material('logs', c[1], rough=0.85)
+    flame = make_material('flame', c[2], rough=0.4, emissive=c[2], strength=1.5)
+    core = make_material('ember', c[3], rough=0.4, emissive=c[3], strength=2.5)
+    bases = [(0.0, 0.0), (0.09, -0.06), (-0.08, 0.07)]
+    arm = build_armature(model['id'], [('root', (0, 0, 0), (0, 0.3, 0), None)] + [
+        (f'part_0{i + 1}', (x, y, 0.12), (x, y, 0.4 - 0.08 * i), 'root') for i, (x, y) in enumerate(bases)], 1.0)
+    body = Part('body')
+    for k in range(9):
+        a = TAU * k / 9
+        body.sphere((0.42 * math.cos(a), 0.42 * math.sin(a), 0.06), (0.1, 0.08, 0.07), stone, 'root', seg=6, rings=4, rot=(0, 0, a))
+    for k in range(4):                                                            # crossed logs, tipped inwards
+        a = TAU * k / 4 + 0.4
+        out = (0.34 * math.cos(a), 0.34 * math.sin(a), 0.05)
+        body.limb(out, (0.04 * math.cos(a), 0.04 * math.sin(a), 0.2), 0.045, 0.035, wood, 'root', seg=6)
+    body.sphere((0, 0, 0.06), (0.2, 0.2, 0.05), core, 'root', seg=10, rings=4)
+    for i, (x, y) in enumerate(bases):
+        hgt = 0.48 - 0.1 * i
+        body.limb((x, y, 0.1), (x, y, 0.1 + hgt), 0.11 - 0.015 * i, 0.0, flame, f'part_0{i + 1}', seg=6)
+        body.limb((x, y, 0.1), (x, y, 0.1 + hgt * 0.6), 0.06, 0.0, core, f'part_0{i + 1}', seg=6)
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    an = Animator(arm, 1.0)
+
+    def loop(t):
+        p = {}
+        for i in range(3):
+            ph = TAU * (2 * t) + 2.1 * i
+            p[f'part_0{i + 1}'] = RL((0.12 * math.sin(ph), 0.1 * math.cos(ph * 0.5 + i), 0.3 * math.sin(TAU * t + i)),
+                                     (0, 0, 0.015 * math.sin(2 * ph)))
+        return p
+    an.clip('Loop', 30, loop, step=1)
+    return arm
+
+
+ANIMATED_PROPS = {'prop-chest': prop_chest, 'prop-banner': prop_banner, 'prop-campfire': prop_campfire}
 
 
 # --------------------------------------------------------------------------- export

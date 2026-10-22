@@ -192,6 +192,17 @@
         "socket_saddle",
         "socket_head"
       ]
+    },
+    "nexo-prop-v1": {
+      "bones": [
+        "root",
+        "part_01"
+      ],
+      "clips": [],
+      "meshes": [
+        "body"
+      ],
+      "sockets": []
     }
   },
   "models": [
