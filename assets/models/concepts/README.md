@@ -153,6 +153,12 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - glacis-eternal-rime-shatter — Glacis Eternal Rime Shatter
 - vitae-primordial-root-eruption — Vitae Primordial Root Eruption
 - aetheris-abyssal-tidal-collapse — Aetheris Abyssal Tidal Collapse
+- stormspire-gale-tempest-shatter — Stormspire Gale Tempest Shatter
+- sunscar-ember-oasis-collapse — Sunscar Ember Oasis Collapse
+- nexus-dual-overload — Nexus Dual Overload
+- quantum-rift-cascade — Quantum Rift Cascade
+- magma-rime-collision — Magma-Rime Collision
+- verdant-umbral-bloom — Verdant-Umbral Bloom
 
 ## Destroyable Landscapes
 - emberforge-magma-district-destroyed — Emberforge Magma District Destroyed
@@ -206,4 +212,4 @@ Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
 
-Versioned asset bundle: nexo-assets-20261022-0356.zip
+Versioned asset bundle: nexo-assets-20261022-0357.zip
