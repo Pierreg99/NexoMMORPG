@@ -522,6 +522,22 @@
       ]
     },
     {
+      "id": "item-artifact",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-artifact.glb",
+      "preview": "assets/models/previews/item-artifact.png",
+      "tris": 744,
+      "bytes": 29452,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "explorer-blocky",
       "category": "avatar",
       "style": "blocky",
