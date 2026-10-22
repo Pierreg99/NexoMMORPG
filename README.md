@@ -63,6 +63,13 @@ Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise 
 
 Zusätzlich: [Humanoid-Blockout-Illustration](assets/characters/base/previews/nexo-humanoid-blockout-illustration.png) und [Mini-Blockout-Illustration](assets/characters/base/previews/nexo-mini-blockout-illustration.png). **Wichtig:** Die vier PNG-Dateien sind stilisierte 2D-Illustrationsvorschauen, *keine* aus den GLB-Dateien gerenderten Screenshots und *keine* 200 fertigen 3D-Skins. [PNG-Manifest und Herkunft](docs/PNG_PREVIEWS.md).
 
+## 🐲 PNG-Vorschauen der vorhandenen 3D-GLB-Modelle
+
+![Wasserdrache Neralyth – direkt aus GLB-Geometrie gerendert](assets/models/previews/png/neralyth.png)
+![Schwarz-pinker Phönix Nyxflame – direkt aus GLB-Geometrie gerendert](assets/models/previews/png/nyxflame.png)
+
+**12 weitere PNG-Dateien** visualisieren die tatsächlichen Dreiecks-Meshes der **10 3D-Modelle und 2 technischen GLB-Blockouts**. Erstellt mit einem einfachen Software-Rasterizer in Ruhepose; keine überprüften Blender-/Three.js-Aufnahmen und keine Animationstests. [Alle GLB-Mesh-PNGs und Quellmodelle](assets/models/previews/png/manifest.json) · [Asset-Status](docs/PNG_PREVIEWS.md).
+
 ## 🗺️ Welt von Nexo
 
 ![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
