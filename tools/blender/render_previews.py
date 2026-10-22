@@ -28,6 +28,8 @@ def pose_for(model):
     mid, rig = model['id'], model.get('rig')
     if mid in OVERRIDE:
         return OVERRIDE[mid]
+    if model.get('variantOf') in OVERRIDE:  # variants (e.g. blocky) use the original's pose for comparison
+        return OVERRIDE[model['variantOf']]
     if mid in PROP_POSES:
         return PROP_POSES[mid]
     if not rig:
