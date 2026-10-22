@@ -17,7 +17,7 @@
 
 </div>
 
-> **Projektstatus: Konzept / Preproduction.** Der aktuelle Ausgangspunkt des Repositories war ein README mit dem Titel `NexoMMORPG`. Die hier beschriebenen Systeme, 3D-Modelle, Multiplayer-Server und Animationen sind **geplant, nicht implementiert**. Grafik und Spielwelt sind Konzeptentwürfe, keine Gameplay-Screenshots.
+> **Projektstatus: Offline-WebGL-Prototyp / Preproduction.** Bewegung, Orbit-Kamera, Touch-Steuerung und vier kosmetische Farbskins sind implementiert. Animierte GLB-Modelle, Kampf, Quests und Multiplayer sind noch geplant. Weltkarte und Charaktergrafiken sind Konzeptentwürfe.
 
 ## 🌌 Die Vision
 
@@ -78,7 +78,7 @@ Mehr Details: **[World Map & Biome Design](docs/WORLD_MAP.md)**.
 ## 🧭 Entwicklungsfahrplan
 
 ```mermaid
-flowchart LR
+flowchart TD
   P0["P0 · Foundation"] --> P1["P1 · Playable Slice"]
   P1 --> P2["P2 · Online Prototype"]
   P2 --> P3["P3 · Dragon Systems"]
@@ -88,7 +88,7 @@ flowchart LR
 
 **Erster spielbarer Beweis:** Charakter in Auralis bewegen → Drachen-GLB laden → eine Begegnung bestreiten → Loot erhalten → Spielzustand lokal speichern. Kein MMO-Branding ohne messbaren Multiplayer-Prototyp. [Roadmap mit Definition of Done →](docs/ROADMAP.md)
 
-## 🧩 Vorgeschlagener Tech-Stack (nicht installiert)
+## 🧩 Tech-Stack und geplante Erweiterungen
 
 | Bereich | Empfehlung | Entscheidung |
 |---|---|---|
@@ -97,8 +97,8 @@ flowchart LR
 | Physik | Rapier JS | **Vorschlag** |
 | API / Netzwerk | Node.js, Fastify, WebSocket | **Vorschlag** |
 | Persistenz | PostgreSQL | **Vorschlag, erst nach P2** |
-| Tests | Vitest, Playwright | **Vorschlag** |
-| CI | GitHub Actions | **Statischer Syntax-/Skin-Smoke-Test; Browser-/GPU-Test ausstehend** |
+| Tests | Node.js Syntax-, Daten- und Runtime-Smoke-Tests | **Implementiert**; Browser-/GPU-Test offen |
+| CI | GitHub Actions | **Syntax-/Skin-/Runtime-Smoke-Tests; Runner-Blocker #9 offen** |
 
 ```mermaid
 flowchart TD
@@ -113,13 +113,15 @@ flowchart TD
 
 **Aktueller Stand:** Ein eigenständig startbarer WebGL-2-Browserprototyp liegt unter [`client/index.html`](client/index.html). Das ist noch kein installierbarer Produktions-Build; GLB-Assets fehlen.
 
-## 🛠️ Vorgesehene Projektstruktur
+## 🛠️ Projektstruktur
 
 ```text
 NexoMMORPG/
 ├─ README.md                    # Vision / Einstieg
 ├─ assets/world/
 │  └─ nexo-world-map.svg       # konzeptionelle Regionskarte
+├─ client/index.html            # Offline-WebGL-2-Prototyp
+├─ scripts/                     # Syntax-, Daten- und Runtime-Smoke-Tests
 ├─ data/
 │  └─ dragons.json             # Design-Datensätze (kein Gameplay-Code)
 ├─ docs/
@@ -133,11 +135,20 @@ NexoMMORPG/
    └─ feature_request.yml
 ```
 
-Client/Server-Verzeichnisse entstehen erst mit lauffähiger Implementierung.
+Der Client ist vorhanden; ein Multiplayer-Server ist noch nicht implementiert.
 
 ## ✅ Nächster konkreter Schritt
 
-**P0 / Issue 1:** Tech-Stack-Entscheidung dokumentieren, minimale Three.js-Szene starten, Test- und Build-Schritte in CI verifizieren. Danach 1 spielbares Biome-Chunk und das erste tatsächlich animierte GLB-Asset integrieren.
+**P0:** CI-Runner-Blocker [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9) klären und Desktop-/Android-Browsertests dokumentieren. Danach den Client modularisieren und GLTFLoader samt erstem animiertem GLB integrieren. [Übergabe und Validierung](docs/HANDOFF.md).
+
+Lokale Prüfungen (Repository-Root, Node.js 22+):
+
+```bash
+node scripts/check-client.mjs
+node --test scripts/test-client.mjs
+```
+
+Die Runtime-Tests verwenden DOM-/WebGL-Testdoubles. Sie prüfen die Ausführung, ersetzen aber keinen echten Browser-/GPU-Test.
 
 ## 🤝 Contribution & Rechte
 
@@ -159,3 +170,4 @@ Bis eine Projektlizenz ausgewählt ist, **kein** automatisches Recht zur Wiederv
 **Controls:** WASD / Pfeiltasten → Bewegen · Shift → Sprint · Maus ziehen → Kamera · Rad → Zoom. **Noch nicht implementiert:** authentische Drachen-GLB-Assets, geriggte Avatare, persistente Quests und Multiplayer.
 
 [📍 Roadmap: Start heute](docs/START_TODAY.md) · [👤 Character Skins Research](docs/CHARACTER_SKINS.md) · [⚙️ ADR-001 Client](docs/ADR-001-client.md)
+

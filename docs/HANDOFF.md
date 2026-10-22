@@ -1,0 +1,31 @@
+# NexoMMORPG – Übergabe
+
+Stand: 22.10.2026
+
+## Implementiert
+
+- Offline-WebGL-2-Blockout mit Bewegung, Orbit-Kamera und vier kosmetischen Farbskins.
+- Fokusverlust beendet jetzt auch das Kamera-Ziehen.
+- Mobile Richtungstasten liegen oberhalb der Skin-Auswahl, um Überlagerungen auf schmalen Displays zu reduzieren; visuelle Geräteprüfung steht aus.
+- Abhängigkeitsfreie Node-Runtime-Smoke-Tests für WebGL-Fallback, Frames, Resize und exklusive Skin-Auswahl. Tastatureingabe und Fokusverlust werden ausgeführt, Bewegung ist noch nicht separat vermessen.
+- CI führt Syntax-, Daten-, Runtime- und SVG-Prüfungen aus; manuelles Auslösen und fünf Minuten Timeout ergänzt.
+
+## Lokal validiert
+
+```bash
+node scripts/check-client.mjs
+node --test scripts/test-client.mjs
+python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/characters/skin-concepts.svg')"
+```
+
+Alle drei Befehle bestanden; zwei Runtime-Tests. Testdoubles simulieren DOM/WebGL. Keine Aussage über Shader-Kompilierung, echte GPU-Ausgabe, FPS oder Android-Kompatibilität.
+
+## Offene Schranken
+
+1. CI-Runner-Problem in Issue #9: letzter untersuchter main-Lauf 39695015597 fehlgeschlagen. Check enthält zwei Annotationen; Annotationen-Endpunkt wird vom Connector abgelehnt. Ursache nicht bestätigt und durch diese Änderungen nicht behoben.
+2. Desktop- und Android-Browsertests inklusive schmaler Hoch-/Querformate und echter WebGL-2-Fehlersituation durchführen.
+3. Client modularisieren, dann GLTFLoader und erstes animiertes GLB integrieren. Keine GLB-Datei oder Multiplayer-Implementation vorhanden.
+
+## Nächster Meilenstein
+
+P0 abschließen: nachvollziehbar grüne CI plus dokumentierter Browser-Test. Danach P1: erster importierter animierter Avatar/Drache und eine wiederholbare Begegnung in Auralis.
