@@ -6,7 +6,8 @@
     "creature",
     "mount",
     "prop",
-    "fauna"
+    "fauna",
+    "item"
   ],
   "styles": [
     "stylized-lowpoly"
@@ -485,6 +486,22 @@
       "sockets": [
         "socket_hand_r",
         "socket_head"
+      ]
+    },
+    {
+      "id": "item-crystal",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-crystal.glb",
+      "preview": "assets/models/previews/item-crystal.png",
+      "tris": 264,
+      "bytes": 17708,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
       ]
     }
   ]
