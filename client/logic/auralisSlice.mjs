@@ -144,7 +144,7 @@ export function moveAuralisPlayer(position, input, dt) {
   if (!length) return current;
 
   const duration = Math.max(0, Math.min(isFiniteNumber(dt) ? dt : 0, 0.05));
-  const speed = input.sprint ? 6 : 3.3;
+  const speed = input?.sprint ? 6 : 3.3;
   const distance = duration * speed;
   const dx = xInput / length * distance;
   const dz = zInput / length * distance;
@@ -161,7 +161,7 @@ export function moveAuralisPlayer(position, input, dt) {
 export function getNearbyAuralisTarget(position, dragonPosition = AURALIS_DRAGON_POSITION, state = createAuralisState()) {
   const candidates = [{
     kind: 'dragon',
-    id: 'neralyth',
+    id: 'auralis-dragon',
     x: dragonPosition.x,
     z: dragonPosition.z,
     radius: 3.8
@@ -195,7 +195,7 @@ export function interactWithAuralis(state, target) {
 
   if (!target) return { state: next, event: 'out-of-range', changed: false };
 
-  if (target.kind === 'dragon' && target.id === 'neralyth') {
+  if (target.kind === 'dragon' && target.id === 'auralis-dragon') {
     if (next.quest.completed) return { state: next, event: 'quest-complete', changed: false };
     if (!next.quest.accepted) {
       next.quest.accepted = true;
