@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Verdant Rootbinder mini chibi concept"><title>Verdant Rootbinder Mini — chibi 2D concept</title><rect width="256" height="256" rx="18" fill="#101a2b"/><rect x="5" y="5" width="246" height="246" rx="16" stroke="#559563" stroke-width="3" stroke-opacity=".65" fill="none"/><circle cx="128" cy="146" r="98" fill="#559563" opacity=".09"/><circle cx="128" cy="146" r="85" fill="none" stroke="#8CE9A1" opacity=".28"/><g transform="translate(128 146)" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="0" cy="98" rx="58" ry="8" fill="#000" opacity=".3"/>
+ 
+ <path d="M-64 12 Q-81 48 -77 90 L-45 58Z M64 12 Q81 48 77 90 L45 58Z" fill="#243C2B" stroke="#D2B357" stroke-width="3"/>
+ <path d="M-41 58 L-8 58 L-13 96 L-38 96Z M8 58 L41 58 L38 96 L13 96Z" fill="#243C2B" stroke="#559563" stroke-width="3"/>
+ <path d="M-53 15 L53 15 L40 58 L0 70 L-40 58Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+ <path d="M-39 31 L39 31 L33 49 L-33 49Z" fill="#243C2B"/>
+ <path d="M-62 18 L-88 30 L-72 58 L-53 41Z M62 18 L88 30 L72 58 L53 41Z" fill="#D2B357" stroke="#8CE9A1" stroke-width="3"/>
+ <circle cx="0" cy="-35" r="32" fill="#D5B9A7" stroke="#D2B357" stroke-width="3"/>
+ <path d="M-36 -37 L-38 -64 Q0 -86 38 -64 L36 -37 L28 -51 L-28 -51Z" fill="#243C2B" stroke="#559563" stroke-width="3"/>
+ <path d="M-23 -67 Q0 -89 24 -67" stroke="#8CE9A1" stroke-width="5" fill="none"/>
+ <path d="M-12 -33 h6 M6 -33 h6" stroke="#8CE9A1" stroke-width="4"/>
+ <path d="M-36 90 h43 M10 90 h43" stroke="#D2B357" stroke-width="11"/>
+ <path d="M0 39 L15 56 L0 73 L-15 56Z" fill="#8CE9A1" stroke="#D2B357" stroke-width="2"/>
+ </g><text x="13" y="23" fill="#D2B357" font-size="12" font-family="system-ui,sans-serif" font-weight="800">MINI 006</text></svg>

@@ -40,6 +40,22 @@ Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise 
 
 **Konzeptgrafik, keine 3D-/GLB-Datei.** Vier kosmetische Farbvarianten sind bereits im WebGL-Prototyp umschaltbar. [12 Skin-Ideen und Forschungszwischenstand](docs/RESEARCH_AVATARS_2026-10-22.md) · [GLB-Assetvertrag](docs/AVATAR_GLB_CONTRACT.md) · [Skin-Katalog](data/character-skins.json).
 
+## 🧬 100 Charakter-Skins + 100 Mini-Skins — Designkatalog
+
+![100 Full-Skins mit zugeordneten Mini-Skins: 2D-Index](assets/characters/skin-100-mini-100-overview.svg)
+
+| Asset | Zahl | Verifizierter Entwicklungsstand |
+|---|---:|---|
+| Einzelne Full-Size-Konzepte | **100 SVGs** | 2D-Konzeptskizzen |
+| Zugeordnete Mini-/Chibi-Konzepte | **100 SVGs** | 2D-Konzeptskizzen |
+| Kollektionsboards | **10 SVGs** | jeweils 10 Skinpaare |
+| Technische Rig-GLB-Blockouts | **2 GLBs** | einfaches 7-Joint-Boxmodell für Full + Mini mit Idle/Walk/Run-Clipnamen |
+| Fertige individuelle 3D-Skins | **0** | echtes Modelling, Animation, Validator und Runtime-Integration stehen aus |
+
+[100er JSON-Katalog](data/character-skins-v1.json) · [CSV-Index](data/character-skins-v1.csv) · [Skin Factory](docs/SKIN_FACTORY.md) · [aktuelle Roadmap ab 22.10.2026](docs/ROADMAP_2026-10-22.md) · [HANDOVER](HANDOVER.md) · [HANDOFF](HANDOFF.md)
+
+**GLB-Blockouts:** [Humanoid](assets/characters/base/nexo-humanoid-v1-blockout.glb) · [Mini](assets/characters/base/nexo-mini-v1-blockout.glb). Diese Binärdateien sind **nicht im Client geladen oder in Blender/Khronos Validator freigegeben**.
+
 ## 🗺️ Welt von Nexo
 
 ![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
@@ -111,7 +127,7 @@ flowchart TD
   G --> H["Co-op / MMORPG Expansion"]
 ```
 
-**Aktueller Stand:** Ein eigenständig startbarer WebGL-2-Browserprototyp liegt unter [`client/index.html`](client/index.html). Das ist noch kein installierbarer Produktions-Build; GLB-Assets fehlen.
+**Aktueller Stand:** Ein eigenständig startbarer WebGL-2-Browserprototyp liegt unter [`client/index.html`](client/index.html). Das ist noch kein installierbarer Produktions-Build; nur zwei generische GLB-Blockouts vorhanden; noch keine fertigen Charakter-GLB-Assets integriert.
 
 ## 🛠️ Projektstruktur
 
@@ -146,6 +162,7 @@ Lokale Prüfungen (Repository-Root, Node.js 22+):
 ```bash
 node scripts/check-client.mjs
 node --test scripts/test-client.mjs
+node scripts/check-skin-factory.mjs
 ```
 
 Die Runtime-Tests verwenden DOM-/WebGL-Testdoubles. Sie prüfen die Ausführung, ersetzen aber keinen echten Browser-/GPU-Test.

@@ -51,3 +51,8 @@ Dann `http://localhost:8000/client/` aufrufen.
 ## Update: Designs und statische CI
 
 Die vier originalen 2D-Designentwürfe, ein JSON-Palettenkatalog, der GLB-Assetvertrag und ein GitHub-Actions-Workflow für JavaScript-Syntax/Datensatz-/SVG-Prüfung wurden in einem Folgebranch ergänzt. **Das ersetzt keinen echten Browser-/GPU-Smoke-Test**; dieser bleibt offen.
+
+
+## Asset-Konsolidierung am 22.10.2026
+
+Vollständiger Konzeptbestand: 100 Full-SVGs, 100 Mini-SVGs, 10 Kontaktbögen und 2 generische technische GLB-Blockouts. Keine 200 individuellen, game-ready 3D-Skin-GLBs und noch kein GLTFLoader-Import in den Spielclient. [Handover](../HANDOVER.md) · [Handoff](../HANDOFF.md) · [Roadmap](ROADMAP_2026-10-22.md).
