@@ -2,15 +2,18 @@
 
 Generated original concept art (2D) for modeling reference. Not GLB files.
 
-## Emberforge batch (this commit)
-- ashen-forgemaster.png — Ashen Forgemaster
-- cinder-scout.png — Cinder Scout
-- magma-warden.png — Magma Warden
-- ember-priest.png — Ember Priest
-- pyre-duelist.png — Pyre Duelist
-- forge-guardian.png — Forge Guardian
-- spark-ranger.png — Spark Ranger
-- volcanic-herald.png — Volcanic Herald
+## Tideglass Isles batch (this commit)
+- tideweaver-adept.png — Tideweaver Adept
+- coral-guardian.png — Coral Guardian
+- abyssal-diver.png — Abyssal Diver
+- pearl-oracle.png — Pearl Oracle
+- wave-dancer.png — Wave Dancer
+- reef-warden.png — Reef Warden
+- mist-ranger.png — Mist Ranger
+- leviathan-herald.png — Leviathan Herald
+
+## Emberforge batch
+- ashen-forgemaster, cinder-scout, magma-warden, ember-priest, pyre-duelist, forge-guardian, spark-ranger, volcanic-herald
 
 ## Previous
 - nexus-scout, neralyth, pyrax, cryovar, sylvara, nocthyr, voltaryn, nyxflame
@@ -19,4 +22,4 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 
 Style: luminous geometric, solemn. Matches project palette.
 
-Binary PNGs of the latest batch are generated and ready; individual commits for large files can be done on request. Final GLBs go in assets/models/.
+Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
