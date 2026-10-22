@@ -979,6 +979,16 @@
       "budget": {
         "tris": 916
       }
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "category": "mount",
+      "style": "blocky",
+      "variantOf": "mount-tidestrider",
+      "rig": "nexo-quadruped-v1",
+      "budget": {
+        "tris": 785
+      }
     }
   ]
 }

@@ -574,6 +574,30 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "category": "mount",
+      "style": "blocky",
+      "variantOf": "mount-tidestrider",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-tidestrider-blocky.glb",
+      "preview": "assets/models/previews/mount-tidestrider-blocky.png",
+      "tris": 504,
+      "bytes": 212816,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
