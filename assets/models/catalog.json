@@ -318,6 +318,19 @@
       "bytes": 16404,
       "clips": [],
       "sockets": []
+    },
+    {
+      "id": "prop-lantern",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/prop-lantern.glb",
+      "preview": "assets/models/previews/prop-lantern.png",
+      "tris": 168,
+      "bytes": 11984,
+      "clips": [],
+      "sockets": [
+        "socket_light"
+      ]
     }
   ]
 }

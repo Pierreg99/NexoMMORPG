@@ -368,6 +368,24 @@
         "#7d7f86",
         "#32c9de"
       ]
+    },
+    {
+      "id": "prop-lantern",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#3a3f47",
+        "#ffe2a8",
+        "#ffb347",
+        "#c9a24a"
+      ],
+      "sockets": [
+        "socket_light"
+      ]
     }
   ]
 }
