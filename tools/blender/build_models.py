@@ -157,6 +157,8 @@ class Part:
             me.materials.append(m)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
+        if arm is None:  # rigless (static prop): plain mesh, no skin
+            return ob
         for g in self.groups:
             ob.vertex_groups.new(name=g)
         # not parented: skinned mesh nodes stay at glTF scene root (validator NODE_SKINNED_MESH_NON_ROOT)
@@ -189,6 +191,20 @@ def build_armature(name, bones, s):
     for pb in ob.pose.bones:
         pb.rotation_mode = 'QUATERNION'
     return ob
+
+
+def add_socket(arm, name, bone, pos, s):
+    """Empty node 'socket_*' parented to a bone (attachment point for riders, weapons, cosmetics)."""
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_type = 'ARROWS'
+    e.empty_display_size = 0.1
+    bpy.context.scene.collection.objects.link(e)
+    e.parent = arm
+    e.parent_type = 'BONE'
+    e.parent_bone = bone
+    bpy.context.view_layer.update()
+    e.matrix_world = Matrix.Translation(Vector(pos) * s)
+    return e
 
 
 class Animator:
@@ -307,6 +323,10 @@ def build_humanoid(model, cfg, repo):
         p.finish(arm)
 
     arm['rigFamily'] = 'nexo-humanoid-v1'
+    add_socket(arm, 'socket_head', 'head', (0, 0, 1.82), s)
+    add_socket(arm, 'socket_hand_l', 'hand_l', (-0.56, 0, 0.92), s)
+    add_socket(arm, 'socket_hand_r', 'hand_r', (0.56, 0, 0.92), s)
+    add_socket(arm, 'socket_back', 'chest', (0, -0.2, 1.32), s)
     arm['facing'] = '-Z'
     arm['bindPose'] = 'A-pose, arms ~50deg down'
     an = Animator(arm, s)
@@ -340,7 +360,7 @@ def build_humanoid(model, cfg, repo):
 
 
 # --------------------------------------------------------------------------- dragon
-def dragon_bones():
+def dragon_bones(wings=True):
     b = [
         ('root', (0, 0, 0), (0, 0.5, 0), None),
         ('pelvis', (0, -0.4, 1.0), (0, 0.0, 1.05), 'root'),
@@ -363,9 +383,12 @@ def dragon_bones():
             (f'thigh_{side}', (0.32 * sx, -0.3, 0.95), (0.38 * sx, -0.12, 0.5), 'pelvis'),
             (f'shin_{side}', (0.38 * sx, -0.12, 0.5), (0.38 * sx, -0.32, 0.12), f'thigh_{side}'),
             (f'foot_{side}', (0.38 * sx, -0.32, 0.12), (0.38 * sx, -0.12, 0.03), f'shin_{side}'),
-            (f'wing_upper_{side}', (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), 'chest'),
-            (f'wing_fore_{side}', (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5), f'wing_upper_{side}'),
         ]
+        if wings:
+            b += [
+                (f'wing_upper_{side}', (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), 'chest'),
+                (f'wing_fore_{side}', (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5), f'wing_upper_{side}'),
+            ]
     return b
 
 
@@ -386,7 +409,8 @@ def build_dragon(model, cfg, creature):
     mbelly = make_material('membrane', belly_c, rough=0.6, double_sided=True)
     mhorn = make_material('horn', horn_c, rough=0.35, metal=0.15)
     mglow = make_material('glow', glow_c, rough=0.3, emissive=glow_c, strength=1.0)
-    arm = build_armature(model['id'], dragon_bones(), s)
+    winged = model['rig'] == 'nexo-dragon-v1'
+    arm = build_armature(model['id'], dragon_bones(winged), s)
     B = bulk
 
     body = Part('body', s)
@@ -466,7 +490,7 @@ def build_dragon(model, cfg, creature):
         acc.torus((0, 1.3, 2.25), 0.22, 0.015, mglow, 'head', maj=24, mino=4)
 
     wings = Part('wings', s)
-    for side, sx in (('l', -1), ('r', 1)):
+    for side, sx in ((('l', -1), ('r', 1)) if winged else ()):
         u, f = f'wing_upper_{side}', f'wing_fore_{side}'
         root, elbow, tip = (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5)
         wings.limb(root, elbow, 0.06, 0.045, mbody, u, seg=6)
@@ -477,12 +501,25 @@ def build_dragon(model, cfg, creature):
         wings.limb(elbow, trail_mid, 0.02, 0.0, mhorn, f, seg=4)
         wings.limb(elbow, trail_out, 0.02, 0.0, mhorn, f, seg=4)
 
-    for p in (body, acc, wings):
+    parts = [body, acc] + ([wings] if winged else [])
+    if model.get('saddle'):
+        saddle = Part('saddle', s)
+        saddle.box((0, 0.25, 1.4 * (0.5 + 0.5 * B)), (0.42 * B, 0.5, 0.08), mhorn, 'spine', rot=(0.06, 0, 0))
+        saddle.box((0, 0.48, 1.47 * (0.5 + 0.5 * B)), (0.3 * B, 0.08, 0.14), mhorn, 'spine')
+        saddle.box((0, 0.27, 1.43 * (0.5 + 0.5 * B)), (0.36 * B, 0.36, 0.05), mglow, 'spine', rot=(0.06, 0, 0))
+        for sx in (-1, 1):
+            saddle.box((0.39 * B * sx, 0.25, 1.1), (0.03, 0.08, 0.55), mbelly, 'spine')
+        parts.append(saddle)
+    else:
+        saddle = None
+    for p in parts:
         p.finish(arm)
-    arm['rigFamily'] = 'nexo-dragon-v1'
+    arm['rigFamily'] = model['rig']
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
-    animate_quadruped(Animator(arm, s), creature)
+    add_socket(arm, 'socket_head', 'head', (0, 1.45, 2.0), s)
+    add_socket(arm, 'socket_saddle', 'spine', (0, 0.25, (1.45 if saddle else 1.43) * (0.5 + 0.5 * B) + 0.03), s)
+    animate_quadruped(Animator(arm, s), creature, winged)
     return arm
 
 
@@ -499,7 +536,7 @@ def tail_wave(t, amp, yaw=True, phase=0.6, prefix='tail_0', n=4):
     return out
 
 
-def animate_quadruped(an, creature):
+def animate_quadruped(an, creature, winged=True):
     def idle(t):
         b = math.sin(TAU * t)
         p = {'chest': R(0.03 * b), 'spine': R(-0.015 * b), 'neck_01': R(-0.04 * b), 'neck_02': R(0.03 * b),
@@ -584,7 +621,24 @@ def animate_quadruped(an, creature):
     an.clip('Idle', 90, idle, step=3)
     an.clip('Walk', 36, gait(0.35, 0.5, 0.03), step=2)
     an.clip('Run', 20, gait(0.6, 0.9, 0.08, gallop=True, wing_k=0.8), step=1)
-    an.clip('Fly', 24, fly, step=1)
+    def jump(t):
+        crouch = ease(t / 0.2) * (1 - ease((t - 0.2) / 0.1)) + ease((t - 0.8) / 0.08) * (1 - ease((t - 0.88) / 0.12))
+        air = math.sin(math.pi * min(1.0, max(0.0, (t - 0.25) / 0.55)))
+        p = {'root': RL((-0.15 * air * math.cos(math.pi * (t - 0.25) / 0.55), 0, 0), (0, 0.0, 0.65 * air - 0.18 * crouch)),
+             'neck_01': R(-0.2 * air + 0.15 * crouch), 'head': R(0.15 * air)}
+        for side in ('l', 'r'):
+            p[f'upperarm_{side}'] = R(0.5 * crouch - 0.7 * air)
+            p[f'forearm_{side}'] = R(-0.9 * crouch + 1.0 * air)
+            p[f'thigh_{side}'] = R(-0.6 * crouch + 0.6 * air)
+            p[f'shin_{side}'] = R(0.9 * crouch - 0.9 * air)
+        for i in range(4):
+            p[f'tail_0{i + 1}'] = R(0.12 * air - 0.05 * crouch)
+        return p
+
+    if winged:
+        an.clip('Fly', 24, fly, step=1)
+    else:
+        an.clip('Jump', 30, jump, step=1)
     an.clip('Attack_A', 30, attack, step=1)
     an.clip('Hit', 15, hit, step=1)
     an.clip('Death', 45, death, step=1)
@@ -670,6 +724,8 @@ def build_phoenix(model, cfg, creature):
     for p in (body, acc, wings):
         p.finish(arm)
     arm['rigFamily'] = 'nexo-phoenix-v1'
+    add_socket(arm, 'socket_head', 'head', (0, 0.45, 1.88), s)
+    add_socket(arm, 'socket_saddle', 'chest', (0, 0.05, 1.33), s)
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
     animate_bird(Animator(arm, s))
@@ -756,6 +812,279 @@ def animate_bird(an):
     an.clip('Death', 45, death, step=1)
 
 
+# --------------------------------------------------------------------------- props
+# Static props have no rig (category "prop", rig omitted in models.json); animated props use nexo-prop-v1
+# (root + 1-3 part bones). Palettes come from the model's "colors" list in models.json.
+def add_mesh_socket(ob, name, pos):
+    """Empty node 'socket_*' parented to a mesh node (rigless props have no bones)."""
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_type = 'ARROWS'
+    e.empty_display_size = 0.1
+    bpy.context.scene.collection.objects.link(e)
+    e.parent = ob
+    e.location = Vector(pos)
+    return e
+
+
+def prop_crate(model, c):
+    wood = make_material('wood', c[0], rough=0.8)
+    frame = make_material('frame', c[1], rough=0.75)
+    metal = make_material('metal', c[2], rough=0.4, metal=0.7)
+    body = Part('body')
+    S, h = 0.8, 0.4                                       # 0.8 m cube standing on the ground
+    body.box((0, 0, h), (S - 0.04, S - 0.04, S - 0.04), wood, 'root')
+    e, t = S / 2 - 0.035, 0.07
+    for x in (-e, e):                                     # 12 frame beams
+        for y in (-e, e):
+            body.box((x, y, h), (t, t, S), frame, 'root')
+    for x in (-e, e):
+        for z in (h - e, h + e):
+            body.box((x, 0, z), (t, S - 2 * t, t), frame, 'root')
+    for y in (-e, e):
+        for z in (h - e, h + e):
+            body.box((0, y, z), (S - 2 * t, t, t), frame, 'root')
+    d = math.atan2(S - 2 * t, S - 2 * t)
+    L = math.hypot(S - 2 * t, S - 2 * t)
+    for y in (-S / 2, S / 2):                             # diagonal braces front/back
+        body.box((0, y, h), (L, 0.03, 0.08), frame, 'root', rot=(0, d, 0))
+    for x in (-S / 2, S / 2):                             # diagonal braces left/right
+        body.box((x, 0, h), (0.03, L, 0.08), frame, 'root', rot=(-d, 0, 0))
+    for x in (-1, 1):                                     # metal corner caps
+        for y in (-1, 1):
+            for z in (h - S / 2 + 0.05, h + S / 2 - 0.05):
+                body.box((x * (S / 2 - 0.03), y * (S / 2 - 0.03), z), (0.1, 0.1, 0.1), metal, 'root')
+    return [body.finish(None)]
+
+
+def prop_barrel(model, c):
+    wood = make_material('staves', c[0], rough=0.75)
+    hoop = make_material('hoops', c[1], rough=0.35, metal=0.8)
+    lid = make_material('lid', c[2], rough=0.8)
+    body = Part('body')
+    rows = [(0.0, 0.3), (0.2, 0.355), (0.45, 0.38), (0.7, 0.355), (0.9, 0.3)]
+    for (z0, r0), (z1, r1) in zip(rows, rows[1:]):
+        body.limb((0, 0, z0), (0, 0, z1), r0, r1, wood, 'root', seg=16)
+    body.limb((0, 0, 0.88), (0, 0, 0.905), 0.285, 0.285, lid, 'root', seg=16)
+    body.box((0, 0, 0.91), (0.42, 0.06, 0.02), hoop, 'root')        # lid brace
+    for z, r in ((0.08, 0.322), (0.3, 0.37), (0.6, 0.37), (0.82, 0.322)):
+        body.torus((0, 0, z), r, 0.014, hoop, 'root', maj=24, mino=4)
+    body.box((0, 0.375, 0.42), (0.05, 0.03, 0.05), hoop, 'root')       # bung
+    return [body.finish(None)]
+
+
+def prop_signpost(model, c):
+    wood = make_material('post', c[0], rough=0.8)
+    board = make_material('boards', c[1], rough=0.7)
+    stone = make_material('stone', c[2], rough=0.9)
+    paint = make_material('paint', c[3], rough=0.5)
+    body = Part('body')
+    body.box((0, 0, 1.0), (0.12, 0.12, 2.0), wood, 'root')
+    body.limb((0, 0, 2.0), (0, 0, 2.12), 0.085, 0.0, wood, 'root', seg=4)
+    for z, yaw, ln, sx in ((1.75, 0.0, 0.75, 1), (1.45, 0.35, 0.65, -1), (1.18, -0.25, 0.55, 1)):
+        d = Vector((math.cos(yaw) * sx, math.sin(yaw) * sx, 0))         # board direction away from the post
+        n = Vector((-math.sin(yaw), math.cos(yaw), 0))                   # board front normal
+        mid = d * (0.06 + ln / 2) + Vector((0, 0, z))
+        body.box(tuple(mid), (ln, 0.04, 0.2), board, 'root', rot=(0, 0, yaw))
+        end = d * (0.06 + ln) + Vector((0, 0, z))
+        body.box(tuple(end), (0.1414, 0.036, 0.1414), board, 'root', rot=(0, math.pi / 4, yaw))   # arrow tip (thinner: no merge with board)
+        for side in (1, -1):                                             # painted stripe on both faces
+            body.box(tuple(mid + n * 0.022 * side), (ln * 0.7, 0.01, 0.04), paint, 'root', rot=(0, 0, yaw))
+    for k in range(6):                                    # stones around the foot
+        a = TAU * k / 6 + 0.3
+        body.sphere((0.2 * math.cos(a), 0.2 * math.sin(a), 0.05), (0.12, 0.1, 0.08), stone, 'root', seg=6, rings=4, rot=(0, 0, a))
+    return [body.finish(None)]
+
+
+def prop_lantern(model, c):
+    metal = make_material('iron', c[0], rough=0.45, metal=0.8)
+    glass = make_material('glow_glass', c[1], rough=0.2, emissive=c[2], strength=2.0)   # lit panes
+    trim = make_material('brass', c[3], rough=0.35, metal=0.9)
+    body = Part('body')
+    body.box((0, 0, 0.025), (0.26, 0.26, 0.05), metal, 'root')            # foot plate
+    body.box((0, 0, 0.065), (0.2, 0.2, 0.03), trim, 'root')
+    for x in (-0.09, 0.09):                                               # corner posts
+        for y in (-0.09, 0.09):
+            body.box((x, y, 0.22), (0.025, 0.025, 0.3), metal, 'root')
+    body.box((0, 0, 0.22), (0.17, 0.17, 0.28), glass, 'root')            # glowing glass block
+    for x in (-0.085, 0.085):                                             # mid crossbars
+        body.box((x, 0, 0.22), (0.012, 0.18, 0.012), metal, 'root')
+    body.box((0, 0, 0.385), (0.24, 0.24, 0.03), metal, 'root')
+    body.limb((0, 0, 0.4), (0, 0, 0.52), 0.17, 0.03, metal, 'root', seg=4)   # roof
+    for x in (-0.04, 0.04):                                               # carry handle
+        body.box((x, 0, 0.555), (0.014, 0.014, 0.09), trim, 'root')
+    body.box((0, 0, 0.6), (0.094, 0.014, 0.014), trim, 'root')
+    ob = body.finish(None)
+    add_mesh_socket(ob, 'socket_light', (0, 0, 0.2))
+    return [ob]
+
+
+STATIC_PROPS = {'prop-crate': prop_crate, 'prop-barrel': prop_barrel, 'prop-signpost': prop_signpost, 'prop-lantern': prop_lantern}
+
+
+def build_prop(model, cfg):
+    c = model['colors']
+    if not model.get('rig'):
+        objs = STATIC_PROPS[model['id']](model, c)
+        for o in objs:
+            o['category'] = 'prop'
+            o['facing'] = '-Z'
+        return None
+    return ANIMATED_PROPS[model['id']](model, c)
+
+
+def prop_chest(model, c):
+    """Treasure chest: lid on part_01 hinged at the back edge, clip Open, socket_loot inside."""
+    wood = make_material('wood', c[0], rough=0.75)
+    band = make_material('bands', c[1], rough=0.35, metal=0.85)
+    lining = make_material('lining', c[2], rough=0.9)
+    gold = make_material('gold', c[3], rough=0.3, metal=0.9, emissive=c[3], strength=0.3)
+    W, D, H = 0.9, 0.56, 0.42                             # base width (X), depth (Y, +Y = front), height
+    hy, hz = -D / 2, H                                    # hinge line at the back top edge
+    arm = build_armature(model['id'], [
+        ('root', (0, 0, 0), (0, 0.3, 0), None),
+        ('part_01', (0, hy, hz), (0, hy + D, hz), 'root'),   # lid, pivots about X at the hinge
+    ], 1.0)
+    body = Part('body')
+    body.box((0, 0, H / 2), (W, D, H), wood, 'root')
+    body.box((0, 0, H - 0.005), (W - 0.08, D - 0.08, 0.012), lining, 'root')     # inner floor seen when open
+    for x in (-W / 2 + 0.12, W / 2 - 0.12):               # metal bands around the base
+        body.box((x, 0, H / 2), (0.06, D + 0.02, H + 0.01), band, 'root')
+    body.box((0, D / 2 + 0.01, H - 0.08), (0.12, 0.03, 0.14), band, 'root')      # lock plate
+    body.box((0, D / 2 + 0.03, H - 0.1), (0.04, 0.02, 0.05), gold, 'root')       # keyhole stud
+    for x, y, sx in ((-0.18, -0.04, 0.17), (0.06, 0.05, 0.2), (0.24, -0.06, 0.12)):   # coin heaps inside
+        body.sphere((x, y, H - 0.01), (sx, sx * 0.7, 0.06), gold, 'root', seg=8, rings=4)
+
+    def lid_arc(x0, x1, r, zc, mat, seg=8):
+        """Closed half-barrel along X: semicircle profile (y, z) above the rim, squashed in z."""
+        prof = [(r * math.cos(math.pi * i / seg), zc + 0.6 * r * math.sin(math.pi * i / seg)) for i in range(seg + 1)]
+        wt = {'part_01': 1.0}
+        for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+            body.poly([(x0, y0, z0), (x0, y1, z1), (x1, y1, z1), (x1, y0, z0)], [wt] * 4, mat)
+        body.poly([(x1, y, z) for y, z in prof], [wt] * len(prof), mat)
+        body.poly([(x0, y, z) for y, z in reversed(prof)], [wt] * len(prof), mat)
+        body.poly([(x0, prof[-1][0], zc), (x1, prof[-1][0], zc), (x1, prof[0][0], zc), (x0, prof[0][0], zc)], [wt] * 4, mat)
+    # lid on part_01: flat skirt + half-barrel top + metal bands and hasp
+    body.box((0, 0, H + 0.04), (W, D, 0.08), wood, 'part_01')
+    lid_arc(-W / 2, W / 2, D / 2, H + 0.079, wood)   # 1 mm overlap: no vertex merge with the skirt
+    for x in (-W / 2 + 0.12, W / 2 - 0.12):
+        body.box((x, 0, H + 0.04), (0.06, D + 0.02, 0.085), band, 'part_01')
+        lid_arc(x - 0.03, x + 0.03, D / 2 + 0.012, H + 0.08, band)
+    body.box((0, D / 2 + 0.01, H + 0.03), (0.1, 0.03, 0.08), band, 'part_01')    # lid hasp
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    add_socket(arm, 'socket_loot', 'root', (0, 0, H + 0.08), 1.0)
+    an = Animator(arm, 1.0)
+
+    def open_(t):
+        a = ease(t / 0.55) * 1.95 - 0.12 * math.sin(math.pi * max(0.0, min(1.0, (t - 0.55) / 0.45)))
+        rattle = 0.02 * math.sin(TAU * 3 * t) * (1 - ease(t / 0.2))
+        return {'part_01': R(a), 'root': RL((0, 0, rattle), (0, 0, 0.012 * math.sin(math.pi * min(1.0, t / 0.15))))}
+    an.clip('Open', 30, open_, step=1)
+    return arm
+
+
+def prop_banner(model, c):
+    """Banner on a pole; the cloth hangs from a crossbar and is skinned to a 3-bone chain (part_01..03), clip Wave."""
+    pole = make_material('pole', c[0], rough=0.7)
+    cloth = make_material('cloth', c[1], rough=0.85, double_sided=True)
+    emblem = make_material('emblem', c[2], rough=0.4, emissive=c[2], strength=0.6, double_sided=True)
+    metal = make_material('metal', c[3], rough=0.35, metal=0.85)
+    top, bot = 2.28, 1.0
+    zs = [top, top - (top - bot) / 3, top - 2 * (top - bot) / 3, bot]
+    arm = build_armature(model['id'], [
+        ('root', (0, 0, 0), (0, 0.3, 0), None),
+        ('part_01', (0, 0.05, zs[0]), (0, 0.05, zs[1]), 'root'),
+        ('part_02', (0, 0.05, zs[1]), (0, 0.05, zs[2]), 'part_01'),
+        ('part_03', (0, 0.05, zs[2]), (0, 0.05, zs[3]), 'part_02'),
+    ], 1.0)
+    body = Part('body')
+    body.limb((0, 0, 0), (0, 0, 2.5), 0.045, 0.035, pole, 'root', seg=8)
+    body.sphere((0, 0, 2.55), (0.06, 0.06, 0.06), metal, 'root', seg=8, rings=5)
+    body.limb((-0.42, 0.05, 2.32), (0.42, 0.05, 2.32), 0.022, 0.022, pole, 'root', seg=6)
+    body.box((0, 0, 0.06), (0.32, 0.32, 0.12), metal, 'root')                    # weighted foot
+    body.box((0, 0.05, 2.32), (0.07, 0.07, 0.07), metal, 'root')                 # crossbar clamp
+
+    def w(z):  # blend weights across the bone chain so the cloth bends smoothly
+        f = (top - z) / (top - bot) * 3
+        if f <= 0.5:
+            return {'part_01': 1.0}
+        if f >= 2.5:
+            return {'part_03': 1.0}
+        i = int(f - 0.5)
+        k = (f - 0.5) - i
+        names = ['part_01', 'part_02', 'part_03']
+        return {names[i]: 1 - k, names[i + 1]: k} if k > 1e-6 else {names[i]: 1.0}
+    xs = [-0.36, -0.12, 0.12, 0.36]
+    rows = [top - i * (top - bot) / 6 for i in range(7)]
+    for z0, z1 in zip(rows, rows[1:]):
+        for x0, x1 in zip(xs, xs[1:]):
+            pts = [(x0, 0.05, z0), (x1, 0.05, z0), (x1, 0.05, z1), (x0, 0.05, z1)]
+            body.poly(pts, [w(p[2]) for p in pts], cloth)
+    tip = (0, 0.05, bot - 0.22)                                                   # swallow-tail point
+    for x0, x1 in zip(xs, xs[1:]):
+        pts = [(x0, 0.05, bot), (x1, 0.05, bot), tip]
+        body.poly(pts, [w(bot), w(bot), {'part_03': 1.0}], cloth)
+    for side in (1, -1):                                                          # emblem diamond on both faces
+        y = 0.05 + 0.006 * side
+        e = [(0, y, 1.92), (0.16, y, 1.66), (0, y, 1.4), (-0.16, y, 1.66)]
+        body.poly(e if side > 0 else list(reversed(e)), [w(p[2]) for p in e] if side > 0 else [w(p[2]) for p in reversed(e)], emblem)
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    an = Animator(arm, 1.0)
+
+    def wave(t):
+        p = {}
+        for i, b in enumerate(('part_01', 'part_02', 'part_03')):
+            ph = TAU * t - 0.9 * (i + 1)
+            p[b] = R(0.16 * math.sin(ph) * (0.6 + 0.3 * i), 0, 0.05 * math.sin(ph + 0.7))
+        return p
+    an.clip('Wave', 48, wave, step=2)
+    return arm
+
+
+def prop_campfire(model, c):
+    """Campfire: stone ring + logs on root, three flame tongues on part_01..03, clip Loop."""
+    stone = make_material('stone', c[0], rough=0.9)
+    wood = make_material('logs', c[1], rough=0.85)
+    flame = make_material('flame', c[2], rough=0.4, emissive=c[2], strength=1.5)
+    core = make_material('ember', c[3], rough=0.4, emissive=c[3], strength=2.5)
+    bases = [(0.0, 0.0), (0.09, -0.06), (-0.08, 0.07)]
+    arm = build_armature(model['id'], [('root', (0, 0, 0), (0, 0.3, 0), None)] + [
+        (f'part_0{i + 1}', (x, y, 0.12), (x, y, 0.4 - 0.08 * i), 'root') for i, (x, y) in enumerate(bases)], 1.0)
+    body = Part('body')
+    for k in range(9):
+        a = TAU * k / 9
+        body.sphere((0.42 * math.cos(a), 0.42 * math.sin(a), 0.06), (0.1, 0.08, 0.07), stone, 'root', seg=6, rings=4, rot=(0, 0, a))
+    for k in range(4):                                                            # crossed logs, tipped inwards
+        a = TAU * k / 4 + 0.4
+        out = (0.34 * math.cos(a), 0.34 * math.sin(a), 0.05)
+        body.limb(out, (0.04 * math.cos(a), 0.04 * math.sin(a), 0.2), 0.045, 0.035, wood, 'root', seg=6)
+    body.sphere((0, 0, 0.06), (0.2, 0.2, 0.05), core, 'root', seg=10, rings=4)
+    for i, (x, y) in enumerate(bases):
+        hgt = 0.48 - 0.1 * i
+        body.limb((x, y, 0.1), (x, y, 0.1 + hgt), 0.11 - 0.015 * i, 0.0, flame, f'part_0{i + 1}', seg=6)
+        body.limb((x, y, 0.1), (x, y, 0.1 + hgt * 0.6), 0.06, 0.0, core, f'part_0{i + 1}', seg=6)
+    body.finish(arm)
+    arm['rigFamily'] = 'nexo-prop-v1'
+    arm['facing'] = '-Z'
+    an = Animator(arm, 1.0)
+
+    def loop(t):
+        p = {}
+        for i in range(3):
+            ph = TAU * (2 * t) + 2.1 * i
+            p[f'part_0{i + 1}'] = RL((0.12 * math.sin(ph), 0.1 * math.cos(ph * 0.5 + i), 0.3 * math.sin(TAU * t + i)),
+                                     (0, 0, 0.015 * math.sin(2 * ph)))
+        return p
+    an.clip('Loop', 30, loop, step=1)
+    return arm
+
+
+ANIMATED_PROPS = {'prop-chest': prop_chest, 'prop-banner': prop_banner, 'prop-campfire': prop_campfire}
+
+
 # --------------------------------------------------------------------------- export
 def export(path):
     bpy.ops.export_scene.gltf(
@@ -786,10 +1115,16 @@ def main():
         if only and mid not in only:
             continue
         reset_scene(mid, cfg.get('fps', 30))
-        if model['rig'] == 'nexo-humanoid-v1':
+        if model.get('builder') == 'batch2':  # fauna / enemies / items, see nexo_batch2.py
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import nexo_batch2
+            nexo_batch2.build(model, cfg, repo)
+        elif not model.get('rig') or model['rig'] == 'nexo-prop-v1':
+            build_prop(model, cfg)
+        elif model['rig'] == 'nexo-humanoid-v1':
             build_humanoid(model, cfg, repo)
-        elif model['rig'] == 'nexo-dragon-v1':
-            build_dragon(model, cfg, creatures[mid])
+        elif model['rig'] in ('nexo-dragon-v1', 'nexo-quadruped-v1'):
+            build_dragon(model, cfg, creatures.get(mid) or {'colors': model['colors'], 'element': model.get('element', 'neutral')})
         elif model['rig'] == 'nexo-phoenix-v1':
             build_phoenix(model, cfg, creatures[mid])
         else:

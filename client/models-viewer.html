@@ -21,21 +21,11 @@ select{background:#10243b;color:#caddf0;border:1px solid #345068;border-radius:8
 <body>
 <div id="info">
   <strong>NEXO Models Viewer</strong><br>
-  <label>Model: <select id="modelSelect">
-    <option value="">-- select --</option>
-    <option value="nexo-explorer-01">Explorer Avatar</option>
-    <option value="neralyth">Neralyth</option>
-    <option value="pyrax">Pyrax</option>
-    <option value="cryovar">Cryovar</option>
-    <option value="sylvara">Sylvara</option>
-    <option value="nocthyr">Nocthyr</option>
-    <option value="voltaryn">Voltaryn</option>
-    <option value="astraeon">Astraeon</option>
-    <option value="terragon">Terragon</option>
-    <option value="nyxflame">Nyxflame</option>
-  </select></label>
+  <label>Category: <select id="catSelect"><option value="">all</option></select></label>
+  <label>Style: <select id="styleSelect"><option value="">all</option></select></label><br>
+  <label>Model: <select id="modelSelect"><option value="">-- select --</option></select></label>
   <label>Clip: <select id="clipSelect" disabled><option value="">--</option></select></label>
-  <div id="status">Drop GLB files into assets/models/ then select.</div>
+  <div id="status">Loading catalog…</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -76,7 +66,7 @@ function playClip(name) {
   const clip = clips.find((c) => c.name === name);
   if (!clip) return;
   const action = mixer.clipAction(clip);
-  const once = ['Attack_A', 'Hit', 'Death'].includes(clip.name);
+  const once = ['Attack_A', 'Hit', 'Death', 'Jump', 'Open'].includes(clip.name);
   action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat);
   action.clampWhenFinished = once;
   action.play();
@@ -87,14 +77,40 @@ clipSelect.addEventListener('change', () => playClip(clipSelect.value));
 const status = document.getElementById('status');
 const select = document.getElementById('modelSelect');
 
+// The model list comes only from the generated assets/models/catalog.json.
+let catalog = [];
+const catSelect = document.getElementById('catSelect');
+const styleSelect = document.getElementById('styleSelect');
+function fillModels() {
+  const keep = select.value;
+  select.innerHTML = '<option value="">-- select --</option>';
+  for (const a of catalog) {
+    if (catSelect.value && a.category !== catSelect.value) continue;
+    if (styleSelect.value && a.style !== styleSelect.value) continue;
+    select.add(new Option(`${a.id} (${a.category})`, a.id));
+  }
+  if ([...select.options].some((o) => o.value === keep)) select.value = keep;
+}
+catSelect.addEventListener('change', fillModels);
+styleSelect.addEventListener('change', fillModels);
+const catalogReady = fetch('../assets/models/catalog.json').then((r) => r.json()).then((c) => {
+  catalog = c.assets || [];
+  for (const v of c.categories || []) catSelect.add(new Option(v, v));
+  for (const v of c.styles || []) styleSelect.add(new Option(v, v));
+  fillModels();
+  status.textContent = catalog.length + ' assets in catalog';
+}).catch((e) => { status.textContent = 'catalog.json missing — run tools/build_models.sh'; console.error(e); });
+
 function loadModel(id) {
   if (current) { scene.remove(current); current = null; }
   if (mixer) { mixer.stopAllAction(); mixer = null; }
   clips = []; clipSelect.innerHTML = '<option value="">--</option>'; clipSelect.disabled = true;
   if (!id) { status.textContent = 'No model selected'; return; }
   status.textContent = 'Loading ' + id + '...';
+  const entry = catalog.find((a) => a.id === id);
+  if (!entry) { status.textContent = id + ' is not in catalog.json'; document.body.dataset.loaded = 'error'; return; }
   loader.load(
-    '../assets/models/' + id + '.glb',
+    '../' + entry.file,
     (gltf) => {
       current = gltf.scene;
       scene.add(current);
@@ -125,7 +141,7 @@ function loadModel(id) {
 }
 
 select.addEventListener('change', () => loadModel(select.value));
-if (params.get('model')) { select.value = params.get('model'); loadModel(params.get('model')); }
+catalogReady.then(() => { if (params.get('model')) { select.value = params.get('model'); loadModel(params.get('model')); } });
 
 function animate() {
   requestAnimationFrame(animate);
