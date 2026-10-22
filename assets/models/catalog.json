@@ -393,6 +393,23 @@
       "sockets": [
         "socket_head"
       ]
+    },
+    {
+      "id": "fauna-bird",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-bird-v1",
+      "file": "assets/models/fauna-bird.glb",
+      "preview": "assets/models/previews/fauna-bird.png",
+      "tris": 670,
+      "bytes": 60908,
+      "clips": [
+        "Fly",
+        "Idle"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
     }
   ]
 }
