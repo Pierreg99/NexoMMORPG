@@ -78,3 +78,8 @@ Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-gl
 ## QA-Fortsetzung nach Issue #23 (22.10.2026)
 
 [Abnahmeprotokoll](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md): Hardware-Desktop zuerst, E0/W0-Khronos, Blender-Roundtrip, Android-Szenentest und 30+ Switches. Das optionale [Playground-Browser-Smoke-Skript](tools/validate/pilot-browser-smoke.mjs) schreibt JSON und Screenshots; es wurde bei Erstellung dieser Änderung **nicht auf einer physischen GPU ausgeführt**. Issue #9 bleibt CI-Blocker. Kein automatischer Merge ohne echte Runner-Logs und Review.
+
+
+## World & Asset Atlas (22.10.2026)
+
+Die neue [Atlas-Oberfläche](client/asset-atlas.html) visualisiert das originale Acht-Regionen-SVG, GLB-Katalog-PNGs, zwei Nexus-Scout-Piloten sowie 100 Full-/Mini-Konzeptpaare mit Filter- und Suchfunktionen. Daten: [Regionsdefinitionen](client/asset-atlas-data.mjs); lokale Prüfung: `node --test scripts/test-asset-atlas.mjs`. Abnahme: Browser über lokalen HTTP-Server, Tastatur-/Marker-/Filtertest und Android-Viewport. Die page selbst ist **keine GPU-/GLTFLoader-Abnahme**, CI-Runner-Issue #9 bleibt offen.

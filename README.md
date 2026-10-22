@@ -190,3 +190,10 @@ Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet 
 ## Nexus Scout – QA-Gate #23
 
 Der [Abnahmeplan für Desktop/Android/Blender/Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) enthält reproduzierbare Befehle, GPU-Evidenzfelder und die bekannten CI-Blocker. Ein echtes GPU-/Mobilgeräte-Pass-Ergebnis liegt noch nicht vor; die beiden Modelle bleiben **3D-Piloten, nicht game-ready**.
+
+
+## Asset Atlas – Weltkarte, Modelle & Full/Mini-Skins
+
+[**Interaktiven Asset Atlas öffnen**](client/asset-atlas.html) · [Original-SVG-Weltkarte](assets/world/nexo-world-map.svg) · [Modellkatalog](assets/models/catalog.json) · [100 Full/Mini-Konzeptpaare](data/character-skins-v1.json)
+
+Die neue responsive Übersicht zeigt **acht anklickbare Regionen**, die **40 GLB-Modelle des Hauptkatalogs plus zwei separate Nexus-Scout-3D-Piloten** sowie **100 Full- und 100 Mini-SVG-Konzepte**. Zwei weitere Basis-Blockouts sind nicht Teil dieser Filterliste. Die Bilder sind vorhandene Illustrationen oder aus GLB-Daten softwaregerenderte Standbilder; GPU-Live-Validierung, Android-/Blender-QA und Gameplay-Freigabe sind weiterhin offen. Lokal starten: `python3 -m http.server 8000`, dann `http://localhost:8000/client/asset-atlas.html`. Test: `node --test scripts/test-asset-atlas.mjs`.

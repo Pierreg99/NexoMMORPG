@@ -43,3 +43,8 @@ flowchart LR
 ## Nächste Karte
 
 Ein **Auralis-Gameplay-Blockout** mit Maßstab, Spawn, Dorf, 2 Wegen, Begegnungsplatz und Abkürzung erstellen. Als Ergebnis `world/auralis/*` erst hinzufügen, wenn es eine gewählte Engine und eine lauffähige Szene gibt.
+
+
+## Interaktive Visualisierung der vorhandenen Assets
+
+[Asset Atlas](../client/asset-atlas.html) nutzt die Original-SVG-Karte mit acht anklickbaren Regionen. Gefilterte GLBs und Full-/Mini-Sketches stammen aus den vorhandenen Katalogen, Bewohner-Zuordnungen aus diesem Worldbuilding-Dokument. Dies ist **kein** Terrain-Editor, keine echte MMO-Karte und kein Nachweis funktionierender Spawns.
