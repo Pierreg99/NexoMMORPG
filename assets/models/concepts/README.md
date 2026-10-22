@@ -1,26 +1,29 @@
 # Concept Art References — 3d-models branch
 
-Generated original concept art (2D PNG/JPG) for use as modeling reference. These are **not** GLB files.
+Generated original concept art (2D) for use as modeling reference. These are **not** GLB files.
 
-## Core set (committed as reference list)
-- `nexus-scout.png` — Nexus Scout / Explorer (cyan-blue)
-- `neralyth.png` — Neralyth, Tideweaver
-- `pyrax.png` — Pyrax, Ashwing
-- `cryovar.png` — Cryovar, Frosthorn
-- `sylvara.png` — Sylvara, Rootkeeper
-- `nocthyr.png` — Nocthyr, Duskscale
-- `voltaryn.png` — Voltaryn, Stormpiercer
-- `nyxflame.png` — Nyxflame, Neon Phoenix
-- `ember-warden.png` — Ember Warden skin concept
-- `tide-mystic.png` — Tide Mystic skin concept
-- `shadow-seeker.png` — Shadow Seeker skin concept
-- `terragon.png` — Terragon, Stoneback
+## Generated so far
+- nexus-scout — Nexus Scout / Explorer
+- neralyth — Neralyth, Tideweaver
+- pyrax — Pyrax, Ashwing
+- cryovar — Cryovar, Frosthorn
+- sylvara — Sylvara, Rootkeeper
+- nocthyr — Nocthyr, Duskscale
+- voltaryn — Voltaryn, Stormpiercer
+- nyxflame — Nyxflame, Neon Phoenix
+- ember-warden — Ember Warden
+- tide-mystic — Tide Mystic
+- shadow-seeker — Shadow Seeker
+- terragon — Terragon, Stoneback
+- frostspire-warden — Biome Warden of Frostspire
+- verdant-scout — Verdant Scout
+- umbral-assassin — Umbral Assassin
+- storm-lancer — Storm Lancer
+- celestial-warden — Celestial Warden
+- artisan-emberforge — Artisan of Emberforge
+- moonbound-archer — Moonbound Archer
+- prestige-nexus — Prestige Nexus Champion
 
-Style: solemn, luminous, geometric. Matches docs/ASSET_PIPELINE.md and data/dragons.json + character-skins-v1.json palettes.
+Style: solemn, luminous, geometric. Matches project palette.
 
-## 100-skin factory
-The full 100 full + 100 mini briefs live in `data/character-skins-v1.json` (on the skin-factory branch). Generating and committing all 200 high-resolution concept images in one pass exceeds practical batch limits of the current tooling. 
-
-Recommended next step: use the JSON briefs + the prompts already stored in that file to drive an external batch image generation or Blender concept stage, then drop the results into `assets/models/concepts/` or `assets/characters/skins/concepts/`.
-
-Place final game-ready GLBs in `assets/models/` so `client/models-viewer.html` can load them.
+The full 100+100 briefs are in data/character-skins-v1.json. Continue generating in batches as needed. Place final GLBs in assets/models/.
