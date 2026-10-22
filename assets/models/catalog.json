@@ -247,12 +247,13 @@
       "file": "assets/models/mount-tidestrider.glb",
       "preview": "assets/models/previews/mount-tidestrider.png",
       "tris": 1964,
-      "bytes": 220524,
+      "bytes": 237868,
       "clips": [
         "Attack_A",
         "Death",
         "Hit",
         "Idle",
+        "Jump",
         "Run",
         "Walk"
       ],
