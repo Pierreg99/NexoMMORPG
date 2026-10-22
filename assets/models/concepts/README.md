@@ -102,6 +102,46 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - emberforge-grand-armory — Emberforge Grand Armory
 - tideglass-grand-pearl-exchange — Tideglass Grand Pearl Exchange
 - verdant-canopy-grand-grove-market — Verdant Canopy Grand Grove Market
+- emberforge-magma-forge-shop — Emberforge Magma Forge Shop
+- tideglass-pearl-market — Tideglass Pearl Market
+- frostspire-rime-emporium — Frostspire Rime Emporium
+- verdant-canopy-seed-bazaar — Verdant Canopy Seed Bazaar
+- umbral-shade-relic-vault — Umbral Shade Relic Vault
+- celestial-quantum-bazaar — Celestial Quantum Bazaar
+
+## Dungeons & Instances
+- emberforge-magma-core-depths — Emberforge Magma Core Depths
+- tideglass-abyssal-coral-labyrinth — Tideglass Abyssal Coral Labyrinth
+- frostspire-frozen-spire-catacombs — Frostspire Frozen Spire Catacombs
+- verdant-heartwood-root-labyrinth — Verdant Heartwood Root Labyrinth
+- umbral-rift-catacombs — Umbral Rift Catacombs
+- celestial-quantum-rift-vault — Celestial Quantum Rift Vault
+- nexus-convergence-depths — Nexus Convergence Depths
+
+## Enemies
+- emberforge-magma-elementals — Emberforge Magma Elementals
+- tideglass-coral-guardians — Tideglass Coral Guardians
+- frostspire-rime-sentinels — Frostspire Rime Sentinels
+- verdant-vine-stalkers — Verdant Vine Stalkers
+- umbral-shade-wraiths — Umbral Shade Wraiths
+- celestial-quantum-constructs — Celestial Quantum Constructs
+
+## Boss Enemies
+- emberforge-magma-titan — Emberforge Magma Titan
+- tideglass-abyssal-leviathan — Tideglass Abyssal Leviathan
+- frostspire-rime-colossus — Frostspire Rime Colossus
+- verdant-heartwood-ancient — Verdant Heartwood Ancient
+- umbral-rift-sovereign — Umbral Rift Sovereign
+- celestial-starforged-archon — Celestial Starforged Archon
+
+## Hyper Gods
+- hyper-magma-god-ignis-primordial — Hyper Magma God Ignis Primordial
+- hyper-tide-god-aetheris-abyssal — Hyper Tide God Aetheris Abyssal
+- hyper-rime-god-glacis-eternal — Hyper Rime God Glacis Eternal
+- hyper-verdant-god-vitae-primordial — Hyper Verdant God Vitae Primordial
+- hyper-umbral-god-umbra-absolute — Hyper Umbral God Umbra Absolute
+- hyper-celestial-god-aether-quantum — Hyper Celestial God Aether Quantum
+- nexus-hyper-god-convergence — Nexus Hyper God Convergence
 
 ## Lobby / Hub
 - nexus-central-lobby — Nexus Central Lobby
@@ -134,4 +174,4 @@ Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
 
-Versioned asset bundle: nexo-assets-20261022-0321.zip
+Versioned asset bundle: nexo-assets-20261022-0351.zip
