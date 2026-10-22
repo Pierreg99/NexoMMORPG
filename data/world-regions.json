@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Concept atlas for fantasy world; only Auralis has an MVP blockout; no region coords are geographic or level positions",
+  "worldMap": "assets/world/nexo-world-map.svg",
+  "regions": [
+    {
+      "id": "auralis",
+      "name": "Auralis Basin",
+      "element": "Nexus",
+      "stage": "MVP-Blockout",
+      "pois": [
+        "Portal Plaza",
+        "Whisperwood Trail"
+      ],
+      "creatures": [
+        "Terragon"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-auralis-nexus-origins-contact-sheet.png",
+      "pin": {
+        "x": 520,
+        "y": 332
+      },
+      "color": "#58f4ec"
+    },
+    {
+      "id": "frostspire",
+      "name": "Frostspire Peaks",
+      "element": "Frost",
+      "stage": "Konzept",
+      "pois": [
+        "Glacial Observatory"
+      ],
+      "creatures": [
+        "Cryovar"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-frostspire-peaks-contact-sheet.png",
+      "pin": {
+        "x": 220,
+        "y": 270
+      },
+      "color": "#b8f3ff"
+    },
+    {
+      "id": "emberforge",
+      "name": "Emberforge Range",
+      "element": "Fire",
+      "stage": "Konzept",
+      "pois": [
+        "Ash Cathedral",
+        "Flame Gate"
+      ],
+      "creatures": [
+        "Pyrax",
+        "Nyxflame"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-emberforge-embers-contact-sheet.png",
+      "pin": {
+        "x": 742,
+        "y": 236
+      },
+      "color": "#ff997b"
+    },
+    {
+      "id": "sunscar",
+      "name": "Sunscar Expanse",
+      "element": "Storm",
+      "stage": "Konzept",
+      "pois": [
+        "Thunder Spire"
+      ],
+      "creatures": [
+        "Voltaryn"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-sunscar-expanse-contact-sheet.png",
+      "pin": {
+        "x": 770,
+        "y": 440
+      },
+      "color": "#f4d35e"
+    },
+    {
+      "id": "tideglass",
+      "name": "Tideglass Isles",
+      "element": "Water",
+      "stage": "Konzept",
+      "pois": [
+        "Coral Shrine",
+        "Moon Pool"
+      ],
+      "creatures": [
+        "Neralyth"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-tideglass-tides-contact-sheet.png",
+      "pin": {
+        "x": 970,
+        "y": 450
+      },
+      "color": "#61ebdc"
+    },
+    {
+      "id": "umbral",
+      "name": "Umbral Mire",
+      "element": "Shadow",
+      "stage": "Konzept",
+      "pois": [
+        "Mirror Marsh"
+      ],
+      "creatures": [
+        "Nocthyr"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-umbral-mire-contact-sheet.png",
+      "pin": {
+        "x": 216,
+        "y": 470
+      },
+      "color": "#ce96fa"
+    },
+    {
+      "id": "verdant",
+      "name": "Verdant Canopy",
+      "element": "Nature",
+      "stage": "Konzept",
+      "pois": [
+        "Heartroot Grove"
+      ],
+      "creatures": [
+        "Sylvara"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-verdant-canopy-contact-sheet.png",
+      "pin": {
+        "x": 453,
+        "y": 547
+      },
+      "color": "#8ce9a1"
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reaches",
+      "element": "Astral",
+      "stage": "Konzept",
+      "pois": [
+        "Starfall Observatory"
+      ],
+      "creatures": [
+        "Astraeon"
+      ],
+      "conceptSheet": "assets/models/concepts/batch-celestial-reaches-contact-sheet.png",
+      "pin": {
+        "x": 595,
+        "y": 147
+      },
+      "color": "#b6a4ff"
+    }
+  ],
+  "extraConceptSheet": "assets/models/concepts/batch-nexo-creatures-contact-sheet.png"
+}
