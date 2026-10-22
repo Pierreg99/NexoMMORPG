@@ -331,6 +331,22 @@
       "sockets": [
         "socket_light"
       ]
+    },
+    {
+      "id": "prop-chest",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "file": "assets/models/prop-chest.glb",
+      "preview": "assets/models/previews/prop-chest.png",
+      "tris": 358,
+      "bytes": 31224,
+      "clips": [
+        "Open"
+      ],
+      "sockets": [
+        "socket_loot"
+      ]
     }
   ]
 }

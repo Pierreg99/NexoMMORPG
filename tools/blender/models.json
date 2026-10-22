@@ -397,6 +397,28 @@
       "sockets": [
         "socket_light"
       ]
+    },
+    {
+      "id": "prop-chest",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 256000
+      },
+      "clips": [
+        "Open"
+      ],
+      "sockets": [
+        "socket_loot"
+      ],
+      "colors": [
+        "#7a4a2a",
+        "#3d4450",
+        "#8c2f3a",
+        "#f2c14e"
+      ]
     }
   ]
 }
