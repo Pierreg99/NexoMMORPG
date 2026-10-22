@@ -14,7 +14,7 @@
 [![Skins](https://img.shields.io/badge/Skin%20pairs-100%20concepts-e976a0)](docs/SKIN_FACTORY.md)
 [![CI](https://img.shields.io/badge/CI-not%20green-d7934c)](https://github.com/Pierreg99/NexoMMORPG/issues/9)
 
-[**GLB-Testlevel**](client/play-glb.html) · [**Offline-Prototyp**](client/index.html) · [**3D-Modellviewer**](client/models-viewer.html) · [**Interaktive Präsentation**](client/presentation/index.html) · [**Aktuelle Roadmap**](docs/ROADMAP_2026-10-22.md)
+[**Interaktiver Asset Atlas**](client/asset-atlas.html) · [**GLB-Testlevel**](client/play-glb.html) · [**Offline-Prototyp**](client/index.html) · [**3D-Modellviewer**](client/models-viewer.html) · [**Interaktive Präsentation**](client/presentation/index.html) · [**Aktuelle Roadmap**](docs/ROADMAP_2026-10-22.md)
 
 </div>
 
@@ -190,3 +190,4 @@ Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet 
 ## Nexus Scout – QA-Gate #23
 
 Der [Abnahmeplan für Desktop/Android/Blender/Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) enthält reproduzierbare Befehle, GPU-Evidenzfelder und die bekannten CI-Blocker. Ein echtes GPU-/Mobilgeräte-Pass-Ergebnis liegt noch nicht vor; die beiden Modelle bleiben **3D-Piloten, nicht game-ready**.
+\n\n## Visueller Welt- und Asset-Atlas\n\nDer [interaktive Asset Atlas](client/asset-atlas.html) verknüpft die bestehende SVG-Fantasykarte mit acht Konzeptregionen, ihren 2D-Kontaktbögen und dem GLB-Hauptkatalog. Vollständiger lokaler Start: `python3 -m http.server 8000` aus dem Repo-Root; danach `http://localhost:8000/client/asset-atlas.html`. Er lädt nur Repo-eigene Bilder und JSON-Daten, benötigt kein CDN und erzeugt keine fiktiven GPU-Testnachweise. `data/world-regions.json` dokumentiert die Marker als **Konzeptkoordinaten**, nicht als spielbare Level-Geometrie.\n
