@@ -503,6 +503,19 @@
       ]
     },
     {
+      "id": "item-chestplate",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-chestplate.glb",
+      "preview": "assets/models/previews/item-chestplate.png",
+      "tris": 848,
+      "bytes": 19752,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
