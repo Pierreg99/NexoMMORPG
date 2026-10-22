@@ -190,6 +190,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "terragon",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/terragon.glb",
+      "preview": "assets/models/previews/terragon.png",
+      "tris": 2100,
+      "bytes": 272668,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
