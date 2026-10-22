@@ -339,6 +339,20 @@
         "#5c3b22",
         "#8c9299"
       ]
+    },
+    {
+      "id": "prop-barrel",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#8a5a34",
+        "#4a4f57",
+        "#b58a5a"
+      ]
     }
   ]
 }

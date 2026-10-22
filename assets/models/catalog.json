@@ -296,6 +296,17 @@
       "bytes": 17080,
       "clips": [],
       "sockets": []
+    },
+    {
+      "id": "prop-barrel",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/prop-barrel.glb",
+      "preview": "assets/models/previews/prop-barrel.png",
+      "tris": 1050,
+      "bytes": 24288,
+      "clips": [],
+      "sockets": []
     }
   ]
 }
