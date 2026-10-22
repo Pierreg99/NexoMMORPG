@@ -796,6 +796,466 @@
         ]
       },
       "problems": []
+    },
+    {
+      "id": "fauna-fox",
+      "rig": "nexo-critter-v1",
+      "file": "assets/models/fauna-fox.glb",
+      "bytes": 73032,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 1110,
+      "materials": 4,
+      "joints": 15,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.141,
+          0,
+          -0.456
+        ],
+        "max": [
+          0.141,
+          0.48,
+          0.544
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "fauna-bird",
+      "rig": "nexo-bird-v1",
+      "file": "assets/models/fauna-bird.glb",
+      "bytes": 60908,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 670,
+      "materials": 4,
+      "joints": 11,
+      "clips": [
+        "Fly",
+        "Idle"
+      ],
+      "meshes": [
+        "body",
+        "wings"
+      ],
+      "sockets": [
+        "socket_head"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.19,
+          0.001,
+          -0.13
+        ],
+        "max": [
+          0.19,
+          0.191,
+          0.12
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "fauna-frog",
+      "rig": "nexo-critter-v1",
+      "file": "assets/models/fauna-frog.glb",
+      "bytes": 59192,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 1036,
+      "materials": 4,
+      "joints": 15,
+      "clips": [
+        "Hop",
+        "Idle"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.081,
+          0,
+          -0.098
+        ],
+        "max": [
+          0.081,
+          0.112,
+          0.078
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "fauna-beetle",
+      "rig": "nexo-insect-v1",
+      "file": "assets/models/fauna-beetle.glb",
+      "bytes": 70556,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 784,
+      "materials": 3,
+      "joints": 14,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.076,
+          0.001,
+          -0.101
+        ],
+        "max": [
+          0.076,
+          0.1,
+          0.105
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "enemy-shardling",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-shardling.glb",
+      "bytes": 145140,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 1068,
+      "materials": 4,
+      "joints": 20,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_r"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.591,
+          0,
+          -0.185
+        ],
+        "max": [
+          0.591,
+          1.671,
+          0.311
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "enemy-bogwraith",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-bogwraith.glb",
+      "bytes": 152012,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 1300,
+      "materials": 4,
+      "joints": 20,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_r"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.658,
+          0.211,
+          -0.416
+        ],
+        "max": [
+          0.658,
+          1.889,
+          0.416
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "item-crystal",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-crystal.glb",
+      "bytes": 17708,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 264,
+      "materials": 3,
+      "joints": 2,
+      "clips": [
+        "Spin"
+      ],
+      "meshes": [
+        "relic"
+      ],
+      "sockets": [
+        "socket_attach"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.138,
+          0,
+          -0.138
+        ],
+        "max": [
+          0.138,
+          0.42,
+          0.138
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "explorer-blocky",
+      "rig": "nexo-humanoid-v1",
+      "file": "assets/models/explorer-blocky.glb",
+      "bytes": 104208,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 4,
+        "hints": 0
+      },
+      "triangles": 384,
+      "materials": 2,
+      "joints": 20,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "slot_head",
+        "slot_hair",
+        "slot_torso",
+        "slot_legs",
+        "slot_boots",
+        "slot_accessory",
+        "slot_aura"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_l",
+        "socket_hand_r",
+        "socket_back"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.6,
+          0,
+          -0.5
+        ],
+        "max": [
+          0.6,
+          1.8,
+          0.5
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "pyrax-blocky",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/pyrax-blocky.glb",
+      "bytes": 256076,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 672,
+      "materials": 2,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.3,
+          0,
+          -1.9
+        ],
+        "max": [
+          2.3,
+          2.4,
+          2.6
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "sylvara-blocky",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/sylvara-blocky.glb",
+      "bytes": 260468,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 720,
+      "materials": 2,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.1,
+          0,
+          -1.7
+        ],
+        "max": [
+          2.1,
+          2.3,
+          2.4
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-tidestrider-blocky.glb",
+      "bytes": 212816,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "triangles": 504,
+      "materials": 2,
+      "joints": 24,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "saddle"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.4,
+          0,
+          -1.5
+        ],
+        "max": [
+          0.4,
+          1.7,
+          2
+        ]
+      },
+      "problems": []
     }
   ]
 }

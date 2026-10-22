@@ -6,10 +6,12 @@
     "creature",
     "mount",
     "prop",
-    "fauna"
+    "fauna",
+    "item"
   ],
   "styles": [
-    "stylized-lowpoly"
+    "stylized-lowpoly",
+    "blocky"
   ],
   "assets": [
     {
@@ -485,6 +487,116 @@
       "sockets": [
         "socket_hand_r",
         "socket_head"
+      ]
+    },
+    {
+      "id": "item-crystal",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-crystal.glb",
+      "preview": "assets/models/previews/item-crystal.png",
+      "tris": 264,
+      "bytes": 17708,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "explorer-blocky",
+      "category": "avatar",
+      "style": "blocky",
+      "variantOf": "nexo-explorer-01",
+      "rig": "nexo-humanoid-v1",
+      "file": "assets/models/explorer-blocky.glb",
+      "preview": "assets/models/previews/explorer-blocky.png",
+      "tris": 384,
+      "bytes": 104208,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_back",
+        "socket_hand_l",
+        "socket_hand_r",
+        "socket_head"
+      ]
+    },
+    {
+      "id": "pyrax-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "pyrax",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/pyrax-blocky.glb",
+      "preview": "assets/models/previews/pyrax-blocky.png",
+      "tris": 672,
+      "bytes": 256076,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
+    },
+    {
+      "id": "sylvara-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "sylvara",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/sylvara-blocky.glb",
+      "preview": "assets/models/previews/sylvara-blocky.png",
+      "tris": 720,
+      "bytes": 260468,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "category": "mount",
+      "style": "blocky",
+      "variantOf": "mount-tidestrider",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-tidestrider-blocky.glb",
+      "preview": "assets/models/previews/mount-tidestrider-blocky.png",
+      "tris": 504,
+      "bytes": 212816,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
       ]
     }
   ]

@@ -33,6 +33,10 @@ This directory holds the game-ready GLB assets for NexoMMORPG.
 - `prop-banner.glb` — banner on a pole, cloth on bones `part_01..03`, clip `Wave` (loop)
 - `prop-campfire.glb` — stone ring, logs, three flames on `part_01..03`, clip `Loop`
 
+### Blocky variants (style `blocky`, same rig, clips and sockets as the original, ≤ 40 % of its triangles)
+- `explorer-blocky.glb` (variantOf `nexo-explorer-01`), `pyrax-blocky.glb`, `sylvara-blocky.glb`, `mount-tidestrider-blocky.glb`
+- Only boxes on a 0.1 m grid, flat shading, 2 materials from the original palette
+
 `catalog.json` (generated) lists every asset; previews live in `previews/<id>.png`.
 
 ## Conventions

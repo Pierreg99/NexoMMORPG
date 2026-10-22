@@ -31,8 +31,12 @@ def hex_rgba(h):
     return tuple(srgb_to_linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1.0,)
 
 
+MAT_HEX = {}  # material name -> source hex colour (blocky pass derives its 2-colour palette from it)
+
+
 def make_material(name, color, rough=0.6, metal=0.0, emissive=None, strength=1.0, double_sided=False):
     m = bpy.data.materials.new(name)
+    MAT_HEX[m.name] = color
     m.use_nodes = True
     bsdf = m.node_tree.nodes.get('Principled BSDF')
     bsdf.inputs['Base Color'].default_value = hex_rgba(color)
@@ -63,6 +67,79 @@ def ease(t):
 
 
 # --------------------------------------------------------------------------- mesh builder
+# --------------------------------------------------------------------------- blocky pass
+# style "blocky": the same builder runs, but every primitive becomes one axis-aligned box snapped to a
+# 0.1 m grid (world metres, no bevels, flat shading), weighted rigidly to the primitive's bone. Rig, clips
+# and sockets stay identical to the original. Materials collapse to 2: "block_main" and "block_accent".
+GRID = 0.1
+BLOCKY = None   # None, or {'main': [source material names], 'accent_from': name, 'emit': strength}
+BLOCKY_FAMILIES = {
+    'nexo-humanoid-v1': {'main': ('base', 'trim'), 'main_from': 'base', 'accent_from': 'secondary', 'emit': 0.0},
+    'nexo-dragon-v1': {'main': ('hide', 'horn'), 'main_from': 'hide', 'accent_from': 'glow', 'emit': 0.5},
+    'nexo-quadruped-v1': {'main': ('hide', 'horn'), 'main_from': 'hide', 'accent_from': 'membrane', 'emit': 0.0},
+}
+
+
+def snap_span(lo, hi):
+    """Snap [lo, hi] (metres) to grid units; at least 1 cell, expanded towards the original centre."""
+    a, b = round(lo / GRID), round(hi / GRID)
+    if b <= a:
+        c = (lo + hi) / 2 / GRID
+        if abs(c - a) < 1e-6:
+            a, b = a - 1, a + 1
+        elif c > a:
+            b = a + 1
+        else:
+            a = b - 1
+    return a, b
+
+
+class BlockyBoxes:
+    """Collects grid-snapped boxes (in grid units) per Part and drops duplicates / boxes inside same-material boxes."""
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, lo, hi, mat_name, bone):
+        lo, hi = list(lo), list(hi)
+        lo[2] = max(lo[2], 0.0) if lo[2] > -0.05 else lo[2]       # keep feet on the ground plane
+        spans = [snap_span(lo[i], hi[i]) for i in range(3)]
+        self.items.append((tuple(a for a, _ in spans), tuple(b for _, b in spans), mat_name, bone))
+
+    def boxes(self):
+        out = []
+        for i, (lo, hi, m, b) in enumerate(self.items):
+            inside = False
+            for j, (lo2, hi2, m2, b2) in enumerate(self.items):
+                if i == j or m2 != m or b2 != b:
+                    continue
+                if all(lo2[k] <= lo[k] and hi[k] <= hi2[k] for k in range(3)) and ((lo, hi) != (lo2, hi2) or j < i):
+                    inside = True
+                    break
+            if not inside:
+                out.append((lo, hi, m, b))
+        return out
+
+
+def blocky_material(src_name):
+    """Map a source material to one of the two blocky materials (created once per scene)."""
+    fam = BLOCKY
+    key = 'block_main' if src_name.split('.')[0] in fam['main'] else 'block_accent'
+    m = bpy.data.materials.get(key)
+    if m is None:
+        if key == 'block_main':
+            m = make_material(key, MAT_HEX[fam['main_from']], rough=0.8)
+        else:
+            c = MAT_HEX[fam['accent_from']]
+            m = make_material(key, c, rough=0.6, emissive=c if fam['emit'] else None, strength=fam['emit'])
+    return m
+
+
+def ellipsoid_extent(rot, scale):
+    M = Euler(rot).to_matrix()
+    return Vector([math.sqrt(sum((M[i][j] * scale[j]) ** 2 for j in range(3))) for i in range(3)])
+
+
 class Part:
     """Accumulates primitives into one bmesh with rigid per-part bone weights."""
 
@@ -71,6 +148,13 @@ class Part:
         self.bm = bmesh.new()
         self.dl = self.bm.verts.layers.deform.verify()
         self.mats, self.groups = [], []
+        self.blocky = BlockyBoxes() if BLOCKY else None
+
+    def _blk(self, pts, mat, bone):
+        """Blocky pass: record the world AABB of the given points (already scaled) as one box."""
+        lo = Vector([min(p[i] for p in pts) for i in range(3)])
+        hi = Vector([max(p[i] for p in pts) for i in range(3)])
+        self.blocky.add(lo, hi, mat.name, bone)
 
     def V(self, p):
         return Vector(p) * self.s
@@ -99,11 +183,17 @@ class Part:
         return Matrix.LocRotScale(self.V(loc), Euler(rot).to_quaternion(), Vector(scale) * self.s)
 
     def sphere(self, loc, scale, mat, bone, seg=12, rings=7, rot=(0, 0, 0)):
+        if self.blocky:
+            c, e = self.V(loc), ellipsoid_extent(rot, Vector(scale) * self.s)
+            return self._blk([c - e, c + e], mat, bone)
         r = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=1.0,
                                       matrix=self._m(loc, rot, scale), calc_uvs=True)
         self._tag(r['verts'], mat, bone)
 
     def box(self, loc, size, mat, bone, rot=(0, 0, 0)):
+        if self.blocky:
+            M = self._m(loc, rot, size)
+            return self._blk([M @ Vector((x, y, z)) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], mat, bone)
         r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=self._m(loc, rot, size), calc_uvs=True)
         self._tag(r['verts'], mat, bone, smooth=False)
 
@@ -111,6 +201,10 @@ class Part:
         """Tapered cylinder from p0 to p1 (r1=0 gives a cone/spike). flat scales X/Y of the cross-section."""
         a, b = self.V(p0), self.V(p1)
         d = b - a
+        if self.blocky:
+            n = d.normalized()
+            ext = lambda r: Vector([r * self.s * math.sqrt(max(0.0, 1 - n[i] ** 2)) for i in range(3)])
+            return self._blk([a - ext(r0), a + ext(r0), b - ext(max(r1, 0.0)), b + ext(max(r1, 0.0))], mat, bone)
         q = Vector((0, 0, 1)).rotation_difference(d.normalized())
         m = Matrix.LocRotScale((a + b) / 2, q, Vector((flat[0], flat[1], 1.0)))
         r = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
@@ -119,6 +213,15 @@ class Part:
         self._tag(r['verts'], mat, bone, smooth=seg > 5)
 
     def torus(self, loc, R, r, mat, bone, maj=24, mino=6):
+        if self.blocky:  # square ring of 4 bars
+            c = self.V(loc)
+            o, w, h = (R + r) * self.s, max(r * 2 * self.s, GRID), r * self.s
+            for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if sx:
+                    self._blk([c + Vector((sx * o - w / 2, -o, -h)), c + Vector((sx * o + w / 2, o, h))], mat, bone)
+                else:
+                    self._blk([c + Vector((-o, sy * o - w / 2, -h)), c + Vector((o, sy * o + w / 2, h))], mat, bone)
+            return
         rows = []
         for i in range(maj):
             a = TAU * i / maj
@@ -134,6 +237,12 @@ class Part:
 
     def poly(self, pts, weights, mat):
         """Single polygon with explicit per-vertex weights (used for wing membranes)."""
+        if self.blocky:  # one slab, rigid to the bone with the largest summed weight
+            tot = {}
+            for w in weights:
+                for k, v in w.items():
+                    tot[k] = tot.get(k, 0.0) + v
+            return self._blk([self.V(p) for p in pts], mat, max(tot, key=tot.get))
         mi = self._mi(mat)
         vs = []
         for p, w in zip(pts, weights):
@@ -146,10 +255,21 @@ class Part:
         f.smooth = False
 
     def finish(self, arm):
+        if self.blocky:
+            for lo, hi, mname, bone in self.blocky.boxes():
+                c = Vector([(lo[i] + hi[i]) / 2 * GRID for i in range(3)])
+                size = Vector([(hi[i] - lo[i]) * GRID for i in range(3)])
+                r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=Matrix.LocRotScale(c, None, size), calc_uvs=True)
+                self._tag(r['verts'], blocky_material(mname), bone, smooth=False)
+            # no remove_doubles: adjacent boxes share grid corners and must stay separate closed boxes
+            return self._finish_mesh(arm)
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-6)
         closed = [f for f in self.bm.faces if all(e.is_manifold for e in f.edges)]
         if closed:
             bmesh.ops.recalc_face_normals(self.bm, faces=closed)
+        return self._finish_mesh(arm)
+
+    def _finish_mesh(self, arm):
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
         self.bm.free()
@@ -1110,11 +1230,23 @@ def main():
     out = os.path.join(repo, a.out)
     os.makedirs(out, exist_ok=True)
     only = set(filter(None, a.only.split(',')))
+    by_id = {m['id']: m for m in cfg['models']}
+    global BLOCKY
     for model in cfg['models']:
         mid = model['id']
         if only and mid not in only:
             continue
         reset_scene(mid, cfg.get('fps', 30))
+        MAT_HEX.clear()
+        BLOCKY = None
+        if model.get('variantOf'):  # variant: original's parameters, variant's id/style; built from the original's data
+            src = by_id[model['variantOf']]
+            model = {**src, **model, 'id': mid}
+            mid_src = src['id']
+            if model.get('style') == 'blocky':
+                BLOCKY = BLOCKY_FAMILIES[model['rig']]
+        else:
+            mid_src = mid
         if model.get('builder') == 'batch2':  # fauna / enemies / items, see nexo_batch2.py
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import nexo_batch2
@@ -1124,9 +1256,9 @@ def main():
         elif model['rig'] == 'nexo-humanoid-v1':
             build_humanoid(model, cfg, repo)
         elif model['rig'] in ('nexo-dragon-v1', 'nexo-quadruped-v1'):
-            build_dragon(model, cfg, creatures.get(mid) or {'colors': model['colors'], 'element': model.get('element', 'neutral')})
+            build_dragon(model, cfg, creatures.get(mid_src) or {'colors': model['colors'], 'element': model.get('element', 'neutral')})
         elif model['rig'] == 'nexo-phoenix-v1':
-            build_phoenix(model, cfg, creatures[mid])
+            build_phoenix(model, cfg, creatures[mid_src])
         else:
             raise SystemExit('unknown rig ' + model['rig'])
         path = os.path.join(out, mid + '.glb')

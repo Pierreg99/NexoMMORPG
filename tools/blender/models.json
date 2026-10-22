@@ -949,6 +949,46 @@
       "clips": [
         "Spin"
       ]
+    },
+    {
+      "id": "explorer-blocky",
+      "category": "avatar",
+      "style": "blocky",
+      "variantOf": "nexo-explorer-01",
+      "rig": "nexo-humanoid-v1",
+      "budget": {
+        "tris": 770
+      }
+    },
+    {
+      "id": "pyrax-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "pyrax",
+      "rig": "nexo-dragon-v1",
+      "budget": {
+        "tris": 815
+      }
+    },
+    {
+      "id": "sylvara-blocky",
+      "category": "creature",
+      "style": "blocky",
+      "variantOf": "sylvara",
+      "rig": "nexo-dragon-v1",
+      "budget": {
+        "tris": 916
+      }
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "category": "mount",
+      "style": "blocky",
+      "variantOf": "mount-tidestrider",
+      "rig": "nexo-quadruped-v1",
+      "budget": {
+        "tris": 785
+      }
     }
   ]
 }
