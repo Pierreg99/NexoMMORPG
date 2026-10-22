@@ -142,6 +142,17 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - hyper-umbral-god-umbra-absolute — Hyper Umbral God Umbra Absolute
 - hyper-celestial-god-aether-quantum — Hyper Celestial God Aether Quantum
 - nexus-hyper-god-convergence — Nexus Hyper God Convergence
+- hyper-magma-god-ignis-alternate — Hyper Magma God Ignis Primordial Alternate Form
+- hyper-celestial-god-aether-alternate — Hyper Celestial God Aether Quantum Alternate Form
+
+## Sky Watchers (Hyper Huge ~10m)
+- nexus-sky-watcher-monumental — Nexus Sky Watcher Monumental
+- emberforge-sky-watcher — Emberforge Sky Watcher
+- celestial-sky-watcher — Celestial Sky Watcher
+
+## Minions
+- magma-elemental-minions — Magma Elemental Minions
+- shade-wraith-minions — Shade Wraith Minions
 
 ## Lobby / Hub
 - nexus-central-lobby — Nexus Central Lobby
@@ -174,4 +185,4 @@ Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
 
-Versioned asset bundle: nexo-assets-20261022-0351.zip
+Versioned asset bundle: nexo-assets-20261022-0352.zip
