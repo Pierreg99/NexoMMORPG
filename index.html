@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEXO</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #101614; color: #e8efe6; }
+    main { width: min(880px, calc(100% - 32px)); margin: 32px auto 48px; }
+    .eyebrow { letter-spacing: 0.16em; text-transform: uppercase; color: #7dcea0; font-size: 12px; }
+    h1 { font-size: clamp(48px, 8vw, 80px); line-height: 0.9; margin: 8px 0; }
+    p { color: #b7c3b4; max-width: 62ch; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+    a.card { display: block; text-decoration: none; color: inherit; background: #18211c; border: 1px solid rgba(232,239,230,.14); border-radius: 14px; padding: 16px; }
+    a.card strong { display: block; font-size: 18px; margin-bottom: 6px; }
+    a.card span { color: #9fb8a4; font-size: 14px; }
+    a.card:hover { border-color: #7dcea0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Nexo MMORPG</p>
+    <h1>NEXO</h1>
+    <p>Play the offline clients from this repository. The GLB level loads Three.js from a CDN. The blockout and the asset atlas do not.</p>
+    <div class="grid">
+      <a class="card" href="client/play-glb.html"><strong>GLB Auralis</strong><span>Walk the plaza with a catalog avatar and a dragon.</span></a>
+      <a class="card" href="client/index.html"><strong>Blockout</strong><span>Offline WebGL plaza and four cosmetic palettes.</span></a>
+      <a class="card" href="client/asset-atlas.html"><strong>Asset atlas</strong><span>World map and the original model catalog.</span></a>
+      <a class="card" href="client/models-viewer.html?model=neralyth"><strong>Neralyth</strong><span>Open the water dragon in the model viewer.</span></a>
+      <a class="card" href="client/presentation/index.html"><strong>Presentation</strong><span>Regions, concepts, and the project story.</span></a>
+    </div>
+  </main>
+</body>
+</html>
