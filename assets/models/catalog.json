@@ -568,6 +568,19 @@
       ]
     },
     {
+      "id": "item-food",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-food.glb",
+      "preview": "assets/models/previews/item-food.png",
+      "tris": 548,
+      "bytes": 12904,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
