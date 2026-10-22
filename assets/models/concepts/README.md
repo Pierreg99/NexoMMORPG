@@ -10,6 +10,12 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - blocky-shadehound — Blocky Shadehound
 - blocky-ember-hammer — Blocky Ember Hammer
 - blocky-crystal-staff — Blocky Crystal Staff
+- blocky-rime-wolf — Blocky Rime Wolf
+- blocky-magma-drake — Blocky Magma Drake
+- blocky-coral-crab — Blocky Coral Crab
+- blocky-aether-butterfly — Blocky Aether Butterfly
+- blocky-rootstrider — Blocky Rootstrider
+- blocky-starstride — Blocky Starstride
 
 ## Mounts & Fauna
 - sunscar-sandrunner — Sunscar Sandrunner
@@ -56,6 +62,7 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - emberforge-magma-forge — Emberforge Magma Forge
 - umbral-shadow-lantern — Umbral Shadow Lantern
 - verdant-canopy-root-throne — Verdant Canopy Root Throne
+- stormspire-lightning-crystal — Stormspire Lightning Crystal
 
 ## Environment Assets
 - stormspire-crystal-spire — Stormspire Crystal Spire
@@ -83,7 +90,7 @@ Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Suns
 
 ## SVG References
 Simple geometric SVGs for key assets are in `assets/models/concepts/svg/` for icon and UI use.
-Recent additions: frostspire-wolf.svg, ember-drake.svg, coral-crab.svg, aether-butterfly.svg, shadow-lantern.svg
+Recent additions: blocky-shadehound.svg, blocky-rootstrider.svg, ui-ember-core.svg, ui-tide-orb.svg, ui-verdant-seed.svg
 
 Style: luminous geometric, solemn. Matches project palette.
 
