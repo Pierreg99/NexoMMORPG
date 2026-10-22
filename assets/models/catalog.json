@@ -52,6 +52,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "pyrax",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/pyrax.glb",
+      "preview": "assets/models/previews/pyrax.png",
+      "tris": 2038,
+      "bytes": 269316,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
