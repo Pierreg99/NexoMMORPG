@@ -361,6 +361,20 @@
         "Wave"
       ],
       "sockets": []
+    },
+    {
+      "id": "prop-campfire",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "file": "assets/models/prop-campfire.glb",
+      "preview": "assets/models/previews/prop-campfire.png",
+      "tris": 524,
+      "bytes": 27804,
+      "clips": [
+        "Loop"
+      ],
+      "sockets": []
     }
   ]
 }

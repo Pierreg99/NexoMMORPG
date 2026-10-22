@@ -442,6 +442,29 @@
         "#5af0fc",
         "#c9a24a"
       ]
+    },
+    {
+      "id": "prop-campfire",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 256000
+      },
+      "bones": [
+        "part_02",
+        "part_03"
+      ],
+      "clips": [
+        "Loop"
+      ],
+      "colors": [
+        "#7d7f86",
+        "#5c3b22",
+        "#ff7a2f",
+        "#ffd36b"
+      ]
     }
   ]
 }
