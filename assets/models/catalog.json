@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedBy": "tools/validate/validate-models.mjs (do not edit by hand)",
+  "categories": [
+    "avatar"
+  ],
+  "styles": [
+    "stylized-lowpoly"
+  ],
+  "assets": [
+    {
+      "id": "nexo-explorer-01",
+      "category": "avatar",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-humanoid-v1",
+      "file": "assets/models/nexo-explorer-01.glb",
+      "preview": "assets/models/previews/nexo-explorer-01.png",
+      "tris": 1926,
+      "bytes": 133984,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_back",
+        "socket_hand_l",
+        "socket_hand_r",
+        "socket_head"
+      ]
+    }
+  ]
+}
