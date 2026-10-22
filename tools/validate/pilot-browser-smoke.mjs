@@ -51,6 +51,8 @@ try{
  for(const id of ['nexus-scout-full-pilot','nexus-scout-mini-pilot']){
   if(id==='nexus-scout-mini-pilot')await page.select('#hero',id);
   const before=await ready(id);
+  // Selecting an avatar may focus <select>; movement keys are intentionally ignored there.
+  await page.evaluate(()=>document.activeElement?.blur());
   await page.keyboard.down('w');
   await page.waitForFunction(()=>window.__nexoPilotQa?.().hero?.clip==='Walk',{timeout:10000});
   await page.keyboard.down('Shift');
