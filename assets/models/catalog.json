@@ -260,6 +260,28 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "mount-emberhound",
+      "category": "mount",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-emberhound.glb",
+      "preview": "assets/models/previews/mount-emberhound.png",
+      "tris": 1964,
+      "bytes": 217812,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
