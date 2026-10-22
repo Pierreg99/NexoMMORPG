@@ -2,7 +2,8 @@
   "schemaVersion": "0.1.0",
   "generatedBy": "tools/validate/validate-models.mjs (do not edit by hand)",
   "categories": [
-    "avatar"
+    "avatar",
+    "creature"
   ],
   "styles": [
     "stylized-lowpoly"
@@ -27,6 +28,29 @@
         "socket_hand_l",
         "socket_hand_r",
         "socket_head"
+      ]
+    },
+    {
+      "id": "neralyth",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/neralyth.glb",
+      "preview": "assets/models/previews/neralyth.png",
+      "tris": 2066,
+      "bytes": 267428,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
       ]
     }
   ]
