@@ -185,3 +185,8 @@ Bis eine Projektlizenz festgelegt wird, keine freie Wiederverwendung fremder Ass
 ### Runner-Allocation-Diagnose
 
 Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet die neue [Runner Allocation Probe](.github/workflows/runner-probe.yml) Infrastruktur-/Berechtigungsfehler von Codefehlern. [Triage und konkrete Log-Evidenz](docs/CI_RUNNER_TRIAGE.md). **PR #24 bleibt bis zu tatsächlichen Prüfergebnissen reviewpflichtig; kein blindes Auto-Merge.**
+
+
+## Nexus Scout – QA-Gate #23
+
+Der [Abnahmeplan für Desktop/Android/Blender/Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) enthält reproduzierbare Befehle, GPU-Evidenzfelder und die bekannten CI-Blocker. Ein echtes GPU-/Mobilgeräte-Pass-Ergebnis liegt noch nicht vor; die beiden Modelle bleiben **3D-Piloten, nicht game-ready**.

@@ -50,3 +50,8 @@ Neu: [Nexus Scout Full und Mini GLBs](docs/NEXUS_SCOUT_PILOT.md) mit geometrisch
 ## Stand 22.10.2026: Pilot-Full/Mini-Produktion
 
 Zwölf konkrete Konzeptpaare sind im [ersten Skin-Batch](data/character-production-batch-01.json) als Arbeitsvorrat definiert. Nur das Nexus-Scout-Paar besitzt zwei echte, bisher **nicht vollständig freigegebene GLB-Piloten**. Elf weitere Paare sind bisher **Konzeptkunst**. Vor Freigabe: nachgewiesener Khronos-Report, Gewichte/UV/LOD, Three.js-Ladeszenen, Android-/Desktop-Performance, Rechteprüfung und Art-Review. [Ausführlicher Produktionsplan](docs/CHARACTER_SKIN_PIPELINE.md).
+
+
+## QA-Release-Hinweis zu Issue #23 (22.10.2026)
+
+Nach der Implementierung des [QA-Protokolls](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) sind weder reale Desktop-/Android-Messungen noch Blender-Roundtrips oder E0/W0-Validator-Reports bestätigt. Die zusätzlichen Testskripte und geänderten Ressourcenfreigabepfade ersetzen keine Gerätetests. Die beiden Nexus-Scout-Avatare bleiben `3d-pilot-not-game-ready`; 0/100 Produktionpaare freigegeben.

@@ -73,3 +73,8 @@ Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-gl
 ## Technische QA-Übergabe – 22.10.2026
 
 `node scripts/audit-asset-integrity.mjs` prüft bestehende GLB-Dateipfade, 100 Konzeptpaare, 12 Produktionsplätze, PNG-Header und README-Linkziele – ohne glTF-Semantik oder Renderer. `node tools/validate/validate-pilot.mjs` benötigt zuvor `(cd tools/validate && npm ci)`, prüft beide Nexus-Scout-Piloten gegen den **offiziellen Khronos-Validator** und schreibt `build/nexus-scout-validator-report.json`. `.github/workflows/build-models.yml` wurde um den Gate ergänzt; der Runner-Fehler [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9) bleibt ein unabhängiger Blocker. Keine Produktfreigabe ohne echte Desktop-/Android-Tests. [QA-Audit](docs/RESEARCH_ASSET_QA.md) · [Runner-Checkliste](docs/CI_RUNNER_TRIAGE.md).
+
+
+## QA-Fortsetzung nach Issue #23 (22.10.2026)
+
+[Abnahmeprotokoll](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md): Hardware-Desktop zuerst, E0/W0-Khronos, Blender-Roundtrip, Android-Szenentest und 30+ Switches. Das optionale [Playground-Browser-Smoke-Skript](tools/validate/pilot-browser-smoke.mjs) schreibt JSON und Screenshots; es wurde bei Erstellung dieser Änderung **nicht auf einer physischen GPU ausgeführt**. Issue #9 bleibt CI-Blocker. Kein automatischer Merge ohne echte Runner-Logs und Review.

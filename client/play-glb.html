@@ -72,20 +72,53 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.2,12,34),new THREE.MeshS
 const loader=new GLTFLoader(),clock=new THREE.Clock(),assets=[];
 function setLoaded(){document.body.dataset.loaded=heroOK&&dragonOK?'ready':heroOK||dragonOK?'partial':'loading';}
 function safe(e,category){return e&&e.category===category&&/^[a-z0-9-]+$/.test(e.id)&&/^assets\/(?:models|characters\/pilot)\/[a-z0-9-]+\.glb$/.test(e.file);}
-function dispose(a){if(!a)return;a.mixer?.stopAllAction();if(a.mixer)a.mixer.uncacheRoot(a.root);scene.remove(a.root);
-a.root.traverse(o=>{if(!o.isMesh)return;o.geometry?.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;for(const val of Object.values(m))if(val?.isTexture)val.dispose();m.dispose();}});}
+function dispose(a){
+ if(!a)return;
+ a.mixer?.stopAllAction();
+ a.mixer?.uncacheRoot(a.root);
+ scene.remove(a.root);
+ const geometries=new Set(),materials=new Set(),textures=new Set(),skeletons=new Set();
+ a.root.traverse(o=>{
+  if(o.isSkinnedMesh&&o.skeleton)skeletons.add(o.skeleton);
+  if(!o.isMesh)return;
+  if(o.geometry)geometries.add(o.geometry);
+  for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+   if(!m)continue;
+   materials.add(m);
+   for(const value of Object.values(m))if(value?.isTexture)textures.add(value);
+  }
+ });
+ for(const skeleton of skeletons)skeleton.dispose();
+ for(const geometry of geometries)geometry.dispose();
+ for(const texture of textures)texture.dispose();
+ for(const material of materials)material.dispose();
+}
 function animation(a,wanted){if(!a?.mixer)return;const clips=a.clips.map(c=>c.name),name=(wanted==='Run'?['Run','Walk','Idle']:wanted==='Walk'?['Walk','Run','Idle']:['Idle','Walk','Run','Fly']).find(c=>clips.includes(c))||clips[0];
 if(!name||a.current===name)return;const act=a.mixer.clipAction(a.clips.find(c=>c.name===name));act.reset().fadeIn(.22).play();a.action?.fadeOut(.22);a.action=act;a.current=name;}
 function fallback(pos,color){const root=new THREE.Group();const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,6,10),material(color));mesh.position.y=1.1;root.add(mesh);root.position.copy(pos);scene.add(root);return {root,mixer:null,clips:[],current:null};}
+function qaActor(a){
+ if(!a)return null;
+ let meshes=0,skinnedMeshes=0,joints=0;
+ a.root.traverse(o=>{if(o.isMesh)meshes++;if(o.isSkinnedMesh){skinnedMeshes++;joints=Math.max(joints,o.skeleton?.bones.length||0);}});
+ return {assetId:a.assetId||null,clip:a.current,clips:a.clips.map(c=>c.name),meshes,skinnedMeshes,joints,fallback:!a.assetId};
+}
+function qaSnapshot(){
+ const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+ return {loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
+  webgl2:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,
+  gpu:{vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null},
+  resources:{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}};
+}
+if(params.get('qa')==='1')Object.defineProperty(window,'__nexoPilotQa',{value:qaSnapshot});
 function fill(select,list,prefer){select.replaceChildren();for(const m of list)select.add(new Option(m.label||m.id,m.id));select.value=list.some(m=>m.id===prefer)?prefer:list[0].id;return select.value;}
 async function load(kind,id){const player=kind==='hero',version=player?++heroVersion:++dragonVersion,pos=player?position:dragonPosition;
 if(player){dispose(heroActor);heroActor=null;heroOK=false;}else{dispose(dragonActor);dragonActor=null;dragonOK=false;}
 setLoaded();const entry=assets.find(x=>x.id===id&&x.category===(player?'avatar':'creature'));
 if(!entry){report('Ungültige Modell-ID',true);return;}report('Lade '+entry.id+' …');
 try{const gltf=await loader.loadAsync('../'+entry.file);
-if(version!==(player?heroVersion:dragonVersion))return;
+if(version!==(player?heroVersion:dragonVersion)){dispose({root:gltf.scene});return;}
 const root=gltf.scene;root.position.copy(pos);scene.add(root);const clips=gltf.animations||[];
-const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null};animation(actor,'Idle');
+const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null,assetId:id};animation(actor,'Idle');
 if(player){heroActor=actor;heroOK=true;}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
 setLoaded();report(entry.id+' konnte nicht geladen werden · Platzhalter aktiv',true);console.error(e);}}

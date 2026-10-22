@@ -38,3 +38,7 @@ Browse `http://localhost:8000/client/play-glb.html`. The character selector has 
 - [ ] Art director signoff / final production asset pipeline.
 
 **Important:** The master 100+100 concept catalog still lists individual production skins as not-modeled. This pilot is indexed **separately** in the pilot manifest because it is not yet approved as a final skin release.
+
+## QA-Abnahme nach Issue #23
+
+[Reproduzierbare Abnahme und Evidenzvorlage](qa/NEXUS_SCOUT_ACCEPTANCE.md) · [Browser-Smoke-Skript](../tools/validate/pilot-browser-smoke.mjs). Diese Ergänzung ist Testinfrastruktur, **kein bereits bestandener Desktop-/Android-Test**. Der Status bleibt `3d-pilot-not-game-ready`.

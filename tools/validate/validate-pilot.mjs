@@ -14,15 +14,15 @@ for(const m of manifest.assets){
   const report=await validator.validateBytes(new Uint8Array(b),{uri:basename(m.file),format:'glb',maxIssues:0,writeTimestamp:false});
   const iss=report.issues||{};
   row={...row,bytes:b.length,errors:iss.numErrors||0,warnings:iss.numWarnings||0,infos:iss.numInfos||0,issues:iss.messages||[]};
-  if(row.errors)failed=true;
+  if(row.errors||row.warnings)failed=true;
  }catch(e){
   row={...row,errors:1,warnings:0,issues:[{code:'VALIDATOR_EXCEPTION',message:String(e)}]};failed=true;
  }
  rows.push(row);
- console.log((row.errors?'FAIL ':'VALID ')+m.id+' E'+row.errors+'/W'+row.warnings);
+ console.log((row.errors||row.warnings?'FAIL ':'VALID ')+m.id+' E'+row.errors+'/W'+row.warnings);
  for(const i of row.issues)console.log('  '+i.code+': '+i.message);
 }
 const dest=resolve(base,'build/nexus-scout-validator-report.json');
 mkdirSync(dirname(dest),{recursive:true});
-writeFileSync(dest,JSON.stringify({schemaVersion:1,records:rows,scope:'Khronos validator; no runtime/GPU/Blender/device claims'},null,2)+'\n');
+writeFileSync(dest,JSON.stringify({schemaVersion:1,records:rows,gate:'E0/W0 required',passed:!failed,scope:'Khronos validator; no runtime/GPU/Blender/device claims'},null,2)+'\n');
 if(failed)process.exitCode=1;
