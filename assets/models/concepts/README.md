@@ -2,6 +2,11 @@
 
 Generated original concept art (2D) for modeling reference. Not GLB files.
 
+## Brand Assets
+- brand-nexus-emblem — Nexo Nexus Emblem
+- brand-wordmark — Nexo Wordmark
+- brand-regions — Region Icon Set
+
 ## Blocky / Pixel Art subcategory
 - blocky-ember-warden — Blocky Ember Warden
 - blocky-tide-scout — Blocky Tide Scout
@@ -78,6 +83,31 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - celestial-observatory-platform — Celestial Observatory Platform
 - umbral-mire-shadow-grove — Umbral Mire Shadow Grove
 - frostspire-ice-bridge — Frostspire Ice Bridge
+- sunscar-ember-oasis — Sunscar Ember Oasis
+- verdant-canopy-heartwood — Verdant Canopy Heartwood
+- stormspire-gale-platform — Stormspire Gale Platform
+
+## Maps & Districts
+- emberforge-forge-district — Emberforge Forge District Map
+- tideglass-coral-market — Tideglass Coral Market Map
+- celestial-starport — Celestial Starport Map
+- emberforge-forge-district-monumental — Emberforge Forge District Monumental
+- tideglass-coral-market-monumental — Tideglass Coral Market Monumental
+- celestial-starport-monumental — Celestial Starport Monumental
+
+## Shops
+- emberforge-weapon-shop — Emberforge Weapon Shop
+- tideglass-pearl-shop — Tideglass Pearl Shop
+- verdant-canopy-herb-shop — Verdant Canopy Herb Shop
+- emberforge-grand-armory — Emberforge Grand Armory
+- tideglass-grand-pearl-exchange — Tideglass Grand Pearl Exchange
+- verdant-canopy-grand-grove-market — Verdant Canopy Grand Grove Market
+
+## Lobby / Hub
+- nexus-central-lobby — Nexus Central Lobby
+- frostspire-arrival-hall — Frostspire Arrival Hall
+- nexus-grand-concourse — Nexus Grand Concourse
+- stormspire-gale-atrium — Stormspire Gale Atrium
 
 ## Creatures & Animals (earlier)
 - neralyth-tideweaver — Neralyth Tideweaver
@@ -98,8 +128,10 @@ Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Suns
 
 ## SVG References
 Simple geometric SVGs for key assets are in `assets/models/concepts/svg/` for icon and UI use.
-Recent additions: ui-shadow-grove.svg, ui-ice-bridge.svg, blocky-ui-shadehound.svg, blocky-ui-starstride.svg, blocky-ui-lightning.svg
+Recent additions: brand-nexus-emblem.svg, brand-wordmark.svg, brand-regions.svg
 
 Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
+
+Versioned asset bundle: nexo-assets-20261022-0321.zip
