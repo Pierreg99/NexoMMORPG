@@ -190,4 +190,8 @@ Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet 
 ## Nexus Scout – QA-Gate #23
 
 Der [Abnahmeplan für Desktop/Android/Blender/Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) enthält reproduzierbare Befehle, GPU-Evidenzfelder und die bekannten CI-Blocker. Ein echtes GPU-/Mobilgeräte-Pass-Ergebnis liegt noch nicht vor; die beiden Modelle bleiben **3D-Piloten, nicht game-ready**.
-\n\n## Visueller Welt- und Asset-Atlas\n\nDer [interaktive Asset Atlas](client/asset-atlas.html) verknüpft die bestehende SVG-Fantasykarte mit acht Konzeptregionen, ihren 2D-Kontaktbögen und dem GLB-Hauptkatalog. Vollständiger lokaler Start: `python3 -m http.server 8000` aus dem Repo-Root; danach `http://localhost:8000/client/asset-atlas.html`. Er lädt nur Repo-eigene Bilder und JSON-Daten, benötigt kein CDN und erzeugt keine fiktiven GPU-Testnachweise. `data/world-regions.json` dokumentiert die Marker als **Konzeptkoordinaten**, nicht als spielbare Level-Geometrie.\n
+
+
+## Visueller Welt- und Asset-Atlas
+
+Der [interaktive Asset Atlas](client/asset-atlas.html) verknüpft die bestehende SVG-Fantasykarte mit acht Konzeptregionen, ihren 2D-Kontaktbögen und dem GLB-Hauptkatalog. Vollständiger lokaler Start: `python3 -m http.server 8000` aus dem Repo-Root; danach `http://localhost:8000/client/asset-atlas.html`. Er lädt nur Repo-eigene Bilder und JSON-Daten, benötigt kein CDN und erzeugt keine fiktiven GPU-Testnachweise. `data/world-regions.json` dokumentiert die Marker als **Konzeptkoordinaten**, nicht als spielbare Level-Geometrie.

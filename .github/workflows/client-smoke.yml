@@ -20,7 +20,10 @@ jobs:
         run: node scripts/audit-asset-integrity.mjs
       - name: Validate client JS and palette consistency
         run: node scripts/check-client.mjs
-      - name: Verify world atlas asset links and browser script\n        run: node --test scripts/test-asset-atlas.mjs\n      - name: Validate original modeled full and mini 3D pilot GLBs\n        run: node scripts/check-nexus-pilot.mjs
+      - name: Verify world atlas asset links and browser script
+        run: node --test scripts/test-asset-atlas.mjs
+      - name: Validate original modeled full and mini 3D pilot GLBs
+        run: node scripts/check-nexus-pilot.mjs
       - name: Check GLB playground catalog bindings
         run: node --test scripts/test-glb-playground.mjs
       - name: Exercise client startup, fallback and controls

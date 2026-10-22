@@ -22,3 +22,8 @@ Die isolierte [Runner-Probe](../.github/workflows/runner-probe.yml) verwendet `u
 - Laufen Steps und `node --version` versagt, Environment/Runner-Image diagnostizieren. Der Probe-Check allein validiert **keine** GLBs.
 
 **Die Probe ersetzt weder die roten Statuschecks noch ein Review. PR #24 darf nicht auf Basis dieses bloßen Metadaten-Audits als grün bezeichnet werden.**
+
+
+## Zusätzliche CI-Workflow-Korrektur (22.10.2026)
+
+Im bereits auf `main` befindlichen Static-Smoke-Workflow waren vor dem Atlas- und dem Pilot-Test drei wörtliche `\\n` statt echter Zeilenumbrüche committed. Diese können eine YAML-/Workflow-Validierungsfehlermeldung **vor Ausführung der Steps** verursachen. Sie werden im separaten Fix-PR zu echten Zeilenumbrüchen konvertiert. Dadurch wird **nicht** behauptet, dass alle vorherigen Runs ausschließlich daran scheiterten: Die ältere Runner-Probe und Issue #9 bleiben getrennte Befunde. Erst die Job-/Workflow-Annotations eines neuen Runs nach dem Fix entscheiden.
