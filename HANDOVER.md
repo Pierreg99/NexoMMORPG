@@ -35,3 +35,8 @@ Die GLB-Blockouts sind technische glTF-2.0-Testobjekte und wurden noch **nicht**
 Weitere technische Aufgaben: [Client #1](https://github.com/Pierreg99/NexoMMORPG/issues/1), [Avatar #7](https://github.com/Pierreg99/NexoMMORPG/issues/7), [erster Drache #3](https://github.com/Pierreg99/NexoMMORPG/issues/3).
 
 **Keine Gleichsetzung von Designkonzepten mit modellierten 3D-Skins.** Die separat gestartete Deep Research ist nicht automatisch als Abschlussbericht im Repository verfügbar. Rechte an fremden Texturen/Designreferenzen vor kommerzieller Veröffentlichung prüfen.
+
+
+## Neuer GLB-Client-Handover · 22. Oktober 2026
+
+Neu ist [`client/play-glb.html`](client/play-glb.html) als separater Three.js-Testlevel mit datengetriebenem Avatar-/Dragon-GLB-Import, AnimationMixer, WASD/Touch-Kamera und einer lokalen Kontakt-Interaktion. Der ältere Offline-WebGL-Prototyp bleibt erhalten. Das Spiel kann noch **keinen Kampf, keine persistente Quest und kein Multiplayer**. Der neue Code ersetzt weder reale Browser-/GPU-Validierung noch den offenen CI-Runner-Blocker #9. [Implementierung / Testplan](docs/PLAYABLE_GLB_CLIENT.md).

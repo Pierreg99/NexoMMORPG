@@ -58,3 +58,8 @@ scripts/check-skin-factory.mjs            Katalog-/Dateistrukturprüfungen
 5. 12 Pilot-Skinpaare einzeln akzeptieren, erst danach Batch-Pipeline erweitern.
 
 Historischer Client-Handoff: [docs/HANDOFF.md](docs/HANDOFF.md). Neue Roadmap: [docs/ROADMAP_2026-10-22.md](docs/ROADMAP_2026-10-22.md).
+
+
+## Auralis GLB-Testlevel · 22.10.2026
+
+Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-glb.html`. Der neue Browser-Testlevel lädt `nexo-explorer-01.glb` und `neralyth.glb` standardmäßig; Modellwechsel kommen aus `assets/models/catalog.json`. Die Three.js-Module benötigen den CDN-Zugang. **Tests:** `node --test scripts/test-glb-playground.mjs` (strukturorientiert, kein echter GPU-Test). Roadmap/Abnahme: [docs/PLAYABLE_GLB_CLIENT.md](docs/PLAYABLE_GLB_CLIENT.md). Die älteren Aussagen zu ausschließlich zwei GLB-Dateien oben beziehen sich auf den damaligen Repository-Stand.

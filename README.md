@@ -4,201 +4,154 @@
 
 **Explore the Nexus · Befriend Dragons · Master the Elements**
 
-*Ein geplantes Fantasy-Online-Rollenspiel mit sammelbaren Drachen, kooperativer Erkundung und einer lebendigen elementaren Welt.*
+*Ein in Entwicklung befindliches Fantasy-Action-RPG mit Drachen, elementaren Regionen und einem wachsenden 3D-Asset-System.*
 
-![Nexo Weltkarte – Konzept](assets/world/nexo-world-map.svg)
+![NexoMMORPG Weltkarte – schematisches Worldbuilding](assets/world/nexo-world-map.svg)
 
-[![Status](https://img.shields.io/badge/Status-Concept%20%2F%20Preproduction-8b5cf6)](docs/ROADMAP.md)
-[![Assets](https://img.shields.io/badge/3D-GLB%20%2F%20glTF%202.0-00c8da)](docs/ASSET_PIPELINE.md)
-[![Dragons](https://img.shields.io/badge/Bestiary-9%20Concepts-ff5f8f)](docs/DRAGON_BESTIARY.md)
-[![Roadmap](https://img.shields.io/badge/Roadmap-6%20Phases-69ca9d)](docs/ROADMAP.md)
+[![Stage](https://img.shields.io/badge/Stage-3D%20Pre--Alpha-7c61df)](docs/ROADMAP_2026-10-22.md)
+[![GLB](https://img.shields.io/badge/GLB%20files-32-36c6d6)](assets/models/)
+[![Catalog](https://img.shields.io/badge/Model%20catalog-30-48aa93)](assets/models/catalog.json)
+[![Skins](https://img.shields.io/badge/Skin%20pairs-100%20concepts-e976a0)](docs/SKIN_FACTORY.md)
+[![CI](https://img.shields.io/badge/CI-not%20green-d7934c)](https://github.com/Pierreg99/NexoMMORPG/issues/9)
 
-[🗺️ Weltkarte](docs/WORLD_MAP.md) · [🐲 Drachenkodex](docs/DRAGON_BESTIARY.md) · [🚀 Roadmap](docs/ROADMAP.md) · [🎨 3D-Pipeline](docs/ASSET_PIPELINE.md) · [🏗️ Architektur](docs/ARCHITECTURE.md)
+[**GLB-Testlevel**](client/play-glb.html) · [**Offline-Prototyp**](client/index.html) · [**3D-Modellviewer**](client/models-viewer.html) · [**Interaktive Präsentation**](client/presentation/index.html) · [**Aktuelle Roadmap**](docs/ROADMAP_2026-10-22.md)
 
 </div>
 
-> **Projektstatus: Offline-WebGL-Prototyp / Preproduction.** Bewegung, Orbit-Kamera, Touch-Steuerung und vier kosmetische Farbskins sind implementiert. Animierte GLB-Modelle, Kampf, Quests und Multiplayer sind noch geplant. Weltkarte und Charaktergrafiken sind Konzeptentwürfe.
+> **Status am 22.10.2026:** Spielbare Offline-WebGL-Blockout-Szene, neuer separater GLB-Testlevel mit realem `GLTFLoader`/`AnimationMixer`-Code, 30 Einträge im 3D-Modellkatalog und 32 committed GLB-Dateien einschließlich zweier Basistestfiguren. **Nicht** als fertig getestet: vollständiges Gameplay, Animationen auf realen Geräten, MMO-/Serverfunktionen und 100 individuelle 3D-Skin-Paare. GitHub Actions ist noch nicht grün.
 
-## 🌌 Die Vision
+## 🎮 Schnellstart – drei Wege ins Spiel
 
-Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise zu einer kooperativen Online-Welt. Spieler erkunden elementare Biome, schließen Quests ab, gewinnen das Vertrauen von Drachen und kämpfen gemeinsam gegen Weltbosse. Der **Nexus** verbindet Regionen und die Geschichte ihrer Kreaturen.
+```bash
+git clone https://github.com/Pierreg99/NexoMMORPG.git
+cd NexoMMORPG
+python3 -m http.server 8000
+```
 
-### 🎮 Geplante Kernfeatures
+Öffne im Browser:
 
-| System | MVP / Vertical Slice | Spätere Ausbaustufe |
+| Einstieg | Link lokal | Status / Abhängigkeiten |
 |---|---|---|
-| 🌍 Welt | Eine begehbare Region, ein Dorf, ein Dungeon | Weitere Biome, Weltbosse, Events |
-| 🐉 Kreaturen | 2 Drachenkonzepte, 1 GLB-Prototyp | 8 Drachen + 1 Phönix, Evolution, Mounts |
-| ⚔️ Kampf | Ausweichen, Basisangriff, 2 Fähigkeiten | Elementkombos, Gruppen-Bosse, PvE-Balancing |
-| 🤝 Online | Zunächst lokal, danach 2–4 Spieler | Persistente Instanzen, Gilden, Handel |
-| 🎒 Fortschritt | Inventar-Skelett, Beute, Quest-Prototyp | Crafting, Sammelbuch, Talentbäume |
-| 🔥 Magie | Emissive Materialien + einfache Partikel | Animierte Wasser-, Feuer-, Frost-VFX |
+| **Auralis GLB-Testlevel** | [`/client/play-glb.html`](client/play-glb.html) | 3D-Avatar + Drache, Kamera, WASD, Sprint, Kontakt. Benötigt Internet für Three.js-Module |
+| **Offline-WebGL-Client** | [`/client/`](client/index.html) | Startregion als Geometrie-Blockout, 4 Farbpresets, ohne CDN |
+| **GLB-Modellviewer** | [`/client/models-viewer.html?model=neralyth`](client/models-viewer.html?model=neralyth) | 3D-Modelle, Rigs und Animationsclip-Auswahl; Three.js-CDN notwendig |
+| **Projektpräsentation** | [`/client/presentation/`](client/presentation/index.html) | Regionenkarten, Trailer-/Konzeptseiten; kein Gameplay |
 
-## 🎨 Charakter-Skins – Originalentwürfe
+Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`http://localhost:8000/client/play-glb.html`**. Der GLB-Testlevel ist neu implementiert; **Browser-/Android-/GPU-Lauftest und CI bleiben offene Gates**. Ein `file://`-Aufruf ist für GLB und ES-Module ungeeignet.
 
-![NexoMMORPG – vier originale 2D-Charakterentwürfe](assets/characters/skin-concepts.svg)
+### Steuerung
 
-**Konzeptgrafik, keine 3D-/GLB-Datei.** Vier kosmetische Farbvarianten sind bereits im WebGL-Prototyp umschaltbar. [12 Skin-Ideen und Forschungszwischenstand](docs/RESEARCH_AVATARS_2026-10-22.md) · [GLB-Assetvertrag](docs/AVATAR_GLB_CONTRACT.md) · [Skin-Katalog](data/character-skins.json).
+| Taste | Funktion |
+|---|---|
+| **W A S D** / Pfeile | Bewegung im Auralis-Testlevel |
+| **Shift** | Sprint |
+| **E** | In Drachen-Nähe interagieren |
+| Maus ziehen / Touch | Orbit-Kamera |
+| Touch-Pad | Richtungstasten und E auf Mobilgeräten |
 
-## 🧬 100 Charakter-Skins + 100 Mini-Skins — Designkatalog
+Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json`** wählen. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
 
-![100 Full-Skins mit zugeordneten Mini-Skins: 2D-Index](assets/characters/skin-100-mini-100-overview.svg)
+## 🐲 Modelle: von Konzept zur GLB
 
-| Asset | Zahl | Verifizierter Entwicklungsstand |
+<div align="center">
+
+| Neralyth · Wasserdrache | Nyxflame · Phönix | Nexo Explorer · Avatar |
+|:---:|:---:|:---:|
+| ![Wasserdrache GLB-Vorschau](assets/models/previews/neralyth.png) | ![Nyxflame GLB-Vorschau](assets/models/previews/nyxflame.png) | ![Spieler-Avatar-Vorschau](assets/models/previews/nexo-explorer-01.png) |
+| [GLB](assets/models/neralyth.glb) | [GLB](assets/models/nyxflame.glb) | [GLB](assets/models/nexo-explorer-01.glb) |
+
+</div>
+
+**30 katalogisierte Assets** umfassen Avatare, Drachen, weitere Kreaturen, Mounts, Fauna, Props und ein Item. Das Repository enthält insgesamt **32 GLB-Dateien**, darunter zwei separate generische Rig-Blockouts. Weitere Blocky-Modelle ergänzen die Stile. Die Bilder sind generierte Modellvorschauen; sie ersetzen keine dokumentierten Browser- oder Android-Animationstests.
+
+[Alle Modelleinträge](assets/models/catalog.json) · [Technischer Viewer](client/models-viewer.html) · [GLB-Vertrag](docs/AVATAR_GLB_CONTRACT.md) · [Blender-/Validator-Pipeline](docs/ASSET_PIPELINE.md)
+
+<details>
+<summary><b>Was die 3D-Pipeline bereits leistet – und welche Gates fehlen</b></summary>
+
+- Bestehende glTF-/GLB-Dateien, Rig- und Clipnamen sowie Export-/Validierungsskripte.
+- Modellviewer mit wählbaren Katalogeinträgen und Animationsclips.
+- GLB-Testlevel mit Kamera, Bewegung und einfachem NPC-Kontakt.
+- Noch nachzuweisen: ein grüner GitHub-Actions-Lauf, echte Desktop-/Android-Screenshots, stabile Performance, Character Skin-Switch mit GLB-Outfits, zuverlässige Animationen und ein spielbarer Kampf-/Questloop.
+- Blender-/glTF-Validator-Ergebnisse aus automatisch erzeugten JSON-Reports sind **nicht** gleichbedeutend mit einer unabhängigen aktuellen Freigabe aller Modelle.
+
+</details>
+
+## 🎨 100 Charakter-Skins × 100 Minis
+
+![100 Full und 100 Mini-Konzeptpaare](assets/characters/skin-100-mini-100-overview.svg)
+
+| Artefakt | Anzahl | Tatsächlicher Reifegrad |
 |---|---:|---|
-| Einzelne Full-Size-Konzepte | **100 SVGs** | 2D-Konzeptskizzen |
-| Zugeordnete Mini-/Chibi-Konzepte | **100 SVGs** | 2D-Konzeptskizzen |
-| Kollektionsboards | **10 SVGs** | jeweils 10 Skinpaare |
-| Technische Rig-GLB-Blockouts | **2 GLBs** | einfaches 7-Joint-Boxmodell für Full + Mini mit Idle/Walk/Run-Clipnamen |
-| Fertige individuelle 3D-Skins | **0** | echtes Modelling, Animation, Validator und Runtime-Integration stehen aus |
+| Full-Size-Konzeptskizzen | **100 SVGs** | 2D-Entwürfe mit eigenen IDs |
+| Mini-/Chibi-Konzeptskizzen | **100 SVGs** | 2D-Entwürfe mit zugeordneten IDs |
+| Kollektionstafeln | **10** | Visuelle Gruppen |
+| PNG-Skinatlanten | **2** | 2D-Paletten-/Symbolvorschau |
+| Fertige individuelle GLB-Outfitpaare | **0** | echte Produktion, Rig/UV/PBR/QA stehen aus |
 
-[100er JSON-Katalog](data/character-skins-v1.json) · [CSV-Index](data/character-skins-v1.csv) · [Skin Factory](docs/SKIN_FACTORY.md) · [aktuelle Roadmap ab 22.10.2026](docs/ROADMAP_2026-10-22.md) · [HANDOVER](HANDOVER.md) · [HANDOFF](HANDOFF.md)
+<details>
+<summary><b>Skin-Pipeline, 10 Kollektionen und Datenformate öffnen</b></summary>
 
-**GLB-Blockouts:** [Humanoid](assets/characters/base/nexo-humanoid-v1-blockout.glb) · [Mini](assets/characters/base/nexo-mini-v1-blockout.glb). Diese Binärdateien sind **nicht im Client geladen oder in Blender/Khronos Validator freigegeben**.
+Die 100er Full-Liste und alle 100 Minis stehen in [JSON](data/character-skins-v1.json) und [CSV](data/character-skins-v1.csv). Die Illustrationen liegen in [`assets/characters/skins/`](assets/characters/skins/). Der [Skin-Factory-Leitfaden](docs/SKIN_FACTORY.md) beschreibt die Kollektionen (Nexus Origins, Artisans, Biome Wardens, Dragonbound Relics, Phoenixbound Legends u. a.), die geplanten Rig-Familien und die Abnahmekriterien.
 
-## 🖼️ PNG-Übersichten für 100 Full- und 100 Mini-Skins
+![Full-Atlas](assets/characters/previews/png/nexo-full-100-atlas.png)
+![Mini-Atlas](assets/characters/previews/png/nexo-mini-100-atlas.png)
 
-![Full-Skin-PNG-Atlas – 100 Charaktervorschauen](assets/characters/previews/png/nexo-full-100-atlas.png)
-![Mini-Skin-PNG-Atlas – 100 Chibi-Vorschauen](assets/characters/previews/png/nexo-mini-100-atlas.png)
+**Achtung:** Diese beiden Rasteratlanten sind **keine 3D-Renderings**. Die 100 Skin-Paare sind noch nicht als einzelne 3D-Outfits modelliert.
 
-Zusätzlich: [Humanoid-Blockout-Illustration](assets/characters/base/previews/nexo-humanoid-blockout-illustration.png) und [Mini-Blockout-Illustration](assets/characters/base/previews/nexo-mini-blockout-illustration.png). **Wichtig:** Die vier PNG-Dateien sind stilisierte 2D-Illustrationsvorschauen, *keine* aus den GLB-Dateien gerenderten Screenshots und *keine* 200 fertigen 3D-Skins. [PNG-Manifest und Herkunft](docs/PNG_PREVIEWS.md).
+</details>
 
-## 🐲 PNG-Vorschauen der vorhandenen 3D-GLB-Modelle
+## 🗺️ Acht Regionen, eine Startzone
 
-![Wasserdrache Neralyth – direkt aus GLB-Geometrie gerendert](assets/models/previews/png/neralyth.png)
-![Schwarz-pinker Phönix Nyxflame – direkt aus GLB-Geometrie gerendert](assets/models/previews/png/nyxflame.png)
+![Nexo – schematisches Worldbuilding](assets/world/nexo-world-map.svg)
 
-**12 weitere PNG-Dateien** visualisieren die tatsächlichen Dreiecks-Meshes der **10 3D-Modelle und 2 technischen GLB-Blockouts**. Erstellt mit einem einfachen Software-Rasterizer in Ruhepose; keine überprüften Blender-/Three.js-Aufnahmen und keine Animationstests. [Alle GLB-Mesh-PNGs und Quellmodelle](assets/models/previews/png/manifest.json) · [Asset-Status](docs/PNG_PREVIEWS.md).
-
-## 🗺️ Welt von Nexo
-
-![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
-
-**Kartentyp:** Visueller Worldbuilding-Entwurf. Positionen, Wege, Größen und Gebietsgrenzen sind noch **nicht** final. Die spielbare Startregion ist **Auralis Basin**.
-
-| Region | Element | Geplanter Schwerpunkt |
+| Region | Element | Schwerpunkt |
 |---|---|---|
-| Auralis Basin | Nexus | Startgebiet, Hub, Tutorials |
-| Tideglass Isles | Wasser | Wasserdrachen, Küstentempel |
-| Emberforge Range | Feuer | Vulkan, Phönix-Event |
-| Frostspire Peaks | Eis | Frostwyrm-Ruinen |
-| Verdant Canopy | Natur | Drachenhain |
-| Umbral Mire | Schatten | Verderbnis-Dungeon |
-| Sunscar Expanse | Sturm | Blitzjäger, Wüstenkarawanen |
-| Celestial Reaches | Astral | Endgame-Raid, uralter Wächter |
+| Auralis Basin | Nexus | Hub, Einstieg, Portal |
+| Tideglass Isles | Wasser | Wasserdrache Neralyth |
+| Emberforge Range | Feuer | Pyrax, Nyxflame |
+| Frostspire Peaks | Eis | Cryovar |
+| Verdant Canopy | Natur | Sylvara |
+| Umbral Mire | Schatten | Nocthyr |
+| Sunscar Expanse | Sturm | Voltaryn |
+| Celestial Reaches | Astral | Astraeon |
 
-Mehr Details: **[World Map & Biome Design](docs/WORLD_MAP.md)**.
+Die Karte ist ein **Konzeptplan**, keine vollständig begehbare MMO-Karte. [Worldbuilding-Details](docs/WORLD_MAP.md) · [Bestiarium](docs/DRAGON_BESTIARY.md).
 
-## 🐲 Bestiarium – erste neun Konzepte
-
-| Kreatur | Element | Biome | Rolle |
-|---|---|---|---|
-| **Neralyth, Tideweaver** | 💧 Wasser | Tideglass Isles | Support / Control |
-| **Pyrax, Ashwing** | 🔥 Feuer | Emberforge Range | Burst / Bruiser |
-| **Cryovar, Frosthorn** | ❄️ Eis | Frostspire Peaks | Tank / Slow |
-| **Sylvara, Rootkeeper** | 🌿 Natur | Verdant Canopy | Healer / Zone |
-| **Nocthyr, Duskscale** | 🌑 Schatten | Umbral Mire | Assassin / Debuff |
-| **Voltaryn, Stormpiercer** | ⚡ Sturm | Sunscar Expanse | Mobility / Burst |
-| **Astraeon, Starwarden** | ✨ Astral | Celestial Reaches | Legendary Boss |
-| **Terragon, Stoneback** | 🪨 Erde | Auralis Basin | Guardian / Mount |
-| **Nyxflame, Neon Phoenix** | 💗 Seelenfeuer | Emberforge Range | Mythic aerial companion |
-
-**Nyxflame** ist ausdrücklich ein Phönix, kein Drache. **Neralyth** greift das türkis-violette Wasserdrachen-Design auf; **Nyxflame** die schwarz-pinke Feuerphönix-Referenz. Namen und Mechaniken sind Arbeitstitel. [Vollständiger Drachenkodex →](docs/DRAGON_BESTIARY.md)
-
-## 🧭 Entwicklungsfahrplan
+## 🧭 Roadmap – Stand Oktober 2026
 
 ```mermaid
-flowchart TD
-  P0["P0 · Foundation"] --> P1["P1 · Playable Slice"]
-  P1 --> P2["P2 · Online Prototype"]
-  P2 --> P3["P3 · Dragon Systems"]
-  P3 --> P4["P4 · Content Alpha"]
-  P4 --> P5["P5 · Closed Beta"]
+flowchart LR
+  A["P0: Offline Auralis<br/>✓ umgesetzt"] --> B["P1: GLB-Testlevel<br/>Code vorhanden · QA offen"]
+  B --> C["GLB-/Animations-/Android-QA"]
+  C --> D["Auralis Begegnung + Loot + Save"]
+  C --> E["1 echtes Skin-/Mini-Rigpaar"]
+  D --> F["2–4-Spieler Online-Slice"]
+  E --> G["12 Pilotpaare → 100 Paare"]
 ```
 
-**Erster spielbarer Beweis:** Charakter in Auralis bewegen → Drachen-GLB laden → eine Begegnung bestreiten → Loot erhalten → Spielzustand lokal speichern. Kein MMO-Branding ohne messbaren Multiplayer-Prototyp. [Roadmap mit Definition of Done →](docs/ROADMAP.md)
+**Nächste Prioritäten:** (1) Runner-/CI-Problem [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9), (2) GLB-Testlevel auf Desktop und Android real prüfen, (3) ein tatsächliches Full-/Mini-Skinpaar integrieren, (4) Auralis mit Quest/Loot/Save erweitern. [Datierte Roadmap](docs/ROADMAP_2026-10-22.md).
 
-## 🧩 Tech-Stack und geplante Erweiterungen
-
-| Bereich | Empfehlung | Entscheidung |
-|---|---|---|
-| Browser-Client | TypeScript, Vite, Three.js | **Vorschlag**; mit P0-Prototyp validieren |
-| 3D/Animation | Blender → glTF 2.0 / GLB | **Vorschlag** |
-| Physik | Rapier JS | **Vorschlag** |
-| API / Netzwerk | Node.js, Fastify, WebSocket | **Vorschlag** |
-| Persistenz | PostgreSQL | **Vorschlag, erst nach P2** |
-| Tests | Node.js Syntax-, Daten- und Runtime-Smoke-Tests | **Implementiert**; Browser-/GPU-Test offen |
-| CI | GitHub Actions | **Syntax-/Skin-/Runtime-Smoke-Tests; Runner-Blocker #9 offen** |
-
-```mermaid
-flowchart TD
-  A["Concept / Model Sheet"] --> B["Blender Mesh + UV + Rig"]
-  B --> C["GLB Validator + LOD + Animations"]
-  C --> D["Three.js Prototype"]
-  D --> E["Local Combat + Quest Slice"]
-  E --> F["Authoritative Server"]
-  F --> G["Persistence + Instancing"]
-  G --> H["Co-op / MMORPG Expansion"]
-```
-
-**Aktueller Stand:** Ein eigenständig startbarer WebGL-2-Browserprototyp liegt unter [`client/index.html`](client/index.html). Das ist noch kein installierbarer Produktions-Build; nur zwei generische GLB-Blockouts vorhanden; noch keine fertigen Charakter-GLB-Assets integriert.
-
-## 🛠️ Projektstruktur
-
-```text
-NexoMMORPG/
-├─ README.md                    # Vision / Einstieg
-├─ assets/world/
-│  └─ nexo-world-map.svg       # konzeptionelle Regionskarte
-├─ client/index.html            # Offline-WebGL-2-Prototyp
-├─ scripts/                     # Syntax-, Daten- und Runtime-Smoke-Tests
-├─ data/
-│  └─ dragons.json             # Design-Datensätze (kein Gameplay-Code)
-├─ docs/
-│  ├─ ROADMAP.md
-│  ├─ WORLD_MAP.md
-│  ├─ DRAGON_BESTIARY.md
-│  ├─ ASSET_PIPELINE.md
-│  ├─ ARCHITECTURE.md
-│  └─ RESEARCH_NOTES.md
-└─ .github/ISSUE_TEMPLATE/
-   └─ feature_request.yml
-```
-
-Der Client ist vorhanden; ein Multiplayer-Server ist noch nicht implementiert.
-
-## ✅ Nächster konkreter Schritt
-
-**P0:** CI-Runner-Blocker [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9) klären und Desktop-/Android-Browsertests dokumentieren. Danach den Client modularisieren und GLTFLoader samt erstem animiertem GLB integrieren. [Übergabe und Validierung](docs/HANDOFF.md).
-
-Lokale Prüfungen (Repository-Root, Node.js 22+):
+## 🛠️ Entwicklung, Tests und Grenzen
 
 ```bash
 node scripts/check-client.mjs
 node --test scripts/test-client.mjs
+node --test scripts/test-glb-playground.mjs
 node scripts/check-skin-factory.mjs
+node scripts/check-png-previews.mjs
 ```
 
-Die Runtime-Tests verwenden DOM-/WebGL-Testdoubles. Sie prüfen die Ausführung, ersetzen aber keinen echten Browser-/GPU-Test.
+Das sind lokale Struktur-/Logiktests. Die eigentlichen Modellexporte und Renderer-Tests benötigen weitere Werkzeuge und Abhängigkeiten: [Build-Workflow](.github/workflows/build-models.yml) · [Viewer-Smoke](tools/validate/viewer-smoke.mjs).
 
-## 🤝 Contribution & Rechte
+**Technologie:** bestehender Vanilla-WebGL-Offline-Prototyp; neuer Three.js-GLB-Testlevel über CDN; Blender- und glTF-Pipeline für die Assetproduktion. Ein finaler Produktions-Stack samt Backend wurde noch nicht verbindlich umgesetzt.
 
-Bis eine Projektlizenz ausgewählt ist, **kein** automatisches Recht zur Wiederverwendung oder Weiterverteilung ableiten. Für generierte, gekaufte oder fremde 3D-Assets Herkunft, Nutzungsrechte, Referenzen und zulässige Spiel-/Weitervertriebsnutzung prüfen. Keine fremden Sammelkartenmotive oder geschützten Figuren 1:1 übernehmen. Die hier entworfenen Kreaturen sollen eigenständige Designs werden.
+**Dokumentation:** [3D Testlevel](docs/PLAYABLE_GLB_CLIENT.md) · [Architektur](docs/ARCHITECTURE.md) · [Handover](HANDOVER.md) · [Engineering-Handoff](HANDOFF.md) · [Roadmap](docs/ROADMAP_2026-10-22.md) · [Concept Art](docs/CONCEPT_ART_STYLE.md).
 
-**Quellen / technische Standards:** [Khronos glTF 2.0](https://registry.khronos.org/glTF/) · [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html) · [OWASP WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html).
+## ⚖️ Rechte & Contributions
+
+Bis eine Projektlizenz festgelegt wird, keine freie Wiederverwendung fremder Assets annehmen. Für jedes exportierte 3D-Modell und jede Textur muss die Herkunft/Verwendung geklärt werden. Keine exakten Kopien geschützter Karten- oder Franchise-Figuren; Skins sollen **rein kosmetisch** bleiben.
 
 ---
 
-<div align="center"><sub>NEXO MMORPG • Worldbuilding and technical preproduction blueprint • 2026</sub></div>
-
-
-## 🎮 Playable WebGL Prototype – gestartet am 22.10.2026
-
-> **Neu:** Ein lokaler, installationsfreier 3D-Client befindet sich unter **[`client/index.html`](client/index.html)**. Der Browser zeigt ein Auralis-Blockout mit steuerbarem Prototyp-Avatar, Orbit-Kamera, Sprint, Touch-Steuerung und vier umschaltbaren Charakter-Farbskins. Er ist **keine vollständige MMO-/GLB-Implementation**.
-
-**Sofortstart:** `client/index.html` in einem Browser mit WebGL 2 öffnen. Alternativ im Repository-Root `python3 -m http.server 8000` ausführen und `http://localhost:8000/client/` besuchen.
-
-**Controls:** WASD / Pfeiltasten → Bewegen · Shift → Sprint · Maus ziehen → Kamera · Rad → Zoom. **Noch nicht implementiert:** authentische Drachen-GLB-Assets, geriggte Avatare, persistente Quests und Multiplayer.
-
-[📍 Roadmap: Start heute](docs/START_TODAY.md) · [👤 Character Skins Research](docs/CHARACTER_SKINS.md) · [⚙️ ADR-001 Client](docs/ADR-001-client.md)
-
+<div align="center"><sub>NEXO MMORPG · GLB / Character Skin / Worldbuilding Pre-Alpha · Stand: 22. Oktober 2026</sub></div>
