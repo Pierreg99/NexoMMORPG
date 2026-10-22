@@ -18,7 +18,7 @@
 
 </div>
 
-> **Status am 22.10.2026:** Spielbare Offline-WebGL-Blockout-Szene, neuer separater GLB-Testlevel mit realem `GLTFLoader`/`AnimationMixer`-Code, 40 Einträge im Hauptmodellkatalog sowie 44 GLB-Dateien (42 bestehende inklusive zwei Blockouts + 2 individuelle Pilot-Charaktere) einschließlich zweier Basistestfiguren. **Nicht** als fertig getestet: vollständiges Gameplay, Animationen auf realen Geräten, MMO-/Serverfunktionen und 100 individuelle 3D-Skin-Paare. GitHub Actions ist noch nicht grün.
+> **Projektstand · 22.10.2026:** Das Repository enthält einen Offline-WebGL-Blockout und einen separaten Three.js-GLB-Testlevel. Der Hauptkatalog führt **40 Modelle**; insgesamt liegen **44 GLB-Dateien** im Repository: 40 Katalogmodelle, zwei generische Rig-Blockouts und zwei Nexus-Scout-Piloten. Die **100 Full- und 100 Mini-Skins sind 2D-Konzepte**; keines der Paare ist als 3D-Produktionsskin freigegeben. Kampf, Quest-/Speicherfortschritt, Multiplayer und Backend fehlen. GitHub Actions ist nicht grün; echte Desktop-, Android- und GPU-Tests stehen noch aus.
 
 ## 🎮 Schnellstart – drei Wege ins Spiel
 
@@ -49,15 +49,15 @@ Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`ht
 | Maus ziehen / Touch | Orbit-Kamera |
 | Touch-Pad | Richtungstasten und E auf Mobilgeräten |
 
-Im GLB-Testlevel lassen sich **Avatar und Drache aus `assets/models/catalog.json`** wählen. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
+Der GLB-Testlevel lädt Avatare und Kreaturen aus dem Hauptmodellkatalog; die zwei Nexus-Scout-Piloten kommen zusätzlich aus `data/character-pilot-models.json`. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
 
-## ✨ Erstes echtes 3D-Avatar-Paar: Nexus Scout Full & Mini
+## ✨ Nexus Scout: erstes 3D-Pilotpaar
 
-Der nächste Produktionsschritt ist als **Pilot umgesetzt**: zwei getrennte, skinnte 3D-Meshes statt nur SVG-Konzeptblättern. **16 Gelenke, 10 PBR-Materialien, Idle / Walk / Run;** Full- und Mini-Version besitzen eigenständige Proportionen und Silhouetten. Beide werden über `data/character-pilot-models.json` in den spielbaren Auralis-GLB-Client aufgenommen.
+Als erster Modellierungs-Pilot liegen zwei eigenständige, geriggte 3D-Modelle vor: Full und Mini mit jeweils **16 Gelenken, 10 PBR-Materialien sowie Idle-, Walk- und Run-Animationen**. Die Mini-Version hat eigene Proportionen. Beide Modelle sind über `data/character-pilot-models.json` im Auralis-Testlevel auswählbar.
 
 **[▶ Nexus Scout Full in Auralis starten](client/play-glb.html?avatar=nexus-scout-full-pilot&dragon=neralyth)** · **[▶ Chibi-Mini starten](client/play-glb.html?avatar=nexus-scout-mini-pilot&dragon=neralyth)** · [GLB-Produktionsbericht](docs/NEXUS_SCOUT_PILOT.md)
 
-Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren**, aber keine finalen, auf Browser/GPU getesteten *game-ready*-Skins. Die bisherige 100+100-Skin-Designserie bleibt ein eigenständiger Konzeptkatalog. Renderer-Screenshots, Khronos-/Blender-Validierung und Mobile-FPS sind noch offen.
+Die beiden GLBs sind technische Piloten, keine freigegebenen *game-ready*-Skins. Khronos- und Blender-Validierung, Desktop-Browser- und Android-Lauftests, GPU-Performance sowie Art- und Rechtefreigabe stehen noch aus. Die 100 Full-/Mini-Skinpaare bleiben 2D-Konzepte; keines ist als individuelles GLB-Outfit produziert. [Abnahmeplan für Desktop, Android, Blender und Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
 
 ## 🐲 Modelle: von Konzept zur GLB
 
@@ -70,7 +70,7 @@ Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren*
 
 </div>
 
-**40 katalogisierte Assets** umfassen Avatare, Drachen, weitere Kreaturen, Mounts, Fauna, Props und ein Item. Das Repository enthält einschließlich der zwei eigenen Avatar-Piloten **44 GLB-Dateien**, darunter zwei separate generische Rig-Blockouts. Weitere Blocky-Modelle ergänzen die Stile. Die Bilder sind generierte Modellvorschauen; sie ersetzen keine dokumentierten Browser- oder Android-Animationstests.
+Der Hauptkatalog enthält **40 Modelle**: Avatare, Drachen, weitere Kreaturen, Mounts, Fauna, Props und ein Item. Im Repository liegen insgesamt **44 GLB-Dateien** — 40 Katalogmodelle, zwei generische Rig-Blockouts und die zwei Nexus-Scout-Piloten. Die Vorschaubilder sind generierte Modellbilder; sie ersetzen keinen Browser-, Blender- oder Android-Test.
 
 [Alle Modelleinträge](assets/models/catalog.json) · [Technischer Viewer](client/models-viewer.html) · [GLB-Vertrag](docs/AVATAR_GLB_CONTRACT.md) · [Blender-/Validator-Pipeline](docs/ASSET_PIPELINE.md)
 
@@ -85,7 +85,7 @@ Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren*
 
 </details>
 
-## 🎨 100 Charakter-Skins × 100 Minis
+## 🎨 100 Full- und 100 Mini-Skin-Konzepte
 
 ![100 Full und 100 Mini-Konzeptpaare](assets/characters/skin-100-mini-100-overview.svg)
 
@@ -126,6 +126,8 @@ Die 100er Full-Liste und alle 100 Minis stehen in [JSON](data/character-skins-v1
 
 Die Karte ist ein **Konzeptplan**, keine vollständig begehbare MMO-Karte. [Worldbuilding-Details](docs/WORLD_MAP.md) · [Bestiarium](docs/DRAGON_BESTIARY.md).
 
+Der [interaktive Asset Atlas](client/asset-atlas.html) verbindet die Karte mit acht Konzeptregionen und dem Modellkatalog. Die Marker aus `data/world-regions.json` sind Konzeptkoordinaten, keine spielbare Level-Geometrie. Der Atlas verwendet Repository-Assets und benötigt kein CDN.
+
 ## 🧭 Roadmap – Stand Oktober 2026
 
 ```mermaid
@@ -150,7 +152,7 @@ node scripts/check-skin-factory.mjs
 node scripts/check-png-previews.mjs
 ```
 
-Das sind lokale Struktur-/Logiktests. Die eigentlichen Modellexporte und Renderer-Tests benötigen weitere Werkzeuge und Abhängigkeiten: [Build-Workflow](.github/workflows/build-models.yml) · [Viewer-Smoke](tools/validate/viewer-smoke.mjs).
+Diese Befehle prüfen lokale Struktur und Logik; sie belegen weder fehlerfreie GLB-Semantik noch GPU-Darstellung oder Geräte-Performance. Die Modellpipeline und weitere Prüfschritte stehen im [Build-Workflow](.github/workflows/build-models.yml) und beim [Viewer-Smoke](tools/validate/viewer-smoke.mjs). GitHub Actions ist derzeit nicht grün; [Issue #9](https://github.com/Pierreg99/NexoMMORPG/issues/9) und die [Runner-Triage](docs/CI_RUNNER_TRIAGE.md) dokumentieren den CI-Blocker. Die [Runner-Probe](.github/workflows/runner-probe.yml) hilft, fehlende Runner-Zuteilung von Testfehlern zu unterscheiden.
 
 **Technologie:** bestehender Vanilla-WebGL-Offline-Prototyp; neuer Three.js-GLB-Testlevel über CDN; Blender- und glTF-Pipeline für die Assetproduktion. Ein finaler Produktions-Stack samt Backend wurde noch nicht verbindlich umgesetzt.
 
@@ -158,19 +160,19 @@ Das sind lokale Struktur-/Logiktests. Die eigentlichen Modellexporte und Rendere
 
 ## 🔬 Forschung, Asset-Audit und unabhängige QA
 
-Der korrigierte Git-Baum-Stand vom **22.10.2026** umfasst **589 Dateien, 44 GLBs, 139 PNGs, 319 SVGs und 21 JSON-Dateien** (Commit `5cefeb1`). Frühere Deep-Research-Zahlen (393/32/46) sind **veraltet**. Unbelegte Aussagen, wonach 90 % der GLBs den Khronos-Validator bestanden oder echte Three.js-Ladetests bereits stattgefunden hätten, **sind keine bestätigten Ergebnisse**.
+Ein Inventurlauf auf Commit `5cefeb1` erfasste **589 Dateien, 44 GLBs, 139 PNGs, 319 SVGs und 21 JSON-Dateien**, darunter 40 Modelle im Hauptkatalog. Das ist ein datierter Audit-Snapshot, keine laufend aktualisierte Gesamtzählung. Frühere Deep-Research-Zahlen (393/32/46) sind **veraltet**. Unbelegte Aussagen, wonach 90 % der GLBs den Khronos-Validator bestanden oder echte Three.js-Ladetests stattgefunden hätten, sind **keine bestätigten Ergebnisse**.
 
 ```bash
 # Metadaten, 100+100 Konzepte, 12 Pilotpaare, PNG-Dateiköpfe und README-Links
 node scripts/audit-asset-integrity.mjs
-# Frühere einfache Binär-/Animationsstruktur-Prüfung
+# Binärer GLB2-Strukturvertrag der Full-/Mini-Piloten; erzeugt einen JSON-Bericht
 node scripts/check-nexus-pilot.mjs
 # Offizielle glTF-Validator-Prüfung (Ergebnis erst nach Lauf gültig!)
 (cd tools/validate && npm ci)
 node tools/validate/validate-pilot.mjs
 ```
 
-Der offizielle Validator schreibt `build/nexus-scout-validator-report.json` und meldet GLB-Fehler. **Nicht mit einem Browser-/Blender-/Android-Test verwechseln.** Die zugehörigen Actions laufen erst zuverlässig, wenn [Runner-Issue #9](https://github.com/Pierreg99/NexoMMORPG/issues/9) gelöst ist. Produktionsfreigaben bleiben bis dahin offen.
+Der Khronos-Validator schreibt `build/nexus-scout-validator-report.json`; der binäre Strukturcheck erzeugt `build/nexus-scout-binary-audit.json`. Beide Berichte ersetzen keinen Browser-, Blender- oder Android-Test. Produktionsfreigaben bleiben offen, bis die Prüfschritte tatsächlich bestanden und belegt sind.
 
 **[QA-Forschungsbericht](docs/RESEARCH_ASSET_QA.md)** · [12 Skin-Paar-Piloten](data/character-production-batch-01.json) · [JSON Schema](schemas/character-batch-v1.schema.json) · [CI-Runner-Triage](docs/CI_RUNNER_TRIAGE.md) · [Art-Pipeline](docs/CHARACTER_SKIN_PIPELINE.md)
 
@@ -181,17 +183,3 @@ Bis eine Projektlizenz festgelegt wird, keine freie Wiederverwendung fremder Ass
 ---
 
 <div align="center"><sub>NEXO MMORPG · GLB / Character Skin / Worldbuilding Pre-Alpha · Stand: 22. Oktober 2026</sub></div>
-
-### Runner-Allocation-Diagnose
-
-Solange GitHub Actions **ohne ausgeführte Job-Steps** scheitert, unterscheidet die neue [Runner Allocation Probe](.github/workflows/runner-probe.yml) Infrastruktur-/Berechtigungsfehler von Codefehlern. [Triage und konkrete Log-Evidenz](docs/CI_RUNNER_TRIAGE.md). **PR #24 bleibt bis zu tatsächlichen Prüfergebnissen reviewpflichtig; kein blindes Auto-Merge.**
-
-
-## Nexus Scout – QA-Gate #23
-
-Der [Abnahmeplan für Desktop/Android/Blender/Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md) enthält reproduzierbare Befehle, GPU-Evidenzfelder und die bekannten CI-Blocker. Ein echtes GPU-/Mobilgeräte-Pass-Ergebnis liegt noch nicht vor; die beiden Modelle bleiben **3D-Piloten, nicht game-ready**.
-
-
-## Visueller Welt- und Asset-Atlas
-
-Der [interaktive Asset Atlas](client/asset-atlas.html) verknüpft die bestehende SVG-Fantasykarte mit acht Konzeptregionen, ihren 2D-Kontaktbögen und dem GLB-Hauptkatalog. Vollständiger lokaler Start: `python3 -m http.server 8000` aus dem Repo-Root; danach `http://localhost:8000/client/asset-atlas.html`. Er lädt nur Repo-eigene Bilder und JSON-Daten, benötigt kein CDN und erzeugt keine fiktiven GPU-Testnachweise. `data/world-regions.json` dokumentiert die Marker als **Konzeptkoordinaten**, nicht als spielbare Level-Geometrie.
