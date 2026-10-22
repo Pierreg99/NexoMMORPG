@@ -468,7 +468,7 @@
       "id": "mount-tidestrider",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
-      "bytes": 220524,
+      "bytes": 237868,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -483,6 +483,7 @@
         "Death",
         "Hit",
         "Idle",
+        "Jump",
         "Run",
         "Walk"
       ],
@@ -513,7 +514,7 @@
       "id": "mount-emberhound",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
-      "bytes": 217812,
+      "bytes": 235156,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -528,6 +529,7 @@
         "Death",
         "Hit",
         "Idle",
+        "Jump",
         "Run",
         "Walk"
       ],
@@ -550,6 +552,140 @@
           0.403,
           1.72,
           1.923
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "prop-crate",
+      "rig": null,
+      "file": "assets/models/prop-crate.glb",
+      "bytes": 17080,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 300,
+      "materials": 3,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [],
+      "boundsMeters": {
+        "min": [
+          -0.42,
+          0,
+          -0.42
+        ],
+        "max": [
+          0.42,
+          0.8,
+          0.42
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "prop-barrel",
+      "rig": null,
+      "file": "assets/models/prop-barrel.glb",
+      "bytes": 24288,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 1050,
+      "materials": 3,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [],
+      "boundsMeters": {
+        "min": [
+          -0.384,
+          0,
+          -0.39
+        ],
+        "max": [
+          0.384,
+          0.92,
+          0.384
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "prop-signpost",
+      "rig": null,
+      "file": "assets/models/prop-signpost.glb",
+      "bytes": 16404,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 378,
+      "materials": 4,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [],
+      "boundsMeters": {
+        "min": [
+          -0.767,
+          -0.03,
+          -0.307
+        ],
+        "max": [
+          0.91,
+          2.12,
+          0.307
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "prop-lantern",
+      "rig": null,
+      "file": "assets/models/prop-lantern.glb",
+      "bytes": 11984,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "hints": 0
+      },
+      "triangles": 168,
+      "materials": 3,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_light"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.17,
+          0,
+          -0.17
+        ],
+        "max": [
+          0.17,
+          0.607,
+          0.17
         ]
       },
       "problems": []
