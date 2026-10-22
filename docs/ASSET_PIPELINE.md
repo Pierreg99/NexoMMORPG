@@ -99,7 +99,9 @@ Danach `python3 -m http.server` im Repo-Root und `http://localhost:8000/client/m
 - Rigs: `nexo-humanoid-v1` (20 Bones), `nexo-dragon-v1` (28 Bones, geflügelt), `nexo-quadruped-v1` (24 Bones, Vierbeiner ohne Flügel, für Mounts), `nexo-phoenix-v1` (21 Bones). Bone-Namen siehe `tools/blender/models.json`.
 - **Flache Ablage:** `assets/models/<id>.glb`, Vorschau `assets/models/previews/<id>.png` – keine Unterordner pro Kategorie. Mount-IDs heißen `mount-<name>`.
 - **Sockets:** leere Nodes mit Präfix `socket_`, an einen Bone gehängt. Avatar: `socket_head`, `socket_hand_l`, `socket_hand_r`, `socket_back`; Drachen, Phoenix und Mounts: `socket_saddle`, `socket_head`. Der Validator prüft Pflicht-Sockets pro Rig und dass sie an einem Joint hängen.
-- **Katalog:** `assets/models/catalog.json` wird von `validate-models.mjs --catalog` aus den GLBs gemessen: `{id, category, style, variantOf?, rig, file, preview, tris, bytes, clips[], sockets[]}`. Kategorie/Stil/variantOf kommen aus `tools/blender/models.json`. Der Viewer liest **nur** den Katalog und filtert nach Kategorie und Stil.
+- **Statische Props** (`category: "prop"`, IDs `prop-<name>`): ohne Rig (`rig` fehlt in `models.json` und im Katalog), ohne Skin und ohne Clips, ein Mesh-Node `body`, Farben aus `colors` des Eintrags. Ihre Sockets (z. B. `socket_light` der Laterne) hängen am Mesh-Node statt an einem Bone; der Validator prüft das.
+- **Budgets pro Asset:** optional `budget: {tris, bytes}` im `models.json`-Eintrag (Props: statisch 1500 Tris / 150 KB). Der Validator meldet Überschreitungen als Fehler. Zusätzlich verlangte Clips/Sockets/Bones/Meshes pro Modell stehen in `clips`, `sockets`, `bones`, `meshes` des Eintrags und ergänzen den Rig-Vertrag.
+- **Katalog:** `assets/models/catalog.json` wird von `validate-models.mjs --catalog` aus den GLBs gemessen: `{id, category, style, variantOf?, rig?, file, preview, tris, bytes, clips[], sockets[]}`. Kategorie/Stil/variantOf kommen aus `tools/blender/models.json`. Der Viewer liest **nur** den Katalog und filtert nach Kategorie und Stil.
 
 ### Vorschaubilder rendern
 

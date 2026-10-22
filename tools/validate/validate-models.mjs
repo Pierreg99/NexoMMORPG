@@ -28,10 +28,15 @@ const catalogEntries = [];
 let failed = 0;
 for (const model of cfg.models) {
   if (ids && !ids.has(model.id)) continue;
-  const rig = cfg.rigs[model.rig];
+  // Rigless models (static props) have no skin and no clips; model-level bones/clips/sockets/meshes add to the rig contract.
+  const base = model.rig ? cfg.rigs[model.rig] : { bones: [], clips: [], meshes: [], sockets: [] };
+  const rig = {
+    bones: [...base.bones, ...(model.bones || [])], clips: [...base.clips, ...(model.clips || [])],
+    meshes: [...base.meshes, ...(model.meshes || [])], sockets: [...(base.sockets || []), ...(model.sockets || [])],
+  };
   const file = join(repo, 'assets/models', model.id + '.glb');
   const problems = [];
-  const row = { id: model.id, rig: model.rig, file: 'assets/models/' + model.id + '.glb' };
+  const row = { id: model.id, rig: model.rig ?? null, file: 'assets/models/' + model.id + '.glb' };
   if (!existsSync(file)) { problems.push('missing file'); report.push({ ...row, problems }); failed++; console.log(`FAIL ${model.id}: missing`); continue; }
   const buf = readFileSync(file);
   row.bytes = statSync(file).size;
@@ -55,7 +60,12 @@ for (const model of cfg.models) {
   for (const so of rig.sockets || []) if (!row.sockets.includes(so)) problems.push('missing socket ' + so);
   const socketParents = new Map();
   (g.nodes || []).forEach((n) => (n.children || []).forEach((c) => socketParents.set(c, n.name)));
-  (g.nodes || []).forEach((n, i) => { if (n.name?.startsWith('socket_') && !joints.includes(socketParents.get(i))) problems.push(n.name + ' is not parented to a bone'); });
+  const meshNodes = (g.nodes || []).filter((n) => n.mesh !== undefined).map((n) => n.name);
+  (g.nodes || []).forEach((n, i) => {
+    if (!n.name?.startsWith('socket_')) return;
+    if (model.rig ? !joints.includes(socketParents.get(i)) : !meshNodes.includes(socketParents.get(i)))
+      problems.push(n.name + (model.rig ? ' is not parented to a bone' : ' is not parented to a mesh node'));
+  });
   // bounds of skinned geometry in bind pose (Y-up, meters)
   let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (const mesh of g.meshes || []) for (const p of mesh.primitives) {
@@ -63,7 +73,10 @@ for (const model of cfg.models) {
     for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], a.min[i]); max[i] = Math.max(max[i], a.max[i]); }
   }
   row.boundsMeters = { min: min.map((v) => +v.toFixed(3)), max: max.map((v) => +v.toFixed(3)) };
-  if (!g.skins?.length) problems.push('no skin');
+  if (model.rig && !g.skins?.length) problems.push('no skin');
+  if (!model.rig && (g.skins?.length || row.clips.length)) problems.push('rigless model must not have a skin or clips');
+  if (model.budget?.tris && tris > model.budget.tris) problems.push(`over triangle budget ${tris} > ${model.budget.tris}`);
+  if (model.budget?.bytes && row.bytes > model.budget.bytes) problems.push(`over size budget ${row.bytes} > ${model.budget.bytes}`);
   for (const b of rig.bones) if (!joints.includes(b)) problems.push('missing bone ' + b);
   for (const c of rig.clips) if (!row.clips.includes(c)) problems.push('missing clip ' + c);
   for (const m of rig.meshes) if (!row.meshes.includes(m)) problems.push('missing mesh node ' + m);
@@ -79,7 +92,7 @@ for (const model of cfg.models) {
   catalogEntries.push({
     id: model.id, category: model.category, style: model.style,
     ...(model.variantOf ? { variantOf: model.variantOf } : {}),
-    rig: model.rig, file: row.file, preview: existsSync(join(repo, preview)) ? preview : null,
+    ...(model.rig ? { rig: model.rig } : {}), file: row.file, preview: existsSync(join(repo, preview)) ? preview : null,
     tris: tris, bytes: row.bytes, clips: [...row.clips].sort(), sockets: [...row.sockets].sort(),
   });
   const ok = problems.length === 0;

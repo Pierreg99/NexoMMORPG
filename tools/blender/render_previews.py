@@ -4,7 +4,8 @@ blender --background --factory-startup --python tools/blender/render_previews.py
     --repo . [--out assets/models/previews] [--only pyrax] [--size 1024] [--samples 48] \
     [--anim pyrax:Fly:frames_dir] [--turntable astraeon:Idle:frames_dir]
 
-Default: one still per model in a representative pose (avatar Walk, dragons Fly, phoenix Fly) at mid-clip.
+Default: one still per model in a representative pose (avatar Walk, dragons Fly, phoenix Fly) at mid-clip;
+static props in rest pose, animated props in their first clip (chest: Open, nearly fully open).
 --anim renders every frame of one clip; --turntable renders a 360 deg orbit (frames_dir gets 0001.png ...).
 Engine: Cycles CPU (works headless without a GPU), OpenImageDenoise.
 """
@@ -19,6 +20,21 @@ from mathutils import Vector
 
 POSES = {'nexo-humanoid-v1': ('Walk', 0.3), 'nexo-quadruped-v1': ('Jump', 0.5), 'nexo-dragon-v1': ('Fly', 0.25), 'nexo-phoenix-v1': ('Fly', 0.3)}
 OVERRIDE = {'pyrax': ('Attack_A', 0.45), 'terragon': ('Attack_A', 0.45)}
+# Rigless props render in rest pose; nexo-prop-v1 props use their first clip at mid-clip unless overridden.
+PROP_POSES = {'prop-chest': ('Open', 0.9)}
+
+
+def pose_for(model):
+    mid, rig = model['id'], model.get('rig')
+    if mid in OVERRIDE:
+        return OVERRIDE[mid]
+    if mid in PROP_POSES:
+        return PROP_POSES[mid]
+    if not rig:
+        return (None, 0.0)
+    if rig in POSES:
+        return POSES[rig]
+    return (model['clips'][0], 0.5)
 
 
 def setup_scene(size, samples):
@@ -74,7 +90,7 @@ def import_model(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     objs = [o for o in bpy.data.objects if o not in before]
-    arm = next(o for o in objs if o.type == 'ARMATURE')
+    arm = next((o for o in objs if o.type == 'ARMATURE'), None)   # None for rigless props
     return arm, [o for o in objs if o.type == 'MESH']
 
 
@@ -142,7 +158,6 @@ def main():
     a = ap.parse_args(argv)
     repo = os.path.abspath(a.repo)
     cfg = json.load(open(os.path.join(repo, 'tools/blender/models.json')))
-    rigs = {m['id']: m['rig'] for m in cfg['models']}
 
     def load(mid):
         setup_scene(a.size, a.samples)
@@ -199,17 +214,18 @@ def main():
         mid = m['id']
         if only and mid not in only:
             continue
-        clip, t = OVERRIDE.get(mid, POSES[rigs[mid]])
+        clip, t = pose_for(m)
         arm, meshes = load(mid)
-        start, end = set_clip(arm, clip)
-        bpy.context.scene.frame_set(int(round(start + (end - start) * t)))
+        if clip:
+            start, end = set_clip(arm, clip)
+            bpy.context.scene.frame_set(int(round(start + (end - start) * t)))
         lo, hi = bounds(meshes)
         lo.z = 0.0
         cam, center, radius, _ = place_camera(lo, hi)
         add_studio(center, radius)
         path = os.path.join(out, f'{mid}.png')
         render_to(path)
-        print(f'[nexo] preview {path} ({clip} @ {t:.2f})')
+        print(f'[nexo] preview {path} ({clip or "rest pose"} @ {t:.2f})')
 
 
 if __name__ == '__main__':

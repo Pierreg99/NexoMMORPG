@@ -24,6 +24,10 @@ This directory holds the game-ready GLB assets for NexoMMORPG.
 - `mount-tidestrider.glb` — Tidestrider (water lizard mount, Nexus palette)
 - `mount-emberhound.glb` — Emberhound (fire lizard mount, Ember palette)
 
+### Props (static, no rig, ≤ 1.5k tris / 150 KB)
+- `prop-crate.glb`, `prop-barrel.glb`, `prop-signpost.glb` — world props, no sockets
+- `prop-lantern.glb` — standing lantern with lit panes, `socket_light` (parented to the mesh) at the light centre
+
 `catalog.json` (generated) lists every asset; previews live in `previews/<id>.png`.
 
 ## Conventions

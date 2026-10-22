@@ -157,6 +157,8 @@ class Part:
             me.materials.append(m)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
+        if arm is None:  # rigless (static prop): plain mesh, no skin
+            return ob
         for g in self.groups:
             ob.vertex_groups.new(name=g)
         # not parented: skinned mesh nodes stay at glTF scene root (validator NODE_SKINNED_MESH_NON_ROOT)
@@ -810,6 +812,129 @@ def animate_bird(an):
     an.clip('Death', 45, death, step=1)
 
 
+# --------------------------------------------------------------------------- props
+# Static props have no rig (category "prop", rig omitted in models.json); animated props use nexo-prop-v1
+# (root + 1-3 part bones). Palettes come from the model's "colors" list in models.json.
+def add_mesh_socket(ob, name, pos):
+    """Empty node 'socket_*' parented to a mesh node (rigless props have no bones)."""
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_type = 'ARROWS'
+    e.empty_display_size = 0.1
+    bpy.context.scene.collection.objects.link(e)
+    e.parent = ob
+    e.location = Vector(pos)
+    return e
+
+
+def prop_crate(model, c):
+    wood = make_material('wood', c[0], rough=0.8)
+    frame = make_material('frame', c[1], rough=0.75)
+    metal = make_material('metal', c[2], rough=0.4, metal=0.7)
+    body = Part('body')
+    S, h = 0.8, 0.4                                       # 0.8 m cube standing on the ground
+    body.box((0, 0, h), (S - 0.04, S - 0.04, S - 0.04), wood, 'root')
+    e, t = S / 2 - 0.035, 0.07
+    for x in (-e, e):                                     # 12 frame beams
+        for y in (-e, e):
+            body.box((x, y, h), (t, t, S), frame, 'root')
+    for x in (-e, e):
+        for z in (h - e, h + e):
+            body.box((x, 0, z), (t, S - 2 * t, t), frame, 'root')
+    for y in (-e, e):
+        for z in (h - e, h + e):
+            body.box((0, y, z), (S - 2 * t, t, t), frame, 'root')
+    d = math.atan2(S - 2 * t, S - 2 * t)
+    L = math.hypot(S - 2 * t, S - 2 * t)
+    for y in (-S / 2, S / 2):                             # diagonal braces front/back
+        body.box((0, y, h), (L, 0.03, 0.08), frame, 'root', rot=(0, d, 0))
+    for x in (-S / 2, S / 2):                             # diagonal braces left/right
+        body.box((x, 0, h), (0.03, L, 0.08), frame, 'root', rot=(-d, 0, 0))
+    for x in (-1, 1):                                     # metal corner caps
+        for y in (-1, 1):
+            for z in (h - S / 2 + 0.05, h + S / 2 - 0.05):
+                body.box((x * (S / 2 - 0.03), y * (S / 2 - 0.03), z), (0.1, 0.1, 0.1), metal, 'root')
+    return [body.finish(None)]
+
+
+def prop_barrel(model, c):
+    wood = make_material('staves', c[0], rough=0.75)
+    hoop = make_material('hoops', c[1], rough=0.35, metal=0.8)
+    lid = make_material('lid', c[2], rough=0.8)
+    body = Part('body')
+    rows = [(0.0, 0.3), (0.2, 0.355), (0.45, 0.38), (0.7, 0.355), (0.9, 0.3)]
+    for (z0, r0), (z1, r1) in zip(rows, rows[1:]):
+        body.limb((0, 0, z0), (0, 0, z1), r0, r1, wood, 'root', seg=16)
+    body.limb((0, 0, 0.88), (0, 0, 0.905), 0.285, 0.285, lid, 'root', seg=16)
+    body.box((0, 0, 0.91), (0.42, 0.06, 0.02), hoop, 'root')        # lid brace
+    for z, r in ((0.08, 0.322), (0.3, 0.37), (0.6, 0.37), (0.82, 0.322)):
+        body.torus((0, 0, z), r, 0.014, hoop, 'root', maj=24, mino=4)
+    body.box((0, 0.375, 0.42), (0.05, 0.03, 0.05), hoop, 'root')       # bung
+    return [body.finish(None)]
+
+
+def prop_signpost(model, c):
+    wood = make_material('post', c[0], rough=0.8)
+    board = make_material('boards', c[1], rough=0.7)
+    stone = make_material('stone', c[2], rough=0.9)
+    paint = make_material('paint', c[3], rough=0.5)
+    body = Part('body')
+    body.box((0, 0, 1.0), (0.12, 0.12, 2.0), wood, 'root')
+    body.limb((0, 0, 2.0), (0, 0, 2.12), 0.085, 0.0, wood, 'root', seg=4)
+    for z, yaw, ln, sx in ((1.75, 0.0, 0.75, 1), (1.45, 0.35, 0.65, -1), (1.18, -0.25, 0.55, 1)):
+        d = Vector((math.cos(yaw) * sx, math.sin(yaw) * sx, 0))         # board direction away from the post
+        n = Vector((-math.sin(yaw), math.cos(yaw), 0))                   # board front normal
+        mid = d * (0.06 + ln / 2) + Vector((0, 0, z))
+        body.box(tuple(mid), (ln, 0.04, 0.2), board, 'root', rot=(0, 0, yaw))
+        end = d * (0.06 + ln) + Vector((0, 0, z))
+        body.box(tuple(end), (0.1414, 0.036, 0.1414), board, 'root', rot=(0, math.pi / 4, yaw))   # arrow tip (thinner: no merge with board)
+        for side in (1, -1):                                             # painted stripe on both faces
+            body.box(tuple(mid + n * 0.022 * side), (ln * 0.7, 0.01, 0.04), paint, 'root', rot=(0, 0, yaw))
+    for k in range(6):                                    # stones around the foot
+        a = TAU * k / 6 + 0.3
+        body.sphere((0.2 * math.cos(a), 0.2 * math.sin(a), 0.05), (0.12, 0.1, 0.08), stone, 'root', seg=6, rings=4, rot=(0, 0, a))
+    return [body.finish(None)]
+
+
+def prop_lantern(model, c):
+    metal = make_material('iron', c[0], rough=0.45, metal=0.8)
+    glass = make_material('glow_glass', c[1], rough=0.2, emissive=c[2], strength=2.0)   # lit panes
+    trim = make_material('brass', c[3], rough=0.35, metal=0.9)
+    body = Part('body')
+    body.box((0, 0, 0.025), (0.26, 0.26, 0.05), metal, 'root')            # foot plate
+    body.box((0, 0, 0.065), (0.2, 0.2, 0.03), trim, 'root')
+    for x in (-0.09, 0.09):                                               # corner posts
+        for y in (-0.09, 0.09):
+            body.box((x, y, 0.22), (0.025, 0.025, 0.3), metal, 'root')
+    body.box((0, 0, 0.22), (0.17, 0.17, 0.28), glass, 'root')            # glowing glass block
+    for x in (-0.085, 0.085):                                             # mid crossbars
+        body.box((x, 0, 0.22), (0.012, 0.18, 0.012), metal, 'root')
+    body.box((0, 0, 0.385), (0.24, 0.24, 0.03), metal, 'root')
+    body.limb((0, 0, 0.4), (0, 0, 0.52), 0.17, 0.03, metal, 'root', seg=4)   # roof
+    for x in (-0.04, 0.04):                                               # carry handle
+        body.box((x, 0, 0.555), (0.014, 0.014, 0.09), trim, 'root')
+    body.box((0, 0, 0.6), (0.094, 0.014, 0.014), trim, 'root')
+    ob = body.finish(None)
+    add_mesh_socket(ob, 'socket_light', (0, 0, 0.2))
+    return [ob]
+
+
+STATIC_PROPS = {'prop-crate': prop_crate, 'prop-barrel': prop_barrel, 'prop-signpost': prop_signpost, 'prop-lantern': prop_lantern}
+
+
+def build_prop(model, cfg):
+    c = model['colors']
+    if not model.get('rig'):
+        objs = STATIC_PROPS[model['id']](model, c)
+        for o in objs:
+            o['category'] = 'prop'
+            o['facing'] = '-Z'
+        return None
+    return ANIMATED_PROPS[model['id']](model, c)
+
+
+ANIMATED_PROPS = {}
+
+
 # --------------------------------------------------------------------------- export
 def export(path):
     bpy.ops.export_scene.gltf(
@@ -840,7 +965,9 @@ def main():
         if only and mid not in only:
             continue
         reset_scene(mid, cfg.get('fps', 30))
-        if model['rig'] == 'nexo-humanoid-v1':
+        if not model.get('rig') or model['rig'] == 'nexo-prop-v1':
+            build_prop(model, cfg)
+        elif model['rig'] == 'nexo-humanoid-v1':
             build_humanoid(model, cfg, repo)
         elif model['rig'] in ('nexo-dragon-v1', 'nexo-quadruped-v1'):
             build_dragon(model, cfg, creatures.get(mid) or {'colors': model['colors'], 'element': model.get('element', 'neutral')})
