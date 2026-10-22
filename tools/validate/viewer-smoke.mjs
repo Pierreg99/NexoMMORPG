@@ -1,5 +1,5 @@
 // Headless smoke test: serves the repo, opens client/models-viewer.html?model=<id> for every model
-// in tools/blender/models.json and fails on load errors or console errors. Optional screenshots.
+// in assets/models/catalog.json and fails on load errors or console errors. Optional screenshots.
 // Usage: node tools/validate/viewer-smoke.mjs [--shots <dir>] [--clip Walk --t 0.3]
 // Needs Chrome/Chromium (CHROME_PATH env, default /usr/bin/google-chrome) and network access to cdn.jsdelivr.net (three.js).
 import { createServer } from 'node:http';
@@ -11,7 +11,7 @@ import puppeteer from 'puppeteer-core';
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const repo = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
-const cfg = JSON.parse(readFileSync(join(repo, 'tools/blender/models.json'), 'utf8'));
+const assets = JSON.parse(readFileSync(join(repo, 'assets/models/catalog.json'), 'utf8')).assets;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
   const p = join(repo, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -28,7 +28,7 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 let failed = 0;
-for (const { id } of cfg.models) {
+for (const { id } of assets) {
   const page = await browser.newPage();
   await page.setViewport({ width: 900, height: 650 });
   const errors = [];

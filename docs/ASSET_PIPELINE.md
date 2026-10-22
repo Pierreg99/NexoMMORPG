@@ -55,7 +55,7 @@ Ein generiertes **Bild allein ist keine 3D-Datei**, und ein Mesh allein noch kei
 
 ## Automatisierte Blender-Pipeline (Stand 2026-10-22, Branch `3d-models`)
 
-Alle zehn GLBs in `assets/models/` werden **prozedural** von Blender erzeugt. Das sind stilisierte Low-Poly-Platzhalter (Blockout-Qualität, ~1.6–2.5k Tris), **keine** Artist-Assets. Sie erfüllen aber das technische Gate: echtes GLB, Skin + Joints, eingebettete PBR-Materialien, Y-up/Meter, benannte Animations-Clips, Khronos-Validator ohne Fehler, Three.js `GLTFLoader` lädt.
+Alle GLBs in `assets/models/` (Avatar, 9 Kreaturen, Mounts) werden **prozedural** von Blender erzeugt. Das sind stilisierte Low-Poly-Platzhalter (Blockout-Qualität, ~1.6–2.5k Tris), **keine** Artist-Assets. Sie erfüllen aber das technische Gate: echtes GLB, Skin + Joints, eingebettete PBR-Materialien, Y-up/Meter, benannte Animations-Clips, Khronos-Validator ohne Fehler, Three.js `GLTFLoader` lädt.
 
 | Teil | Datei |
 |---|---|
@@ -64,6 +64,8 @@ Alle zehn GLBs in `assets/models/` werden **prozedural** von Blender erzeugt. Da
 | Build + Validierung in einem Schritt | `tools/build_models.sh` |
 | Validator (Khronos glTF Validator + Vertragsprüfung) | `tools/validate/validate-models.mjs` |
 | Headless-Viewer-Test (Chrome, GLTFLoader, keine Konsolenfehler) | `tools/validate/viewer-smoke.mjs` |
+| Vorschau-Renderer (Cycles CPU, headless) | `tools/blender/render_previews.py`, `tools/render_previews.sh` |
+| Generierter Katalog (nie von Hand editieren) | `assets/models/catalog.json` |
 | CI | `.github/workflows/build-models.yml` |
 
 ### Lokal ausführen
@@ -94,7 +96,23 @@ Danach `python3 -m http.server` im Repo-Root und `http://localhost:8000/client/m
 - Rigid Skinning (1 Bone pro Teil, Flügelmembran mit gemischten Gewichten); Rest-Pose: Avatar A-Pose, Kreaturen stehend mit gespreizten Flügeln.
 - Animationen in-place (keine Root-Motion außer Hub bei `Fly`/`Death`), 30 FPS, gesampelt. Loops: `Idle`, `Walk`, `Run`, `Fly`, `WingFlap`; einmalig: `Attack_A`, `Hit`, `Death`.
 - Materialien: max. 4 pro Modell, Farben aus `data/dragons.json` bzw. `data/character-skins.json`, Glow-Teile mit Emissive.
-- Rigs: `nexo-humanoid-v1` (20 Bones), `nexo-dragon-v1` (28 Bones), `nexo-phoenix-v1` (21 Bones). Bone-Namen siehe `tools/blender/models.json`.
+- Rigs: `nexo-humanoid-v1` (20 Bones), `nexo-dragon-v1` (28 Bones, geflügelt), `nexo-quadruped-v1` (24 Bones, Vierbeiner ohne Flügel, für Mounts), `nexo-phoenix-v1` (21 Bones). Bone-Namen siehe `tools/blender/models.json`.
+- **Flache Ablage:** `assets/models/<id>.glb`, Vorschau `assets/models/previews/<id>.png` – keine Unterordner pro Kategorie. Mount-IDs heißen `mount-<name>`.
+- **Sockets:** leere Nodes mit Präfix `socket_`, an einen Bone gehängt. Avatar: `socket_head`, `socket_hand_l`, `socket_hand_r`, `socket_back`; Drachen, Phoenix und Mounts: `socket_saddle`, `socket_head`. Der Validator prüft Pflicht-Sockets pro Rig und dass sie an einem Joint hängen.
+- **Katalog:** `assets/models/catalog.json` wird von `validate-models.mjs --catalog` aus den GLBs gemessen: `{id, category, style, variantOf?, rig, file, preview, tris, bytes, clips[], sockets[]}`. Kategorie/Stil/variantOf kommen aus `tools/blender/models.json`. Der Viewer liest **nur** den Katalog und filtert nach Kategorie und Stil.
+
+### Vorschaubilder rendern
+
+```bash
+tools/render_previews.sh                       # alle Previews (1024², Cycles CPU, ~20 s pro Modell bei 8 Kernen)
+tools/render_previews.sh --only mount-emberhound --samples 32
+# Animation / Turntable als Einzelbilder, danach z. B. mit ffmpeg zu MP4/GIF:
+blender -b --factory-startup --python tools/blender/render_previews.py -- --repo . --size 512 --samples 24 --anim pyrax:Fly:build/anim/pyrax-fly
+blender -b --factory-startup --python tools/blender/render_previews.py -- --repo . --size 512 --samples 24 --turntable astraeon:Idle:build/anim/astraeon-turn:48
+ffmpeg -framerate 30 -i build/anim/pyrax-fly/%04d.png -pix_fmt yuv420p pyrax-fly.mp4
+```
+
+Der Renderer importiert die echten GLBs (zeigt also genau das ausgelieferte Asset), wählt eine typische Pose (Avatar `Walk`, Drachen/Phoenix `Fly`, Pyrax/Terragon `Attack_A`, Mounts `Run`), rahmt die Kamera per Bounding-Box in 3/4-Ansicht und nutzt ein neutrales Studio (Key/Fill/Rim-Area-Lights, Boden mit Schatten). PNGs werden mit `pngquant` (Fallback Pillow) unter ~300 KB gehalten. Cycles CPU, weil EEVEE headless ohne GPU nicht zuverlässig läuft.
 
 ### Noch offen (nicht automatisierbar bzw. nicht erledigt)
 

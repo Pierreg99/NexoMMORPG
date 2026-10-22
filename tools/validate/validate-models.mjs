@@ -1,5 +1,7 @@
 // Validates assets/models/*.glb: Khronos glTF Validator (zero errors required) + Nexo contract checks.
-// Usage: node tools/validate/validate-models.mjs [--repo <root>] [--report <file.json>]
+// Usage: node tools/validate/validate-models.mjs [--repo <root>] [--report <file.json>] [--catalog <file.json>] [--ids a,b]
+// --catalog writes the generated asset catalog (never hand-edit it). With --ids only those models are
+// validated and their catalog entries are merged into the existing catalog (entries without a GLB are dropped).
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,9 +22,12 @@ function parseGlb(buf) {
   return JSON.parse(buf.subarray(20, 20 + len).toString('utf8'));
 }
 
+const ids = opt('--ids') ? new Set(opt('--ids').split(',')) : null;
 const report = [];
+const catalogEntries = [];
 let failed = 0;
 for (const model of cfg.models) {
+  if (ids && !ids.has(model.id)) continue;
   const rig = cfg.rigs[model.rig];
   const file = join(repo, 'assets/models', model.id + '.glb');
   const problems = [];
@@ -46,6 +51,11 @@ for (const model of cfg.models) {
   row.joints = joints.length;
   row.clips = (g.animations || []).map((a) => a.name);
   row.meshes = (g.nodes || []).filter((n) => n.mesh !== undefined).map((n) => n.name);
+  row.sockets = (g.nodes || []).map((n) => n.name).filter((n) => n?.startsWith('socket_'));
+  for (const so of rig.sockets || []) if (!row.sockets.includes(so)) problems.push('missing socket ' + so);
+  const socketParents = new Map();
+  (g.nodes || []).forEach((n) => (n.children || []).forEach((c) => socketParents.set(c, n.name)));
+  (g.nodes || []).forEach((n, i) => { if (n.name?.startsWith('socket_') && !joints.includes(socketParents.get(i))) problems.push(n.name + ' is not parented to a bone'); });
   // bounds of skinned geometry in bind pose (Y-up, meters)
   let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (const mesh of g.meshes || []) for (const p of mesh.primitives) {
@@ -65,11 +75,32 @@ for (const model of cfg.models) {
   if (model.heightMeters && Math.abs(max[1] - model.heightMeters) > 0.1) problems.push(`height ${max[1]} != ${model.heightMeters}`);
   row.problems = problems;
   report.push(row);
+  const preview = 'assets/models/previews/' + model.id + '.png';
+  catalogEntries.push({
+    id: model.id, category: model.category, style: model.style,
+    ...(model.variantOf ? { variantOf: model.variantOf } : {}),
+    rig: model.rig, file: row.file, preview: existsSync(join(repo, preview)) ? preview : null,
+    tris: tris, bytes: row.bytes, clips: [...row.clips].sort(), sockets: [...row.sockets].sort(),
+  });
   const ok = problems.length === 0;
   if (!ok) failed++;
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${model.id.padEnd(17)} ${(row.bytes / 1024).toFixed(0).padStart(4)} KB  ${String(tris).padStart(5)} tris  ${row.joints} joints  ` +
     `validator E${row.validator.errors}/W${row.validator.warnings}  clips: ${row.clips.join(',')}`);
   for (const p of problems) console.log('     - ' + p);
+}
+const catPath = opt('--catalog');
+if (catPath) {
+  let entries = catalogEntries;
+  if (ids && existsSync(catPath)) {
+    const old = JSON.parse(readFileSync(catPath, 'utf8')).assets || [];
+    const merged = new Map(old.map((e) => [e.id, e]));
+    for (const e of catalogEntries) merged.set(e.id, e);
+    const order = cfg.models.map((m) => m.id);
+    entries = [...merged.values()].filter((e) => order.includes(e.id) && existsSync(join(repo, e.file)))
+      .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
+  writeFileSync(catPath, JSON.stringify({ schemaVersion: '0.1.0', generatedBy: 'tools/validate/validate-models.mjs (do not edit by hand)',
+    categories: [...new Set(entries.map((e) => e.category))], styles: [...new Set(entries.map((e) => e.style))], assets: entries }, null, 2) + '\n');
 }
 const out = opt('--report');
 if (out) writeFileSync(out, JSON.stringify({ generatedBy: 'tools/validate/validate-models.mjs', models: report }, null, 2) + '\n');

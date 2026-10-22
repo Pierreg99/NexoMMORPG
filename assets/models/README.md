@@ -20,6 +20,12 @@ This directory holds the game-ready GLB assets for NexoMMORPG.
 - `terragon.glb` — Terragon, Stoneback (earth dragon)
 - `nyxflame.glb` — Nyxflame, Neon Phoenix (soulfire phoenix)
 
+### Mounts (rig nexo-quadruped-v1, sockets socket_saddle + socket_head)
+- `mount-tidestrider.glb` — Tidestrider (water lizard mount, Nexus palette)
+- `mount-emberhound.glb` — Emberhound (fire lizard mount, Ember palette)
+
+`catalog.json` (generated) lists every asset; previews live in `previews/<id>.png`.
+
 ## Conventions
 - glTF 2.0 binary (.glb)
 - Y-up, meters

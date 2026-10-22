@@ -191,6 +191,20 @@ def build_armature(name, bones, s):
     return ob
 
 
+def add_socket(arm, name, bone, pos, s):
+    """Empty node 'socket_*' parented to a bone (attachment point for riders, weapons, cosmetics)."""
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_type = 'ARROWS'
+    e.empty_display_size = 0.1
+    bpy.context.scene.collection.objects.link(e)
+    e.parent = arm
+    e.parent_type = 'BONE'
+    e.parent_bone = bone
+    bpy.context.view_layer.update()
+    e.matrix_world = Matrix.Translation(Vector(pos) * s)
+    return e
+
+
 class Animator:
     """Keys clips from pose functions. Rotations are Euler angles about armature axes
     (X = lateral, Y = forward/facing, Z = up) applied in each bone's rest frame."""
@@ -307,6 +321,10 @@ def build_humanoid(model, cfg, repo):
         p.finish(arm)
 
     arm['rigFamily'] = 'nexo-humanoid-v1'
+    add_socket(arm, 'socket_head', 'head', (0, 0, 1.82), s)
+    add_socket(arm, 'socket_hand_l', 'hand_l', (-0.56, 0, 0.92), s)
+    add_socket(arm, 'socket_hand_r', 'hand_r', (0.56, 0, 0.92), s)
+    add_socket(arm, 'socket_back', 'chest', (0, -0.2, 1.32), s)
     arm['facing'] = '-Z'
     arm['bindPose'] = 'A-pose, arms ~50deg down'
     an = Animator(arm, s)
@@ -340,7 +358,7 @@ def build_humanoid(model, cfg, repo):
 
 
 # --------------------------------------------------------------------------- dragon
-def dragon_bones():
+def dragon_bones(wings=True):
     b = [
         ('root', (0, 0, 0), (0, 0.5, 0), None),
         ('pelvis', (0, -0.4, 1.0), (0, 0.0, 1.05), 'root'),
@@ -363,9 +381,12 @@ def dragon_bones():
             (f'thigh_{side}', (0.32 * sx, -0.3, 0.95), (0.38 * sx, -0.12, 0.5), 'pelvis'),
             (f'shin_{side}', (0.38 * sx, -0.12, 0.5), (0.38 * sx, -0.32, 0.12), f'thigh_{side}'),
             (f'foot_{side}', (0.38 * sx, -0.32, 0.12), (0.38 * sx, -0.12, 0.03), f'shin_{side}'),
-            (f'wing_upper_{side}', (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), 'chest'),
-            (f'wing_fore_{side}', (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5), f'wing_upper_{side}'),
         ]
+        if wings:
+            b += [
+                (f'wing_upper_{side}', (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), 'chest'),
+                (f'wing_fore_{side}', (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5), f'wing_upper_{side}'),
+            ]
     return b
 
 
@@ -386,7 +407,8 @@ def build_dragon(model, cfg, creature):
     mbelly = make_material('membrane', belly_c, rough=0.6, double_sided=True)
     mhorn = make_material('horn', horn_c, rough=0.35, metal=0.15)
     mglow = make_material('glow', glow_c, rough=0.3, emissive=glow_c, strength=1.0)
-    arm = build_armature(model['id'], dragon_bones(), s)
+    winged = model['rig'] == 'nexo-dragon-v1'
+    arm = build_armature(model['id'], dragon_bones(winged), s)
     B = bulk
 
     body = Part('body', s)
@@ -466,7 +488,7 @@ def build_dragon(model, cfg, creature):
         acc.torus((0, 1.3, 2.25), 0.22, 0.015, mglow, 'head', maj=24, mino=4)
 
     wings = Part('wings', s)
-    for side, sx in (('l', -1), ('r', 1)):
+    for side, sx in ((('l', -1), ('r', 1)) if winged else ()):
         u, f = f'wing_upper_{side}', f'wing_fore_{side}'
         root, elbow, tip = (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5)
         wings.limb(root, elbow, 0.06, 0.045, mbody, u, seg=6)
@@ -477,12 +499,25 @@ def build_dragon(model, cfg, creature):
         wings.limb(elbow, trail_mid, 0.02, 0.0, mhorn, f, seg=4)
         wings.limb(elbow, trail_out, 0.02, 0.0, mhorn, f, seg=4)
 
-    for p in (body, acc, wings):
+    parts = [body, acc] + ([wings] if winged else [])
+    if model.get('saddle'):
+        saddle = Part('saddle', s)
+        saddle.box((0, 0.25, 1.4 * (0.5 + 0.5 * B)), (0.42 * B, 0.5, 0.08), mhorn, 'spine', rot=(0.06, 0, 0))
+        saddle.box((0, 0.48, 1.47 * (0.5 + 0.5 * B)), (0.3 * B, 0.08, 0.14), mhorn, 'spine')
+        saddle.box((0, 0.27, 1.43 * (0.5 + 0.5 * B)), (0.36 * B, 0.36, 0.05), mglow, 'spine', rot=(0.06, 0, 0))
+        for sx in (-1, 1):
+            saddle.box((0.39 * B * sx, 0.25, 1.1), (0.03, 0.08, 0.55), mbelly, 'spine')
+        parts.append(saddle)
+    else:
+        saddle = None
+    for p in parts:
         p.finish(arm)
-    arm['rigFamily'] = 'nexo-dragon-v1'
+    arm['rigFamily'] = model['rig']
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
-    animate_quadruped(Animator(arm, s), creature)
+    add_socket(arm, 'socket_head', 'head', (0, 1.45, 2.0), s)
+    add_socket(arm, 'socket_saddle', 'spine', (0, 0.25, (1.45 if saddle else 1.43) * (0.5 + 0.5 * B) + 0.03), s)
+    animate_quadruped(Animator(arm, s), creature, winged)
     return arm
 
 
@@ -499,7 +534,7 @@ def tail_wave(t, amp, yaw=True, phase=0.6, prefix='tail_0', n=4):
     return out
 
 
-def animate_quadruped(an, creature):
+def animate_quadruped(an, creature, winged=True):
     def idle(t):
         b = math.sin(TAU * t)
         p = {'chest': R(0.03 * b), 'spine': R(-0.015 * b), 'neck_01': R(-0.04 * b), 'neck_02': R(0.03 * b),
@@ -584,7 +619,8 @@ def animate_quadruped(an, creature):
     an.clip('Idle', 90, idle, step=3)
     an.clip('Walk', 36, gait(0.35, 0.5, 0.03), step=2)
     an.clip('Run', 20, gait(0.6, 0.9, 0.08, gallop=True, wing_k=0.8), step=1)
-    an.clip('Fly', 24, fly, step=1)
+    if winged:
+        an.clip('Fly', 24, fly, step=1)
     an.clip('Attack_A', 30, attack, step=1)
     an.clip('Hit', 15, hit, step=1)
     an.clip('Death', 45, death, step=1)
@@ -670,6 +706,8 @@ def build_phoenix(model, cfg, creature):
     for p in (body, acc, wings):
         p.finish(arm)
     arm['rigFamily'] = 'nexo-phoenix-v1'
+    add_socket(arm, 'socket_head', 'head', (0, 0.45, 1.88), s)
+    add_socket(arm, 'socket_saddle', 'chest', (0, 0.05, 1.33), s)
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
     animate_bird(Animator(arm, s))
@@ -788,8 +826,8 @@ def main():
         reset_scene(mid, cfg.get('fps', 30))
         if model['rig'] == 'nexo-humanoid-v1':
             build_humanoid(model, cfg, repo)
-        elif model['rig'] == 'nexo-dragon-v1':
-            build_dragon(model, cfg, creatures[mid])
+        elif model['rig'] in ('nexo-dragon-v1', 'nexo-quadruped-v1'):
+            build_dragon(model, cfg, creatures.get(mid) or {'colors': model['colors'], 'element': model.get('element', 'neutral')})
         elif model['rig'] == 'nexo-phoenix-v1':
             build_phoenix(model, cfg, creatures[mid])
         else:
