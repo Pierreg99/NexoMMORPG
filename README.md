@@ -56,6 +56,13 @@ Ein überschaubares erstes Abenteuer im **Auralis-Becken** wächst schrittweise 
 
 **GLB-Blockouts:** [Humanoid](assets/characters/base/nexo-humanoid-v1-blockout.glb) · [Mini](assets/characters/base/nexo-mini-v1-blockout.glb). Diese Binärdateien sind **nicht im Client geladen oder in Blender/Khronos Validator freigegeben**.
 
+## 🖼️ PNG-Übersichten für 100 Full- und 100 Mini-Skins
+
+![Full-Skin-PNG-Atlas – 100 Charaktervorschauen](assets/characters/previews/png/nexo-full-100-atlas.png)
+![Mini-Skin-PNG-Atlas – 100 Chibi-Vorschauen](assets/characters/previews/png/nexo-mini-100-atlas.png)
+
+Zusätzlich: [Humanoid-Blockout-Illustration](assets/characters/base/previews/nexo-humanoid-blockout-illustration.png) und [Mini-Blockout-Illustration](assets/characters/base/previews/nexo-mini-blockout-illustration.png). **Wichtig:** Die vier PNG-Dateien sind stilisierte 2D-Illustrationsvorschauen, *keine* aus den GLB-Dateien gerenderten Screenshots und *keine* 200 fertigen 3D-Skins. [PNG-Manifest und Herkunft](docs/PNG_PREVIEWS.md).
+
 ## 🗺️ Welt von Nexo
 
 ![Schematische Weltkarte von Nexo](assets/world/nexo-world-map.svg)
