@@ -213,6 +213,30 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "nyxflame",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-phoenix-v1",
+      "file": "assets/models/nyxflame.glb",
+      "preview": "assets/models/previews/nyxflame.png",
+      "tris": 1600,
+      "bytes": 232048,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk",
+        "WingFlap"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
