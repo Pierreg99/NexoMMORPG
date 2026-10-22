@@ -8,6 +8,7 @@ export * from './characterAnimations.mjs';
 export * from './vehicleAnimations.mjs';
 export * from './skillAnimations.mjs';
 export * from './regionEffects.mjs';
+export * from './auralisSlice.mjs';
 
 /**
  * Convenience factory that returns a ready-to-use animation controller.
