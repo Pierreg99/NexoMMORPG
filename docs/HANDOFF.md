@@ -29,3 +29,8 @@ Alle drei Befehle bestanden; zwei Runtime-Tests. Testdoubles simulieren DOM/WebG
 ## Nächster Meilenstein
 
 P0 abschließen: nachvollziehbar grüne CI plus dokumentierter Browser-Test. Danach P1: erster importierter animierter Avatar/Drache und eine wiederholbare Begegnung in Auralis.
+
+
+## Aktuelle Übergabe 100 Full + 100 Mini (22.10.2026)
+
+Siehe [HANDOVER.md](../HANDOVER.md), [HANDOFF.md](../HANDOFF.md) und [Skin Factory](SKIN_FACTORY.md) für den neuen SVG-/GLB-Blockout-Bestand. Aussagen über fehlende GLBs oben beziehen sich auf den vorherigen Entwicklungsstand. Zwei **generische** Test-GLBs sind jetzt im Git-Baum, keine fertig animierten individuellen Skins.

@@ -62,3 +62,10 @@ flowchart LR
 | Rechte an KI-Assets unklar | Quellnachweise + Nutzungsbedingungen schriftlich erfassen |
 | Cheating / Duplication | nur Server verändert Spielfortschritt; Idempotenz bei Loot |
 | Instabile generierte Assets | Blender-Nacharbeit, Rig- und Export-Validierung |
+
+
+---
+
+## Update 22.10.2026: 100+100 Skin Factory
+
+Der neue Bestand umfasst **200 individuelle 2D-SVG-Konzeptskizzen** (100 Full + 100 Mini), **10 Tafeln**, strukturierte JSON-/CSV-Daten und **2 einfache GLB-Rig-Blockouts**. Das bedeutet ausdrücklich **nicht** 200 fertig modellierte 3D-Skins. Die datierte [Roadmap mit Pilot-Skins, Asset-Gates, CI und Blender-/Viewer-Prüfungen](ROADMAP_2026-10-22.md) ergänzt die allgemeine Phasenübersicht.

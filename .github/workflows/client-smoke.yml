@@ -20,6 +20,10 @@ jobs:
         run: node scripts/check-client.mjs
       - name: Exercise client startup, fallback and controls
         run: node --test scripts/test-client.mjs
+      - name: Validate full skin catalog and 2 technical GLB containers
+        run: node scripts/check-skin-factory.mjs
+      - name: Parse new SVG concept files
+        run: python3 -c "import glob,xml.etree.ElementTree as E; f=glob.glob('assets/characters/skins/**/*.svg',recursive=True)+glob.glob('assets/characters/contact-sheets/*.svg')+['assets/characters/skin-100-mini-100-overview.svg']; [E.parse(p) for p in f]; print('SVG XML valid',len(f))"
       - name: Validate concept board SVG XML
         run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/characters/skin-concepts.svg'); print('SVG XML OK')"
 
