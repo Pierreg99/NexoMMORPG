@@ -444,6 +444,27 @@
       "sockets": [
         "socket_head"
       ]
+    },
+    {
+      "id": "enemy-shardling",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-shardling.glb",
+      "preview": "assets/models/previews/enemy-shardling.png",
+      "tris": 1068,
+      "bytes": 145140,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_hand_r",
+        "socket_head"
+      ]
     }
   ]
 }
