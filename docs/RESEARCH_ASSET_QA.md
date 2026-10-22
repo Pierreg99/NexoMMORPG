@@ -29,3 +29,9 @@ Offizielle Primärquellen: [Khronos glTF Validator](https://github.com/KhronosGr
 ## Produktionsrealismus
 
 Ein neues Full-/Mini-Paar gilt erst als `production-approved`, wenn ein eigenständiges 3D-Full- und Mini-Modell samt Clip- und Skinning-Gates existiert, glTF-Validator E0, Desktop- und Android-Messung, Silhouette/UV/LOD und Rechteprüfung dokumentiert sind. **Derzeit: 0/100 freigegebene Paare.** Für 100 Paare sollten Zeiten und Kosten erst anhand real gemessener Piloten skaliert werden, nicht aus reinen SVG-Stückzahlen. Weitere Details: [12er-Pipeline](CHARACTER_SKIN_PIPELINE.md).
+
+## Ergänzender Connector-Preflight (22.10.2026, PR #24)
+
+Vergleich gegen den GitHub-Tree des PR-Head `4cc4b4b45599857038d94c39a515f036bb2b9e87` ergab **596 Git-Blob-Dateien, 44 GLB, 139 PNG, 319 SVG, 23 JSON** (gegenüber 589 Dateien/21 JSON auf `main`). Alle **42 Modellkatalog-/Pilotreferenzen**, die 100 Full- und 100 Mini-Konzeptdateien sowie die 12 katalogzugehörigen Produktionspaare lösten zu GitHub-Dateien auf. Die **47 lokalen README-Links** zeigten auf existierende Datei- oder Verzeichnispfade, darunter `assets/characters/skins/` als Verzeichnis.
+
+Das war eine **Pfad-/Metadatenprüfung gegen GitHub**, nicht `node`-Script-Ausführung, PNG-Decode, GLB-Semantik oder 3D-Laufzeitprüfung. Für die zwei jüngsten PR-Workflows wurden erneut `steps: []` und nicht verfügbare Joblogs verifiziert; siehe [CI Runner Triage](CI_RUNNER_TRIAGE.md).
