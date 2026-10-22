@@ -1,0 +1,81 @@
+name: Build & validate GLB models
+on:
+  push:
+    paths:
+      - 'tools/blender/**'
+      - 'tools/validate/**'
+      - 'tools/build_models.sh'
+      - 'docs/**'
+      - 'assets/models/**'
+      - 'client/models-viewer.html'
+      - 'data/dragons.json'
+      - 'data/character-skins.json'
+      - '.github/workflows/build-models.yml'
+  pull_request:
+    paths:
+      - 'tools/blender/**'
+      - 'tools/validate/**'
+      - 'tools/build_models.sh'
+      - 'docs/**'
+      - 'assets/models/**'
+      - 'client/models-viewer.html'
+      - 'data/dragons.json'
+      - 'data/character-skins.json'
+      - '.github/workflows/build-models.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-models-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BLENDER_VERSION: '4.5.9'
+  BLENDER_SERIES: '4.5'
+jobs:
+  build-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/validate/package-lock.json
+      - name: Cache Blender
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Download Blender ${{ env.BLENDER_VERSION }} LTS
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+            | tar -xJ -C ~/blender --strip-components=1
+      - name: Install headless runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libegl1 libgl1 >/dev/null
+          ~/blender/blender --background --factory-startup --version | head -1
+      - name: Install validator dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: tools/validate
+      - name: Build GLBs with Blender and validate (Khronos glTF Validator + contract checks)
+        run: BLENDER=~/blender/blender tools/build_models.sh
+      - name: Viewer smoke test (headless Chrome, three.js GLTFLoader)
+        run: node tools/validate/viewer-smoke.mjs --shots build/viewer-shots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Report drift against committed GLBs (informational)
+        run: git status --short assets/models || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexo-glb-models
+          path: |
+            assets/models/*.glb
+            assets/models/models-report.json
+            build/viewer-shots/*.png
+          if-no-files-found: warn

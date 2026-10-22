@@ -1,0 +1,806 @@
+"""NexoMMORPG procedural GLB builder (Blender 4.5 LTS, headless).
+
+Run via tools/build_models.sh, or directly:
+  blender --background --factory-startup --python tools/blender/build_models.py -- --repo . [--only id1,id2]
+
+Builds stylized low-poly placeholder models from tools/blender/models.json plus the
+palettes in data/dragons.json and data/character-skins.json, rigs them with rigid
+(1 bone per part) skin weights, keys in-place animation clips and exports glTF 2.0
+binary (.glb, Y-up, meters) into assets/models/. Optionally saves .blend sources.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import bpy
+import bmesh
+from mathutils import Euler, Matrix, Vector
+
+TAU = 2 * math.pi
+
+
+# --------------------------------------------------------------------------- utils
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_rgba(h):
+    h = h.lstrip('#')
+    return tuple(srgb_to_linear(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1.0,)
+
+
+def make_material(name, color, rough=0.6, metal=0.0, emissive=None, strength=1.0, double_sided=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Base Color'].default_value = hex_rgba(color)
+    bsdf.inputs['Roughness'].default_value = rough
+    bsdf.inputs['Metallic'].default_value = metal
+    if emissive:
+        bsdf.inputs['Emission Color'].default_value = hex_rgba(emissive)
+        bsdf.inputs['Emission Strength'].default_value = strength
+    m.use_backface_culling = not double_sided
+    return m
+
+
+def reset_scene(name, fps):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.name = name
+    sc.render.fps = fps
+    sc.unit_settings.system = 'METRIC'
+    sc.unit_settings.scale_length = 1.0
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+    return sc
+
+
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+# --------------------------------------------------------------------------- mesh builder
+class Part:
+    """Accumulates primitives into one bmesh with rigid per-part bone weights."""
+
+    def __init__(self, name, scale=1.0):
+        self.name, self.s = name, scale
+        self.bm = bmesh.new()
+        self.dl = self.bm.verts.layers.deform.verify()
+        self.mats, self.groups = [], []
+
+    def V(self, p):
+        return Vector(p) * self.s
+
+    def _gi(self, bone):
+        if bone not in self.groups:
+            self.groups.append(bone)
+        return self.groups.index(bone)
+
+    def _mi(self, mat):
+        if mat not in self.mats:
+            self.mats.append(mat)
+        return self.mats.index(mat)
+
+    def _tag(self, verts, mat, bone, smooth=True):
+        gi, mi = self._gi(bone), self._mi(mat)
+        faces = set()
+        for v in verts:
+            v[self.dl][gi] = 1.0
+            faces.update(v.link_faces)
+        for f in faces:
+            f.material_index = mi
+            f.smooth = smooth
+
+    def _m(self, loc, rot, scale):
+        return Matrix.LocRotScale(self.V(loc), Euler(rot).to_quaternion(), Vector(scale) * self.s)
+
+    def sphere(self, loc, scale, mat, bone, seg=12, rings=7, rot=(0, 0, 0)):
+        r = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=1.0,
+                                      matrix=self._m(loc, rot, scale), calc_uvs=True)
+        self._tag(r['verts'], mat, bone)
+
+    def box(self, loc, size, mat, bone, rot=(0, 0, 0)):
+        r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=self._m(loc, rot, size), calc_uvs=True)
+        self._tag(r['verts'], mat, bone, smooth=False)
+
+    def limb(self, p0, p1, r0, r1, mat, bone, seg=8, flat=(1.0, 1.0)):
+        """Tapered cylinder from p0 to p1 (r1=0 gives a cone/spike). flat scales X/Y of the cross-section."""
+        a, b = self.V(p0), self.V(p1)
+        d = b - a
+        q = Vector((0, 0, 1)).rotation_difference(d.normalized())
+        m = Matrix.LocRotScale((a + b) / 2, q, Vector((flat[0], flat[1], 1.0)))
+        r = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
+                                  radius1=r0 * self.s, radius2=max(r1, 0.0) * self.s, depth=d.length,
+                                  matrix=m, calc_uvs=True)
+        self._tag(r['verts'], mat, bone, smooth=seg > 5)
+
+    def torus(self, loc, R, r, mat, bone, maj=24, mino=6):
+        rows = []
+        for i in range(maj):
+            a = TAU * i / maj
+            rows.append([self.bm.verts.new(self.V(loc) + Vector((
+                (R + r * math.cos(TAU * j / mino)) * math.cos(a) * self.s,
+                (R + r * math.cos(TAU * j / mino)) * math.sin(a) * self.s,
+                r * math.sin(TAU * j / mino) * self.s))) for j in range(mino)])
+        for i in range(maj):
+            for j in range(mino):
+                self.bm.faces.new((rows[i][j], rows[(i + 1) % maj][j],
+                                   rows[(i + 1) % maj][(j + 1) % mino], rows[i][(j + 1) % mino]))
+        self._tag([v for row in rows for v in row], mat, bone)
+
+    def poly(self, pts, weights, mat):
+        """Single polygon with explicit per-vertex weights (used for wing membranes)."""
+        mi = self._mi(mat)
+        vs = []
+        for p, w in zip(pts, weights):
+            v = self.bm.verts.new(self.V(p))
+            for bone, val in w.items():
+                v[self.dl][self._gi(bone)] = val
+            vs.append(v)
+        f = self.bm.faces.new(vs)
+        f.material_index = mi
+        f.smooth = False
+
+    def finish(self, arm):
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-6)
+        closed = [f for f in self.bm.faces if all(e.is_manifold for e in f.edges)]
+        if closed:
+            bmesh.ops.recalc_face_normals(self.bm, faces=closed)
+        me = bpy.data.meshes.new(self.name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        for m in self.mats:
+            me.materials.append(m)
+        ob = bpy.data.objects.new(self.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        for g in self.groups:
+            ob.vertex_groups.new(name=g)
+        # not parented: skinned mesh nodes stay at glTF scene root (validator NODE_SKINNED_MESH_NON_ROOT)
+        mod = ob.modifiers.new('Armature', 'ARMATURE')
+        mod.object = arm
+        return ob
+
+
+def mirror(p):
+    return (-p[0], p[1], p[2])
+
+
+# --------------------------------------------------------------------------- armature + animation
+def build_armature(name, bones, s):
+    arm = bpy.data.armatures.new(name + '_rig')
+    ob = bpy.data.objects.new(name + '_rig', arm)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    for bname, head, tail, parent in bones:
+        eb = arm.edit_bones.new(bname)
+        eb.head = Vector(head) * s
+        eb.tail = Vector(tail) * s
+        eb.roll = 0.0
+        eb.use_deform = True
+        if parent:
+            eb.parent = arm.edit_bones[parent]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for pb in ob.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+    return ob
+
+
+class Animator:
+    """Keys clips from pose functions. Rotations are Euler angles about armature axes
+    (X = lateral, Y = forward/facing, Z = up) applied in each bone's rest frame."""
+
+    def __init__(self, arm, s):
+        self.arm, self.s = arm, s
+        self.M = {b.name: b.matrix_local.to_3x3() for b in arm.data.bones}
+        arm.animation_data_create()
+
+    def clip(self, name, frames, fn, step=1):
+        ad = self.arm.animation_data
+        act = bpy.data.actions.new(name)
+        act.use_fake_user = True
+        ad.action = act
+        for f in range(0, frames + 1, step):
+            pose = fn(f / frames)
+            for pb in self.arm.pose.bones:
+                spec = pose.get(pb.name, {})
+                M = self.M[pb.name]
+                rot = spec.get('rot', (0, 0, 0))
+                pb.rotation_quaternion = (M.inverted() @ Euler(rot, 'XYZ').to_matrix() @ M).to_quaternion()
+                pb.location = M.inverted() @ (Vector(spec.get('loc', (0, 0, 0))) * self.s)
+                pb.keyframe_insert('rotation_quaternion', frame=f + 1, group=pb.name)
+                pb.keyframe_insert('location', frame=f + 1, group=pb.name)
+        track = ad.nla_tracks.new()
+        track.name = name
+        track.strips.new(name, 1, act)
+        track.mute = True
+        ad.action = None
+        for pb in self.arm.pose.bones:
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
+
+
+def R(x=0.0, y=0.0, z=0.0):
+    return {'rot': (x, y, z)}
+
+
+def RL(rot=(0, 0, 0), loc=(0, 0, 0)):
+    return {'rot': rot, 'loc': loc}
+
+
+# --------------------------------------------------------------------------- humanoid
+HUMANOID_BONES = [
+    ('root', (0, 0, 0), (0, 0.25, 0), None),
+    ('pelvis', (0, 0, 0.95), (0, 0, 1.05), 'root'),
+    ('spine', (0, 0, 1.05), (0, 0, 1.25), 'pelvis'),
+    ('chest', (0, 0, 1.25), (0, 0, 1.45), 'spine'),
+    ('neck', (0, 0, 1.45), (0, 0, 1.56), 'chest'),
+    ('head', (0, 0, 1.56), (0, 0, 1.8), 'neck'),
+]
+for side, sx in (('l', -1), ('r', 1)):
+    HUMANOID_BONES += [
+        (f'shoulder_{side}', (0.04 * sx, 0, 1.42), (0.18 * sx, 0, 1.42), 'chest'),
+        (f'upperarm_{side}', (0.18 * sx, 0, 1.42), (0.36 * sx, 0, 1.18), f'shoulder_{side}'),
+        (f'lowerarm_{side}', (0.36 * sx, 0, 1.18), (0.52 * sx, 0, 0.97), f'upperarm_{side}'),
+        (f'hand_{side}', (0.52 * sx, 0, 0.97), (0.58 * sx, 0, 0.89), f'lowerarm_{side}'),
+        (f'thigh_{side}', (0.1 * sx, 0, 0.95), (0.1 * sx, 0, 0.52), 'pelvis'),
+        (f'calf_{side}', (0.1 * sx, 0, 0.52), (0.1 * sx, 0, 0.09), f'thigh_{side}'),
+        (f'foot_{side}', (0.1 * sx, 0, 0.09), (0.1 * sx, 0.16, 0.02), f'calf_{side}'),
+    ]
+
+
+def build_humanoid(model, cfg, repo):
+    skins = json.load(open(os.path.join(repo, 'data/character-skins.json')))['skins']
+    skin = next(sk for sk in skins if sk['id'] == model.get('skin', 'nexus'))
+    c = skin['colors']
+    base = make_material('base', c['base'], rough=0.55)
+    sec = make_material('secondary', c['secondary'], rough=0.7)
+    trim = make_material('trim', c['trim'], rough=0.45, metal=0.1)
+    glow = make_material('glow', c['glow'], rough=0.3, emissive=c['glow'], strength=1.0)
+    s = model.get('heightMeters', 1.8) / 1.8
+    arm = build_armature(model['id'], HUMANOID_BONES, s)
+
+    head = Part('slot_head', s)
+    head.sphere((0, 0.01, 1.67), (0.12, 0.125, 0.135), trim, 'head', seg=14, rings=9)
+    head.box((0, 0.105, 1.68), (0.17, 0.04, 0.05), glow, 'head')           # visor (faces +Y = glTF -Z)
+    head.limb((0, 0, 1.44), (0, 0, 1.57), 0.05, 0.05, trim, 'neck')
+
+    hair = Part('slot_hair', s)
+    hair.sphere((0, -0.015, 1.74), (0.13, 0.13, 0.08), sec, 'head', seg=14, rings=6)
+    hair.limb((0, -0.08, 1.74), (0, -0.2, 1.6), 0.045, 0.0, sec, 'head', seg=6)
+
+    torso = Part('slot_torso', s)
+    torso.sphere((0, 0, 1.33), (0.2, 0.12, 0.17), base, 'chest', seg=12, rings=8)
+    torso.sphere((0, 0, 1.15), (0.16, 0.1, 0.12), base, 'spine', seg=12, rings=7)
+    torso.box((0, 0.105, 1.33), (0.12, 0.02, 0.1), glow, 'chest')          # chest core
+    for side, sx in (('l', -1), ('r', 1)):
+        torso.sphere((0.19 * sx, 0, 1.41), (0.07, 0.07, 0.06), trim, f'shoulder_{side}')
+        torso.limb((0.18 * sx, 0, 1.42), (0.36 * sx, 0, 1.18), 0.048, 0.04, base, f'upperarm_{side}')
+        torso.limb((0.36 * sx, 0, 1.18), (0.52 * sx, 0, 0.97), 0.04, 0.034, sec, f'lowerarm_{side}')
+        torso.sphere((0.55 * sx, 0, 0.93), (0.04, 0.03, 0.06), trim, f'hand_{side}', seg=8, rings=5)
+
+    legs = Part('slot_legs', s)
+    legs.sphere((0, 0, 0.97), (0.17, 0.11, 0.1), sec, 'pelvis', seg=12, rings=6)
+    for side, sx in (('l', -1), ('r', 1)):
+        legs.limb((0.1 * sx, 0, 0.97), (0.1 * sx, 0, 0.52), 0.07, 0.055, sec, f'thigh_{side}')
+        legs.limb((0.1 * sx, 0, 0.52), (0.1 * sx, 0, 0.2), 0.052, 0.042, sec, f'calf_{side}')
+
+    boots = Part('slot_boots', s)
+    for side, sx in (('l', -1), ('r', 1)):
+        boots.limb((0.1 * sx, 0, 0.24), (0.1 * sx, 0, 0.06), 0.055, 0.058, base, f'calf_{side}')
+        boots.box((0.1 * sx, 0.06, 0.035), (0.1, 0.24, 0.07), trim, f'foot_{side}')
+
+    acc = Part('slot_accessory', s)
+    acc.box((0, -0.15, 1.3), (0.24, 0.09, 0.3), sec, 'chest')               # backpack
+    acc.limb((0.08, -0.2, 1.42), (0.08, -0.2, 1.62), 0.012, 0.012, trim, 'chest', seg=5)  # antenna
+    acc.sphere((0.08, -0.2, 1.63), (0.022, 0.022, 0.022), glow, 'chest', seg=8, rings=5)
+
+    aura = Part('slot_aura', s)
+    aura.torus((0, 0, 0.02), 0.45, 0.012, glow, 'root', maj=32, mino=4)
+
+    for p in (head, hair, torso, legs, boots, acc, aura):
+        p.finish(arm)
+
+    arm['rigFamily'] = 'nexo-humanoid-v1'
+    arm['facing'] = '-Z'
+    arm['bindPose'] = 'A-pose, arms ~50deg down'
+    an = Animator(arm, s)
+
+    def idle(t):
+        b = math.sin(TAU * t)
+        return {'chest': R(0.03 * b), 'spine': R(0.01 * b), 'head': R(-0.02 * b, 0, 0.06 * math.sin(TAU * t + 1)),
+                'upperarm_l': R(0.03 * b, 0.06), 'upperarm_r': R(0.03 * b, -0.06),
+                'lowerarm_l': R(0.15), 'lowerarm_r': R(0.15),
+                'pelvis': RL(loc=(0, 0, -0.006 * (1 - math.cos(TAU * t))))}
+
+    def gait(amp_leg, amp_arm, knee, elbow, lean, bob):
+        def fn(t):
+            sn, cs = math.sin(TAU * t), math.cos(TAU * t)
+            return {
+                'thigh_l': R(amp_leg * sn), 'thigh_r': R(-amp_leg * sn),
+                'calf_l': R(-knee * max(0.0, cs) - 0.08), 'calf_r': R(-knee * max(0.0, -cs) - 0.08),
+                'foot_l': R(0.2 * max(0.0, -sn)), 'foot_r': R(0.2 * max(0.0, sn)),
+                'upperarm_l': R(-amp_arm * sn), 'upperarm_r': R(amp_arm * sn),
+                'lowerarm_l': R(elbow), 'lowerarm_r': R(elbow),
+                'spine': R(lean, 0, 0.06 * sn), 'chest': R(0, 0, -0.12 * sn),
+                'head': R(-lean * 0.8),
+                'pelvis': RL((0, 0, 0.08 * sn), (0, 0, -bob * (0.5 + 0.5 * math.cos(2 * TAU * t)))),
+            }
+        return fn
+
+    an.clip('Idle', 90, idle, step=3)
+    an.clip('Walk', 32, gait(0.45, 0.4, 0.75, 0.25, -0.04, 0.025), step=2)
+    an.clip('Run', 20, gait(0.8, 0.8, 1.4, 1.3, -0.25, 0.05), step=1)
+    return arm
+
+
+# --------------------------------------------------------------------------- dragon
+def dragon_bones():
+    b = [
+        ('root', (0, 0, 0), (0, 0.5, 0), None),
+        ('pelvis', (0, -0.4, 1.0), (0, 0.0, 1.05), 'root'),
+        ('spine', (0, 0.0, 1.05), (0, 0.4, 1.1), 'pelvis'),
+        ('chest', (0, 0.4, 1.1), (0, 0.8, 1.2), 'spine'),
+        ('neck_01', (0, 0.8, 1.2), (0, 1.05, 1.5), 'chest'),
+        ('neck_02', (0, 1.05, 1.5), (0, 1.25, 1.8), 'neck_01'),
+        ('head', (0, 1.25, 1.8), (0, 1.65, 1.8), 'neck_02'),
+        ('jaw', (0, 1.3, 1.72), (0, 1.62, 1.66), 'head'),
+        ('tail_01', (0, -0.4, 1.0), (0, -0.9, 0.9), 'pelvis'),
+        ('tail_02', (0, -0.9, 0.9), (0, -1.4, 0.75), 'tail_01'),
+        ('tail_03', (0, -1.4, 0.75), (0, -1.9, 0.6), 'tail_02'),
+        ('tail_04', (0, -1.9, 0.6), (0, -2.4, 0.5), 'tail_03'),
+    ]
+    for side, sx in (('l', -1), ('r', 1)):
+        b += [
+            (f'upperarm_{side}', (0.3 * sx, 0.62, 1.0), (0.36 * sx, 0.68, 0.55), 'chest'),
+            (f'forearm_{side}', (0.36 * sx, 0.68, 0.55), (0.36 * sx, 0.62, 0.12), f'upperarm_{side}'),
+            (f'hand_{side}', (0.36 * sx, 0.62, 0.12), (0.36 * sx, 0.82, 0.03), f'forearm_{side}'),
+            (f'thigh_{side}', (0.32 * sx, -0.3, 0.95), (0.38 * sx, -0.12, 0.5), 'pelvis'),
+            (f'shin_{side}', (0.38 * sx, -0.12, 0.5), (0.38 * sx, -0.32, 0.12), f'thigh_{side}'),
+            (f'foot_{side}', (0.38 * sx, -0.32, 0.12), (0.38 * sx, -0.12, 0.03), f'shin_{side}'),
+            (f'wing_upper_{side}', (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), 'chest'),
+            (f'wing_fore_{side}', (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5), f'wing_upper_{side}'),
+        ]
+    return b
+
+
+def dragon_palette(creature):
+    cols = creature['colors']
+    body = cols[0]
+    belly = cols[1]
+    horn = cols[2] if len(cols) > 2 else cols[1]
+    glowc = cols[3] if len(cols) > 3 else cols[1]
+    # dark-bodied creatures: use the bright accent for the membrane/glow
+    return body, belly, horn, glowc
+
+
+def build_dragon(model, cfg, creature):
+    s, bulk = model.get('scale', 1.0), model.get('bulk', 1.0)
+    body_c, belly_c, horn_c, glow_c = dragon_palette(creature)
+    mbody = make_material('hide', body_c, rough=0.65)
+    mbelly = make_material('membrane', belly_c, rough=0.6, double_sided=True)
+    mhorn = make_material('horn', horn_c, rough=0.35, metal=0.15)
+    mglow = make_material('glow', glow_c, rough=0.3, emissive=glow_c, strength=1.0)
+    arm = build_armature(model['id'], dragon_bones(), s)
+    B = bulk
+
+    body = Part('body', s)
+    body.sphere((0, -0.2, 1.0), (0.34 * B, 0.48, 0.33 * B), mbody, 'pelvis', seg=14, rings=8)
+    body.sphere((0, 0.3, 1.07), (0.38 * B, 0.42, 0.36 * B), mbody, 'spine', seg=14, rings=8)
+    body.sphere((0, 0.68, 1.15), (0.34 * B, 0.3, 0.34 * B), mbody, 'chest', seg=14, rings=8)
+    body.sphere((0, 0.35, 0.86), (0.25 * B, 0.45, 0.12), mbelly, 'spine', seg=12, rings=6)
+    body.limb((0, 0.8, 1.2), (0, 1.07, 1.52), 0.2 * B, 0.15, mbody, 'neck_01', seg=10)
+    body.limb((0, 1.05, 1.5), (0, 1.27, 1.82), 0.15, 0.12, mbody, 'neck_02', seg=10)
+    body.sphere((0, 1.36, 1.84), (0.16, 0.2, 0.14), mbody, 'head', seg=12, rings=7)
+    body.limb((0, 1.4, 1.82), (0, 1.72, 1.78), 0.11, 0.06, mbody, 'head', seg=8, flat=(1.1, 0.7))
+    body.limb((0, 1.35, 1.72), (0, 1.66, 1.68), 0.08, 0.04, mbelly, 'jaw', seg=8, flat=(1.1, 0.5))
+    tail = [((0, -0.4, 1.0), 0.25 * B), ((0, -0.9, 0.9), 0.18 * B), ((0, -1.4, 0.75), 0.12 * B),
+            ((0, -1.9, 0.6), 0.07 * B), ((0, -2.4, 0.5), 0.02)]
+    for i in range(4):
+        body.limb(tail[i][0], tail[i + 1][0], tail[i][1], tail[i + 1][1], mbody, f'tail_0{i + 1}', seg=10)
+    for side, sx in (('l', -1), ('r', 1)):
+        body.limb((0.3 * sx, 0.62, 1.05), (0.36 * sx, 0.68, 0.55), 0.13 * B, 0.09 * B, mbody, f'upperarm_{side}')
+        body.limb((0.36 * sx, 0.68, 0.55), (0.36 * sx, 0.62, 0.12), 0.085 * B, 0.07 * B, mbody, f'forearm_{side}')
+        body.sphere((0.36 * sx, 0.7, 0.07), (0.1 * B, 0.14, 0.07), mbody, f'hand_{side}', seg=10, rings=5)
+        body.limb((0.32 * sx, -0.3, 1.0), (0.38 * sx, -0.12, 0.5), 0.17 * B, 0.11 * B, mbody, f'thigh_{side}')
+        body.limb((0.38 * sx, -0.12, 0.5), (0.38 * sx, -0.32, 0.12), 0.1 * B, 0.075 * B, mbody, f'shin_{side}')
+        body.sphere((0.38 * sx, -0.22, 0.07), (0.11 * B, 0.15, 0.07), mbody, f'foot_{side}', seg=10, rings=5)
+
+    acc = Part('accents', s)
+    for side, sx in (('l', -1), ('r', 1)):
+        acc.sphere((0.1 * sx, 1.5, 1.88), (0.035, 0.03, 0.025), mglow, 'head', seg=8, rings=5)   # eyes
+        for k in (-1, 0, 1):
+            acc.limb((0.36 * sx + 0.05 * k, 0.78, 0.05), (0.36 * sx + 0.06 * k, 0.9, 0.02), 0.025, 0.0, mhorn, f'hand_{side}', seg=5)
+            acc.limb((0.38 * sx + 0.05 * k, -0.1, 0.05), (0.38 * sx + 0.06 * k, -0.02, 0.02), 0.025, 0.0, mhorn, f'foot_{side}', seg=5)
+        hs = model.get('horns', 'curved')
+        if hs == 'curved':
+            acc.limb((0.09 * sx, 1.28, 1.92), (0.16 * sx, 1.08, 2.15), 0.045, 0.0, mhorn, 'head', seg=6)
+        elif hs == 'crystal':
+            for k, (dy, dz, ln) in enumerate(((0.0, 0.0, 0.32), (0.08, -0.03, 0.2), (-0.08, 0.02, 0.24))):
+                acc.limb((0.08 * sx, 1.3 + dy, 1.9 + dz), (0.2 * sx, 1.2 + dy, 1.9 + dz + ln), 0.05, 0.0, mhorn, 'head', seg=4)
+        elif hs == 'fins':
+            acc.limb((0.12 * sx, 1.3, 1.85), (0.3 * sx, 1.1, 1.98), 0.08, 0.0, mbelly, 'head', seg=6, flat=(0.25, 1.0))
+        elif hs == 'antler':
+            acc.limb((0.08 * sx, 1.3, 1.92), (0.18 * sx, 1.22, 2.18), 0.03, 0.015, mhorn, 'head', seg=5)
+            acc.limb((0.13 * sx, 1.26, 2.05), (0.28 * sx, 1.32, 2.2), 0.02, 0.0, mhorn, 'head', seg=5)
+            acc.limb((0.17 * sx, 1.22, 2.15), (0.16 * sx, 1.08, 2.3), 0.018, 0.0, mhorn, 'head', seg=5)
+        elif hs == 'spikes':
+            for k in range(3):
+                acc.limb((0.08 * sx, 1.3 - 0.06 * k, 1.9 - 0.02 * k), (0.2 * sx, 1.12 - 0.08 * k, 2.08 - 0.06 * k), 0.035, 0.0, mhorn, 'head', seg=5)
+        elif hs == 'bolt':
+            acc.limb((0.08 * sx, 1.3, 1.92), (0.15 * sx, 1.2, 2.06), 0.035, 0.02, mglow, 'head', seg=4)
+            acc.limb((0.15 * sx, 1.2, 2.06), (0.12 * sx, 1.05, 2.22), 0.02, 0.0, mglow, 'head', seg=4)
+        elif hs == 'crown':
+            for k in range(4):
+                a = -0.5 + k * 0.33
+                acc.limb((0.1 * sx * (1 - 0.2 * k), 1.32 - 0.05 * k, 1.92), (0.22 * sx * (1 - 0.15 * k), 1.18 - 0.08 * k, 2.15 + 0.06 * k), 0.035, 0.0, mhorn, 'head', seg=5)
+        elif hs == 'stubby':
+            acc.limb((0.09 * sx, 1.3, 1.9), (0.13 * sx, 1.22, 2.0), 0.06, 0.02, mhorn, 'head', seg=6)
+
+    # dorsal decorations along spine/tail
+    back = model.get('back', 'spikes')
+    ridge = [('chest', 0.7, 1.47), ('spine', 0.3, 1.42), ('pelvis', -0.15, 1.32), ('tail_01', -0.65, 1.13),
+             ('tail_02', -1.15, 0.94), ('tail_03', -1.65, 0.74), ('tail_04', -2.1, 0.6)]
+    for i, (bone, y, z) in enumerate(ridge):
+        h = (0.22 if i < 3 else 0.16 - 0.02 * (i - 3)) * B
+        if back == 'spikes':
+            acc.limb((0, y, z - 0.03), (0, y - 0.1, z + h), 0.06, 0.0, mglow if i % 2 else mhorn, bone, seg=4, flat=(0.4, 1.0))
+        elif back == 'crystal':
+            acc.limb((0, y, z - 0.03), (0.04 * (i % 2 * 2 - 1), y - 0.04, z + h * 1.2), 0.07, 0.0, mhorn, bone, seg=4)
+        elif back == 'fins':
+            acc.limb((0, y, z - 0.03), (0, y - 0.18, z + h * 0.8), 0.12, 0.0, mbelly, bone, seg=6, flat=(0.15, 1.0))
+        elif back == 'leaves':
+            acc.sphere((0, y, z + h * 0.3), (0.03, 0.12, h * 0.5), mglow if i % 2 else mhorn, bone, seg=6, rings=4, rot=(-0.4, 0, 0))
+        elif back == 'bolt':
+            acc.limb((0, y, z - 0.03), (0, y - 0.12, z + h), 0.05, 0.0, mglow, bone, seg=4, flat=(0.3, 1.0))
+        elif back == 'plates':
+            acc.box((0, y, z + 0.02), (0.22 * B, 0.2, 0.08), mhorn, bone, rot=(0.25, 0, 0))
+        elif back == 'stars':
+            acc.sphere((0, y, z + h * 0.4), (0.05, 0.05, 0.05), mglow, bone, seg=6, rings=4)
+    if back == 'stars':  # floating halo for the astral boss
+        acc.torus((0, 1.3, 2.25), 0.22, 0.015, mglow, 'head', maj=24, mino=4)
+
+    wings = Part('wings', s)
+    for side, sx in (('l', -1), ('r', 1)):
+        u, f = f'wing_upper_{side}', f'wing_fore_{side}'
+        root, elbow, tip = (0.22 * sx, 0.55, 1.35), (1.1 * sx, 0.45, 1.65), (2.1 * sx, 0.15, 1.5)
+        wings.limb(root, elbow, 0.06, 0.045, mbody, u, seg=6)
+        wings.limb(elbow, tip, 0.045, 0.0, mhorn, f, seg=6)
+        trail_in, trail_mid, trail_out = (0.25 * sx, -0.15, 1.2), (1.0 * sx, -0.35, 1.25), (1.7 * sx, -0.15, 1.3)
+        wings.poly([root, elbow, trail_mid, trail_in], [{u: 1}, {u: 0.5, f: 0.5}, {u: 0.6, f: 0.4}, {u: 1}], mbelly)
+        wings.poly([elbow, tip, trail_out, trail_mid], [{u: 0.5, f: 0.5}, {f: 1}, {f: 1}, {u: 0.6, f: 0.4}], mbelly)
+        wings.limb(elbow, trail_mid, 0.02, 0.0, mhorn, f, seg=4)
+        wings.limb(elbow, trail_out, 0.02, 0.0, mhorn, f, seg=4)
+
+    for p in (body, acc, wings):
+        p.finish(arm)
+    arm['rigFamily'] = 'nexo-dragon-v1'
+    arm['facing'] = '-Z'
+    arm['element'] = creature['element']
+    animate_quadruped(Animator(arm, s), creature)
+    return arm
+
+
+def folded_wings(k=1.0, extra=0.0):
+    return {'wing_upper_l': R(0, 0.9 * k + extra, 0.5 * k), 'wing_fore_l': R(0, -1.2 * k, 2.0 * k),
+            'wing_upper_r': R(0, -0.9 * k - extra, -0.5 * k), 'wing_fore_r': R(0, 1.2 * k, -2.0 * k)}
+
+
+def tail_wave(t, amp, yaw=True, phase=0.6, prefix='tail_0', n=4):
+    out = {}
+    for i in range(n):
+        v = amp * math.sin(TAU * t - phase * (i + 1))
+        out[f'{prefix}{i + 1}'] = R(0, 0, v) if yaw else R(v)
+    return out
+
+
+def animate_quadruped(an, creature):
+    def idle(t):
+        b = math.sin(TAU * t)
+        p = {'chest': R(0.03 * b), 'spine': R(-0.015 * b), 'neck_01': R(-0.04 * b), 'neck_02': R(0.03 * b),
+             'head': R(0.05 * math.sin(TAU * t + 0.8), 0, 0.08 * math.sin(TAU * t * 1)), 'jaw': R(-0.04 * max(0.0, b))}
+        p.update(folded_wings(1.0, 0.05 * b))
+        p.update(tail_wave(t, 0.12))
+        return p
+
+    def gait(freq_amp, knee, bob, gallop=False, wing_k=1.0):
+        def fn(t):
+            ph = {'l_f': 0.0, 'r_h': 0.0, 'r_f': 0.5, 'l_h': 0.5}
+            if gallop:
+                ph = {'l_f': 0.0, 'r_f': 0.1, 'l_h': 0.5, 'r_h': 0.6}
+            p = {}
+            for side in ('l', 'r'):
+                a = TAU * (t + ph[f'{side}_f'])
+                p[f'upperarm_{side}'] = R(freq_amp * math.sin(a))
+                p[f'forearm_{side}'] = R(-knee * max(0.0, math.cos(a)))
+                p[f'hand_{side}'] = R(0.3 * max(0.0, -math.sin(a)))
+                a = TAU * (t + ph[f'{side}_h'])
+                p[f'thigh_{side}'] = R(freq_amp * math.sin(a))
+                p[f'shin_{side}'] = R(knee * max(0.0, math.cos(a)))
+                p[f'foot_{side}'] = R(-0.25 * max(0.0, -math.sin(a)))
+            flex = 0.08 * math.sin(TAU * t) if gallop else 0.0
+            p['spine'] = R(flex, 0, 0.04 * math.sin(TAU * t))
+            p['chest'] = R(-flex, 0, -0.05 * math.sin(TAU * t))
+            p['neck_01'] = R(0.06 * math.sin(2 * TAU * t))
+            p['head'] = R(-0.06 * math.sin(2 * TAU * t))
+            p['pelvis'] = RL((0, 0, 0.03 * math.sin(TAU * t)), (0, 0, -bob * (0.5 + 0.5 * math.cos(2 * TAU * t))))
+            p.update(folded_wings(wing_k))
+            p.update(tail_wave(t, 0.18 if not gallop else 0.1))
+            return p
+        return fn
+
+    def fly(t):
+        a = TAU * t
+        flap = math.sin(a)
+        p = {'root': RL((-0.12, 0, 0), (0, 0, 1.2 + 0.12 * math.sin(a - 1.2))),
+             'wing_upper_l': R(0, 0.15 + 0.75 * flap, 0), 'wing_fore_l': R(0, 0.45 * math.sin(a - 0.6), 0),
+             'wing_upper_r': R(0, -0.15 - 0.75 * flap, 0), 'wing_fore_r': R(0, -0.45 * math.sin(a - 0.6), 0),
+             'neck_01': R(-0.15), 'neck_02': R(0.05), 'head': R(0.15 + 0.03 * flap)}
+        for side in ('l', 'r'):
+            p[f'upperarm_{side}'] = R(-0.9)
+            p[f'forearm_{side}'] = R(1.2)
+            p[f'thigh_{side}'] = R(-1.0)
+            p[f'shin_{side}'] = R(0.6)
+        p.update(tail_wave(t, 0.08, yaw=False, phase=0.8))
+        return p
+
+    def attack(t):
+        wind = ease(t / 0.35) * (1 - ease((t - 0.35) / 0.2))
+        strike = ease((t - 0.35) / 0.15) * (1 - ease((t - 0.7) / 0.3))
+        p = {'chest': R(0.25 * wind - 0.1 * strike), 'neck_01': R(0.35 * wind - 0.55 * strike),
+             'neck_02': R(0.2 * wind - 0.25 * strike), 'head': R(0.15 * wind + 0.2 * strike),
+             'jaw': R(-0.6 * strike), 'pelvis': RL(loc=(0, -0.05 * wind + 0.12 * strike, 0))}
+        p.update(folded_wings(1.0 - 0.6 * wind - 0.4 * strike))
+        p.update(tail_wave(t, 0.2 * (wind + strike)))
+        return p
+
+    def hit(t):
+        k = math.sin(math.pi * min(1.0, t / 0.35)) * (1 - ease((t - 0.35) / 0.65))
+        p = {'chest': R(0.18 * k, 0, 0.1 * k), 'neck_01': R(0.3 * k), 'head': R(0.25 * k, 0, -0.2 * k),
+             'jaw': R(-0.3 * k), 'pelvis': RL(loc=(0, -0.08 * k, 0))}
+        p.update(folded_wings(1.0 - 0.3 * k))
+        p.update(tail_wave(0.25, 0.25 * k))
+        return p
+
+    def death(t):
+        k = ease(t / 0.8)
+        p = {'root': RL((0, 0.9 * k, 0), (0.15 * k, 0, -0.45 * k)), 'neck_01': R(-0.4 * k, 0, 0.3 * k),
+             'neck_02': R(-0.2 * k), 'head': R(-0.2 * k), 'jaw': R(-0.25 * k)}
+        for side in ('l', 'r'):
+            p[f'upperarm_{side}'] = R(0.5 * k)
+            p[f'forearm_{side}'] = R(-0.6 * k)
+            p[f'thigh_{side}'] = R(-0.4 * k)
+            p[f'shin_{side}'] = R(0.6 * k)
+        p.update(folded_wings(1.0 - 0.5 * k))
+        for i in range(4):
+            p[f'tail_0{i + 1}'] = R(-0.05 * k, 0, 0.15 * k)
+        return p
+
+    an.clip('Idle', 90, idle, step=3)
+    an.clip('Walk', 36, gait(0.35, 0.5, 0.03), step=2)
+    an.clip('Run', 20, gait(0.6, 0.9, 0.08, gallop=True, wing_k=0.8), step=1)
+    an.clip('Fly', 24, fly, step=1)
+    an.clip('Attack_A', 30, attack, step=1)
+    an.clip('Hit', 15, hit, step=1)
+    an.clip('Death', 45, death, step=1)
+
+
+# --------------------------------------------------------------------------- phoenix
+def phoenix_bones():
+    b = [
+        ('root', (0, 0, 0), (0, 0.4, 0), None),
+        ('pelvis', (0, -0.1, 0.95), (0, 0.05, 1.05), 'root'),
+        ('spine', (0, 0.05, 1.05), (0, 0.2, 1.25), 'pelvis'),
+        ('chest', (0, 0.2, 1.25), (0, 0.3, 1.45), 'spine'),
+        ('neck', (0, 0.3, 1.45), (0, 0.38, 1.7), 'chest'),
+        ('head', (0, 0.38, 1.7), (0, 0.58, 1.78), 'neck'),
+        ('beak', (0, 0.55, 1.75), (0, 0.75, 1.7), 'head'),
+        ('tail_01', (0, -0.1, 0.95), (0, -0.6, 0.75), 'pelvis'),
+        ('tail_02', (0, -0.6, 0.75), (0, -1.3, 0.55), 'tail_01'),
+    ]
+    for side, sx in (('l', -1), ('r', 1)):
+        b += [
+            (f'thigh_{side}', (0.15 * sx, 0.0, 0.95), (0.17 * sx, 0.12, 0.55), 'pelvis'),
+            (f'shin_{side}', (0.17 * sx, 0.12, 0.55), (0.17 * sx, -0.02, 0.1), f'thigh_{side}'),
+            (f'foot_{side}', (0.17 * sx, -0.02, 0.1), (0.17 * sx, 0.16, 0.02), f'shin_{side}'),
+            (f'wing_upper_{side}', (0.18 * sx, 0.25, 1.35), (0.75 * sx, 0.2, 1.5), 'chest'),
+            (f'wing_fore_{side}', (0.75 * sx, 0.2, 1.5), (1.35 * sx, 0.1, 1.5), f'wing_upper_{side}'),
+            (f'wing_tip_{side}', (1.35 * sx, 0.1, 1.5), (1.9 * sx, -0.05, 1.45), f'wing_fore_{side}'),
+        ]
+    return b
+
+
+def build_phoenix(model, cfg, creature):
+    s = model.get('scale', 1.0)
+    cols = creature['colors']
+    mbody = make_material('plumage', cols[0], rough=0.7)
+    mfeather = make_material('feather', cols[2], rough=0.5, double_sided=True)
+    mbeak = make_material('beak', '#f2c46d', rough=0.4, metal=0.1)
+    mglow = make_material('soulfire', cols[1], rough=0.3, emissive=cols[1], strength=1.0, double_sided=True)
+    arm = build_armature(model['id'], phoenix_bones(), s)
+
+    body = Part('body', s)
+    body.sphere((0, 0.0, 1.05), (0.24, 0.3, 0.22), mbody, 'pelvis', seg=14, rings=8)
+    body.sphere((0, 0.18, 1.27), (0.25, 0.24, 0.25), mbody, 'chest', seg=14, rings=8)
+    body.sphere((0, 0.27, 1.2), (0.17, 0.14, 0.2), mglow, 'chest', seg=10, rings=6)   # glowing breast
+    body.limb((0, 0.28, 1.4), (0, 0.38, 1.7), 0.12, 0.08, mbody, 'neck', seg=10)
+    body.sphere((0, 0.45, 1.76), (0.11, 0.13, 0.11), mbody, 'head', seg=12, rings=7)
+    body.limb((0, 0.53, 1.75), (0, 0.75, 1.68), 0.045, 0.0, mbeak, 'beak', seg=8, flat=(0.8, 1.0))
+    for side, sx in (('l', -1), ('r', 1)):
+        body.limb((0.15 * sx, 0.0, 1.0), (0.17 * sx, 0.12, 0.55), 0.08, 0.05, mbody, f'thigh_{side}')
+        body.limb((0.17 * sx, 0.12, 0.55), (0.17 * sx, -0.02, 0.1), 0.03, 0.025, mbeak, f'shin_{side}', seg=6)
+        for k in (-1, 0, 1):
+            body.limb((0.17 * sx, -0.02, 0.06), (0.17 * sx + 0.06 * k, 0.16, 0.02), 0.02, 0.008, mbeak, f'foot_{side}', seg=5)
+        body.limb((0.17 * sx, -0.02, 0.06), (0.17 * sx, -0.12, 0.02), 0.015, 0.005, mbeak, f'foot_{side}', seg=5)
+
+    acc = Part('accents', s)
+    for side, sx in (('l', -1), ('r', 1)):
+        acc.sphere((0.08 * sx, 0.53, 1.8), (0.025, 0.02, 0.02), mglow, 'head', seg=8, rings=5)
+    for k in range(5):  # crest of soulfire plumes
+        acc.limb((0, 0.42 - 0.05 * k, 1.84), (0.0, 0.3 - 0.09 * k, 2.05 + 0.03 * k - 0.02 * k * k), 0.03, 0.0, mglow, 'head', seg=4, flat=(0.4, 1.0))
+    for k in range(7):  # long tail plumes
+        a = (k - 3) * 0.12
+        acc.limb((0, -0.55, 0.78), (math.sin(a) * 1.0, -0.55 - math.cos(a) * 1.0, 0.5 + 0.05 * abs(k - 3)), 0.06, 0.01,
+                 mglow if k % 2 else mfeather, 'tail_02', seg=4, flat=(1.0, 0.2))
+    for k in range(5):
+        a = (k - 2) * 0.2
+        acc.limb((0, -0.1, 0.95), (math.sin(a) * 0.55, -0.1 - math.cos(a) * 0.55, 0.78), 0.06, 0.02, mfeather, 'tail_01', seg=4, flat=(1.0, 0.2))
+
+    wings = Part('wings', s)
+    for side, sx in (('l', -1), ('r', 1)):
+        u, f, tp = f'wing_upper_{side}', f'wing_fore_{side}', f'wing_tip_{side}'
+        pts = [(0.18 * sx, 0.25, 1.35), (0.75 * sx, 0.2, 1.5), (1.35 * sx, 0.1, 1.5), (1.9 * sx, -0.05, 1.45)]
+        wings.limb(pts[0], pts[1], 0.05, 0.04, mbody, u, seg=6)
+        wings.limb(pts[1], pts[2], 0.04, 0.03, mbody, f, seg=6)
+        wings.limb(pts[2], pts[3], 0.03, 0.0, mbody, tp, seg=6)
+        # primary/secondary feathers: flattened spikes hanging back from each bone
+        for bone, (a, b), n, ln, m in ((u, (pts[0], pts[1]), 4, 0.45, mfeather), (f, (pts[1], pts[2]), 4, 0.6, mglow),
+                                       (tp, (pts[2], pts[3]), 4, 0.7, mfeather)):
+            for i in range(n):
+                t = (i + 0.5) / n
+                base = Vector(a).lerp(Vector(b), t)
+                end = base + Vector((0.12 * sx * t, -ln, -0.05))
+                wings.limb(tuple(base), tuple(end), 0.09, 0.02, m, bone, seg=4, flat=(1.0, 0.12))
+
+    for p in (body, acc, wings):
+        p.finish(arm)
+    arm['rigFamily'] = 'nexo-phoenix-v1'
+    arm['facing'] = '-Z'
+    arm['element'] = creature['element']
+    animate_bird(Animator(arm, s))
+    return arm
+
+
+def animate_bird(an):
+    def wings(up, fore, tip):
+        return {'wing_upper_l': R(0, up, 0), 'wing_fore_l': R(0, fore, 0), 'wing_tip_l': R(0, tip, 0),
+                'wing_upper_r': R(0, -up, 0), 'wing_fore_r': R(0, -fore, 0), 'wing_tip_r': R(0, -tip, 0)}
+
+    def folded(k=1.0):
+        return {'wing_upper_l': R(0, -0.6 * k, 0.9 * k), 'wing_fore_l': R(0, 0.3 * k, 2.2 * k), 'wing_tip_l': R(0, 0, -0.6 * k),
+                'wing_upper_r': R(0, 0.6 * k, -0.9 * k), 'wing_fore_r': R(0, -0.3 * k, -2.2 * k), 'wing_tip_r': R(0, 0, 0.6 * k)}
+
+    def idle(t):
+        b = math.sin(TAU * t)
+        p = {'chest': R(0.04 * b), 'neck': R(-0.04 * b), 'head': R(0.05 * b, 0, 0.15 * math.sin(TAU * t + 2)),
+             'tail_01': R(0.04 * b), 'tail_02': R(0, 0, 0.06 * math.sin(TAU * t - 1))}
+        p.update(folded(1.0))
+        return p
+
+    def gait(amp, knee, bob, wing_k):
+        def fn(t):
+            sn, cs = math.sin(TAU * t), math.cos(TAU * t)
+            p = {'thigh_l': R(amp * sn), 'thigh_r': R(-amp * sn),
+                 'shin_l': R(-knee * max(0.0, cs)), 'shin_r': R(-knee * max(0.0, -cs)),
+                 'foot_l': R(0.3 * max(0.0, -sn)), 'foot_r': R(0.3 * max(0.0, sn)),
+                 'neck': R(0.12 * math.sin(2 * TAU * t)), 'head': R(-0.12 * math.sin(2 * TAU * t)),
+                 'pelvis': RL((0, 0, 0.08 * sn), (0, 0, -bob * (0.5 + 0.5 * math.cos(2 * TAU * t)))),
+                 'tail_01': R(0.05 * math.cos(2 * TAU * t))}
+            p.update(folded(wing_k))
+            return p
+        return fn
+
+    def fly(t):
+        a = TAU * t
+        p = {'root': RL((-0.35, 0, 0), (0, 0, 1.4 + 0.1 * math.sin(a - 1.0))), 'neck': R(-0.2), 'head': R(0.4),
+             'tail_01': R(0.25), 'tail_02': R(0.1 + 0.05 * math.sin(a))}
+        p.update(wings(0.1 + 0.8 * math.sin(a), 0.4 * math.sin(a - 0.5), 0.3 * math.sin(a - 1.0)))
+        for side in ('l', 'r'):
+            p[f'thigh_{side}'] = R(-1.1)
+            p[f'shin_{side}'] = R(1.3)
+            p[f'foot_{side}'] = R(-0.6)
+        return p
+
+    def wingflap(t):
+        a = TAU * t
+        p = {'chest': R(0.1 * math.sin(a)), 'neck': R(-0.1), 'head': R(0.1)}
+        p.update(wings(0.2 + 0.6 * math.sin(a), 0.3 * math.sin(a - 0.5), 0.2 * math.sin(a - 1.0)))
+        return p
+
+    def attack(t):
+        wind = ease(t / 0.35) * (1 - ease((t - 0.35) / 0.2))
+        strike = ease((t - 0.35) / 0.15) * (1 - ease((t - 0.7) / 0.3))
+        p = {'chest': R(0.3 * wind - 0.2 * strike), 'neck': R(0.4 * wind - 0.7 * strike), 'head': R(0.2 * strike),
+             'beak': R(-0.3 * strike)}
+        p.update(wings(0.9 * wind + 0.3 * strike, -0.2 * wind, 0.2 * wind))
+        return p
+
+    def hit(t):
+        k = math.sin(math.pi * min(1.0, t / 0.35)) * (1 - ease((t - 0.35) / 0.65))
+        p = {'chest': R(0.25 * k), 'neck': R(0.3 * k), 'head': R(0.2 * k, 0, 0.25 * k), 'pelvis': RL(loc=(0, -0.06 * k, 0))}
+        f = folded(1.0 - 0.5 * k)
+        p.update(f)
+        return p
+
+    def death(t):
+        k = ease(t / 0.8)
+        p = {'root': RL((0, -1.2 * k, 0), (0.25 * k, 0, -0.35 * k)), 'neck': R(-0.6 * k), 'head': R(-0.3 * k), 'beak': R(-0.2 * k)}
+        for side in ('l', 'r'):
+            p[f'thigh_{side}'] = R(0.6 * k)
+            p[f'shin_{side}'] = R(-0.8 * k)
+        p.update(folded(1.0 - 0.7 * k))
+        return p
+
+    an.clip('Idle', 90, idle, step=3)
+    an.clip('Walk', 30, gait(0.5, 0.8, 0.03, 1.0), step=2)
+    an.clip('Run', 18, gait(0.85, 1.3, 0.06, 0.85), step=1)
+    an.clip('Fly', 24, fly, step=1)
+    an.clip('WingFlap', 24, wingflap, step=1)
+    an.clip('Attack_A', 30, attack, step=1)
+    an.clip('Hit', 15, hit, step=1)
+    an.clip('Death', 45, death, step=1)
+
+
+# --------------------------------------------------------------------------- export
+def export(path):
+    bpy.ops.export_scene.gltf(
+        filepath=path, export_format='GLB', use_selection=False, export_yup=True,
+        export_apply=False, export_texcoords=True, export_normals=True, export_materials='EXPORT',
+        export_skins=True, export_all_influences=False, export_def_bones=False,
+        export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True,
+        export_frame_step=1, export_anim_slide_to_zero=True, export_reset_pose_bones=True,
+        export_extras=True, export_cameras=False, export_lights=False)
+
+
+def main():
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--repo', default='.')
+    ap.add_argument('--out', default='assets/models')
+    ap.add_argument('--only', default='')
+    ap.add_argument('--save-blend', default='', help='directory for editable .blend sources (optional)')
+    a = ap.parse_args(argv)
+    repo = os.path.abspath(a.repo)
+    cfg = json.load(open(os.path.join(repo, 'tools/blender/models.json')))
+    creatures = {c['id']: c for c in json.load(open(os.path.join(repo, 'data/dragons.json')))['creatures']}
+    out = os.path.join(repo, a.out)
+    os.makedirs(out, exist_ok=True)
+    only = set(filter(None, a.only.split(',')))
+    for model in cfg['models']:
+        mid = model['id']
+        if only and mid not in only:
+            continue
+        reset_scene(mid, cfg.get('fps', 30))
+        if model['rig'] == 'nexo-humanoid-v1':
+            build_humanoid(model, cfg, repo)
+        elif model['rig'] == 'nexo-dragon-v1':
+            build_dragon(model, cfg, creatures[mid])
+        elif model['rig'] == 'nexo-phoenix-v1':
+            build_phoenix(model, cfg, creatures[mid])
+        else:
+            raise SystemExit('unknown rig ' + model['rig'])
+        path = os.path.join(out, mid + '.glb')
+        export(path)
+        if a.save_blend:
+            os.makedirs(a.save_blend, exist_ok=True)
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.abspath(a.save_blend), mid + '.blend'))
+        print(f'[nexo] exported {path} ({os.path.getsize(path)} bytes)')
+
+
+if __name__ == '__main__':
+    main()

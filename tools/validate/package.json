@@ -1,0 +1,13 @@
+{
+  "name": "nexo-model-validation",
+  "private": true,
+  "type": "module",
+  "description": "Validates generated GLB files with the Khronos glTF Validator plus NexoMMORPG contract checks",
+  "scripts": {
+    "validate": "node validate-models.mjs"
+  },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "puppeteer-core": "^24.43.1"
+  }
+}

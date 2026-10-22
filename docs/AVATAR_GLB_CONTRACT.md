@@ -1,6 +1,6 @@
 # Avatar GLB contract v0.1 — proposal
 
-**Status: planned, not implemented (2026-10-22).** No GLB files or humanoid rig are present yet.
+**Status (2026-10-22, branch `3d-models`): placeholder implemented.** `assets/models/nexo-explorer-01.glb` is a procedurally generated, rigged `nexo-humanoid-v1` placeholder (Blender 4.5 LTS, see `docs/ASSET_PIPELINE.md`). Bone names, slot meshes and clips are defined in `tools/blender/models.json`; the manifest lives at `assets/models/nexo-explorer-01.manifest.json`. It is not final art.
 
 ## Coordinate and rig conventions
 
@@ -26,7 +26,11 @@
 }
 ```
 
-The bodyAsset path is a **placeholder**, not a downloadable file.
+The generated manifest uses `/assets/models/nexo-explorer-01.glb` (where the viewer loads from) instead of `/assets/characters/...`.
+
+### nexo-humanoid-v1 bone names (implemented)
+
+`root, pelvis, spine, chest, neck, head, shoulder_l/r, upperarm_l/r, lowerarm_l/r, hand_l/r, thigh_l/r, calf_l/r, foot_l/r` (20 bones; `_l` = character left = -X in glTF). Bind pose: A-pose. Slot meshes: `slot_hair, slot_head, slot_torso, slot_legs, slot_boots, slot_accessory, slot_aura`, all skinned to the same rig.
 
 ## Provisional performance budgets, not standards
 
@@ -43,8 +47,8 @@ Targets require real-device measurements; lower quality settings, LODs and VFX c
 ## Definition of done for the first real avatar
 
 - [ ] Original Blender source, rights and texture provenance documented
-- [ ] GLB validated with Khronos glTF Validator
-- [ ] Three.js GLTFLoader imports it without errors
+- [x] GLB validated with Khronos glTF Validator (placeholder, 0 errors / 0 warnings)
+- [x] Three.js GLTFLoader imports it without errors (headless Chrome smoke test)
 - [ ] AnimationMixer plays Idle / Walk / Run smoothly
 - [ ] Four cosmetic variants switch without affecting stats or leaking GPU resources
 - [ ] Mobile/desktop FPS, GPU memory and accessibility tested
