@@ -145,6 +145,26 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - hyper-magma-god-ignis-alternate — Hyper Magma God Ignis Primordial Alternate Form
 - hyper-celestial-god-aether-alternate — Hyper Celestial God Aether Quantum Alternate Form
 
+## Hyper Ultimate Attacks
+- ignis-primordial-magma-cataclysm — Ignis Primordial Magma Cataclysm
+- aether-quantum-lattice-collapse — Aether Quantum Lattice Collapse
+- umbra-absolute-rift-shatter — Umbra Absolute Rift Shatter
+- convergence-nexus-overload — Convergence Nexus Overload
+- glacis-eternal-rime-shatter — Glacis Eternal Rime Shatter
+- vitae-primordial-root-eruption — Vitae Primordial Root Eruption
+- aetheris-abyssal-tidal-collapse — Aetheris Abyssal Tidal Collapse
+
+## Destroyable Landscapes
+- emberforge-magma-district-destroyed — Emberforge Magma District Destroyed
+- tideglass-coral-market-destroyed — Tideglass Coral Market Destroyed
+- verdant-heartwood-destroyed — Verdant Heartwood Destroyed
+- nexus-concourse-destroyed — Nexus Concourse Destroyed
+- frostspire-peaks-destroyed — Frostspire Peaks Destroyed
+- umbral-mire-destroyed — Umbral Mire Destroyed
+- celestial-starport-destroyed — Celestial Starport Destroyed
+- sunscar-expanse-destroyed — Sunscar Expanse Destroyed
+- sky-watcher-over-destroyed-region — 100m Watcher over Destroyed Region
+
 ## Sky Watchers (Hyper Huge ~100m)
 - nexus-sky-watcher-100m — Nexus Sky Watcher 100 Meter
 - emberforge-sky-watcher-100m — Emberforge Sky Watcher 100 Meter
@@ -186,4 +206,4 @@ Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
 
-Versioned asset bundle: nexo-assets-20261022-0353.zip
+Versioned asset bundle: nexo-assets-20261022-0356.zip
