@@ -5,7 +5,8 @@
     "avatar",
     "creature",
     "mount",
-    "prop"
+    "prop",
+    "fauna"
   ],
   "styles": [
     "stylized-lowpoly"
@@ -375,6 +376,23 @@
         "Loop"
       ],
       "sockets": []
+    },
+    {
+      "id": "fauna-fox",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-critter-v1",
+      "file": "assets/models/fauna-fox.glb",
+      "preview": "assets/models/previews/fauna-fox.png",
+      "tris": 1110,
+      "bytes": 73032,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
     }
   ]
 }
