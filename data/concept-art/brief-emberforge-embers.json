@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "emberforge-embers",
+  "region": "Emberforge Range",
+  "element": "Fire",
+  "palette": { "base": "#EB6070", "secondary": "#60283E", "trim": "#ECBB7F", "glow": "#FF9770" },
+  "contactSheet": { "file": "batch-emberforge-embers-contact-sheet", "title": "Emberforge" },
+  "entries": [
+    {
+      "file": "ashen-forgemaster",
+      "name": "Ashen Forgemaster",
+      "title": "Smith of the Ash Cathedral",
+      "role": "Artisan",
+      "element": "Fire",
+      "silhouette": "Broad forge-master with a slab hammer shouldered onto one side and a back rack of half-molten blades hanging above the shoulders.",
+      "palette": { "base": "#2A2028", "secondary": "#6B3A2E", "trim": "#C9A46A", "glow": "#FF8A3D" },
+      "description": "A wide working body whose landmark is the rack of un-forged blades on the back frame, so the smith reads as a walking forge. The hammer is a plain dark slab, the apron is charred black and the forge-light between the blades is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "cinder-scout",
+      "name": "Cinder Scout",
+      "title": "Runner of the Flame Gate",
+      "role": "Scout",
+      "element": "Fire",
+      "silhouette": "Slight long-limbed runner in a tattered ash cape with a single long ember plume trailing from the hip.",
+      "palette": { "base": "#4A2B26", "secondary": "#7C3A2C", "trim": "#E3C08A", "glow": "#FFB067" },
+      "description": "The leanest figure of the batch: narrow shoulders, low centre of gravity, one long torn cape that breaks the outline. The hip plume is a single flat flame shape and the only glow, everything else stays matte ash and bone.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "magma-warden",
+      "name": "Magma Warden",
+      "title": "Shield of the Cooling Veins",
+      "role": "Bulwark",
+      "element": "Fire",
+      "silhouette": "Stocky sentinel standing behind a broad molten-slab shield, with black basalt spikes crowning both shoulders.",
+      "palette": { "base": "#8A2F1E", "secondary": "#4A1620", "trim": "#E8A05A", "glow": "#FF6B2C" },
+      "description": "One huge shield mass in front of a squat body, the shield edge cut in shallow cooling-vein lines. The shoulder spikes are the identifying silhouette element and the vein cracks in the slab are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "ember-priest",
+      "name": "Ember Priest",
+      "title": "Keeper of the Warm Flame",
+      "role": "Healer",
+      "element": "Fire",
+      "silhouette": "Robed figure with no visible legs, a high collar of heat and a single ember lantern hovering above the joined hands.",
+      "palette": { "base": "#C24A38", "secondary": "#5C2436", "trim": "#F0D3A4", "glow": "#FF9C5A" },
+      "description": "A single calm robe mass with a broad polygonal hem, so the priest reads as a flame-shaped column. The lantern above the hands and a thin band of collar runes are the only glow; keep the cloth matte and untextured.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "pyre-duelist",
+      "name": "Pyre Duelist",
+      "title": "Blade of the Second Flame",
+      "role": "Duelist",
+      "element": "Fire",
+      "silhouette": "Lean forward-leaning duelist with a split ribbon-blade held low and one long burning ponytail.",
+      "palette": { "base": "#A8242F", "secondary": "#3B1622", "trim": "#E8B87A", "glow": "#FF5A3C" },
+      "description": "Read as one diagonal line from the swept-back ponytail to the lowered blade, with the body pitched forward. The blade is a flat ribbon with a bright split edge, and the ember edge plus the eyes are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "forge-guardian",
+      "name": "Forge Guardian",
+      "title": "Shieldwall of the Slag Gate",
+      "role": "Guardian",
+      "element": "Fire",
+      "silhouette": "Massive square-shouldered guardian behind a great round tower shield, head sunk deep between the shoulders.",
+      "palette": { "base": "#6E2A26", "secondary": "#351722", "trim": "#D9A05C", "glow": "#FF7A45" },
+      "description": "The largest silhouette of the batch: a square block of a body with the head sunk between two huge shoulder plates and a round shield covering the front. The shield boss is a raised anvil shape; the crack lines around it are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "spark-ranger",
+      "name": "Spark Ranger",
+      "title": "Rider of the Cinder Steeds",
+      "role": "Rider",
+      "element": "Fire",
+      "silhouette": "Light rider in a high standing collar with a coiled spark-whip and a satchel of glowing fire-flasks at the hip.",
+      "palette": { "base": "#3A2C22", "secondary": "#6E3A20", "trim": "#F0CFA0", "glow": "#FFB43C" },
+      "description": "A light upright rider whose high collar frames the head like a hood, so the figure reads as a mounted scout. The whip coils in a flat spiral, the flask satchel is a cluster of small cylinders, and only the coil and the flask necks glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "volcanic-herald",
+      "name": "Volcanic Herald",
+      "title": "Voice of the Eruption",
+      "role": "Summoner",
+      "element": "Fire",
+      "silhouette": "Tall ceremonial figure with a wide flared mantle and a cracked lava staff crowned by a hovering ash bird.",
+      "palette": { "base": "#D6553A", "secondary": "#60283E", "trim": "#ECBB7F", "glow": "#FF9770" },
+      "description": "A tall ritual silhouette built from a narrow columnar body under a wide flared mantle, with one staff held clear of the body. The staff cracks and the ash bird above it are the only glow; the mantle edges stay crisp and flat.",
+      "clips": ["Idle", "Walk", "Run"]
+    }
+  ]
+}

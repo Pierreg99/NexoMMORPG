@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "celestial-reaches",
+  "region": "Celestial Reaches",
+  "element": "Astral",
+  "palette": { "base": "#161D3F", "secondary": "#7654C8", "trim": "#E8CD6F", "glow": "#A9B8FF" },
+  "contactSheet": { "file": "batch-celestial-reaches-contact-sheet", "title": "Celestial Reaches" },
+  "entries": [
+    {
+      "file": "celestial-archer",
+      "name": "Celestial Archer",
+      "title": "Shooter of the Falling Stars",
+      "role": "Duelist",
+      "element": "Astral",
+      "silhouette": "Slim figure with an asymmetric recurve bow arcing past the head and a wing-shaped shoulder cape on one side only.",
+      "palette": { "base": "#161D3F", "secondary": "#7654C8", "trim": "#E8CD6F", "glow": "#A9B8FF" },
+      "description": "Slim and one-sided, with a long recurve bow arcing past the head and a wing-shaped cape worn on one shoulder only. The bow is a single curved line with a taut string, and the string with the eye line is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "starfall-cartographer",
+      "name": "Starfall Cartographer",
+      "title": "Reader of the Starfall Observatory",
+      "role": "Wayfinder",
+      "element": "Astral",
+      "silhouette": "Upright figure with a large astrolabe ring orbiting the torso and a scroll of charts slung at the hip.",
+      "palette": { "base": "#1D2750", "secondary": "#8060D4", "trim": "#F0D982", "glow": "#BCC8FF" },
+      "description": "An upright surveyor whose identity is the flat astrolabe ring circling the torso and a chart scroll at the hip. The ring is a circle of etched metal bands; the etched marks are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "astral-herald",
+      "name": "Astral Herald",
+      "title": "Voice of the Sixth Wing",
+      "role": "Herald",
+      "element": "Astral",
+      "silhouette": "Tall figure with a six-pointed star mantle and a lunar horned headdress, arms opened wide.",
+      "palette": { "base": "#141A38", "secondary": "#6A48BC", "trim": "#DCC165", "glow": "#93A6FF" },
+      "description": "Tall, frontal and open-armed, with a six-pointed star cut as one flat mantle from the shoulders, and a lunar headdress with two horns above it. Only the headdress horns and the chest sigil glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "orbit-warden",
+      "name": "Orbit Warden",
+      "title": "Warden of the Starfall Gate",
+      "role": "Guardian",
+      "element": "Astral",
+      "silhouette": "Broad figure enclosed in a floating armillary shell of two crossed rings.",
+      "palette": { "base": "#243060", "secondary": "#8A6AE0", "trim": "#F5E39A", "glow": "#CBD6FF" },
+      "description": "A broad body wrapped in a floating armillary shell, two crossed flat bands that must stay clearly separate from the torso. The band edges and the visor slit are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "starweaver",
+      "name": "Starweaver",
+      "title": "Shroud of the Ninth Hour",
+      "role": "Arcanist",
+      "element": "Astral",
+      "silhouette": "Slender figure with long trailing sleeves and a shard crown, one eye replaced by a glowing lens.",
+      "palette": { "base": "#1A2150", "secondary": "#6E4CC4", "trim": "#EBD47A", "glow": "#A0B0FF" },
+      "description": "Slender and quiet, with sleeves long enough to trail past the hands and a crown of flat chips around the brow. One eye is a lens and is the brightest point on the figure; the chips stay unlit.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "astral-mender",
+      "name": "Astral Mender",
+      "title": "Mender of the Broken Orbit",
+      "role": "Healer",
+      "element": "Astral",
+      "silhouette": "Figure in a split waist cloak with a crescent halo floating over the bowed head.",
+      "palette": { "base": "#212A58", "secondary": "#7C5AD0", "trim": "#EBD985", "glow": "#8FA2FA" },
+      "description": "A bowed figure in a split waist cloak with both palms open below a thin crescent that hangs over the head. The crescent is a flat arc and, with the two palms, the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "zenith-courier",
+      "name": "Zenith Courier",
+      "title": "Rider of the Highest Line",
+      "role": "Rider",
+      "element": "Astral",
+      "silhouette": "Lean courier on a tall four-legged beast with high thin legs and a short comet tail.",
+      "palette": { "base": "#171E45", "secondary": "#6F52C6", "trim": "#DFC670", "glow": "#B4C0FF" },
+      "description": "A lean courier set on a tall, high-legged beast, the two silhouettes overlapping into one tall narrow column. The short comet tail hangs behind as a separate flat plume whose tip is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "starvane-moth",
+      "name": "Starvane Moth",
+      "title": "Wing of the Starfall Observatory",
+      "role": "Mount",
+      "element": "Astral",
+      "silhouette": "Broad six-winged moth with a luminous abdomen and feathered antennae, wings held open and flat.",
+      "palette": { "base": "#2C3870", "secondary": "#8E72E6", "trim": "#F7E7A8", "glow": "#D0D8FF" },
+      "description": "A broad moth with six simple veined wing plates held open and flat, a heavy luminous abdomen and two feathered antennae. The abdomen and the wing veins are the only glow.",
+      "clips": ["Idle", "Walk", "Run", "Fly"]
+    }
+  ]
+}

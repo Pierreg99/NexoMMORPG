@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "frostspire-peaks",
+  "region": "Frostspire Peaks",
+  "element": "Frost",
+  "palette": { "base": "#E9FFFF", "secondary": "#3C4D8A", "trim": "#9ED1F7", "glow": "#F6FFFF" },
+  "contactSheet": { "file": "batch-frostspire-peaks-contact-sheet", "title": "Frostspire Peaks" },
+  "entries": [
+    {
+      "file": "frost-sentinel",
+      "name": "Frostspire Sentinel",
+      "title": "Blade of the High Pass",
+      "role": "Sentinel",
+      "element": "Frost",
+      "silhouette": "Broad upright figure with a wing-shaped collar of ice plates and a long halberd carried over one shoulder.",
+      "palette": { "base": "#E9FFFF", "secondary": "#3C4D8A", "trim": "#9ED1F7", "glow": "#F6FFFF" },
+      "description": "Broad, upright and symmetrical except for the halberd, with a wing-shaped ice collar framing the head like two flat blades. The plates are thin, faceted and slightly translucent, with a cold rim glow along their edges.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "glacial-warden",
+      "name": "Glacial Warden",
+      "title": "Shield of the Blue Vault",
+      "role": "Guardian",
+      "element": "Frost",
+      "silhouette": "Hunched heavy figure behind a wide faceted shield plate, cracked crystal spine ridge down the back.",
+      "palette": { "base": "#D6F0FF", "secondary": "#34447A", "trim": "#7FB6E4", "glow": "#EAFBFF" },
+      "description": "A hunched, heavy mass behind a single wide pentagon of ice, with a cracked crystal spine that stays visible between the shoulders. The shield is one flat faceted plate; the spine cracks are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "rime-runner",
+      "name": "Rime Runner",
+      "title": "Courier of the Snow Stair",
+      "role": "Scout",
+      "element": "Frost",
+      "silhouette": "Forward-leaning figure in a short fur-trimmed coat with a single ice-shard pauldron and a low hood.",
+      "palette": { "base": "#BFDCF2", "secondary": "#2A3A6B", "trim": "#6EA3D6", "glow": "#CFF4FF" },
+      "description": "Forward-leaning and low, with the coat cut short so the running legs read clearly; one wedge of ice on the left shoulder marks the rank. The shard is a translucent wedge and the only glow on the figure.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "glacier-mender",
+      "name": "Glacier Mender",
+      "title": "Voice of the Glacial Observatory",
+      "role": "Healer",
+      "element": "Frost",
+      "silhouette": "Long layered robe of broad polygonal folds with a hanging snow-lantern held out on one open palm.",
+      "palette": { "base": "#E3F9FF", "secondary": "#46589A", "trim": "#ACCFF0", "glow": "#FFFFFF" },
+      "description": "A long layered robe of broad polygonal folds, one arm extended with a small faceted lantern hanging from the palm. The lantern and the palm runes are the only glow; the fold edges stay crisp and untextured.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "rimeweaver",
+      "name": "Rimeweaver",
+      "title": "Frost of the Second Face",
+      "role": "Arcanist",
+      "element": "Frost",
+      "silhouette": "Tall thin figure with sleeves bound tight and a ring of crystal facets floating level with the head.",
+      "palette": { "base": "#C8E8FA", "secondary": "#3A4C8E", "trim": "#8FC6EA", "glow": "#B8ECFF" },
+      "description": "Tall and thin, sleeves bound tight against the body so the silhouette stays a clean column. A band of flat crystal chips orbits level with the head; their edges glow, the body stays matte and pale.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "shardcutter",
+      "name": "Shardcutter",
+      "title": "Breaker of the Ice Ladder",
+      "role": "Duelist",
+      "element": "Frost",
+      "silhouette": "One-armed fighter with a heavy asymmetric ice axe resting on a single shoulder.",
+      "palette": { "base": "#A9CDEA", "secondary": "#27336B", "trim": "#5E93CC", "glow": "#DFF6FF" },
+      "description": "One armed, one empty sleeve, all weight on the axe shoulder — a deliberately lopsided silhouette. The axe head is a wide chipped wedge of pale ice, and the cut edge is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "glacier-cartographer",
+      "name": "Glacier Cartographer",
+      "title": "Mapmaker of the Glacial Observatory",
+      "role": "Wayfinder",
+      "element": "Frost",
+      "silhouette": "Upright wrapped figure with a wide flared survey collar and a rolled chart tube strapped across the chest.",
+      "palette": { "base": "#F0FDFF", "secondary": "#55699F", "trim": "#C2E2FA", "glow": "#9FE0FF" },
+      "description": "Upright and wrapped, with a wide flared survey collar framing the head and a chart tube across the chest like a bandolier. The tube is a simple cylinder with banded ends; the collar rim and one small lens are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "glacierback-ox",
+      "name": "Glacierback Ox",
+      "title": "Pack Beast of the Snow Shelf",
+      "role": "Mount",
+      "element": "Frost",
+      "silhouette": "Stocky four-legged beast with a blunt blocky horn crown and glacier-white back plates.",
+      "palette": { "base": "#8FB6D8", "secondary": "#222C60", "trim": "#4E7FB8", "glow": "#A9D8F0" },
+      "description": "Stocky, low and heavy, with slabs of glacier-white ice standing off the back like a second shell and a blunt blocky horn crown. Only the plate rims glow, so the animal reads as sculpted mass, not ornament.",
+      "clips": ["Idle", "Walk", "Run", "Attack_A"]
+    }
+  ]
+}
