@@ -23,6 +23,10 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - umbral-duskstalker — Umbral Duskstalker
 - celestial-nebula-drake — Celestial Nebula Drake
 - stormspire-thunderbird — Stormspire Thunderbird
+- frostspire-rime-wolf — Frostspire Rime Wolf
+- emberforge-magma-drake — Emberforge Magma Drake
+- tideglass-coral-crab — Tideglass Coral Crab
+- celestial-aether-butterfly — Celestial Aether Butterfly
 
 ## Smaller Fauna
 - frostspire-crystalmoth — Frostspire Crystalmoth
@@ -50,6 +54,8 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - tideglass-pearl-orb — Tideglass Pearl Orb
 - frostspire-rime-beacon — Frostspire Rime Beacon
 - emberforge-magma-forge — Emberforge Magma Forge
+- umbral-shadow-lantern — Umbral Shadow Lantern
+- verdant-canopy-root-throne — Verdant Canopy Root Throne
 
 ## Environment Assets
 - stormspire-crystal-spire — Stormspire Crystal Spire
@@ -77,6 +83,7 @@ Tideglass Isles, Emberforge, Frostspire Peaks, Verdant Canopy, Umbral Mire, Suns
 
 ## SVG References
 Simple geometric SVGs for key assets are in `assets/models/concepts/svg/` for icon and UI use.
+Recent additions: frostspire-wolf.svg, ember-drake.svg, coral-crab.svg, aether-butterfly.svg, shadow-lantern.svg
 
 Style: luminous geometric, solemn. Matches project palette.
 
