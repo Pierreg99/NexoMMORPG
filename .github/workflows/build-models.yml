@@ -74,6 +74,8 @@ jobs:
       - name: Install validator dependencies
         run: npm ci --no-audit --no-fund
         working-directory: tools/validate
+      - name: Independent Nexus Scout binary buffer and animation audit
+        run: node scripts/check-nexus-pilot.mjs
       - name: Official Khronos semantic validation of Full/Mini pilot GLBs
         run: node tools/validate/validate-pilot.mjs
       - name: Build GLBs with Blender and validate (Khronos glTF Validator + contract checks)
