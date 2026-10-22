@@ -419,6 +419,29 @@
         "#8c2f3a",
         "#f2c14e"
       ]
+    },
+    {
+      "id": "prop-banner",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "budget": {
+        "tris": 3000,
+        "bytes": 256000
+      },
+      "bones": [
+        "part_02",
+        "part_03"
+      ],
+      "clips": [
+        "Wave"
+      ],
+      "colors": [
+        "#5c3b22",
+        "#284c7d",
+        "#5af0fc",
+        "#c9a24a"
+      ]
     }
   ]
 }

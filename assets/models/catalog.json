@@ -347,6 +347,20 @@
       "sockets": [
         "socket_loot"
       ]
+    },
+    {
+      "id": "prop-banner",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-prop-v1",
+      "file": "assets/models/prop-banner.glb",
+      "preview": "assets/models/previews/prop-banner.png",
+      "tris": 179,
+      "bytes": 18696,
+      "clips": [
+        "Wave"
+      ],
+      "sockets": []
     }
   ]
 }
