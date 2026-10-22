@@ -529,6 +529,19 @@
       ]
     },
     {
+      "id": "item-boots",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-boots.glb",
+      "preview": "assets/models/previews/item-boots.png",
+      "tris": 196,
+      "bytes": 8280,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
