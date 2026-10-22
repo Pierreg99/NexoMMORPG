@@ -353,6 +353,21 @@
         "#4a4f57",
         "#b58a5a"
       ]
+    },
+    {
+      "id": "prop-signpost",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "budget": {
+        "tris": 1500,
+        "bytes": 153600
+      },
+      "colors": [
+        "#6b4a2e",
+        "#b88b57",
+        "#7d7f86",
+        "#32c9de"
+      ]
     }
   ]
 }

@@ -307,6 +307,17 @@
       "bytes": 24288,
       "clips": [],
       "sockets": []
+    },
+    {
+      "id": "prop-signpost",
+      "category": "prop",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/prop-signpost.glb",
+      "preview": "assets/models/previews/prop-signpost.png",
+      "tris": 378,
+      "bytes": 16404,
+      "clips": [],
+      "sockets": []
     }
   ]
 }
