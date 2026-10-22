@@ -145,10 +145,11 @@ Generated original concept art (2D) for modeling reference. Not GLB files.
 - hyper-magma-god-ignis-alternate — Hyper Magma God Ignis Primordial Alternate Form
 - hyper-celestial-god-aether-alternate — Hyper Celestial God Aether Quantum Alternate Form
 
-## Sky Watchers (Hyper Huge ~10m)
-- nexus-sky-watcher-monumental — Nexus Sky Watcher Monumental
-- emberforge-sky-watcher — Emberforge Sky Watcher
-- celestial-sky-watcher — Celestial Sky Watcher
+## Sky Watchers (Hyper Huge ~100m)
+- nexus-sky-watcher-100m — Nexus Sky Watcher 100 Meter
+- emberforge-sky-watcher-100m — Emberforge Sky Watcher 100 Meter
+- celestial-sky-watcher-100m — Celestial Sky Watcher 100 Meter
+- sky-watcher-scale-comparison — Sky Watcher Scale Comparison (100m vs Region)
 
 ## Minions
 - magma-elemental-minions — Magma Elemental Minions
@@ -185,4 +186,4 @@ Style: luminous geometric, solemn. Matches project palette.
 
 Binary PNGs are generated in session. Individual binary commits can be attempted on request. Final GLBs go in assets/models/.
 
-Versioned asset bundle: nexo-assets-20261022-0352.zip
+Versioned asset bundle: nexo-assets-20261022-0353.zip
