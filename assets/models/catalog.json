@@ -167,6 +167,29 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "astraeon",
+      "category": "creature",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/astraeon.glb",
+      "preview": "assets/models/previews/astraeon.png",
+      "tris": 2484,
+      "bytes": 282764,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
     }
   ]
 }
