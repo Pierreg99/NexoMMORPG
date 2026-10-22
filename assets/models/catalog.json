@@ -10,7 +10,8 @@
     "item"
   ],
   "styles": [
-    "stylized-lowpoly"
+    "stylized-lowpoly",
+    "blocky"
   ],
   "assets": [
     {
@@ -502,6 +503,28 @@
       ],
       "sockets": [
         "socket_attach"
+      ]
+    },
+    {
+      "id": "explorer-blocky",
+      "category": "avatar",
+      "style": "blocky",
+      "variantOf": "nexo-explorer-01",
+      "rig": "nexo-humanoid-v1",
+      "file": "assets/models/explorer-blocky.glb",
+      "preview": "assets/models/previews/explorer-blocky.png",
+      "tris": 384,
+      "bytes": 104208,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_back",
+        "socket_hand_l",
+        "socket_hand_r",
+        "socket_head"
       ]
     }
   ]

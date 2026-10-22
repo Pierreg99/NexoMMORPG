@@ -949,6 +949,16 @@
       "clips": [
         "Spin"
       ]
+    },
+    {
+      "id": "explorer-blocky",
+      "category": "avatar",
+      "style": "blocky",
+      "variantOf": "nexo-explorer-01",
+      "rig": "nexo-humanoid-v1",
+      "budget": {
+        "tris": 770
+      }
     }
   ]
 }
