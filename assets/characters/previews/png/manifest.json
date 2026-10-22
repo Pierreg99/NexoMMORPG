@@ -1,0 +1,934 @@
+{
+  "version": 1,
+  "asOf": "2026-10-22",
+  "type": "palette-derived 2D concept contact-sheet previews",
+  "not3D": true,
+  "sourceCatalog": "data/character-skins-v1.json",
+  "atlas": {
+    "columns": 10,
+    "rows": 10,
+    "cellWidth": 72,
+    "cellHeight": 82,
+    "full": {
+      "path": "assets/characters/previews/png/nexo-full-100-atlas.png",
+      "width": 720,
+      "height": 820
+    },
+    "mini": {
+      "path": "assets/characters/previews/png/nexo-mini-100-atlas.png",
+      "width": 720,
+      "height": 820
+    }
+  },
+  "entries": [
+    {
+      "skinId": "chr-nexus-scout-001",
+      "miniSkinId": "mini-chr-nexus-scout-001",
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-ember-warden-002",
+      "miniSkinId": "mini-chr-ember-warden-002",
+      "index": 1,
+      "x": 72,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-tide-mystic-003",
+      "miniSkinId": "mini-chr-tide-mystic-003",
+      "index": 2,
+      "x": 144,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-shadow-seeker-004",
+      "miniSkinId": "mini-chr-shadow-seeker-004",
+      "index": 3,
+      "x": 216,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-frostspire-sentinel-005",
+      "miniSkinId": "mini-chr-frostspire-sentinel-005",
+      "index": 4,
+      "x": 288,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-verdant-rootbinder-006",
+      "miniSkinId": "mini-chr-verdant-rootbinder-006",
+      "index": 5,
+      "x": 360,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-sunscar-stormrunner-007",
+      "miniSkinId": "mini-chr-sunscar-stormrunner-007",
+      "index": 6,
+      "x": 432,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-astral-cartographer-008",
+      "miniSkinId": "mini-chr-astral-cartographer-008",
+      "index": 7,
+      "x": 504,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-terragon-stonekeeper-009",
+      "miniSkinId": "mini-chr-terragon-stonekeeper-009",
+      "index": 8,
+      "x": 576,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-tideglass-coral-dancer-010",
+      "miniSkinId": "mini-chr-tideglass-coral-dancer-010",
+      "index": 9,
+      "x": 648,
+      "y": 0,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-emberforge-ash-alchemist-011",
+      "miniSkinId": "mini-chr-emberforge-ash-alchemist-011",
+      "index": 10,
+      "x": 0,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-umbral-lantern-bearer-012",
+      "miniSkinId": "mini-chr-umbral-lantern-bearer-012",
+      "index": 11,
+      "x": 72,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-prismglass-architect-013",
+      "miniSkinId": "mini-chr-prismglass-architect-013",
+      "index": 12,
+      "x": 144,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-rune-loom-weaver-014",
+      "miniSkinId": "mini-chr-rune-loom-weaver-014",
+      "index": 13,
+      "x": 216,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-cloudforge-smith-015",
+      "miniSkinId": "mini-chr-cloudforge-smith-015",
+      "index": 14,
+      "x": 288,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-crystal-surveyor-016",
+      "miniSkinId": "mini-chr-crystal-surveyor-016",
+      "index": 15,
+      "x": 360,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-rootsong-harvester-017",
+      "miniSkinId": "mini-chr-rootsong-harvester-017",
+      "index": 16,
+      "x": 432,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-dusk-relic-curator-018",
+      "miniSkinId": "mini-chr-dusk-relic-curator-018",
+      "index": 17,
+      "x": 504,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-sun-dial-keeper-019",
+      "miniSkinId": "mini-chr-sun-dial-keeper-019",
+      "index": 18,
+      "x": 576,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-starwell-engraver-020",
+      "miniSkinId": "mini-chr-starwell-engraver-020",
+      "index": 19,
+      "x": 648,
+      "y": 82,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nexus-gatekeeper-021",
+      "miniSkinId": "mini-chr-nexus-gatekeeper-021",
+      "index": 20,
+      "x": 0,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-reef-sentinel-022",
+      "miniSkinId": "mini-chr-reef-sentinel-022",
+      "index": 21,
+      "x": 72,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-molten-vanguard-023",
+      "miniSkinId": "mini-chr-molten-vanguard-023",
+      "index": 22,
+      "x": 144,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-icefall-marshal-024",
+      "miniSkinId": "mini-chr-icefall-marshal-024",
+      "index": 23,
+      "x": 216,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-canopy-guardian-025",
+      "miniSkinId": "mini-chr-canopy-guardian-025",
+      "index": 24,
+      "x": 288,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-mire-pathfinder-026",
+      "miniSkinId": "mini-chr-mire-pathfinder-026",
+      "index": 25,
+      "x": 360,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-thunder-bastion-027",
+      "miniSkinId": "mini-chr-thunder-bastion-027",
+      "index": 26,
+      "x": 432,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-orbit-custodian-028",
+      "miniSkinId": "mini-chr-orbit-custodian-028",
+      "index": 27,
+      "x": 504,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-riftline-ranger-029",
+      "miniSkinId": "mini-chr-riftline-ranger-029",
+      "index": 28,
+      "x": 576,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-pearl-harborer-030",
+      "miniSkinId": "mini-chr-pearl-harborer-030",
+      "index": 29,
+      "x": 648,
+      "y": 164,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-mossglow-pilgrim-031",
+      "miniSkinId": "mini-chr-mossglow-pilgrim-031",
+      "index": 30,
+      "x": 0,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-stormtrail-drifter-032",
+      "miniSkinId": "mini-chr-stormtrail-drifter-032",
+      "index": 31,
+      "x": 72,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-moonlit-courser-033",
+      "miniSkinId": "mini-chr-moonlit-courser-033",
+      "index": 32,
+      "x": 144,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-ashthorn-tracker-034",
+      "miniSkinId": "mini-chr-ashthorn-tracker-034",
+      "index": 33,
+      "x": 216,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-glacier-foxwalker-035",
+      "miniSkinId": "mini-chr-glacier-foxwalker-035",
+      "index": 34,
+      "x": 288,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-coral-wayfinder-036",
+      "miniSkinId": "mini-chr-coral-wayfinder-036",
+      "index": 35,
+      "x": 360,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-rootfeather-nomad-037",
+      "miniSkinId": "mini-chr-rootfeather-nomad-037",
+      "index": 36,
+      "x": 432,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nexus-pathfinder-038",
+      "miniSkinId": "mini-chr-nexus-pathfinder-038",
+      "index": 37,
+      "x": 504,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-mirage-duelist-039",
+      "miniSkinId": "mini-chr-mirage-duelist-039",
+      "index": 38,
+      "x": 576,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-astral-tidewalker-040",
+      "miniSkinId": "mini-chr-astral-tidewalker-040",
+      "index": 39,
+      "x": 648,
+      "y": 246,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-azure-wyrm-herald-041",
+      "miniSkinId": "mini-chr-azure-wyrm-herald-041",
+      "index": 40,
+      "x": 0,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-crimson-scale-adept-042",
+      "miniSkinId": "mini-chr-crimson-scale-adept-042",
+      "index": 41,
+      "x": 72,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-frosthorn-envoy-043",
+      "miniSkinId": "mini-chr-frosthorn-envoy-043",
+      "index": 42,
+      "x": 144,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-emerald-drakesong-044",
+      "miniSkinId": "mini-chr-emerald-drakesong-044",
+      "index": 43,
+      "x": 216,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nightscale-oracle-045",
+      "miniSkinId": "mini-chr-nightscale-oracle-045",
+      "index": 44,
+      "x": 288,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-voltwing-rider-046",
+      "miniSkinId": "mini-chr-voltwing-rider-046",
+      "index": 45,
+      "x": 360,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-starlight-dragonseal-047",
+      "miniSkinId": "mini-chr-starlight-dragonseal-047",
+      "index": 46,
+      "x": 432,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-stoneback-envoy-048",
+      "miniSkinId": "mini-chr-stoneback-envoy-048",
+      "index": 47,
+      "x": 504,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-opal-dragoncall-049",
+      "miniSkinId": "mini-chr-opal-dragoncall-049",
+      "index": 48,
+      "x": 576,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-skyfang-guardian-050",
+      "miniSkinId": "mini-chr-skyfang-guardian-050",
+      "index": 49,
+      "x": 648,
+      "y": 328,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nyxflame-emberkin-051",
+      "miniSkinId": "mini-chr-nyxflame-emberkin-051",
+      "index": 50,
+      "x": 0,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-soulflare-conductor-052",
+      "miniSkinId": "mini-chr-soulflare-conductor-052",
+      "index": 51,
+      "x": 72,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-ashrose-dancer-053",
+      "miniSkinId": "mini-chr-ashrose-dancer-053",
+      "index": 52,
+      "x": 144,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-neonwing-oracle-054",
+      "miniSkinId": "mini-chr-neonwing-oracle-054",
+      "index": 53,
+      "x": 216,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-cinderplume-keeper-055",
+      "miniSkinId": "mini-chr-cinderplume-keeper-055",
+      "index": 54,
+      "x": 288,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-rebirth-lantern-056",
+      "miniSkinId": "mini-chr-rebirth-lantern-056",
+      "index": 55,
+      "x": 360,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-rosefire-skirmisher-057",
+      "miniSkinId": "mini-chr-rosefire-skirmisher-057",
+      "index": 56,
+      "x": 432,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-blackwing-arcanist-058",
+      "miniSkinId": "mini-chr-blackwing-arcanist-058",
+      "index": 57,
+      "x": 504,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-dawnflare-courier-059",
+      "miniSkinId": "mini-chr-dawnflare-courier-059",
+      "index": 58,
+      "x": 576,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-magenta-eclipse-060",
+      "miniSkinId": "mini-chr-magenta-eclipse-060",
+      "index": 59,
+      "x": 648,
+      "y": 410,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-lunar-glassblade-061",
+      "miniSkinId": "mini-chr-lunar-glassblade-061",
+      "index": 60,
+      "x": 0,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nebula-seedkeeper-062",
+      "miniSkinId": "mini-chr-nebula-seedkeeper-062",
+      "index": 61,
+      "x": 72,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-pale-comet-watcher-063",
+      "miniSkinId": "mini-chr-pale-comet-watcher-063",
+      "index": 62,
+      "x": 144,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-violet-starweaver-064",
+      "miniSkinId": "mini-chr-violet-starweaver-064",
+      "index": 63,
+      "x": 216,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-aurora-fractalist-065",
+      "miniSkinId": "mini-chr-aurora-fractalist-065",
+      "index": 64,
+      "x": 288,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-silver-hollowmage-066",
+      "miniSkinId": "mini-chr-silver-hollowmage-066",
+      "index": 65,
+      "x": 360,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-duskwell-astrologer-067",
+      "miniSkinId": "mini-chr-duskwell-astrologer-067",
+      "index": 66,
+      "x": 432,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-moonstone-pilgrim-068",
+      "miniSkinId": "mini-chr-moonstone-pilgrim-068",
+      "index": 67,
+      "x": 504,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-cyan-parallax-069",
+      "miniSkinId": "mini-chr-cyan-parallax-069",
+      "index": 68,
+      "x": 576,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-obsidian-astralist-070",
+      "miniSkinId": "mini-chr-obsidian-astralist-070",
+      "index": 69,
+      "x": 648,
+      "y": 492,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-thorncourt-diplomat-071",
+      "miniSkinId": "mini-chr-thorncourt-diplomat-071",
+      "index": 70,
+      "x": 0,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-reefcrest-admiral-072",
+      "miniSkinId": "mini-chr-reefcrest-admiral-072",
+      "index": 71,
+      "x": 72,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-forgegate-regent-073",
+      "miniSkinId": "mini-chr-forgegate-regent-073",
+      "index": 72,
+      "x": 144,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-glacier-wardmaster-074",
+      "miniSkinId": "mini-chr-glacier-wardmaster-074",
+      "index": 73,
+      "x": 216,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-emerald-bannerlord-075",
+      "miniSkinId": "mini-chr-emerald-bannerlord-075",
+      "index": 74,
+      "x": 288,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-veilspire-chancellor-076",
+      "miniSkinId": "mini-chr-veilspire-chancellor-076",
+      "index": 75,
+      "x": 360,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-sandstorm-vizier-077",
+      "miniSkinId": "mini-chr-sandstorm-vizier-077",
+      "index": 76,
+      "x": 432,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-astral-crownwarden-078",
+      "miniSkinId": "mini-chr-astral-crownwarden-078",
+      "index": 77,
+      "x": 504,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nexus-bastionlord-079",
+      "miniSkinId": "mini-chr-nexus-bastionlord-079",
+      "index": 78,
+      "x": 576,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-dawncrest-magistrate-080",
+      "miniSkinId": "mini-chr-dawncrest-magistrate-080",
+      "index": 79,
+      "x": 648,
+      "y": 574,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-solstice-firekeeper-081",
+      "miniSkinId": "mini-chr-solstice-firekeeper-081",
+      "index": 80,
+      "x": 0,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-equinox-tidekeeper-082",
+      "miniSkinId": "mini-chr-equinox-tidekeeper-082",
+      "index": 81,
+      "x": 72,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-winter-bloom-083",
+      "miniSkinId": "mini-chr-winter-bloom-083",
+      "index": 82,
+      "x": 144,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-summer-thunderbolt-084",
+      "miniSkinId": "mini-chr-summer-thunderbolt-084",
+      "index": 83,
+      "x": 216,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-eclipse-wanderer-085",
+      "miniSkinId": "mini-chr-eclipse-wanderer-085",
+      "index": 84,
+      "x": 288,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-festival-petalguard-086",
+      "miniSkinId": "mini-chr-festival-petalguard-086",
+      "index": 85,
+      "x": 360,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-meteor-caravaner-087",
+      "miniSkinId": "mini-chr-meteor-caravaner-087",
+      "index": 86,
+      "x": 432,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-nightfall-herald-088",
+      "miniSkinId": "mini-chr-nightfall-herald-088",
+      "index": 87,
+      "x": 504,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-sky-lantern-spirit-089",
+      "miniSkinId": "mini-chr-sky-lantern-spirit-089",
+      "index": 88,
+      "x": 576,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-aurora-songbearer-090",
+      "miniSkinId": "mini-chr-aurora-songbearer-090",
+      "index": 89,
+      "x": 648,
+      "y": 656,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-infinite-nexus-archon-091",
+      "miniSkinId": "mini-chr-infinite-nexus-archon-091",
+      "index": 90,
+      "x": 0,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-phoenixheart-ascendant-092",
+      "miniSkinId": "mini-chr-phoenixheart-ascendant-092",
+      "index": 91,
+      "x": 72,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-ancient-wyrm-sovereign-093",
+      "miniSkinId": "mini-chr-ancient-wyrm-sovereign-093",
+      "index": 92,
+      "x": 144,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-celestial-paragon-094",
+      "miniSkinId": "mini-chr-celestial-paragon-094",
+      "index": 93,
+      "x": 216,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-voidglass-monarch-095",
+      "miniSkinId": "mini-chr-voidglass-monarch-095",
+      "index": 94,
+      "x": 288,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-prismatic-worldwalker-096",
+      "miniSkinId": "mini-chr-prismatic-worldwalker-096",
+      "index": 95,
+      "x": 360,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-stormcrown-eternal-097",
+      "miniSkinId": "mini-chr-stormcrown-eternal-097",
+      "index": 96,
+      "x": 432,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-verdant-origin-sage-098",
+      "miniSkinId": "mini-chr-verdant-origin-sage-098",
+      "index": 97,
+      "x": 504,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-mythic-emberstar-099",
+      "miniSkinId": "mini-chr-mythic-emberstar-099",
+      "index": 98,
+      "x": 576,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    },
+    {
+      "skinId": "chr-first-nexus-guardian-100",
+      "miniSkinId": "mini-chr-first-nexus-guardian-100",
+      "index": 99,
+      "x": 648,
+      "y": 738,
+      "width": 72,
+      "height": 82
+    }
+  ],
+  "blockoutIllustrations": [
+    "assets/characters/base/previews/nexo-humanoid-blockout-illustration.png",
+    "assets/characters/base/previews/nexo-mini-blockout-illustration.png"
+  ],
+  "limitations": [
+    "Atlas previews are drawn from palette and concept metadata, not converted 1:1 from SVG images.",
+    "Blockout illustration PNGs are not rendered from the GLB files.",
+    "Original phoenix/water-dragon reference PNGs are separate source artworks and not part of this GitHub commit."
+  ]
+}
