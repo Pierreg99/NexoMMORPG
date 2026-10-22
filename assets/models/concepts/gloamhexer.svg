@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Gloamhexer — 3D modeling concept"
+     data-concept-name="Gloamhexer" data-concept-file="gloamhexer" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Gloamhexer — 3D modeling concept</title>
+  <desc>Slim and severe, with a swept crest instead of hair and one faceted hex crystal hanging in the air over the open palm. The crystal has a bright inner core and is the only glow on the body.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#D24E8A" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Gloamhexer</text>
+  <text x="24" y="62" font-size="13" fill="#D24E8A" data-label="subtitle">Umbral Mire · Mage</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#D24E8A">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#5C43A0" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#D24E8A" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="70" ry="9" fill="#000" opacity=".3"/>
+    <path d="M -14 62 L -22 150 L -18 230 M 16 62 L 28 148 L 32 230" fill="none" stroke="#191A2B" stroke-width="15"/>
+    <path d="M -30 234 L -6 234 L -6 220 L -28 218 Z M 20 234 L 44 234 L 44 218 L 22 220 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+    <circle cx="28" cy="148" r="5.5" fill="#A87FC0"/>
+    <path d="M -26 70 C -32 -10 -20 -86 0 -108 L 30 -84 C 12 -56 4 -6 6 70 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="3.5"/>
+    <path d="M -12 56 C -16 -8 -8 -64 4 -82 L 16 -68 C 4 -44 0 -6 2 58 Z" fill="#191A2B"/>
+    <path d="M -6 30 C -34 40 -52 66 -56 96 L -34 90 C -32 68 -20 48 -2 40 Z" fill="#191A2B" stroke="#A87FC0" stroke-width="3"/>
+    <path d="M 26 -74 L 60 -104 L 70 -128" fill="none" stroke="#5C43A0" stroke-width="12"/>
+    <circle cx="60" cy="-104" r="5" fill="#A87FC0"/>
+    <circle cx="70" cy="-128" r="7" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+    <path d="M -20 -66 L -44 -30 L -40 4" fill="none" stroke="#5C43A0" stroke-width="12"/>
+    <path d="M -22 -124 C -22 -162 -2 -180 12 -180 C 30 -180 42 -160 42 -134 C 42 -114 30 -104 10 -104 C -8 -104 -22 -110 -22 -124 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="3.5"/>
+    <path d="M 4 -178 C 20 -204 52 -222 74 -216 C 56 -206 40 -188 34 -166 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="3"/>
+    <path d="M -2 -144 h7 v4 h-7 Z M 16 -142 h7 v4 h-7 Z" fill="#A87FC0"/>
+    <path d="M 74 -188 L 93 -177 L 93 -155 L 74 -144 L 55 -155 L 55 -177 Z" fill="#191A2B" stroke="#A87FC0" stroke-width="2.5"/>
+    <path d="M 74 -179 L 84 -173 L 84 -159 L 74 -153 L 64 -159 L 64 -173 Z" fill="#D24E8A"/>
+    <path d="M 74 -188 L 74 -144 M 55 -166 L 93 -166" fill="none" stroke="#A87FC0" stroke-width="1.5"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 78 116 L 250 110" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="250" cy="110" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="120" font-size="10" fill="#9AD2E8" data-label="callout">crest horn</text>
+    <path d="M 326 116 L 288 146" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="288" cy="146" r="2.5" fill="#9AD2E8"/>
+    <text x="330" y="120" font-size="10" fill="#9AD2E8" data-label="callout">crystal core</text>
+    <path d="M 326 206 L 282 184" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="282" cy="184" r="2.5" fill="#9AD2E8"/>
+    <text x="330" y="210" font-size="10" fill="#9AD2E8" data-label="callout">open palm</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#D24E8A">gloamhexer</text>
+</svg>

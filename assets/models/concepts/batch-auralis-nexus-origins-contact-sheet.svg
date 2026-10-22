@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img"
+  data-group="auralis-nexus-origins" data-contact-sheet="1" data-region="Auralis Basin" data-element="Nexus"
+  font-family="system-ui,sans-serif">
+  <title>Nexus Origins — 8 modeling reference concepts</title>
+  <desc>Auralis Basin concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Nexus Origins</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Auralis Basin · Nexus · 8 MODELING REFERENCE CONCEPTS</text>
+  <g transform="translate(35 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#3BD2E7" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#3BD2E7" opacity=".1"/>
+    <g data-tile-figure="nexus-scout" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M134,64 L150,64 L153,104 L153,140 L147,140 L147,108 L141,108 L141,140 L135,140 L135,104 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="2"/>
+    <path d="M132,66 C132,48 136,40 142,40 C148,40 152,48 152,66 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="2"/>
+    <path d="M152,62 L158,62 L164,102 L154,98 Z" fill="#284C7D" stroke="#DAE7EC" stroke-width="2"/>
+    <path d="M130,62 L126,62 L120,100 L130,98 Z" fill="#284C7D" stroke="#DAE7EC" stroke-width="2"/>
+    <circle cx="142" cy="84" r="7" fill="none" stroke="#5AF0FC" stroke-width="2.5"/>
+    <rect x="138" y="54" width="9" height="3" fill="#5AF0FC"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#5AF0FC">1</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Nexus Scout</text>
+  </g>
+  <g transform="translate(339 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2AAEC6" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2AAEC6" opacity=".1"/>
+    <g data-tile-figure="auralis-blade" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M135,52 L135,36 L149,36 L149,52 L150,96 L146,96 L146,140 L138,140 L138,96 L134,96 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="2"/>
+    <path d="M136,96 L142,96 L138,150 L131,138 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="1.5"/>
+    <path d="M144,96 L150,96 L152,136 L146,146 Z" fill="#1E3C68" stroke="#BFD9E2" stroke-width="1.5"/>
+    <rect x="136" y="42" width="12" height="3" fill="#46D8EE"/>
+    <path d="M158,44 L160,44 L163,146 L161,146 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="1.5"/>
+    <path d="M160,146 L166,146 L164,170 L163,158 L161,170 Z" fill="#2AAEC6" stroke="#BFD9E2" stroke-width="1.5"/>
+    <path d="M163,150 L161,168" stroke="#46D8EE" stroke-width="1.5" fill="none"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#46D8EE">2</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Auralis Blade</text>
+  </g>
+  <g transform="translate(643 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#4FD6E6" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#4FD6E6" opacity=".1"/>
+    <g data-tile-figure="portal-warden" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M96,148 L92,74 L104,68 L108,146 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="2"/>
+    <path d="M180,146 L184,72 L172,68 L168,148 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="2"/>
+    <path d="M100,66 L142,34 L184,66 L176,78 L142,54 L108,78 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="2"/>
+    <path d="M108,80 L102,70 M176,80 L182,70" stroke="#8AF3FF" stroke-width="2.5" fill="none"/>
+    <path d="M118,64 L166,64 L162,142 L122,142 Z" fill="#4FD6E6" stroke="#E6F1F4" stroke-width="2"/>
+    <path d="M118,64 L100,60 L96,86 L118,90 Z M166,64 L184,60 L188,86 L166,90 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="1.5"/>
+    <rect x="130" y="72" width="24" height="4" fill="#8AF3FF"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#8AF3FF">3</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Portal Warden</text>
+  </g>
+  <g transform="translate(947 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2F93AC" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2F93AC" opacity=".1"/>
+    <g data-tile-figure="whisperwood-ranger" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M136,58 L150,58 L153,96 L153,140 L147,140 L147,100 L142,100 L142,140 L136,140 L136,100 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="2"/>
+    <path d="M136,60 C112,58 96,76 92,104 C112,110 132,96 138,74 Z" fill="#24405F" stroke="#A9C9D4" stroke-width="2"/>
+    <path d="M94,102 C112,106 130,94 137,72" stroke="#5BE0F0" stroke-width="2" fill="none"/>
+    <path d="M170,50 L173,50 L175,146 L172,146 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="1.5"/>
+    <circle cx="171" cy="44" r="7" fill="none" stroke="#5BE0F0" stroke-width="2.5"/>
+    <path d="M136,58 C136,44 142,38 143,38 C146,38 151,44 151,58 Z" fill="#2F93AC" stroke="#A9C9D4" stroke-width="2"/>
+    <path d="M138,50 L143,49 M146,50 L150,51" stroke="#5BE0F0" stroke-width="2" fill="none"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#5BE0F0">4</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Whisperwood Ranger</text>
+  </g>
+  <g transform="translate(35 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#6EE1EA" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#6EE1EA" opacity=".1"/>
+    <g data-tile-figure="prismglass-artisan" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M124,68 L166,68 L162,140 L128,140 Z" fill="#6EE1EA" stroke="#D5E8ED" stroke-width="2"/>
+    <path d="M132,80 L158,80 L156,132 L134,132 Z" fill="#2B3F6B" stroke="#D5E8ED" stroke-width="1.5"/>
+    <ellipse cx="142" cy="54" rx="14" ry="15" fill="#6EE1EA" stroke="#D5E8ED" stroke-width="2"/>
+    <path d="M134,52 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M147,48 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M141,62 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#3FA9D6"/>
+    <path d="M110,66 L98,24 L124,62 Z" fill="#6EE1EA" stroke="#D5E8ED" stroke-width="1.5"/>
+    <path d="M102,70 L108,32 L126,64 Z" fill="#6EE1EA" stroke="#D5E8ED" stroke-width="1.5"/>
+    <path d="M120,62 L136,28 L132,64 Z" fill="#6EE1EA" stroke="#D5E8ED" stroke-width="1.5"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#3FA9D6">5</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Prismglass Artisan</text>
+  </g>
+  <g transform="translate(339 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2E7FA0" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2E7FA0" opacity=".1"/>
+    <g data-tile-figure="starwell-mender" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M132,58 L152,58 L164,140 L150,146 L142,132 L132,148 L120,140 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="2"/>
+    <path d="M138,66 L146,66 L148,130 L142,124 L136,132 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="1.5"/>
+    <ellipse cx="142" cy="48" rx="10" ry="12" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="2"/>
+    <path d="M130,52 C126,30 142,22 142,22 C142,22 158,30 154,52 L146,46 L138,46 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="1.5"/>
+    <path d="M130,62 C118,76 114,92 116,104 L124,102 C122,90 126,74 134,66 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="1.5"/>
+    <path d="M154,62 C166,74 172,88 172,100 L164,102 C162,90 156,76 148,66 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="1.5"/>
+    <circle cx="112" cy="40" r="10" fill="#6EF6FF"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#6EF6FF">6</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Starwell Mender</text>
+  </g>
+  <g transform="translate(643 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#56C8DC" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#56C8DC" opacity=".1"/>
+    <g data-tile-figure="rune-loom-weaver" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M132,50 L152,50 L158,142 L126,142 Z" fill="#56C8DC" stroke="#E0EFF3" stroke-width="2"/>
+    <path d="M132,74 L142,74 L136,146 L120,142 Z" fill="#2A4E82" stroke="#E0EFF3" stroke-width="1.5"/>
+    <path d="M144,74 L154,74 L162,132 L142,138 Z" fill="#2A4E82" stroke="#E0EFF3" stroke-width="1.5"/>
+    <ellipse cx="142" cy="38" rx="11" ry="12" fill="#56C8DC" stroke="#E0EFF3" stroke-width="2"/>
+    <rect x="102" y="66" width="22" height="9" fill="#56C8DC" stroke="#E0EFF3" stroke-width="1.5" transform="rotate(-16 113 70)"/>
+    <rect x="158" y="84" width="22" height="9" fill="#56C8DC" stroke="#E0EFF3" stroke-width="1.5" transform="rotate(12 169 88)"/>
+    <path d="M105,70 L120,66 M161,88 L176,84" stroke="#7FF0FF" stroke-width="1.5" fill="none"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#7FF0FF">7</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Rune Loom Weaver</text>
+  </g>
+  <g transform="translate(947 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#35BFCB" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#35BFCB" opacity=".1"/>
+    <g data-tile-figure="whisperwood-stag" stroke-linecap="round" stroke-linejoin="round">
+
+    <path d="M104,74 L166,74 L168,104 L100,104 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="2"/>
+    <path d="M100,74 L128,74 L126,104 L98,104 Z" fill="#234B70" stroke="#CFE6EC" stroke-width="1.5"/>
+    <path d="M156,78 L172,44 L182,48 L168,82 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="2"/>
+    <path d="M170,44 L194,38 L196,50 L176,56 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="2"/>
+    <path d="M176,42 L174,22 L158,14 L166,26 L164,40 Z" fill="#CFE6EC" stroke="#CFE6EC" stroke-width="1.5"/>
+    <path d="M110,102 L116,102 L118,140 L114,140 Z M154,102 L160,102 L162,140 L158,140 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="1.5"/>
+    <path d="M158,14 L166,20 M180,45 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" stroke="#4FE0F0" stroke-width="2" fill="none"/>
+    </g>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#4FE0F0">8</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Whisperwood Stag</text>
+  </g>
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

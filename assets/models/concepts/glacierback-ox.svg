@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Glacierback Ox — 3D modeling concept"
+     data-concept-name="Glacierback Ox" data-concept-file="glacierback-ox"
+     data-group="frostspire-peaks" data-region="Frostspire Peaks" data-element="Frost">
+  <title>Glacierback Ox — 3D modeling concept</title>
+  <desc>Stocky, low and heavy, with slabs of glacier-white ice standing off the back like a second shell and a blunt blocky horn crown. Only the plate rims glow, so the animal reads as sculpted mass, not ornament.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#A9D8F0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Glacierback Ox</text>
+  <text x="24" y="62" font-size="13" fill="#A9D8F0" data-label="subtitle">Frostspire Peaks · Mount</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#A9D8F0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#8FB6D8" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#A9D8F0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="236" rx="132" ry="12" fill="#000" opacity=".3"/>
+    <!-- far legs -->
+    <path d="M-64 70 L-38 68 L-42 146 L-46 220 L-70 220 L-66 146 Z" fill="#222C60" stroke="#4E7FB8" stroke-width="3"/>
+    <path d="M50 68 L76 68 L80 146 L84 220 L60 220 L56 146 Z" fill="#222C60" stroke="#4E7FB8" stroke-width="3"/>
+    <!-- near legs -->
+    <path d="M-84 66 L-50 64 L-52 144 L-56 222 L-88 222 L-84 144 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <path d="M40 64 L72 64 L76 144 L80 222 L48 222 L44 144 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <!-- heavy barrel body -->
+    <path d="M-100 -40 L-70 -84 L52 -90 L104 -52 L112 42 L66 84 L-60 90 L-108 48 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <path d="M-88 34 L96 22 L104 52 L66 80 L-58 88 L-102 54 Z" fill="#222C60"/>
+    <!-- glacier slabs standing off the back -->
+    <path d="M-66 -86 L-32 -170 L-2 -92 Z M-4 -96 L30 -176 L60 -94 Z M60 -86 L90 -156 L112 -72 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <path d="M-66 -86 L-32 -170 M-4 -96 L30 -176 M60 -86 L90 -156" fill="none" stroke="#A9D8F0" stroke-width="3"/>
+    <!-- low heavy head and muzzle -->
+    <path d="M-146 -62 L-108 -80 L-82 -64 L-78 -26 L-108 -10 L-142 -26 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <path d="M-146 -62 L-164 -52 L-168 -26 L-144 -22 Z" fill="#222C60"/>
+    <!-- blunt blocky horn crown, the far horn shorter -->
+    <path d="M-142 -70 L-136 -118 L-110 -122 L-102 -76 Z M-100 -80 L-94 -110 L-72 -100 L-66 -58 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="4"/>
+    <path d="M-118 -52 h9 v7 h-9 Z" fill="#A9D8F0"/>
+    <!-- short tail -->
+    <path d="M104 -52 L150 -24 L144 -2 L110 -20 Z" fill="#8FB6D8" stroke="#4E7FB8" stroke-width="3"/>
+    <path d="M136 -20 L150 -24 L144 -2 Z" fill="#222C60"/>
+    <!-- joint marks -->
+    <path d="M-75 -24 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M65 -30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#4E7FB8"/>
+    <!-- modelling callouts -->
+    <path d="M-136 -116 L-112 -150" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="72" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">horn crown</text>
+    <path d="M30 -174 L86 -196" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="92" y="82" font-size="10" fill="#9AD2E8" data-label="callout">back plate</text>
+    <path d="M-56 182 L-102 200" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="72" y="206" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hoof pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#A9D8F0">glacierback-ox</text>
+</svg>

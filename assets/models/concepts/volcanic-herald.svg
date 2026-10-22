@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Volcanic Herald — 3D modeling concept"
+     data-concept-name="Volcanic Herald" data-concept-file="volcanic-herald" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Volcanic Herald — 3D modeling concept</title>
+  <desc>A tall ritual silhouette built from a narrow columnar body under a wide flared mantle, with one staff held clear of the body. The staff cracks and the ash bird above it are the only glow; the mantle edges stay crisp and flat.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF9770" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Volcanic Herald</text>
+  <text x="24" y="62" font-size="13" fill="#FF9770" data-label="subtitle">Emberforge Range · Summoner</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF9770">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#D6553A" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF9770" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="92" ry="9" fill="#000" opacity=".3"/>
+    <path d="M96,-186 L100,202" stroke="#60283E" stroke-width="11" fill="none"/>
+    <path d="M84,-140 L112,-150" stroke="#FF9770" stroke-width="3" fill="none"/>
+    <path d="M84,-52 L114,-42" stroke="#FF9770" stroke-width="3" fill="none"/>
+    <path d="M86,40 L114,50" stroke="#FF9770" stroke-width="3" fill="none"/>
+    <path d="M84,196 L112,196 L116,224 L80,224 Z" fill="#60283E" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M-30,-142 L30,-144 L36,198 L-32,198 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="4"/>
+    <path d="M-16,-132 L16,-134 L20,176 L-18,174 Z" fill="#60283E"/>
+    <path d="M-46,-140 L-16,-142 L-24,30 L-40,150 L-98,146 L-88,40 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="5"/>
+    <path d="M46,-142 L16,-144 L24,28 L40,148 L98,144 L88,38 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="5"/>
+    <path d="M-30,-138 L-22,30 L-32,140 L-74,136 L-64,40 Z" fill="#60283E"/>
+    <path d="M-36,192 L-2,192 L-2,224 L-42,224 Z" fill="#60283E" stroke="#ECBB7F" stroke-width="4"/>
+    <path d="M4,192 L42,192 L46,222 L4,224 Z" fill="#60283E" stroke="#ECBB7F" stroke-width="4"/>
+    <path d="M-38,-130 L-56,-78" stroke="#60283E" stroke-width="12" fill="none"/>
+    <circle cx="-56" cy="-78" r="6" fill="#ECBB7F"/>
+    <path d="M-56,-78 L-46,-34" stroke="#60283E" stroke-width="10" fill="none"/>
+    <circle cx="-44" cy="-30" r="6" fill="#D6553A" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M40,-130 L70,-112" stroke="#60283E" stroke-width="12" fill="none"/>
+    <circle cx="70" cy="-112" r="6" fill="#ECBB7F"/>
+    <path d="M70,-112 L90,-120" stroke="#60283E" stroke-width="10" fill="none"/>
+    <circle cx="92" cy="-120" r="7" fill="#D6553A" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M-18,-188 L18,-190 L20,-146 L-16,-144 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="4"/>
+    <path d="M-18,-188 L-6,-216 L12,-190 Z" fill="#60283E" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M6,-189 L18,-190 L20,-146 L6,-145 Z" fill="#60283E"/>
+    <rect x="-8" y="-178" width="6" height="5" fill="#FF9770"/>
+    <rect x="7" y="-178" width="6" height="5" fill="#FF9770"/>
+    <path d="M98,-228 L112,-210 L98,-196 L84,-210 Z" fill="#60283E" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M92,-216 L58,-236 L64,-208 L88,-206 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="3"/>
+    <path d="M104,-216 L138,-232 L132,-206 L108,-206 Z" fill="#D6553A" stroke="#ECBB7F" stroke-width="3"/>
+    <rect x="95" y="-216" width="6" height="5" fill="#FF9770"/>
+    <path d="M74,-228 L-168,-238" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">ash bird</text>
+    <path d="M-56,-100 L-166,-80" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">mantle flare</text>
+    <path d="M100,-100 L160,-118" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">staff crack</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF9770">volcanic-herald</text>
+</svg>

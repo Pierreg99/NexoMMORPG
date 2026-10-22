@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Cinder Scout — 3D modeling concept"
+     data-concept-name="Cinder Scout" data-concept-file="cinder-scout" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Cinder Scout — 3D modeling concept</title>
+  <desc>The leanest figure of the batch: narrow shoulders, low centre of gravity, one long torn cape that breaks the outline. The hip plume is a single flat flame shape and the only glow, everything else stays matte ash and bone.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FFB067" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Cinder Scout</text>
+  <text x="24" y="62" font-size="13" fill="#FFB067" data-label="subtitle">Emberforge Range · Scout</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FFB067">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#4A2B26" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FFB067" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="4" cy="235" rx="66" ry="8" fill="#000" opacity=".3"/>
+    <path d="M-18,-134 L-96,-104 L-86,-46 L-112,-8 L-58,-18 L-30,-44 L-8,-60 Z" fill="#4A2B26" stroke="#E3C08A" stroke-width="4"/>
+    <path d="M6,-14 C-28,-22 -72,-12 -110,16 C-78,18 -52,32 -28,44 C-38,20 -10,6 8,2 Z" fill="#FFB067"/>
+    <path d="M-16,-30 L-72,68 L-100,48 L-44,-38 Z" fill="#4A2B26" stroke="#E3C08A" stroke-width="4"/>
+    <path d="M6,-30 L52,196 L22,204 L-8,-22 Z" fill="#4A2B26" stroke="#E3C08A" stroke-width="4"/>
+    <path d="M-106,42 L-96,54 L-104,66 L-114,52 Z" fill="#7C3A2C" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M18,198 L50,192 L58,224 L20,228 Z" fill="#7C3A2C" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M-30,-134 L26,-136 L22,-26 L-28,-24 Z" fill="#4A2B26" stroke="#E3C08A" stroke-width="4"/>
+    <path d="M-18,-124 L18,-126 L14,-74 L-16,-72 Z" fill="#7C3A2C"/>
+    <path d="M-34,-136 L-12,-140 L-8,-104 L-36,-102 Z" fill="#7C3A2C" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M-26,-126 L-58,-96" stroke="#7C3A2C" stroke-width="13" fill="none"/>
+    <circle cx="-58" cy="-96" r="6" fill="#E3C08A"/>
+    <path d="M-58,-96 L-74,-54" stroke="#7C3A2C" stroke-width="11" fill="none"/>
+    <circle cx="-76" cy="-48" r="7" fill="#4A2B26" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M24,-128 L54,-102" stroke="#7C3A2C" stroke-width="13" fill="none"/>
+    <circle cx="54" cy="-102" r="6" fill="#E3C08A"/>
+    <path d="M54,-102 L64,-60" stroke="#7C3A2C" stroke-width="11" fill="none"/>
+    <circle cx="66" cy="-54" r="7" fill="#4A2B26" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M-16,-174 L18,-176 L24,-132 L-12,-130 Z" fill="#4A2B26" stroke="#E3C08A" stroke-width="4"/>
+    <path d="M-16,-174 L-46,-190 L-32,-158 L-12,-150 Z" fill="#7C3A2C" stroke="#E3C08A" stroke-width="3"/>
+    <path d="M14,-176 L24,-176 L24,-132 L14,-132 Z" fill="#7C3A2C"/>
+    <rect x="-6" y="-160" width="6" height="5" fill="#FFB067"/>
+    <rect x="9" y="-159" width="6" height="5" fill="#FFB067"/>
+    <path d="M-52,60 L-166,96" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="100" font-size="10" fill="#9AD2E8" data-label="callout">cape tear</text>
+    <path d="M-52,4 L-166,26" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">hip plume</text>
+    <path d="M38,86 L166,110" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="190" y="114" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">stride knee</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FFB067">cinder-scout</text>
+</svg>

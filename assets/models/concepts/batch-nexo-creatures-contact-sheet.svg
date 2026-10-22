@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img" font-family="system-ui,sans-serif"
+     data-group="nexo-creatures" data-contact-sheet="1" data-region="Nexo" data-element="Multi">
+  <title>Nexo Creatures — 10 modeling reference concepts</title>
+  <desc>Nexo concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Nexo Creatures</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Nexo · Multi · 10 MODELING REFERENCE CONCEPTS</text>
+  <text x="35" y="124" font-size="12" letter-spacing="1" fill="#9AD2E8">GROUP PALETTE</text>
+  <rect x="152" y="113" width="28" height="12" rx="3" fill="#3BD2E7"/>
+  <rect x="188" y="113" width="28" height="12" rx="3" fill="#284C7D"/>
+  <rect x="224" y="113" width="28" height="12" rx="3" fill="#DAE7EC"/>
+  <rect x="260" y="113" width="28" height="12" rx="3" fill="#5AF0FC"/>
+
+  <g transform="translate(35 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#00cedb" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#00cedb" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#7439db"/>
+      <path d="M 124 100 C 146 60 190 46 218 60 L 196 92 C 176 106 146 112 124 100 Z" fill="#7439db" stroke="#f9fafb" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="2"/>
+      <path d="M 78 74 C 68 58 52 50 38 50 L 42 64 C 54 66 64 72 72 82 Z" fill="#00cedb" stroke="#f9fafb" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#61EBDC"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Neralyth, Tideweaver</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">1</text>
+  </g>
+
+  <g transform="translate(339 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#22202c" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#22202c" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#22202c" stroke="#ebaf55" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#22202c" stroke="#ebaf55" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#f16130"/>
+      <path d="M 124 100 C 146 60 190 46 218 60 L 196 92 C 176 106 146 112 124 100 Z" fill="#ebaf55" stroke="#22202c" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#22202c" stroke="#ebaf55" stroke-width="2"/>
+      <path d="M 78 76 C 62 56 40 46 20 48 L 24 64 C 42 64 56 70 66 84 Z" fill="#ebaf55" stroke="#22202c" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#FF9770"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Pyrax, Ashwing</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF9770">2</text>
+  </g>
+
+  <g transform="translate(643 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#d9f7ff" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#d9f7ff" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#5bbce9"/>
+      <path d="M 124 100 C 146 60 190 46 218 60 L 196 92 C 176 106 146 112 124 100 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="2"/>
+      <path d="M 104 94 C 124 66 168 58 196 76 C 178 86 142 96 108 104 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#F6FFFF"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Cryovar, Frosthorn</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#F6FFFF">3</text>
+  </g>
+
+  <g transform="translate(947 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#297a4b" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#297a4b" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#297a4b" stroke="#e5b95b" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#297a4b" stroke="#e5b95b" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#aedf72"/>
+      <path d="M 124 100 C 146 60 190 46 218 60 L 196 92 C 176 106 146 112 124 100 Z" fill="#aedf72" stroke="#e5b95b" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#297a4b" stroke="#e5b95b" stroke-width="2"/>
+      <path d="M 76 78 L 66 48 L 56 62 L 44 42 L 40 66 L 60 66 L 70 82 Z" fill="#e5b95b" stroke="#297a4b" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#8CE9A1"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Sylvara, Rootkeeper</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#8CE9A1">4</text>
+  </g>
+
+  <g transform="translate(1251 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#201a34" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#201a34" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#694299"/>
+      <path d="M 120 96 L 126 74 L 134 96 L 142 70 L 150 96 L 160 76 L 168 98 L 178 80 L 184 100 Z" fill="#694299" stroke="#a1a5e6" stroke-width="1.5"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="2"/>
+      <path d="M 100 100 C 140 78 192 70 222 78 C 200 96 156 108 108 112 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#FF6DA8"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Nocthyr, Duskscale</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF6DA8">5</text>
+  </g>
+
+  <g transform="translate(35 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#f9d64c" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#f9d64c" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#227db4"/>
+      <path d="M 118 100 L 148 66 L 232 56 L 182 104 L 140 124 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#f9d64c" stroke="#4d5279" stroke-width="2"/>
+      <path d="M 78 78 L 68 50 L 56 74 Z" fill="#4d5279" stroke="#227db4" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#74E0E7"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Voltaryn, Stormpiercer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#74E0E7">6</text>
+  </g>
+
+  <g transform="translate(339 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#6f46c7" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#6f46c7" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#c7a9ff"/>
+      <path d="M 120 98 L 128 70 L 136 98 L 144 64 L 152 98 L 164 78 L 170 100 L 182 86 L 186 102 Z" fill="#c7a9ff" stroke="#e6dba2" stroke-width="1.5"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="2"/>
+      <path d="M 64 74 L 58 44 L 70 70 L 78 40 L 86 70 L 98 50 L 100 78 Z" fill="#e6dba2" stroke="#6f46c7" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#A9B8FF"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Astraeon, Starwarden</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#A9B8FF">7</text>
+  </g>
+
+  <g transform="translate(643 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#756350" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#756350" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="128" cy="196" rx="50" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 96 134 C 88 118 78 104 68 92 L 80 80 C 92 94 102 108 110 122 Z M 68 92 L 80 80 C 68 68 52 62 42 68 C 32 74 34 86 46 92 C 54 96 62 96 68 92 Z" fill="#756350" stroke="#56abb1" stroke-width="2.5"/>
+      <path d="M 84 128 C 80 104 104 90 142 92 C 176 94 192 106 190 124 C 188 144 164 158 130 158 C 100 158 84 148 84 128 Z" fill="#756350" stroke="#56abb1" stroke-width="2.5"/>
+      <path d="M 90 120 C 88 108 100 100 116 100 C 118 116 112 134 100 142 C 92 148 90 132 90 120 Z" fill="#9ba57b"/>
+      <path d="M 100 96 C 124 68 172 60 204 78 C 192 96 148 104 106 108 Z" fill="#756350" stroke="#56abb1" stroke-width="2"/>
+      <path d="M 186 130 C 204 136 218 148 224 162 L 210 168 C 202 154 190 146 178 142 Z" fill="#756350" stroke="#56abb1" stroke-width="2"/>
+      <path d="M 72 72 L 66 48 L 58 68 Z" fill="#56abb1" stroke="#756350" stroke-width="2"/>
+      <rect x="46" y="72" width="9" height="4" rx="1.5" fill="#5AF0FC"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Terragon, Stoneback</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#5AF0FC">8</text>
+  </g>
+
+  <g transform="translate(947 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#1d1723" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#1d1723" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="124" cy="200" rx="46" ry="6" fill="#000" opacity=".25"/>
+      <path d="M 104 176 C 90 150 88 118 100 98 C 112 80 138 82 144 104 C 150 130 142 158 130 178 Z" fill="#1d1723" stroke="#b71446" stroke-width="2.5"/>
+      <path d="M 132 110 C 158 82 196 70 222 80 C 208 108 176 126 140 132 Z" fill="#ff3b85" stroke="#b71446" stroke-width="2"/>
+      <path d="M 104 92 C 112 74 132 70 140 82 C 146 94 136 106 120 106 C 108 106 100 100 104 92 Z" fill="#1d1723" stroke="#b71446" stroke-width="2.5"/>
+      <path d="M 110 84 C 104 58 114 34 130 18 C 124 44 126 66 130 86 Z M 130 86 C 130 58 142 32 158 18 C 150 44 148 66 150 88 Z" fill="#ff3b85" stroke="#b71446" stroke-width="2"/>
+      <path d="M 120 174 C 148 184 170 202 178 224 L 164 228 C 156 210 138 196 114 190 Z" fill="#1d1723" stroke="#b71446" stroke-width="2"/>
+      <path d="M 110 178 L 106 196 L 96 202 L 116 202 L 122 180 Z" fill="#b71446"/>
+      <rect x="114" y="86" width="9" height="4" rx="1.5" fill="#FF9770"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Nyxflame, Neon Phoenix</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF9770">9</text>
+  </g>
+
+  <g transform="translate(1251 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#32c9de" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#32c9de" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="134" cy="200" rx="46" ry="6" fill="#000" opacity=".25"/>
+      <circle cx="172" cy="86" r="22" fill="#5af0fc" opacity=".18" stroke="#5af0fc" stroke-width="1.5"/>
+      <circle cx="130" cy="80" r="15" fill="#32c9de" stroke="#e0edf2" stroke-width="2.5"/>
+      <path d="M 112 100 L 150 100 L 156 148 L 106 148 Z" fill="#32c9de" stroke="#e0edf2" stroke-width="2.5"/>
+      <path d="M 112 148 L 130 148 L 128 194 L 110 194 Z M 134 148 L 152 148 L 156 194 L 138 194 Z" fill="#284c7d" stroke="#e0edf2" stroke-width="2"/>
+      <path d="M 148 116 L 164 116 L 164 146 L 148 146 Z" fill="#284c7d" stroke="#e0edf2" stroke-width="2"/>
+      <path d="M 116 114 L 150 114 L 150 122 L 116 122 Z" fill="#5af0fc"/>
+      <path d="M 124 76 h5 v4 h-5 Z M 136 76 h5 v4 h-5 Z" fill="#5af0fc"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Nexus Explorer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#5af0fc">10</text>
+  </g>
+
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

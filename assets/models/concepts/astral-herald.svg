@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Astral Herald — 3D modeling concept"
+     data-concept-name="Astral Herald" data-concept-file="astral-herald" data-group="celestial-reaches"
+     data-region="Celestial Reaches" data-element="Astral">
+  <title>Astral Herald — 3D modeling concept</title>
+  <desc>Tall, frontal and open-armed, with a six-pointed star cut as one flat mantle from the shoulders, and a lunar headdress with two horns above it. Only the headdress horns and the chest sigil glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#93A6FF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Astral Herald</text>
+  <text x="24" y="62" font-size="13" fill="#93A6FF" data-label="subtitle">Celestial Reaches · Herald</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#93A6FF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#141A38" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#93A6FF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="82" ry="9" fill="#000" opacity=".3"/>
+    <!-- six-pointed star mantle, cut as one flat plate from the shoulders -->
+    <path d="M 0 -205 L 29.5 -141.1 L 99.6 -122.5 L 59 -90 L 99.6 -57.5 L 29.5 -38.9 L 0 25 L -29.5 -38.9 L -99.6 -57.5 L -59 -90 L -99.6 -122.5 L -29.5 -141.1 Z" fill="#6A48BC" stroke="#DCC165" stroke-width="3.5"/>
+    <!-- arms opened wide -->
+    <path d="M -32 -158 L -72 -114 L -114 -90 L -104 -72 L -60 -94 L -14 -136 Z" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <path d="M 32 -158 L 74 -112 L 116 -96 L 106 -76 L 62 -92 L 14 -136 Z" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <circle cx="-109" cy="-81" r="7" fill="#DCC165"/>
+    <circle cx="111" cy="-86" r="7" fill="#DCC165"/>
+    <!-- torso, collar and chest sigil -->
+    <path d="M -28 -156 C -30 -120 -24 -78 -19 -44 L 19 -44 C 24 -78 30 -120 28 -156 C 16 -168 -16 -168 -28 -156 Z" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <path d="M -21 -160 L 21 -160 L 17 -146 L -17 -146 Z" fill="#6A48BC" stroke="#DCC165" stroke-width="2.5"/>
+    <path d="M 0 -130 L 9 -118 L 0 -106 L -9 -118 Z" fill="#93A6FF"/>
+    <!-- head, lunar headdress and asymmetric horns -->
+    <path d="M -9 -168 L 9 -168 L 10 -154 L -10 -154 Z" fill="#6A48BC"/>
+    <ellipse cx="0" cy="-190" rx="20" ry="24" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <path d="M 3 -212 C 15 -208 20 -198 17 -186 C 15 -177 9 -170 3 -168 Z" fill="#6A48BC"/>
+    <path d="M -11 -195 h 9 v 4 h -9 Z M 3 -195 h 9 v 4 h -9 Z" fill="#DCC165"/>
+    <path d="M -28 -218 C -10 -232 12 -232 28 -218 L 25 -206 C 10 -216 -10 -216 -25 -206 Z" fill="#141A38" stroke="#DCC165" stroke-width="3"/>
+    <path d="M -20 -208 C -48 -226 -68 -212 -72 -186 C -58 -200 -40 -202 -20 -194 Z" fill="#93A6FF"/>
+    <path d="M 20 -208 C 42 -222 54 -212 56 -194 C 44 -204 32 -204 20 -196 Z" fill="#93A6FF"/>
+    <!-- long legs -->
+    <path d="M -18 -44 L -2 -44 L -6 62 L -8 140 L -10 206 L -26 206 L -24 138 L -21 60 Z" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <path d="M 4 -44 L 20 -44 L 18 62 L 16 140 L 19 206 L 3 206 L 5 138 L 8 60 Z" fill="#141A38" stroke="#DCC165" stroke-width="3.5"/>
+    <path d="M -10 202 L -26 202 L -33 218 L -7 218 Z" fill="#141A38" stroke="#DCC165" stroke-width="3"/>
+    <path d="M 3 202 L 19 202 L 26 218 L 0 218 Z" fill="#141A38" stroke="#DCC165" stroke-width="3"/>
+    <g data-label="callout" font-size="10" fill="#9AD2E8">
+      <path d="M -182 -74 L -104 -64" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="-186" y="-70">mantle point</text>
+      <path d="M 68 -194 L 28 -202" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="72" y="-190">horn base</text>
+      <path d="M 44 -112 L 14 -116" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+      <text x="48" y="-108">chest sigil</text>
+    </g>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#93A6FF">astral-herald</text>
+</svg>

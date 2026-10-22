@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Storm Caller — 3D modeling concept"
+     data-concept-name="Storm Caller" data-concept-file="storm-caller" data-group="sunscar-expanse"
+     data-region="Sunscar Expanse" data-element="Storm" font-family="system-ui,sans-serif">
+  <title>Storm Caller — 3D modeling concept</title>
+  <desc>Voice above Thunder Spire. Tall and frontal, with a wide wing-shaped collar opening like a shell and a straight staff held up to hold a captive spark. The staff shaft stays plain, the spark and the collar rim are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#74E0E7" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Storm Caller</text>
+  <text x="24" y="62" font-size="13" fill="#74E0E7" data-label="subtitle">Sunscar Expanse · Summoner</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#74E0E7">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#D6A452" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#74E0E7" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="76" ry="9" fill="#000" opacity=".3"/>
+    <path d="M64 228 L42 -196" fill="none" stroke="#F4D35E" stroke-width="6"/>
+    <path d="M28 -190 L42 -216 L56 -190" fill="none" stroke="#F4D35E" stroke-width="4"/>
+    <circle cx="42" cy="-200" r="11" fill="#74E0E7"/>
+    <path d="M-34 -4 L34 -4 L50 222 L-46 222 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="4"/>
+    <path d="M-32 -96 L32 -96 L34 -4 L-34 -4 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="4"/>
+    <path d="M-15 -84 L17 -84 L19 -18 L-13 -18 Z" fill="#2F6F7C" stroke="#F4D35E" stroke-width="3"/>
+    <path d="M-36 -14 L34 -14 L34 2 L-36 2 Z" fill="#2F6F7C" stroke="#F4D35E" stroke-width="3"/>
+    <path d="M-106 -52 C-100 -92 -76 -118 -44 -120 L-14 -100 L0 -92 L14 -100 L44 -120 C76 -118 100 -92 106 -52 C70 -74 40 -80 0 -84 C-40 -80 -70 -74 -106 -52 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="4"/>
+    <path d="M-86 -54 C-56 -72 -30 -76 0 -78 C30 -76 56 -72 86 -54 C60 -64 30 -68 0 -70 C-30 -68 -60 -64 -86 -54 Z" fill="#2F6F7C"/>
+    <path d="M106 -52 C100 -92 76 -118 44 -120" fill="none" stroke="#74E0E7" stroke-width="3"/>
+    <path d="M-22 -158 L22 -158 L20 -96 L-20 -96 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="4"/>
+    <path d="M11 -158 L22 -158 L20 -96 L11 -96 Z" fill="#2F6F7C"/>
+    <path d="M-13 -138 h8 v6 h-8 Z M1 -138 h8 v6 h-8 Z" fill="#2F6F7C"/>
+    <path d="M-30 -92 L-56 -50 L-52 6 L-64 18 L-68 6 L-64 -44 L-42 -88 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="3"/>
+    <path d="M32 -92 L56 -52 L54 4 L66 16 L52 24 L42 6 L44 -46 L20 -86 Z" fill="#D6A452" stroke="#F4D35E" stroke-width="3"/>
+    <path d="M-56 -50 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M56 -52 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#F4D35E"/>
+    <path d="M-40 218 L-16 218 L-14 234 L-42 234 Z M16 218 L40 218 L42 234 L14 234 Z" fill="#2F6F7C" stroke="#F4D35E" stroke-width="3"/>
+    <path d="M-118 -140 L-72 -108" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">collar shell</text>
+    <path d="M96 -178 L52 -196" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="100" y="82" font-size="10" fill="#9AD2E8" data-label="callout">staff head</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#74E0E7">storm-caller</text>
+</svg>

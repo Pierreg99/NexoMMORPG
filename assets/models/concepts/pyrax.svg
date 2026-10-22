@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Pyrax, Ashwing — 3D modeling concept"
+     data-concept-name="Pyrax, Ashwing" data-concept-file="pyrax" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Fire">
+  <title>Pyrax, Ashwing — 3D modeling concept</title>
+  <desc>Obsidian-black armour plates over a magma-lit body, with the spine ridge standing clear of the back and the curved horns swept back past the jaw. The wing membranes are flat amber panels with a bright inner edge, and the magma seams between plates are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF9770" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Pyrax, Ashwing</text>
+  <text x="24" y="62" font-size="13" fill="#FF9770" data-label="subtitle">Nexo · Burst/Bruiser</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF9770">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#22202c" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF9770" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="34" cy="228" rx="86" ry="9" fill="#000" opacity=".3"/>
+    <path d="M 38 -6 C 70 -46 118 -68 150 -50 C 136 -30 102 -14 66 -6 C 52 -2 42 -2 38 -6 Z M 70 8 C 94 -16 130 -24 152 -10 C 138 10 108 24 76 26 C 66 22 66 14 70 8 Z" fill="#ebaf55" opacity=".45" stroke="#22202c" stroke-width="3"/>
+    <path d="M -12 78 C -16 114 -16 148 -20 178 L -22 198 L -2 200 C 0 168 4 132 8 96 L 10 80 Z M 116 82 C 120 118 118 152 112 180 L 108 200 L 130 202 C 134 168 136 134 138 88 Z" fill="#22202c" opacity=".7" stroke="#ebaf55" stroke-width="2.5"/>
+    <path d="M -62 34 C -60 -10 -20 -30 36 -26 C 90 -22 126 0 130 36 C 134 72 92 98 38 98 C -14 98 -64 72 -62 34 Z" fill="#22202c" stroke="#ebaf55" stroke-width="4"/>
+    <path d="M -58 20 C -52 -6 -26 -18 2 -16 C 0 18 -10 46 -26 68 C -42 84 -56 60 -58 20 Z" fill="#f16130"/>
+    <path d="M 120 44 C 142 52 160 66 168 84 L 152 92 C 142 74 126 62 110 54 Z" fill="#22202c" stroke="#ebaf55" stroke-width="3.5"/>
+    <path d="M 166 82 C 178 78 188 68 194 54 L 180 46 C 174 58 166 66 154 70 Z" fill="#22202c" stroke="#ebaf55" stroke-width="3"/>
+    <path d="M -16 -26 C -44 -50 -74 -78 -90 -112 L -56 -126 C -42 -92 -20 -60 2 -36 Z M -152 -124 L -140 -146 L -108 -160 L -76 -152 L -64 -128 L -78 -104 L -116 -96 L -146 -106 Z" fill="#22202c" stroke="#ebaf55" stroke-width="4"/>
+    <path d="M -140 -100 C -124 -86 -98 -82 -74 -92 L -78 -66 C -102 -58 -128 -68 -144 -86 Z" fill="#f16130" stroke="#ebaf55" stroke-width="3"/>
+    <path d="M -100 -160 C -78 -178 -38 -184 -8 -166 L -18 -144 C -44 -158 -70 -152 -88 -138 Z M -84 -166 C -62 -186 -20 -192 8 -176 L 0 -152 C -28 -164 -54 -158 -70 -142 Z" fill="#ebaf55" stroke="#22202c" stroke-width="3"/>
+    <path d="M 30 -18 C 64 -68 124 -96 164 -74 C 148 -46 104 -24 60 -8 C 42 -2 28 -8 30 -18 Z" fill="#ebaf55" stroke="#22202c" stroke-width="3.5"/>
+    <path d="M -34 -26 L -24 -74 L -14 -26 L -4 -78 L 6 -26 L 16 -70 L 26 -24 L 36 -64 L 44 -18 Z" fill="#22202c" stroke="#f16130" stroke-width="3"/>
+    <path d="M -50 74 C -54 110 -54 146 -58 178 L -62 200 L -22 204 C -20 166 -16 130 -12 98 L -8 76 Z M 92 76 C 98 112 96 148 90 178 L 86 202 L 122 204 C 126 168 128 132 130 82 Z" fill="#22202c" stroke="#ebaf55" stroke-width="3.5"/>
+    <path d="M -45 138 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 93 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#ebaf55"/>
+    <path d="M -120 -134 h11 v6 h-11 Z M -104 -130 h11 v6 h-11 Z M -138 -98 C -122 -86 -96 -82 -74 -92 L -77 -82 C -97 -74 -120 -82 -140 -90 Z M -30 30 C -20 44 -6 52 10 56 L 6 62 C -10 58 -24 48 -34 34 Z M 32 -18 C 66 -66 124 -94 162 -74 L 156 -66 C 120 -84 68 -58 38 -12 Z" fill="#FF9770"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -150 -176 L -96 -156" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">horn base</text>
+    <path d="M -160 -56 L -84 -80" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">jaw hinge</text>
+    <path d="M 176 128 L 160 84" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="132" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">tail_02</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF9770">pyrax</text>
+</svg>

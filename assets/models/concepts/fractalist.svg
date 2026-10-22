@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Aurora Fractalist — 3D modeling concept"
+     data-concept-name="Aurora Fractalist" data-concept-file="fractalist" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Aurora Fractalist — 3D modeling concept</title>
+  <desc>Upright and strictly symmetrical, with mirrored shoulder plates and a halo of thin split chips around the head. The chips are flat and the eye line is a single bright slit; nothing else may glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF7FB0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Aurora Fractalist</text>
+  <text x="24" y="62" font-size="13" fill="#FF7FB0" data-label="subtitle">Umbral Mire · Arcanist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF7FB0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#8C6AD8" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF7FB0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="74" ry="9" fill="#000" opacity=".3"/>
+    <path d="M -14 62 L -18 150 L -16 230 M 14 62 L 18 150 L 16 230" fill="none" stroke="#282845" stroke-width="16"/>
+    <path d="M -28 234 L -6 234 L -6 220 L -26 218 Z M 6 234 L 28 234 L 28 218 L 8 220 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="2"/>
+    <path d="M -28 68 C -32 -8 -20 -88 0 -108 C 20 -88 32 -8 28 68 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="3.5"/>
+    <path d="M -12 56 C -16 -4 -9 -64 0 -80 C 9 -64 16 -4 12 56 Z" fill="#282845"/>
+    <path d="M -28 36 L 28 36 L 26 54 L -26 54 Z" fill="#282845"/>
+    <path d="M -16 -86 C -44 -92 -60 -74 -58 -48 C -44 -62 -30 -60 -18 -54 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="3"/>
+    <path d="M 16 -86 C 44 -92 60 -74 58 -48 C 44 -62 30 -60 18 -54 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="3"/>
+    <path d="M -30 -72 L -44 -28 L -36 10 M 30 -72 L 44 -28 L 36 10" fill="none" stroke="#D3A9E0" stroke-width="16"/>
+    <path d="M -30 -72 L -44 -28 L -36 10 M 30 -72 L 44 -28 L 36 10" fill="none" stroke="#8C6AD8" stroke-width="10"/>
+    <path d="M -36 10 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M 36 10 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="2"/>
+    <path d="M -18 -112 C -18 -148 -2 -166 0 -166 C 2 -166 18 -148 18 -112 C 18 -92 10 -82 0 -82 C -10 -82 -18 -92 -18 -112 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="3.5"/>
+    <path d="M -5 -190 L 5 -190 L 3 -166 L -3 -166 Z M -41 -170 L -31 -175 L -31 -151 L -41 -153 Z M 31 -175 L 41 -170 L 41 -153 L 31 -151 Z M -60 -142 L -50 -149 L -48 -126 L -58 -125 Z M 50 -149 L 60 -142 L 58 -125 L 48 -126 Z M -34 -200 L -24 -204 L -24 -182 L -32 -180 Z" fill="#D3A9E0"/>
+    <path d="M -78 -196 L -64 -200 L -62 -180 L -74 -178 Z" fill="#D3A9E0" stroke="#D3A9E0" stroke-width="1.5"/>
+    <path d="M -75 -188 L -69 -189 L -68 -184 L -74 -183 Z" fill="#FF7FB0"/>
+    <rect x="-13" y="-130" width="26" height="5" fill="#FF7FB0"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 78 116 L 208 118" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="208" cy="118" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="120" font-size="10" fill="#9AD2E8" data-label="callout">chip halo</text>
+    <path d="M 78 196 L 196 182" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="196" cy="182" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="200" font-size="10" fill="#9AD2E8" data-label="callout">eye slit</text>
+    <path d="M 326 236 L 266 252" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="266" cy="252" r="2.5" fill="#9AD2E8"/>
+    <text x="324.8" y="240" font-size="10" fill="#9AD2E8" data-label="callout">shoulder plate</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF7FB0">fractalist</text>
+</svg>

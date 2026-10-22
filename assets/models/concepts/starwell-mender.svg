@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Starwell Mender — 3D modeling concept"
+  data-concept-name="Starwell Mender" data-concept-file="starwell-mender" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Starwell Mender — 3D modeling concept</title>
+  <desc>One large flowing robe mass with the hem cut in broad polygonal folds, so the whole figure reads as a single calm shape. The orb above the hands and the palm runes are the only glow; keep the cloth matte and untextured.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#6EF6FF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Starwell Mender</text>
+  <text x="24" y="62" font-size="13" fill="#6EF6FF" data-label="subtitle">Auralis Basin · Healer</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#6EF6FF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2E7FA0" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#6EF6FF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <ellipse cx="0" cy="235" rx="98" ry="10" fill="#000" opacity=".3"/>
+    <path d="M-28,-150 C-14,-162 14,-162 28,-150 L48,-92 L62,-10 L78,100 L92,150 L64,166 L46,136 L28,196 L4,164 L-18,206 L-42,164 L-64,192 L-82,150 L-62,80 L-46,-10 L-32,-92 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="4"/>
+    <path d="M-66,96 L78,96 L92,150 L64,166 L46,136 L28,196 L4,164 L-18,206 L-42,164 L-64,192 L-82,150 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="3.5"/>
+    <path d="M-15,-140 C-7,-146 7,-146 15,-140 L11,-16 L19,76 L8,140 L-8,140 L-16,76 L-12,-16 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M-5,-120 L-3,-20 M3,-46 L1,76" stroke="#C3DDE4" stroke-width="2" fill="none"/>
+    <rect x="-32" y="-44" width="64" height="11" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="2.5"/>
+    <path d="M-30,-148 C-15,-166 15,-166 30,-148 L26,-110 C13,-122 -13,-122 -26,-110 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M-25,-170 C-29,-204 -13,-216 0,-218 C13,-216 29,-204 25,-170 L16,-164 L-16,-164 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+    <ellipse cx="0" cy="-186" rx="13" ry="16" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M-26,-142 C-42,-114 -50,-76 -48,-44 L-33,-46 C-34,-78 -28,-110 -17,-134 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M26,-142 C42,-116 52,-82 52,-54 L37,-54 C37,-82 29,-110 17,-134 Z" fill="#2E7FA0" stroke="#C3DDE4" stroke-width="3"/>
+    <rect x="-50" y="-50" width="13" height="8" fill="#6EF6FF" transform="rotate(-12 -43 -46)"/>
+    <rect x="39" y="-60" width="13" height="8" fill="#6EF6FF" transform="rotate(12 45 -56)"/>
+    <circle cx="-52" cy="-208" r="13" fill="#6EF6FF"/>
+    <circle cx="-52" cy="-208" r="19" fill="none" stroke="#C3DDE4" stroke-width="2.5"/>
+    <path d="M-23,-152 L23,-152 L19,-126 L-19,-126 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M-25,-134 L-9,-142 L-15,58 L-32,38 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+    <path d="M-50,-54 L-32,-56 L-30,-42 L-48,-40 Z" fill="#1D3A5C" stroke="#C3DDE4" stroke-width="3"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-52,-208 L-125,-220" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-52" cy="-208" r="2" fill="#9AD2E8"/>
+    <text x="60.4" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">orb core</text>
+        <path d="M-18,166 L-125,150" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-18" cy="166" r="2" fill="#9AD2E8"/>
+    <text x="60.4" y="154" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hem fold</text>
+        <path d="M45,-56 L175,-100" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="45" cy="-56" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">palm rune</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#6EF6FF">starwell-mender</text>
+</svg>

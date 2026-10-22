@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Ember Priest — 3D modeling concept"
+     data-concept-name="Ember Priest" data-concept-file="ember-priest" data-group="emberforge-embers"
+     data-region="Emberforge Range" data-element="Fire">
+  <title>Ember Priest — 3D modeling concept</title>
+  <desc>A single calm robe mass with a broad polygonal hem, so the priest reads as a flame-shaped column. The lantern above the hands and a thin band of collar runes are the only glow; keep the cloth matte and untextured.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF9C5A" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Ember Priest</text>
+  <text x="24" y="62" font-size="13" fill="#FF9C5A" data-label="subtitle">Emberforge Range · Healer</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF9C5A">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#C24A38" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF9C5A" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="72" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-40,-126 L40,-126 L56,96 L76,182 L34,214 L2,192 L-30,214 L-72,184 L-54,96 Z" fill="#C24A38" stroke="#F0D3A4" stroke-width="4"/>
+    <path d="M-20,-114 L22,-114 L30,104 L-28,102 Z" fill="#5C2436"/>
+    <path d="M22,-114 L40,-124 L54,92 L72,168 L40,180 L30,104 Z" fill="#5C2436"/>
+    <path d="M-34,-128 L-32,-176 L-12,-204 L-2,-176 L14,-186 L32,-170 L36,-126 Z" fill="#5C2436" stroke="#F0D3A4" stroke-width="4"/>
+    <rect x="-26" y="-166" width="5" height="7" fill="#FF9C5A"/>
+    <rect x="-4" y="-172" width="5" height="7" fill="#FF9C5A"/>
+    <rect x="16" y="-162" width="5" height="7" fill="#FF9C5A"/>
+    <path d="M-14,-184 L16,-186 L18,-146 L-12,-144 Z" fill="#C24A38" stroke="#F0D3A4" stroke-width="4"/>
+    <path d="M5,-185 L16,-186 L18,-146 L5,-144 Z" fill="#5C2436"/>
+    <rect x="-6" y="-174" width="6" height="5" fill="#FF9C5A"/>
+    <rect x="8" y="-174" width="6" height="5" fill="#FF9C5A"/>
+    <path d="M-22,-84 C-16,-93 -4,-93 0,-84 C-4,-73 -16,-73 -22,-84 Z" fill="#5C2436" stroke="#F0D3A4" stroke-width="3"/>
+    <path d="M22,-84 C16,-93 4,-93 0,-84 C4,-73 16,-73 22,-84 Z" fill="#5C2436" stroke="#F0D3A4" stroke-width="3"/>
+    <path d="M0,-132 L20,-110 L0,-88 L-20,-110 Z" fill="#5C2436" stroke="#F0D3A4" stroke-width="3"/>
+    <path d="M0,-121 L11,-110 L0,-99 L-11,-110 Z" fill="#FF9C5A"/>
+    <path d="M-26,-152 L-166,-140" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">high collar</text>
+    <path d="M-10,-108 L-166,-84" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">ember lantern</text>
+    <path d="M-46,168 L-160,196" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="200" font-size="10" fill="#9AD2E8" data-label="callout">hem points</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF9C5A">ember-priest</text>
+</svg>

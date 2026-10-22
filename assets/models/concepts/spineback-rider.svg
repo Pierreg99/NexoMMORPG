@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Spineback Rider — 3D modeling concept"
+     data-concept-name="Spineback Rider" data-concept-file="spineback-rider" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Spineback Rider — 3D modeling concept</title>
+  <desc>A two-part read: a lean crouching rider over a broad, low, spined boar, the single horn cutting past the rider's shoulder to make one combined silhouette. Bristles are flat quills and the horn tip is the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#C0FFC9" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Spineback Rider</text>
+  <text x="24" y="62" font-size="13" fill="#C0FFC9" data-label="subtitle">Verdant Canopy · Rider</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#C0FFC9">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#7BC77F" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#C0FFC9" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="8" cy="233" rx="112" ry="10" fill="#000" opacity=".3"/>
+    <!-- boar body -->
+    <path d="M-88 96 C-90 60 -58 42 -10 42 C42 42 70 58 74 92 C78 122 48 136 -12 136 C-64 136 -88 126 -88 96 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="4"/>
+    <!-- belly inner mass -->
+    <path d="M-74 112 C-30 130 44 128 70 104 L70 128 C36 142 -36 140 -76 124 Z" fill="#35573A"/>
+    <!-- flat quill bristles, uneven heights -->
+    <path d="M-79 48 L-70 8 L-61 48 Z M-57 48 L-48 -16 L-39 48 Z M-35 48 L-26 -6 L-17 48 Z M25 48 L34 -20 L43 48 Z M47 48 L56 4 L65 48 Z" fill="#35573A" stroke="#EBD07C" stroke-width="3"/>
+    <!-- far and near legs -->
+    <path d="M-70 108 L-80 168 L-78 222 L-56 222 L-56 168 L-50 108 Z M-44 110 L-50 168 L-48 222 L-30 222 L-30 168 L-26 110 Z" fill="#35573A" stroke="#EBD07C" stroke-width="3.5"/>
+    <path d="M44 106 L40 166 L42 222 L20 222 L20 166 L22 106 Z M62 102 L64 162 L70 220 L50 220 L48 162 L44 102 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="3.5"/>
+    <!-- tail -->
+    <path d="M-88 78 C-106 68 -114 86 -102 96" fill="none" stroke="#EBD07C" stroke-width="5"/>
+    <!-- boar head and snout -->
+    <path d="M62 62 C80 40 106 42 114 60 C120 76 108 90 90 92 L62 92 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="4"/>
+    <path d="M96 62 C114 58 128 64 128 74 C128 86 112 90 100 86 Z M96 56 h9 v7 h-9 Z" fill="#35573A"/>
+    <!-- single horn, rising past the rider's shoulder -->
+    <path d="M104 44 C106 -24 78 -104 36 -144 C26 -158 14 -172 4 -186" fill="none" stroke="#EBD07C" stroke-width="9"/>
+    <path d="M20 -170 C13 -176 9 -180 6 -185" fill="none" stroke="#C0FFC9" stroke-width="9"/>
+    <!-- rider torso, leaning forward over the withers -->
+    <path d="M-10 -64 L26 -82 L38 16 L4 40 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="4"/>
+    <path d="M2 -54 L18 -64 L24 6 L12 16 Z" fill="#35573A"/>
+    <!-- rider head and hood -->
+    <path d="M18 -122 L50 -130 L56 -96 L26 -88 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="4"/>
+    <path d="M20 -126 C6 -114 4 -92 22 -84 L32 -94 C22 -100 20 -112 30 -122 Z M32 -110 h8 v6 h-8 Z" fill="#35573A"/>
+    <!-- rider arm reaching to the reins -->
+    <path d="M18 -70 L52 -28 L78 8" fill="none" stroke="#EBD07C" stroke-width="16"/>
+    <path d="M18 -70 L52 -28 L78 8" fill="none" stroke="#7BC77F" stroke-width="10"/>
+    <!-- rider leg folded over the back -->
+    <path d="M-6 32 L18 48 L0 70" fill="none" stroke="#EBD07C" stroke-width="18"/>
+    <path d="M-6 32 L18 48 L0 70" fill="none" stroke="#35573A" stroke-width="11"/>
+    <!-- joint marks on the rider limbs -->
+    <path d="M47 -33 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M13 43 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#EBD07C"/>
+    <!-- callouts -->
+    <path d="M78 -196 L48 -188 L16 -182" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="82" y="82" font-size="10" fill="#9AD2E8" data-label="callout">horn tip</text>
+    <path d="M-166 -48 L-112 -36 L-52 -22" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">quill bristles</text>
+    <path d="M92 196 L78 166 L70 134" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="96" y="200" font-size="10" fill="#9AD2E8" data-label="callout">hoof pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#C0FFC9">spineback-rider</text>
+</svg>

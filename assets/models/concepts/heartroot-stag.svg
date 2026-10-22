@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Heartroot Stag — 3D modeling concept"
+     data-concept-name="Heartroot Stag" data-concept-file="heartroot-stag" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Heartroot Stag — 3D modeling concept</title>
+  <desc>Tall elk body on long clean legs, the antlers twisting into corkscrews of root and the shoulder fur breaking into flat leaf shards. Only the spiral antler tips glow; the rest stays matte and heavy.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#93F0A4" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Heartroot Stag</text>
+  <text x="24" y="62" font-size="13" fill="#93F0A4" data-label="subtitle">Verdant Canopy · Mount</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#93F0A4">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#5FA268" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#93F0A4" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="6" cy="233" rx="106" ry="10" fill="#000" opacity=".3"/>
+    <!-- far legs -->
+    <path d="M-62 62 L-70 138 L-68 220 L-48 220 L-48 138 L-44 62 Z M30 60 L24 138 L26 220 L48 220 L48 138 L54 60 Z" fill="#294531" stroke="#CFB55E" stroke-width="3.5"/>
+    <!-- near legs, one foreleg advanced -->
+    <path d="M-38 64 L-46 140 L-44 220 L-22 220 L-22 140 L-16 64 Z M52 58 L44 136 L50 220 L72 220 L68 136 L74 58 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="3.5"/>
+    <!-- joint marks -->
+    <path d="M-44 132 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M26 128 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M48 128 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#CFB55E"/>
+    <!-- body -->
+    <path d="M-62 20 C-60 -16 -24 -30 14 -26 C48 -22 68 0 70 30 C72 58 40 74 0 74 C-38 74 -60 60 -62 20 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="4"/>
+    <!-- belly inner mass -->
+    <path d="M-50 40 C-20 58 40 56 64 36 L66 58 C34 74 -22 74 -52 56 Z" fill="#294531"/>
+    <!-- neck -->
+    <path d="M46 -18 C58 -38 66 -60 68 -82 L92 -76 C92 -40 78 -14 58 4 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="4"/>
+    <!-- head and muzzle -->
+    <path d="M64 -106 L100 -104 L110 -72 L70 -66 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="3.5"/>
+    <path d="M96 -100 L130 -90 L128 -68 L98 -68 Z" fill="#294531" stroke="#CFB55E" stroke-width="3"/>
+    <path d="M74 -94 h9 v7 h-9 Z" fill="#294531"/>
+    <!-- ear leaf -->
+    <path d="M66 -104 C48 -122 38 -110 50 -94 Z" fill="#294531" stroke="#CFB55E" stroke-width="3"/>
+    <!-- spiral-root antler rack, two different corkscrews -->
+    <path d="M82 -110 C76 -134 64 -150 54 -174" fill="none" stroke="#CFB55E" stroke-width="7"/>
+    <path d="M54 -174 C46 -198 56 -216 72 -212 C84 -209 86 -192 74 -186" fill="none" stroke="#93F0A4" stroke-width="7"/>
+    <path d="M100 -108 C102 -128 96 -144 90 -160" fill="none" stroke="#CFB55E" stroke-width="6"/>
+    <path d="M90 -160 C82 -180 90 -196 106 -192 C116 -189 116 -176 108 -172" fill="none" stroke="#93F0A4" stroke-width="6"/>
+    <!-- leaf-shard fur along the shoulders -->
+    <path d="M6 -28 C-10 -22 -22 -4 -18 12 C-4 2 12 -8 18 -30 Z M26 -30 C10 -24 0 -6 6 12 C20 2 34 -10 38 -32 Z M46 -26 C32 -18 24 0 30 14 C42 4 54 -6 58 -28 Z" fill="#294531" stroke="#CFB55E" stroke-width="3"/>
+    <!-- tail -->
+    <path d="M-60 10 C-76 4 -82 20 -70 26" fill="none" stroke="#CFB55E" stroke-width="5"/>
+    <!-- callouts -->
+    <path d="M-46 -212 L10 -206 L54 -198 L74 -190" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">spiral antler tip</text>
+    <path d="M98 44 L80 22 L56 2" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="102" y="82" font-size="10" fill="#9AD2E8" data-label="callout">leaf-shard fur</text>
+    <path d="M104 190 L90 162 L78 136" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="108" y="194" font-size="10" fill="#9AD2E8" data-label="callout">stifle pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#93F0A4">heartroot-stag</text>
+</svg>

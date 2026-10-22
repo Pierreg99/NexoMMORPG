@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Cryovar, Frosthorn — 3D modeling concept"
+     data-concept-name="Cryovar, Frosthorn" data-concept-file="cryovar" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Ice">
+  <title>Cryovar, Frosthorn — 3D modeling concept</title>
+  <desc>A heavy, grounded silhouette: short neck, deep barrel body, thick legs set wide, with a single large back shield that reads as one white mass. The crystal horns are blunt faceted prisms and the rime edges of the shield are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#F6FFFF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Cryovar, Frosthorn</text>
+  <text x="24" y="62" font-size="13" fill="#F6FFFF" data-label="subtitle">Nexo · Tank/Slow</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#F6FFFF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#d9f7ff" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#F6FFFF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="20" cy="228" rx="92" ry="9" fill="#000" opacity=".3"/>
+    <path d="M -20 82 C -24 118 -24 150 -28 178 L -30 200 L -8 202 C -6 168 -2 132 2 100 L 4 84 Z M 112 88 C 116 122 114 154 108 180 L 104 200 L 126 202 C 130 168 132 134 134 92 Z" fill="#d9f7ff" opacity=".55" stroke="#788ba5" stroke-width="2.5"/>
+    <path d="M -70 46 C -70 0 -26 -16 40 -12 C 96 -8 128 14 130 48 C 132 84 88 108 32 108 C -22 108 -70 92 -70 46 Z M -48 -8 C -30 -46 22 -70 78 -52 C 104 -44 116 -26 112 -6 C 92 -26 36 -44 -14 -32 C -32 -28 -44 -20 -48 -8 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="4"/>
+    <path d="M -66 40 C -60 8 -34 -6 0 -6 C 0 22 -10 50 -28 72 C -46 92 -64 76 -66 40 Z" fill="#5bbce9"/>
+    <path d="M 126 56 C 146 62 162 76 170 94 L 154 102 C 146 84 132 72 116 66 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="3.5"/>
+    <path d="M 168 92 C 180 88 190 78 196 64 L 182 56 C 176 68 168 76 156 80 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="3"/>
+    <path d="M -44 6 C -66 2 -86 -6 -102 -18 L -88 -40 C -68 -28 -44 -20 -22 -14 Z M -134 -32 C -128 -56 -104 -68 -80 -62 C -58 -56 -52 -36 -64 -22 C -84 0 -126 -4 -134 -32 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="4"/>
+    <path d="M -126 -22 C -108 -8 -84 -4 -64 -12 L -70 -32 C -92 -26 -112 -34 -122 -48 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="3"/>
+    <path d="M -92 -60 L -86 -96 L -66 -66 Z M -104 -54 L -100 -82 L -88 -56 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="3"/>
+    <path d="M -70 -66 L -64 -98 L -46 -64 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="3"/>
+    <path d="M 24 2 C 46 -14 76 -16 92 -6 C 78 8 52 18 26 20 C 18 14 18 8 24 2 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="3"/>
+    <path d="M 46 20 C 62 8 84 8 96 16 C 86 30 64 36 46 34 C 40 28 40 24 46 20 Z" fill="#5bbce9" stroke="#788ba5" stroke-width="3"/>
+    <path d="M -58 76 C -62 112 -62 148 -66 178 L -70 200 L -28 204 C -26 168 -22 132 -18 98 L -14 78 Z M 84 84 C 90 118 88 152 82 180 L 78 202 L 118 204 C 122 168 124 132 126 90 Z" fill="#d9f7ff" stroke="#788ba5" stroke-width="3.5"/>
+    <path d="M -53 146 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 89 148 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#788ba5"/>
+    <path d="M -112 -46 h11 v6 h-11 Z M -98 -44 h11 v6 h-11 Z M -48 -8 C -30 -46 22 -70 78 -52 L 74 -44 C 22 -60 -26 -38 -44 -2 Z M -70 44 C -64 12 -38 -2 0 -2 L 0 -10 C -40 -10 -70 6 -76 42 Z" fill="#F6FFFF"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 60 -108 L 22 -50" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">back shield</text>
+    <path d="M -166 -104 L -88 -78" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">horn base</text>
+    <path d="M 178 118 L 116 88" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="122" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#F6FFFF">cryovar</text>
+</svg>

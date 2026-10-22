@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Leviathan Herald — 3D modeling concept"
+     data-concept-name="Leviathan Herald" data-concept-file="leviathan-herald" data-group="tideglass-tides"
+     data-region="Tideglass Isles" data-element="Water">
+  <title>Leviathan Herald — 3D modeling concept</title>
+  <desc>The only non-humanoid of the batch: a single S-curved body mass that coils once and ends in a wide fluke, with the fin crest clearly detached from the spine. The crest and the eye slit are the only glow, the body stays deep violet.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#61EBDC" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Leviathan Herald</text>
+  <text x="24" y="62" font-size="13" fill="#61EBDC" data-label="subtitle">Tideglass Isles · Herald</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#61EBDC">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#2A2F6B" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#61EBDC" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="88" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-14 -140 C-58 -96 -52 -30 -8 6 C38 44 40 96 -8 126 C-42 150 -56 176 -44 196" fill="none" stroke="#E2E6FE" stroke-width="48"/>
+    <path d="M-14 -140 C-58 -96 -52 -30 -8 6 C38 44 40 96 -8 126 C-42 150 -56 176 -44 196" fill="none" stroke="#2A2F6B" stroke-width="40"/>
+    <path d="M-18 -128 C-52 -92 -46 -34 -4 2 C36 36 38 98 -12 134 C-48 164 -60 192 -46 212" fill="none" stroke="#653AAA" stroke-width="16"/>
+    <path d="M-30 -146 Q-58 -170 -38 -192 Q-8 -206 12 -184 Q20 -162 -2 -148 Z" fill="#2A2F6B" stroke="#E2E6FE" stroke-width="3.5"/>
+    <path d="M-16 -152 Q-40 -166 -26 -182 Q-8 -190 2 -176 Q-10 -166 -16 -152 Z" fill="#653AAA"/>
+    <path d="M-40 -168 L-22 -176" fill="none" stroke="#61EBDC" stroke-width="4"/>
+    <path d="M-34 -158 Q-50 -150 -54 -136" fill="none" stroke="#E2E6FE" stroke-width="3"/>
+    <path d="M-128 -88 L-104 -140 L-96 -110 L-84 -126 L-94 -94 L-100 -70 Z" fill="#653AAA" stroke="#E2E6FE" stroke-width="3"/>
+    <path d="M-128 -88 L-104 -140 L-96 -110" fill="none" stroke="#61EBDC" stroke-width="3"/>
+    <path d="M-80 -54 Q-56 -70 -30 -66" fill="none" stroke="#E2E6FE" stroke-width="3"/>
+    <path d="M38 24 Q20 46 14 68" fill="none" stroke="#E2E6FE" stroke-width="3"/>
+    <path d="M22 44 Q50 62 34 92 Q14 74 22 44 Z" fill="#653AAA" stroke="#E2E6FE" stroke-width="3"/>
+    <path d="M-30 150 Q-58 150 -62 168 Q-40 178 -28 164 Z" fill="#653AAA" stroke="#E2E6FE" stroke-width="2.5"/>
+    <path d="M-44 190 Q-84 172 -98 200 Q-90 228 -46 222 Q-16 216 -8 192 Q-22 182 -44 190 Z" fill="#2A2F6B" stroke="#E2E6FE" stroke-width="3.5"/>
+    <path d="M-44 198 Q-72 190 -82 204 Q-74 220 -48 216 Q-28 212 -26 200 Z" fill="#653AAA"/>
+  </g>
+  <g data-callouts="main" stroke="#9AD2E8" stroke-width="1.4" fill="none" opacity=".9">
+    <path d="M66 262 L118 234"/>
+    <path d="M120 140 L150 168"/>
+    <path d="M60 470 L106 504"/>
+  </g>
+  <text x="14" y="256" font-size="10" fill="#9AD2E8" data-label="callout">crest root</text>
+  <text x="20" y="136" font-size="10" fill="#9AD2E8" data-label="callout">jaw hinge</text>
+  <text x="14" y="466" font-size="10" fill="#9AD2E8" data-label="callout">fluke span</text>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#61EBDC">leviathan-herald</text>
+</svg>

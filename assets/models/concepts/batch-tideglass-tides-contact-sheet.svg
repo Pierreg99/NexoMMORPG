@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img"
+     data-group="tideglass-tides" data-contact-sheet="1" data-region="Tideglass Isles" data-element="Water">
+  <title>Tideglass — 8 modeling reference concepts</title>
+  <desc>Tideglass Isles concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <rect x="18" y="18" width="1564" height="704" rx="20" fill="none" stroke="#588DE7" stroke-width="2" stroke-opacity=".5"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Tideglass</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Tideglass Isles · Water · 8 MODELING REFERENCE CONCEPTS</text>
+
+  <g transform="translate(35 140)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#3E6FC4" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#3E6FC4" opacity=".1"/>
+    <path d="M124 158 L132 84 L152 84 L160 158 Z" fill="#3E6FC4" stroke="#DDE7FF" stroke-width="2"/>
+    <path d="M138 156 L139 96 L145 96 L146 156 Z" fill="#3B2C74"/>
+    <path d="M126 84 L132 58 L152 58 L158 84 Z" fill="#3E6FC4" stroke="#DDE7FF" stroke-width="2"/>
+    <path d="M136 66 h6 v4 h-6 Z M144 66 h6 v4 h-6 Z" fill="#61EBDC"/>
+    <path d="M132 88 L104 106 L108 128 L134 112 Z" fill="#3E6FC4" stroke="#DDE7FF" stroke-width="2"/>
+    <ellipse cx="100" cy="120" rx="18" ry="7" fill="none" stroke="#61EBDC" stroke-width="2" transform="rotate(-18 100 120)"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Tideweaver Adept</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">1</text>
+  </g>
+
+  <g transform="translate(339 140)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#F0808C" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#F0808C" opacity=".1"/>
+    <path d="M112 160 L116 96 L126 76 L158 76 L168 96 L172 160 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="2"/>
+    <path d="M130 92 L154 92 L158 126 L126 126 Z" fill="#7A2F52"/>
+    <path d="M122 96 L92 54 L106 58 L112 40 L124 66 L130 92 Z" fill="#7A2F52" stroke="#FFE3D6" stroke-width="2"/>
+    <path d="M162 96 L190 52 L176 56 L170 34 L160 62 L154 92 Z" fill="#7A2F52" stroke="#FFE3D6" stroke-width="2"/>
+    <circle cx="112" cy="42" r="4" fill="#61EBDC"/>
+    <circle cx="170" cy="36" r="4" fill="#61EBDC"/>
+    <path d="M168 96 L184 92 L182 116 L168 120 Z" fill="#F0808C" stroke="#FFE3D6" stroke-width="2"/>
+    <path d="M172 120 L196 116 L198 150 L184 168 L170 150 Z" fill="#FFE3D6" stroke="#7A2F52" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Coral Guardian</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">2</text>
+  </g>
+
+  <g transform="translate(643 140)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#1F3A6E" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#1F3A6E" opacity=".1"/>
+    <path d="M118 160 C110 120 126 92 138 74 C146 62 146 52 142 46 L126 52 C130 64 124 76 114 92 C104 112 104 138 110 160 Z" fill="#1F3A6E" stroke="#B9C8EE" stroke-width="2"/>
+    <circle cx="136" cy="40" r="18" fill="#1F3A6E" stroke="#B9C8EE" stroke-width="2"/>
+    <circle cx="136" cy="40" r="10" fill="#7FE8F5"/>
+    <path d="M112 86 L126 82 L130 118 L116 122 Z M104 96 L118 92 L122 126 L108 130 Z" fill="#2B1E52" stroke="#B9C8EE" stroke-width="2"/>
+    <circle cx="113" cy="86" r="4" fill="#7FE8F5"/>
+    <path d="M110 138 L108 162 L78 158 L92 140 Z" fill="#2B1E52" stroke="#B9C8EE" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Abyssal Diver</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#7FE8F5">3</text>
+  </g>
+
+  <g transform="translate(947 140)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#E8EEF8" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#E8EEF8" opacity=".1"/>
+    <path d="M100 162 Q112 100 142 52 Q172 100 184 162 Z" fill="#E8EEF8" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M132 160 Q136 100 140 72 L150 84 Q156 120 160 160 Z" fill="#5A4AA0"/>
+    <path d="M126 66 Q142 40 158 66 L162 92 Q142 100 122 92 Z" fill="#E8EEF8" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M132 74 Q142 64 152 74 L150 88 Q142 92 134 88 Z" fill="#5A4AA0"/>
+    <path d="M136 40 Q142 28 148 40 Q142 48 136 40 Z" fill="#61EBDC"/>
+    <path d="M124 92 L122 150 M132 96 L131 156 M142 98 L142 158 M152 96 L153 156 M160 92 L162 150" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Pearl Oracle</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">4</text>
+  </g>
+
+  <g transform="translate(35 420)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#58C7D6" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#58C7D6" opacity=".1"/>
+    <path d="M130 72 L127 110 L157 110 L154 72 Q142 62 130 72 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="2"/>
+    <circle cx="142" cy="58" r="11" fill="#58C7D6" stroke="#F0F6FF" stroke-width="2"/>
+    <path d="M126 60 Q98 46 92 68 Q102 76 108 72 Q114 68 126 60 Z" fill="#F0F6FF" stroke="#2F3A78" stroke-width="2"/>
+    <path d="M126 60 Q98 46 92 68" fill="none" stroke="#7FFFF0" stroke-width="2"/>
+    <path d="M152 74 Q178 74 184 98 Q174 102 164 96 Q160 84 152 74 Z" fill="#F0F6FF" stroke="#2F3A78" stroke-width="2"/>
+    <path d="M130 60 Q142 32 166 36 L160 44 Q144 40 136 64 Z" fill="#2F3A78"/>
+    <path d="M132 110 L120 158 L128 160 L140 114 Z M150 110 L160 156 L168 156 L158 110 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Wave Dancer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#7FFFF0">5</text>
+  </g>
+
+  <g transform="translate(339 420)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2C6E8C" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2C6E8C" opacity=".1"/>
+    <path d="M112 140 L108 90 L120 66 L156 78 L162 110 L148 142 Z" fill="#2C6E8C" stroke="#D5E2F2" stroke-width="2"/>
+    <path d="M116 70 L110 48 L128 40 L140 50 L138 72 Z" fill="#2C6E8C" stroke="#D5E2F2" stroke-width="2"/>
+    <path d="M110 70 L88 36" fill="none" stroke="#D5E2F2" stroke-width="3"/>
+    <path d="M74 40 L94 28 L98 40 L78 50 Z" fill="#2C6E8C" stroke="#D5E2F2" stroke-width="2"/>
+    <path d="M156 108 L212 108 L202 158 L166 158 Z M164 158 L204 158 L208 168 L160 168 Z" fill="#2C6E8C" stroke="#D5E2F2" stroke-width="2"/>
+    <path d="M176 172 L196 172" fill="none" stroke="#61EBDC" stroke-width="3"/>
+    <path d="M116 100 L146 100 L142 142 L120 142 Z" fill="#4A2C6E"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Reef Warden</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">6</text>
+  </g>
+
+  <g transform="translate(643 420)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#8FA6D8" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#8FA6D8" opacity=".1"/>
+    <path d="M84 132 Q90 110 122 104 Q158 98 186 108 Q196 114 190 126 Q172 146 128 152 Q96 156 84 146 Q78 140 84 132 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="2"/>
+    <path d="M188 110 Q216 94 234 106 Q220 118 234 134 Q212 128 188 126 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="2"/>
+    <path d="M124 102 Q124 80 146 78 Q136 94 154 100 Z" fill="#45307A"/>
+    <path d="M126 76 L130 50 L150 44 L158 72 L154 80 Z M130 52 L126 34 L142 26 L152 32 L150 50 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="2"/>
+    <path d="M126 38 Q104 32 100 44 Q102 54 112 54 L126 48 Z" fill="#45307A"/>
+    <path d="M126 38 Q104 32 100 44" fill="none" stroke="#9BE8F0" stroke-width="2"/>
+    <path d="M156 76 Q162 100 154 124 L160 124 Q168 100 162 76 Z" fill="#45307A"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Mist Ranger</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#9BE8F0">7</text>
+  </g>
+
+  <g transform="translate(947 420)" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2A2F6B" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2A2F6B" opacity=".1"/>
+    <path d="M118 44 C88 66 96 104 122 118 C146 132 144 158 120 168" fill="none" stroke="#E2E6FE" stroke-width="16"/>
+    <path d="M118 44 C88 66 96 104 122 118 C146 132 144 158 120 168" fill="none" stroke="#2A2F6B" stroke-width="12"/>
+    <path d="M110 42 Q96 30 112 22 Q128 16 134 28 Q126 40 110 42 Z" fill="#2A2F6B" stroke="#E2E6FE" stroke-width="2"/>
+    <path d="M104 30 L114 26" fill="none" stroke="#61EBDC" stroke-width="2.5"/>
+    <path d="M84 50 L94 42 L90 60 L102 56 L98 74 L84 78 L76 62 Z" fill="#653AAA" stroke="#E2E6FE" stroke-width="2"/>
+    <path d="M120 166 Q98 156 92 170 Q100 186 122 180 Q136 176 138 168 Z" fill="#2A2F6B" stroke="#E2E6FE" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Leviathan Herald</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#61EBDC">8</text>
+  </g>
+
+  <g transform="translate(1275 140)">
+    <rect width="290" height="262" rx="15" fill="#16263a" stroke="#588DE7" stroke-width="2"/>
+    <text x="16" y="38" font-size="15" font-weight="700" fill="#e9faff">Region palette</text>
+    <text x="16" y="60" font-size="11" fill="#9AD2E8">Tideglass Isles · Water</text>
+    <rect x="16" y="76" width="34" height="34" rx="8" fill="#588DE7"/>
+    <text x="60" y="92" font-size="12" fill="#9AD2E8">base</text>
+    <text x="60" y="108" font-size="11" fill="#a5b8c9">#588DE7</text>
+    <rect x="16" y="122" width="34" height="34" rx="8" fill="#653AAA"/>
+    <text x="60" y="138" font-size="12" fill="#9AD2E8">secondary</text>
+    <text x="60" y="154" font-size="11" fill="#a5b8c9">#653AAA</text>
+    <rect x="16" y="168" width="34" height="34" rx="8" fill="#E2E6FE"/>
+    <text x="60" y="184" font-size="12" fill="#9AD2E8">trim</text>
+    <text x="60" y="200" font-size="11" fill="#a5b8c9">#E2E6FE</text>
+    <rect x="16" y="214" width="34" height="34" rx="8" fill="#61EBDC"/>
+    <text x="60" y="230" font-size="12" fill="#9AD2E8">glow</text>
+    <text x="60" y="246" font-size="11" fill="#a5b8c9">#61EBDC</text>
+  </g>
+
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Astraeon, Starwarden — 3D modeling concept"
+     data-concept-name="Astraeon, Starwarden" data-concept-file="astraeon" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Astral">
+  <title>Astraeon, Starwarden — 3D modeling concept</title>
+  <desc>Boss-scale mass: a deep chest, thick limbs and a long neck held high under a six-horn crown that breaks the top of the sheet. The body is deep violet with pale star-marks, the horn crown is bone-gold, and the star ridge points are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#A9B8FF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Astraeon, Starwarden</text>
+  <text x="24" y="62" font-size="13" fill="#A9B8FF" data-label="subtitle">Nexo · Raid Boss</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#A9B8FF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#6f46c7" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#A9B8FF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="30" cy="230" rx="104" ry="10" fill="#000" opacity=".3"/>
+    <path d="M -6 -34 C 26 -82 92 -112 136 -94 C 120 -68 86 -38 46 -20 C 20 -8 -2 -18 -6 -34 Z M 46 -10 C 76 -40 120 -46 142 -28 C 122 -2 84 10 48 8 C 38 0 38 -4 46 -10 Z" fill="#6f46c7" opacity=".55" stroke="#e6dba2" stroke-width="2.5"/>
+    <path d="M -14 82 C -18 118 -18 152 -22 182 L -24 202 L -2 204 C 0 168 4 130 8 96 L 10 84 Z M 108 88 C 112 122 110 154 104 182 L 100 202 L 124 204 C 128 168 130 134 132 96 Z" fill="#6f46c7" opacity=".62" stroke="#e6dba2" stroke-width="2.5"/>
+    <path d="M -68 42 C -66 -12 -22 -34 44 -28 C 100 -22 136 4 138 42 C 140 82 92 108 34 108 C -24 108 -70 84 -68 42 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="4"/>
+    <path d="M -60 30 C -54 -4 -28 -20 6 -18 C 4 14 -8 44 -30 66 C -52 86 -62 66 -60 30 Z" fill="#c7a9ff"/>
+    <path d="M 132 50 C 154 58 172 74 180 94 L 164 102 C 154 82 138 68 120 62 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="3.5"/>
+    <path d="M 178 92 C 190 88 200 78 206 64 L 192 56 C 186 68 178 76 168 80 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="3"/>
+    <path d="M -30 -34 C -60 -62 -88 -100 -102 -138 L -74 -156 C -62 -120 -38 -84 -12 -56 Z M -150 -158 L -138 -184 L -102 -198 L -70 -190 L -56 -164 L -70 -138 L -110 -130 L -144 -140 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="4"/>
+    <path d="M -142 -136 C -124 -120 -98 -114 -74 -124 L -80 -100 C -104 -92 -130 -102 -142 -122 Z" fill="#c7a9ff" stroke="#e6dba2" stroke-width="3"/>
+    <path d="M -124 -190 L -130 -238 L -106 -194 Z M -108 -202 L -108 -244 L -88 -202 Z M -92 -206 L -86 -240 L -70 -202 Z M -76 -202 L -64 -232 L -60 -196 Z M -118 -182 L -136 -220 L -128 -180 Z M -98 -196 L -88 -230 L -80 -194 Z" fill="#e6dba2" stroke="#6f46c7" stroke-width="3"/>
+    <path d="M -24 -46 C 12 -104 92 -138 146 -116 C 128 -84 88 -48 40 -26 C 12 -14 -12 -26 -24 -46 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="4"/>
+    <path d="M -40 -22 L -30 -52 L -20 -24 Z M -14 -30 L -4 -62 L 6 -32 Z M 12 -36 L 22 -68 L 32 -38 Z M 40 -38 L 50 -66 L 60 -36 Z M 66 -34 L 74 -58 L 84 -28 Z M 90 -26 L 96 -46 L 104 -18 Z" fill="#6f46c7" stroke="#c7a9ff" stroke-width="3"/>
+    <path d="M -48 76 C -54 112 -54 148 -58 180 L -62 202 L -20 206 C -18 166 -14 128 -10 96 L -8 78 Z M 84 82 C 90 118 88 152 82 180 L 78 204 L 120 206 C 124 168 126 132 128 90 Z" fill="#6f46c7" stroke="#e6dba2" stroke-width="3.5"/>
+    <path d="M -20 -6 l6 8 l-6 8 l-6 -8 Z M 30 4 l5 7 l-5 7 l-5 -7 Z M 56 -10 l4 6 l-4 6 l-4 -6 Z" fill="#c7a9ff"/>
+    <path d="M -47 144 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 89 146 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#e6dba2"/>
+    <path d="M -116 -164 h12 v7 h-12 Z M -98 -160 h12 v7 h-12 Z M -30 -48 L -25 -56 L -20 -48 Z M -4 -58 L 2 -66 L 8 -58 Z M 22 -64 L 28 -72 L 34 -64 Z M 50 -62 L 55 -70 L 60 -60 Z M 74 -54 L 79 -62 L 84 -52 Z" fill="#A9B8FF"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -160 -196 L -96 -200" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">horn crown</text>
+    <path d="M 150 -110 L 40 -44" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">star ridge</text>
+    <path d="M 182 124 L 96 112" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="128" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#A9B8FF">astraeon</text>
+</svg>

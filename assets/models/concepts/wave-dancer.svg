@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Wave Dancer — 3D modeling concept"
+     data-concept-name="Wave Dancer" data-concept-file="wave-dancer" data-group="tideglass-tides"
+     data-region="Tideglass Isles" data-element="Water">
+  <title>Wave Dancer — 3D modeling concept</title>
+  <desc>A light, open-limbed figure whose outline is carried by two curved blades and one long asymmetric cloth ribbon. The ribbon breaks the symmetry on one side only, and the foam edges of the blades are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#7FFFF0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Wave Dancer</text>
+  <text x="24" y="62" font-size="13" fill="#7FFFF0" data-label="subtitle">Tideglass Isles · Duelist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#7FFFF0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#58C7D6" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#7FFFF0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="64" ry="8" fill="#000" opacity=".3"/>
+    <path d="M-25 -100 L-22 30 L22 30 L25 -100 Q0 -114 -25 -100 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3.5"/>
+    <path d="M-15 -92 L-13 24 L13 24 L15 -92 Q0 -102 -15 -92 Z" fill="#2F3A78"/>
+    <path d="M-22 6 L22 6 L20 22 L-20 22 Z" fill="#2F3A78"/>
+    <path d="M-14 30 L-46 86 L-28 106 L-2 44 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3"/>
+    <path d="M-46 86 L-54 212 L-74 222 L-66 232 L-40 218 L-28 106 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3"/>
+    <path d="M8 30 L24 212 L48 220 L40 230 L14 224 L0 38 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3"/>
+    <ellipse cx="0" cy="-130" rx="19" ry="23" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3.5"/>
+    <path d="M-20 -142 Q-4 -166 18 -156 Q28 -148 22 -136 Q2 -150 -20 -142 Z" fill="#2F3A78"/>
+    <path d="M-9 -132 h7 v5 h-7 Z M3 -132 h7 v5 h-7 Z" fill="#7FFFF0"/>
+    <path d="M-22 -92 L-58 -128 L-48 -142 L-14 -106 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3"/>
+    <path d="M22 -92 L54 -52 L42 -40 L14 -80 Z" fill="#58C7D6" stroke="#F0F6FF" stroke-width="3"/>
+    <path d="M-27 -89 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M17 -89 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="none" stroke="#F0F6FF" stroke-width="2.5"/>
+    <path d="M-52 -132 Q-104 -158 -124 -100 Q-100 -112 -78 -96 Q-70 -116 -52 -132 Z" fill="#F0F6FF" stroke="#2F3A78" stroke-width="3"/>
+    <path d="M-52 -132 Q-104 -158 -124 -100" fill="none" stroke="#7FFFF0" stroke-width="3"/>
+    <path d="M46 -50 Q94 -46 106 6 Q86 14 70 2 Q66 -26 46 -50 Z" fill="#F0F6FF" stroke="#2F3A78" stroke-width="3"/>
+    <path d="M46 -50 Q94 -46 106 6" fill="none" stroke="#7FFFF0" stroke-width="3"/>
+    <path d="M-52 -128 Q-64 -170 -26 -188 Q10 -204 26 -186 L20 -178 Q6 -192 -22 -178 Q-56 -162 -44 -126 Z" fill="#2F3A78"/>
+  </g>
+  <g data-callouts="main" stroke="#9AD2E8" stroke-width="1.4" fill="none" opacity=".9">
+    <path d="M300 96 L200 126"/>
+    <path d="M84 222 L108 202"/>
+    <path d="M110 392 L192 346"/>
+  </g>
+  <text x="304" y="92" font-size="10" fill="#9AD2E8" data-label="callout">ribbon arc</text>
+  <text x="14" y="236" font-size="10" fill="#9AD2E8" data-label="callout">blade foam</text>
+  <text x="40" y="400" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#7FFFF0">wave-dancer</text>
+</svg>

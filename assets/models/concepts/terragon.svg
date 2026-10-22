@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Terragon, Stoneback — 3D modeling concept"
+     data-concept-name="Terragon, Stoneback" data-concept-file="terragon" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Earth">
+  <title>Terragon, Stoneback — 3D modeling concept</title>
+  <desc>The heaviest build in the pack: short thick legs, a low head carried forward and a shell of overlapping plates over the shoulders and back. The plate edges are flat stone slabs, moss sits in the seams, and only the seam cracks and the eye glow cyan.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#5AF0FC" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Terragon, Stoneback</text>
+  <text x="24" y="62" font-size="13" fill="#5AF0FC" data-label="subtitle">Nexo · Guardian/Control</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#5AF0FC">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#756350" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#5AF0FC" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="26" cy="230" rx="100" ry="10" fill="#000" opacity=".3"/>
+    <path d="M -22 92 C -26 124 -26 152 -28 180 L -30 202 L -6 204 C -4 170 0 138 4 110 L 6 94 Z M 100 96 C 106 126 104 156 98 180 L 96 202 L 120 204 C 124 170 126 140 128 104 Z" fill="#756350" opacity=".6" stroke="#56abb1" stroke-width="2.5"/>
+    <path d="M -74 52 C -74 -6 -26 -28 46 -22 C 104 -16 140 8 140 48 C 140 92 88 118 28 118 C -30 118 -74 96 -74 52 Z M -60 -6 C -36 -48 18 -70 76 -54 C 102 -46 116 -28 114 -8 C 92 -30 34 -50 -14 -38 C -38 -32 -54 -20 -60 -6 Z M -40 -26 C -14 -50 30 -62 70 -48 C 92 -40 104 -26 104 -12 C 78 -30 30 -44 -6 -34 C -22 -30 -34 -28 -40 -26 Z" fill="#756350" stroke="#56abb1" stroke-width="4"/>
+    <path d="M -66 4 C -50 -22 -16 -40 22 -38 C 40 -36 52 -28 58 -18 C 30 -28 -14 -30 -44 -14 C -56 -8 -64 -2 -66 4 Z M 80 20 C 96 22 108 34 110 50 C 100 58 84 58 74 50 Z" fill="#9ba57b" stroke="#56abb1" stroke-width="3"/>
+    <path d="M -66 44 C -60 8 -32 -8 0 -6 C 0 26 -12 56 -34 78 C -56 100 -66 80 -66 44 Z" fill="#9ba57b"/>
+    <path d="M 134 58 C 154 64 170 78 178 96 L 162 104 C 152 86 138 74 122 68 Z" fill="#756350" stroke="#56abb1" stroke-width="3.5"/>
+    <path d="M 176 94 C 186 90 194 80 198 66 L 184 58 C 180 70 174 78 164 82 Z" fill="#756350" stroke="#56abb1" stroke-width="3"/>
+    <path d="M -44 -6 C -74 -10 -102 -14 -126 -10 L -118 24 C -92 14 -64 18 -36 24 Z M -160 -30 C -152 -58 -126 -72 -98 -66 C -72 -60 -62 -36 -76 -18 C -102 10 -152 4 -160 -30 Z" fill="#756350" stroke="#56abb1" stroke-width="4"/>
+    <path d="M -150 -16 C -134 -2 -108 2 -84 -8 L -90 -34 C -112 -28 -136 -34 -146 -50 Z" fill="#9ba57b" stroke="#56abb1" stroke-width="3"/>
+    <path d="M -126 -64 L -122 -90 L -108 -64 Z M -102 -68 L -98 -90 L -86 -66 Z M -82 -64 L -80 -82 L -70 -60 Z" fill="#56abb1" stroke="#756350" stroke-width="3"/>
+    <path d="M 22 12 C 40 -6 66 -12 86 -4 L 96 4 C 76 12 50 22 28 26 C 16 22 14 16 22 12 Z M 46 30 C 58 18 78 20 88 30 L 94 38 C 78 46 60 48 48 46 C 40 40 40 34 46 30 Z" fill="#9ba57b" stroke="#56abb1" stroke-width="3.5"/>
+    <path d="M -56 88 C -60 120 -60 150 -62 178 L -64 202 L -22 206 C -20 172 -16 140 -12 108 L -10 90 Z M 76 92 C 82 124 80 154 74 180 L 70 204 L 112 206 C 116 172 118 140 120 100 Z" fill="#756350" stroke="#56abb1" stroke-width="3.5"/>
+    <path d="M -45 150 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 83 150 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#56abb1"/>
+    <path d="M -132 -42 h10 v6 h-10 Z M -120 -38 h10 v6 h-10 Z M -44 -20 C -34 -28 -22 -32 -10 -32 L -12 -24 C -24 -24 -34 -20 -42 -12 Z M 30 -40 C 42 -46 56 -46 66 -40 L 64 -32 C 54 -38 42 -38 32 -32 Z M -8 44 C 0 48 10 48 18 44 L 20 52 C 10 56 0 56 -8 50 Z" fill="#5AF0FC"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -172 -60 L -126 -66" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">crystal knob</text>
+    <path d="M 130 -96 L 44 -42" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">plate seam</text>
+    <path d="M 186 126 L 90 108" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="130" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#5AF0FC">terragon</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Mist Ranger — 3D modeling concept"
+     data-concept-name="Mist Ranger" data-concept-file="mist-ranger" data-group="tideglass-tides"
+     data-region="Tideglass Isles" data-element="Water">
+  <title>Mist Ranger — 3D modeling concept</title>
+  <desc>A mounted scout shape: forward-leaning torso, low crest and a rein ribbon that arcs away from the body. The kelp spray hangs as flat blades and the crest edge is the only glow, everything else stays pale and matte.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#9BE8F0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Mist Ranger</text>
+  <text x="24" y="62" font-size="13" fill="#9BE8F0" data-label="subtitle">Tideglass Isles · Rider</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#9BE8F0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#8FA6D8" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#9BE8F0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="96" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-104 130 Q-128 124 -132 110 Q-128 92 -102 96 L-90 112 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3"/>
+    <path d="M-100 142 Q-94 110 -50 100 Q10 92 54 104 Q74 112 64 128 Q42 158 -30 170 Q-78 176 -100 158 Q-110 148 -100 142 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3.5"/>
+    <path d="M-42 102 Q-38 68 -6 62 Q-18 88 6 96 Z" fill="#45307A"/>
+    <path d="M58 114 Q104 86 136 104 Q110 124 136 150 Q100 130 58 130 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3"/>
+    <path d="M-54 156 Q-78 174 -70 196 Q-48 184 -38 164 Z" fill="#45307A"/>
+    <path d="M16 30 L32 100 L50 102 L34 26 Z M-4 30 L4 98 L20 100 L12 26 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3"/>
+    <path d="M32 88 L50 90 L52 104 L30 102 Z M4 86 L20 88 L22 102 L2 100 Z" fill="#45307A"/>
+    <path d="M-26 -50 L-20 -130 L18 -142 L38 -14 L32 30 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3.5"/>
+    <path d="M-16 -56 L-12 -124 L10 -132 L28 -12 L24 24 Z" fill="#45307A"/>
+    <path d="M-16 -136 L-20 -166 L-2 -176 L14 -168 L14 -138 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3"/>
+    <path d="M-18 -160 Q-46 -166 -56 -150 Q-62 -138 -50 -134 Q-56 -143 -44 -146 Q-30 -150 -20 -148 Z" fill="#45307A" stroke="#F2F6FF" stroke-width="2.5"/>
+    <path d="M-18 -160 Q-46 -166 -56 -150" fill="none" stroke="#9BE8F0" stroke-width="3"/>
+    <path d="M-13 -162 h7 v5 h-7 Z M-120 106 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#F2F6FF"/>
+    <path d="M-12 -118 L-52 -134 L-56 -120 L-16 -102 Z" fill="#8FA6D8" stroke="#F2F6FF" stroke-width="3"/>
+    <path d="M-17 -126 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M19 -120 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="none" stroke="#F2F6FF" stroke-width="2.5"/>
+    <path d="M-52 -130 Q-100 -162 -124 -126 Q-136 -108 -116 -102 Q-108 -98 -116 -110 Q-98 -142 -50 -122 Z" fill="#45307A"/>
+    <path d="M24 24 Q28 60 18 98 L23 98 Q33 60 29 24 Z M31 26 Q38 58 32 92 L37 92 Q43 58 36 26 Z M38 28 Q48 56 44 84 L49 84 Q53 56 43 28 Z" fill="#45307A"/>
+  </g>
+  <g data-callouts="main" stroke="#9AD2E8" stroke-width="1.4" fill="none" opacity=".9">
+    <path d="M90 116 L146 152"/>
+    <path d="M44 220 L82 192"/>
+    <path d="M322 382 L266 392"/>
+  </g>
+  <text x="16" y="112" font-size="10" fill="#9AD2E8" data-label="callout">crest edge</text>
+  <text x="14" y="232" font-size="10" fill="#9AD2E8" data-label="callout">rein arc</text>
+  <text x="326" y="376" font-size="10" fill="#9AD2E8" data-label="callout">kelp spray</text>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#9BE8F0">mist-ranger</text>
+</svg>

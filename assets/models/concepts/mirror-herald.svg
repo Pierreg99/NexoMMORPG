@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Mirror Herald — 3D modeling concept"
+     data-concept-name="Mirror Herald" data-concept-file="mirror-herald" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Mirror Herald — 3D modeling concept</title>
+  <desc>Tall and formal, with a wing-shaped collar of dark feathers and one long ribbon standard carried on the shoulder as the second vertical. The ribbon edge is the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#F0629E" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Mirror Herald</text>
+  <text x="24" y="62" font-size="13" fill="#F0629E" data-label="subtitle">Umbral Mire · Herald</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#F0629E">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#7A5AC6" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#F0629E" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="76" ry="10" fill="#000" opacity=".3"/>
+    <path d="M -14 60 L -18 150 L -16 230 M 14 60 L 18 150 L 16 230" fill="none" stroke="#22233A" stroke-width="16"/>
+    <path d="M -28 234 L -6 234 L -6 220 L -26 218 Z M 6 234 L 28 234 L 28 218 L 8 220 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="2"/>
+    <path d="M -26 234 C -30 150 -26 40 -24 -60 C -22 -74 -12 -80 0 -80 C 12 -80 22 -74 24 -60 C 26 40 30 150 26 234 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="3.5"/>
+    <path d="M -16 220 C -20 150 -12 66 -4 16 L 12 16 C 20 70 26 152 24 220 Z" fill="#22233A"/>
+    <path d="M -28 196 L -44 234 L -16 234 L -14 200 Z M 20 204 L 32 234 L 8 234 L 10 202 Z" fill="#22233A" stroke="#C796D8" stroke-width="2.5"/>
+    <path d="M -24 -52 L -102 -100 L -92 -116 L -15 -62 Z M -24 -56 L -80 -124 L -70 -140 L -15 -66 Z M -22 -60 L -56 -138 L -46 -154 L -13 -70 Z M -20 -64 L -38 -132 L -28 -146 L -11 -74 Z" fill="#22233A" stroke="#C796D8" stroke-width="2.5"/>
+    <path d="M 24 -52 L 98 -96 L 88 -112 L 15 -62 Z M 24 -56 L 78 -120 L 68 -136 L 15 -66 Z M 22 -60 L 56 -134 L 46 -150 L 13 -70 Z M 20 -64 L 40 -124 L 30 -138 L 11 -74 Z" fill="#22233A" stroke="#C796D8" stroke-width="2.5"/>
+    <path d="M -20 -110 C -20 -146 -2 -164 0 -164 C 2 -164 20 -146 20 -110 C 20 -90 12 -80 0 -80 C -12 -80 -20 -90 -20 -110 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="3.5"/>
+    <path d="M -16 -136 C -10 -170 12 -176 18 -156 L 10 -132 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="3"/>
+    <path d="M -11 -118 h8 v4.5 h-8 Z M 3 -118 h8 v4.5 h-8 Z" fill="#C796D8" opacity=".6"/>
+    <path d="M -28 -52 L -44 -18 L -36 14 M 28 -52 L 50 -78 L 48 -100" fill="none" stroke="#22233A" stroke-width="12"/>
+    <circle cx="48" cy="-100" r="5.5" fill="#C796D8"/>
+    <path d="M 48 -104 L 40 -186" fill="none" stroke="#C796D8" stroke-width="4"/>
+    <path d="M 36 -184 C 20 -156 14 -106 18 -56 L 34 -52 C 30 -102 36 -146 50 -172 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="3"/>
+    <path d="M 36 -184 C 20 -156 14 -106 18 -56" fill="none" stroke="#F0629E" stroke-width="2.5"/>
+    <path d="M -8 -50 L 0 -32 L 8 -50 L 0 -68 Z" fill="#22233A" stroke="#C796D8" stroke-width="2"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 78 176 L 140 220" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="140" cy="220" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="180" font-size="10" fill="#9AD2E8" data-label="callout">feather collar</text>
+    <path d="M 326 156 L 254 180" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="254" cy="180" r="2.5" fill="#9AD2E8"/>
+    <text x="330" y="160" font-size="10" fill="#9AD2E8" data-label="callout">standard pole</text>
+    <path d="M 78 541 L 170 525" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="170" cy="525" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="545" font-size="10" fill="#9AD2E8" data-label="callout">coat tails</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#F0629E">mirror-herald</text>
+</svg>
