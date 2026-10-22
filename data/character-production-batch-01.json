@@ -1,0 +1,247 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceCatalog": "data/character-skins-v1.json",
+  "description": "12 Full/Mini pairs for first 3D production batch; one not-yet-approved modeled pilot pair.",
+  "pairs": [
+    {
+      "fullId": "chr-nexus-scout-001",
+      "miniId": "mini-chr-nexus-scout-001",
+      "stage": "modelled-pilot",
+      "fullGlb": "assets/characters/pilot/nexus-scout-full-v1.glb",
+      "miniGlb": "assets/characters/pilot/nexus-scout-mini-v1.glb",
+      "rigFamily": "nexo-scout-pilot-rig-16",
+      "qa": {
+        "structural": "reported-pass",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-ember-warden-002",
+      "miniId": "mini-chr-ember-warden-002",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-tide-mystic-003",
+      "miniId": "mini-chr-tide-mystic-003",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-shadow-seeker-004",
+      "miniId": "mini-chr-shadow-seeker-004",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-frostspire-sentinel-005",
+      "miniId": "mini-chr-frostspire-sentinel-005",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-verdant-rootbinder-006",
+      "miniId": "mini-chr-verdant-rootbinder-006",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-sunscar-stormrunner-007",
+      "miniId": "mini-chr-sunscar-stormrunner-007",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-astral-cartographer-008",
+      "miniId": "mini-chr-astral-cartographer-008",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-terragon-stonekeeper-009",
+      "miniId": "mini-chr-terragon-stonekeeper-009",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-tideglass-coral-dancer-010",
+      "miniId": "mini-chr-tideglass-coral-dancer-010",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-emberforge-ash-alchemist-011",
+      "miniId": "mini-chr-emberforge-ash-alchemist-011",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    },
+    {
+      "fullId": "chr-umbral-lantern-bearer-012",
+      "miniId": "mini-chr-umbral-lantern-bearer-012",
+      "stage": "concept-only",
+      "fullGlb": null,
+      "miniGlb": null,
+      "rigFamily": "nexo-humanoid-v1",
+      "qa": {
+        "structural": "not-run",
+        "khronosValidator": "not-run",
+        "desktopBrowser": "not-run",
+        "androidDevice": "not-run",
+        "artistReview": "not-run",
+        "rightsReview": "review-required"
+      },
+      "provenance": {
+        "source": "Original NexoMMORPG concept designs; Nexus Scout 3D procedural source",
+        "licenseStatus": "review-required"
+      }
+    }
+  ]
+}
