@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "sunscar-expanse",
+  "region": "Sunscar Expanse",
+  "element": "Storm",
+  "palette": { "base": "#D6A452", "secondary": "#2F6F7C", "trim": "#F4D35E", "glow": "#74E0E7" },
+  "contactSheet": { "file": "batch-sunscar-expanse-contact-sheet", "title": "Sunscar Expanse" },
+  "entries": [
+    {
+      "file": "storm-caller",
+      "name": "Storm Caller",
+      "title": "Voice above Thunder Spire",
+      "role": "Summoner",
+      "element": "Storm",
+      "silhouette": "Tall figure with a wide wing-shaped collar and a staff cradling a captive spark above the head.",
+      "palette": { "base": "#D6A452", "secondary": "#2F6F7C", "trim": "#F4D35E", "glow": "#74E0E7" },
+      "description": "Tall and frontal, with a wide wing-shaped collar opening like a shell and a straight staff held up to hold a captive spark. The staff shaft stays plain, the spark and the collar rim are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "sunscar-wardmaster",
+      "name": "Sunscar Wardmaster",
+      "title": "Keeper of the Caravan Gate",
+      "role": "Guardian",
+      "element": "Storm",
+      "silhouette": "Square-shouldered figure with an angular kite shield and a horned helm, feet planted wide.",
+      "palette": { "base": "#C08F3E", "secondary": "#265C68", "trim": "#D9B24A", "glow": "#4FC6D6" },
+      "description": "Square mass, wide stance, one flat diamond kite shield, and a horned helm that repeats the shield's angles. The shield is hardened dust metal with a single raised boss; the helm horns and the boss are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "stormrunner",
+      "name": "Stormrunner",
+      "title": "Courier of the Open Caravan Road",
+      "role": "Rider",
+      "element": "Storm",
+      "silhouette": "Lean rider crouched over a long-necked fast beast with a wind scarf streaming behind.",
+      "palette": { "base": "#E4BC6E", "secondary": "#3A8290", "trim": "#FFE188", "glow": "#8FF0F4" },
+      "description": "A two-part read: a lean rider folded low over a long-necked running beast, the streaming wind scarf drawing the long line of the whole silhouette. The scarf is the dominant shape, and its trailing edge plus the beast's eye are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "arclancer",
+      "name": "Arc Lancer",
+      "title": "Lance of the Split Horizon",
+      "role": "Duelist",
+      "element": "Storm",
+      "silhouette": "Tall narrow figure split by a double-ended spear with a storm pennant hanging from the back.",
+      "palette": { "base": "#A87A33", "secondary": "#1F5A66", "trim": "#C29B45", "glow": "#57C8DA" },
+      "description": "Tall and narrow, split down the middle by a double-ended spear, with a single storm pennant hanging off the back as the soft counter-shape. The pennant is one long triangle; its edge and the two spear tips are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "dunescribe",
+      "name": "Dunescribe",
+      "title": "Tide of Glass and Sand",
+      "role": "Artisan",
+      "element": "Storm",
+      "silhouette": "Stout figure with a heavy condenser backpack and a wraparound visor in place of a face.",
+      "palette": { "base": "#D0A05E", "secondary": "#2A6673", "trim": "#EBCB6A", "glow": "#6FDCE8" },
+      "description": "A workshop body whose back is dominated by a stack of two condenser cylinders, with a wraparound visor instead of a face so the front stays simple. The visor slit and one cylinder seam are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "skyscout",
+      "name": "Skyscout",
+      "title": "Eye of the Thermal Line",
+      "role": "Scout",
+      "element": "Storm",
+      "silhouette": "Lean climber with a folded kite-shaped glider strapped at the hip and one arm raised in a signal pose.",
+      "palette": { "base": "#F0D07A", "secondary": "#47919C", "trim": "#FFEEAE", "glow": "#A6F5F8" },
+      "description": "Lean and asymmetrical, with one arm raised as a signal and a flat delta glider folded at the hip. The glider is a single flat wing shape and its leading edge is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "sunscar-mender",
+      "name": "Sunscar Mender",
+      "title": "Cool Water of the Dry March",
+      "role": "Healer",
+      "element": "Storm",
+      "silhouette": "Figure in a long layered robe with a dust veil over the face and a floating orb above the open hands.",
+      "palette": { "base": "#BC9048", "secondary": "#245F6B", "trim": "#DBB65C", "glow": "#3FB4C8" },
+      "description": "Long layered robe with the hem cut in broad zigzags, a dust veil over the face and one orb hovering above the open hands. The orb and the veil edge carry the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "skyscar-kestrel",
+      "name": "Skyscar Kestrel",
+      "title": "Raptor of the Sunscar Winds",
+      "role": "Mount",
+      "element": "Storm",
+      "silhouette": "Broad-chested raptor with a forked tail and chevron wing plates set along the back.",
+      "palette": { "base": "#8E6B2E", "secondary": "#17454F", "trim": "#B08A3C", "glow": "#5AD2E0" },
+      "description": "Broad-chested and short-tailed, the tail splitting into two streamers, with chevron plates standing off the back in a neat row. Only the inner edges of the chevrons glow.",
+      "clips": ["Idle", "Walk", "Run", "Fly"]
+    }
+  ]
+}

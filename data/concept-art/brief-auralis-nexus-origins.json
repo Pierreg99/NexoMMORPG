@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "auralis-nexus-origins",
+  "region": "Auralis Basin",
+  "element": "Nexus",
+  "palette": { "base": "#3BD2E7", "secondary": "#284C7D", "trim": "#DAE7EC", "glow": "#5AF0FC" },
+  "contactSheet": { "file": "batch-auralis-nexus-origins-contact-sheet", "title": "Nexus Origins" },
+  "entries": [
+    {
+      "file": "nexus-scout",
+      "name": "Nexus Scout",
+      "title": "Warden of the Portal Plaza",
+      "role": "Guardian",
+      "element": "Nexus",
+      "silhouette": "Lean upright figure in a short armoured cape with a wide compass disc locked across the chest and a low hood.",
+      "palette": { "base": "#3BD2E7", "secondary": "#284C7D", "trim": "#DAE7EC", "glow": "#5AF0FC" },
+      "description": "Two big masses: a narrow upright body under a short armoured cape, with the compass disc as chest landmark — the look of the scouts who walk the Whisperwood Trail. Keep the cape in flat segmented plates and let the compass ring plus the two eye slits carry the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "auralis-blade",
+      "name": "Auralis Blade",
+      "title": "Keeper of the Threshold",
+      "role": "Duelist",
+      "element": "Nexus",
+      "silhouette": "Tall narrow figure with a split glaive held low and a slit visor, coat tails cut into two thin points.",
+      "palette": { "base": "#2AAEC6", "secondary": "#1E3C68", "trim": "#BFD9E2", "glow": "#46D8EE" },
+      "description": "Read as one vertical line split in two by the glaive, with the coat tails cut into thin points that echo the blade. The glaive is a flat mirror-bright plane with a split emissive edge; the visor slit is the only secondary glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "portal-warden",
+      "name": "Portal Warden",
+      "title": "Stone of the Opening Sky",
+      "role": "Sentinel",
+      "element": "Nexus",
+      "silhouette": "Broad square-shouldered figure framed by a freestanding arch of floating stone segments behind the shoulders.",
+      "palette": { "base": "#4FD6E6", "secondary": "#35608F", "trim": "#E6F1F4", "glow": "#8AF3FF" },
+      "description": "Square mass, floating arch, nothing else: the arch of stone segments must hover clearly behind the shoulders so the guard reads at Portal Plaza even in silhouette. Stone is matte basalt with bevelled edges, and the gaps between the arch segments are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "whisperwood-ranger",
+      "name": "Whisperwood Ranger",
+      "title": "Pathfinder of the Whisperwood",
+      "role": "Scout",
+      "element": "Nexus",
+      "silhouette": "Light long-limbed figure with a single leaf-shaped shoulder cape and a tall straight walking staff.",
+      "palette": { "base": "#2F93AC", "secondary": "#24405F", "trim": "#A9C9D4", "glow": "#5BE0F0" },
+      "description": "Light, long-limbed and low, with one oversized leaf-shaped shoulder cape that breaks the shoulder line. The staff is a simple straight taper; the leaf edge and the compass head of the staff are the only glow accents.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "prismglass-artisan",
+      "name": "Prismglass Artisan",
+      "title": "Glasscutter of the Basin",
+      "role": "Artisan",
+      "element": "Nexus",
+      "silhouette": "Stout figure with a faceted backpack of cut glass shards and a three-lens head harness in place of a face.",
+      "palette": { "base": "#6EE1EA", "secondary": "#2B3F6B", "trim": "#D5E8ED", "glow": "#3FA9D6" },
+      "description": "A workshop body whose identity is the cluster of cut shards on the back, plus a three-lens harness where a face would be. The shards are flat translucent plates, each with one internal glow line; the harness lenses glow faintly.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "starwell-mender",
+      "name": "Starwell Mender",
+      "title": "Tender of the Quiet Star",
+      "role": "Healer",
+      "element": "Nexus",
+      "silhouette": "Flowing layered robe with no visible legs and a single orb hovering above the open hands.",
+      "palette": { "base": "#2E7FA0", "secondary": "#1D3A5C", "trim": "#C3DDE4", "glow": "#6EF6FF" },
+      "description": "One large flowing robe mass with the hem cut in broad polygonal folds, so the whole figure reads as a single calm shape. The orb above the hands and the palm runes are the only glow; keep the cloth matte and untextured.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "rune-loom-weaver",
+      "name": "Rune Loom Weaver",
+      "title": "Weaver of the Nexus Arches",
+      "role": "Arcanist",
+      "element": "Nexus",
+      "silhouette": "Wrapped figure in a split waist cloak with flat sigil plates orbiting the bound forearms.",
+      "palette": { "base": "#56C8DC", "secondary": "#2A4E82", "trim": "#E0EFF3", "glow": "#7FF0FF" },
+      "description": "A wrapped, column-like body with the arms bound close so the flat sigil plates can orbit them like loom shuttles. The plates are thin rectangles with an etched rune edge, and only that edge glows.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "whisperwood-stag",
+      "name": "Whisperwood Stag",
+      "title": "Trail-Bound Companion",
+      "role": "Mount",
+      "element": "Nexus",
+      "silhouette": "Lean four-legged stag with a low crystal antler rack and a ridge of faceted plates along the spine.",
+      "palette": { "base": "#35BFCB", "secondary": "#234B70", "trim": "#CFE6EC", "glow": "#4FE0F0" },
+      "description": "Low shoulders, long clean legs and a short antler rack of cut crystal, with the spine plates standing clearly off the back. Antler tips and the plate facets are the only glow, everything else stays matte.",
+      "clips": ["Idle", "Walk", "Run", "Attack_A"]
+    }
+  ]
+}

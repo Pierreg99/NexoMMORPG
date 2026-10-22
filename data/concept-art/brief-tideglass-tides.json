@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "tideglass-tides",
+  "region": "Tideglass Isles",
+  "element": "Water",
+  "palette": { "base": "#588DE7", "secondary": "#653AAA", "trim": "#E2E6FE", "glow": "#61EBDC" },
+  "contactSheet": { "file": "batch-tideglass-tides-contact-sheet", "title": "Tideglass" },
+  "entries": [
+    {
+      "file": "tideweaver-adept",
+      "name": "Tideweaver Adept",
+      "title": "Weaver of the Moon Pool",
+      "role": "Tidecaller",
+      "element": "Water",
+      "silhouette": "Tall robed adept with wide floating sleeves and a spiral of water rings orbiting both forearms.",
+      "palette": { "base": "#3E6FC4", "secondary": "#3B2C74", "trim": "#DDE7FF", "glow": "#61EBDC" },
+      "description": "One narrow vertical body under a wide, flat hood, with the sleeve shapes kept large and the arms pushed away from the torso. The orbiting water rings are the silhouette carrier and the only glow; the robe cloth stays matte and untextured.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "coral-guardian",
+      "name": "Coral Guardian",
+      "title": "Bulwark of the Coral Shrine",
+      "role": "Guardian",
+      "element": "Water",
+      "silhouette": "Broad-shouldered shrine guard with branching coral growths rising from the back plate and a forked shield held low.",
+      "palette": { "base": "#F0808C", "secondary": "#7A2F52", "trim": "#FFE3D6", "glow": "#61EBDC" },
+      "description": "A solid rectangular guard body with fan-shaped coral branches breaking the shoulder line from behind, so the silhouette is unique in the batch. The coral branches and the shield fork stay coral pink, and only the branch tips glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "abyssal-diver",
+      "name": "Abyssal Diver",
+      "title": "Scout of the Deep Shelf",
+      "role": "Scout",
+      "element": "Water",
+      "silhouette": "Slim diver with a round glass helm, twin air flasks on the back and a single trailing swim fin.",
+      "palette": { "base": "#1F3A6E", "secondary": "#2B1E52", "trim": "#B9C8EE", "glow": "#7FE8F5" },
+      "description": "A compact, curved diver body that reads as a question mark in profile, with the round helm and the two flasks as the identifying masses. The helm window and the flask valve are the only glow, and the fin stays a flat trailing triangle.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "pearl-oracle",
+      "name": "Pearl Oracle",
+      "title": "Voice of the Moon Pool",
+      "role": "Healer",
+      "element": "Water",
+      "silhouette": "Serene veiled figure wrapped in hanging pearl strands, one open hand holding a glowing shell.",
+      "palette": { "base": "#E8EEF8", "secondary": "#5A4AA0", "trim": "#FFFFFF", "glow": "#61EBDC" },
+      "description": "A single soft triangular robe mass with a curtain of pearl strands in front of the body, so the oracle reads as a veiled column. The open shell in the raised hand is the only glow, with one pearl in the veil catching a second highlight.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "wave-dancer",
+      "name": "Wave Dancer",
+      "title": "Blade of the Breakers",
+      "role": "Duelist",
+      "element": "Water",
+      "silhouette": "Bare-armed dancer with twin curved foam blades and one long ribbon of cloth trailing from the left arm.",
+      "palette": { "base": "#58C7D6", "secondary": "#2F3A78", "trim": "#F0F6FF", "glow": "#7FFFF0" },
+      "description": "A light, open-limbed figure whose outline is carried by two curved blades and one long asymmetric cloth ribbon. The ribbon breaks the symmetry on one side only, and the foam edges of the blades are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "reef-warden",
+      "name": "Reef Warden",
+      "title": "Forger of Coral Plate",
+      "role": "Artisan",
+      "element": "Water",
+      "silhouette": "Stocky smith hunched over a coral anvil, a heavy coral hammer resting on the shoulder and a shell apron over the legs.",
+      "palette": { "base": "#2C6E8C", "secondary": "#4A2C6E", "trim": "#D5E2F2", "glow": "#61EBDC" },
+      "description": "A workshop body bent forward over a waist-high anvil, with the hammer on the shoulder and the shell apron as the lower landmark. The anvil plate and the shell apron are flat and matte, and only the seam under the anvil glows.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "mist-ranger",
+      "name": "Mist Ranger",
+      "title": "Rider of the Shoal",
+      "role": "Rider",
+      "element": "Water",
+      "silhouette": "Light rider with a low sea-horse head crest, a long ribbon rein and a spray of hanging kelp at the hip.",
+      "palette": { "base": "#8FA6D8", "secondary": "#45307A", "trim": "#F2F6FF", "glow": "#9BE8F0" },
+      "description": "A mounted scout shape: forward-leaning torso, low crest and a rein ribbon that arcs away from the body. The kelp spray hangs as flat blades and the crest edge is the only glow, everything else stays pale and matte.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "leviathan-herald",
+      "name": "Leviathan Herald",
+      "title": "Serpent of the Moon Pool",
+      "role": "Herald",
+      "element": "Water",
+      "silhouette": "Serpentine sea creature with a long eel-like body, a tall dorsal fin crest and a broad tail fluke, no limbs.",
+      "palette": { "base": "#2A2F6B", "secondary": "#653AAA", "trim": "#E2E6FE", "glow": "#61EBDC" },
+      "description": "The only non-humanoid of the batch: a single S-curved body mass that coils once and ends in a wide fluke, with the fin crest clearly detached from the spine. The crest and the eye slit are the only glow, the body stays deep violet.",
+      "clips": ["Idle", "Walk", "Run"]
+    }
+  ]
+}

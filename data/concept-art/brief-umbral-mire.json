@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "umbral-mire",
+  "region": "Umbral Mire",
+  "element": "Shadow",
+  "palette": { "base": "#8460D0", "secondary": "#25263E", "trim": "#D7A3E4", "glow": "#FF6DA8" },
+  "contactSheet": { "file": "batch-umbral-mire-contact-sheet", "title": "Umbral Mire" },
+  "entries": [
+    {
+      "file": "shadow-seeker",
+      "name": "Shadow Seeker",
+      "title": "Tracker of the Mirror Marsh",
+      "role": "Scout",
+      "element": "Shadow",
+      "silhouette": "Lean hooded figure whose veil-mask splits into two long trailing strips.",
+      "palette": { "base": "#8460D0", "secondary": "#25263E", "trim": "#D7A3E4", "glow": "#FF6DA8" },
+      "description": "Lean, hooded and low, with the veil-mask splitting into two long trailing strips that carry the whole silhouette. Cloth is matte and near-black, and only the veil tips and a single hood lamp glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "umbral-dancer",
+      "name": "Umbral Dancer",
+      "title": "Blade of the Turning Mirror",
+      "role": "Duelist",
+      "element": "Shadow",
+      "silhouette": "Bare-armed figure with mirrored wrist blades and a rigid fan of mirror shards at the left hip.",
+      "palette": { "base": "#9A6FDD", "secondary": "#2E2C4A", "trim": "#E4BCEC", "glow": "#FF8FBE" },
+      "description": "Bare-armed and open, with a rigid fan of mirror shards at the left hip and short mirrored blades at the wrists, all built from flat reflective plates. The shard edges and the fan hub are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "marshwarden",
+      "name": "Marshwarden",
+      "title": "Bulwark of the Black Sedge",
+      "role": "Guardian",
+      "element": "Shadow",
+      "silhouette": "Hunched figure behind a wide reed-fan shield with a water-black cloak dragging at the heels.",
+      "palette": { "base": "#6E52B4", "secondary": "#1D1E30", "trim": "#C08FD0", "glow": "#E85C96" },
+      "description": "A hunched mass behind a spread of narrow reeds used as a shield, the cloak dragging long at the heels to anchor the figure. Only the reed tips glow, the rest is wet-looking dark and untextured.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "lantern-bearer",
+      "name": "Umbral Lantern Bearer",
+      "title": "Lamp of the Mirror Marsh",
+      "role": "Support",
+      "element": "Shadow",
+      "silhouette": "Stooped figure in a long layered robe holding a pink lantern on a long chain in front of the chest.",
+      "palette": { "base": "#A983E6", "secondary": "#343152", "trim": "#EED4F3", "glow": "#FFA0C8" },
+      "description": "Stooped and draped, with a faceted lantern hanging from a long chain that the figure carries in front of the chest as a light source. The lantern is the brightest element on the sheet, everything around it stays dark.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "gloamhexer",
+      "name": "Gloamhexer",
+      "title": "Hexer of the Drowned Path",
+      "role": "Mage",
+      "element": "Shadow",
+      "silhouette": "Slim figure with a horn-like crest and a single hex crystal suspended over the raised palm.",
+      "palette": { "base": "#5C43A0", "secondary": "#191A2B", "trim": "#A87FC0", "glow": "#D24E8A" },
+      "description": "Slim and severe, with a swept crest instead of hair and one faceted hex crystal hanging in the air over the open palm. The crystal has a bright inner core and is the only glow on the body.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "fractalist",
+      "name": "Aurora Fractalist",
+      "title": "Splitter of the Shattered Sky",
+      "role": "Arcanist",
+      "element": "Shadow",
+      "silhouette": "Upright symmetrical figure with mirrored shoulder plates and a halo of split crystal shards around the head.",
+      "palette": { "base": "#8C6AD8", "secondary": "#282845", "trim": "#D3A9E0", "glow": "#FF7FB0" },
+      "description": "Upright and strictly symmetrical, with mirrored shoulder plates and a halo of thin split chips around the head. The chips are flat and the eye line is a single bright slit; nothing else may glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "mirror-herald",
+      "name": "Mirror Herald",
+      "title": "Standard of the Sedge Court",
+      "role": "Herald",
+      "element": "Shadow",
+      "silhouette": "Tall figure with a wing-shaped collar of dark feathers and a long ribbon standard on one shoulder.",
+      "palette": { "base": "#7A5AC6", "secondary": "#22233A", "trim": "#C796D8", "glow": "#F0629E" },
+      "description": "Tall and formal, with a wing-shaped collar of dark feathers and one long ribbon standard carried on the shoulder as the second vertical. The ribbon edge is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "duskwing",
+      "name": "Duskwing",
+      "title": "Sail of the Shadow Fen",
+      "role": "Beast",
+      "element": "Shadow",
+      "silhouette": "Low four-legged reptile with tall fin-sails along the back and a lamp-lit throat pouch.",
+      "palette": { "base": "#B078E0", "secondary": "#3A3159", "trim": "#F0D8F5", "glow": "#FF9CD0" },
+      "description": "Low and long with tall thin fin-sails standing off the back like a row of blades, and a lamp-like throat pouch glowing from inside. The fins stay flat and simple; the pouch is the only light source.",
+      "clips": ["Idle", "Walk", "Run", "Fly"]
+    }
+  ]
+}

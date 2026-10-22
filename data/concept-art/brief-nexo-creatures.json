@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "kind": "creature-pack",
+  "groupId": "nexo-creatures",
+  "region": "Nexo",
+  "element": "Multi",
+  "palette": {
+    "base": "#3BD2E7",
+    "secondary": "#284C7D",
+    "trim": "#DAE7EC",
+    "glow": "#5AF0FC"
+  },
+  "contactSheet": {
+    "file": "batch-nexo-creatures-contact-sheet",
+    "title": "Nexo Creatures"
+  },
+  "entries": [
+    {
+      "file": "neralyth",
+      "name": "Neralyth, Tideweaver",
+      "title": "Leviathan of the Tideglass Isles",
+      "role": "Support/Control",
+      "element": "Water",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, its silhouette carried by turquoise fin-crests fanning from the cheeks and a violet mane down the neck.",
+      "palette": {
+        "base": "#00cedb",
+        "secondary": "#7439db",
+        "trim": "#f9fafb",
+        "glow": "#61EBDC"
+      },
+      "description": "Elegant water-dragon proportions: a deep chest, a long S-curved neck and a slim four-segment tail that stays in one readable curve. The cheek fin-crests and the mane are the identifying silhouette pieces, the chest is a white inner mass, and only the eye slits, the throat and the fin edges carry glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "pyrax",
+      "name": "Pyrax, Ashwing",
+      "title": "Field Boss of the Emberforge Range",
+      "role": "Burst/Bruiser",
+      "element": "Fire",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, marked by a ridge of cracked magma spikes along the spine and a pair of heavy curved horns.",
+      "palette": {
+        "base": "#22202c",
+        "secondary": "#f16130",
+        "trim": "#ebaf55",
+        "glow": "#FF9770"
+      },
+      "description": "Obsidian-black armour plates over a magma-lit body, with the spine ridge standing clear of the back and the curved horns swept back past the jaw. The wing membranes are flat amber panels with a bright inner edge, and the magma seams between plates are the only glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "cryovar",
+      "name": "Cryovar, Frosthorn",
+      "title": "Bulwark of the Frostspire Peaks",
+      "role": "Tank/Slow",
+      "element": "Ice",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, built as a broad low block under a glacier-white back shield with blunt crystal horns.",
+      "palette": {
+        "base": "#d9f7ff",
+        "secondary": "#5bbce9",
+        "trim": "#788ba5",
+        "glow": "#F6FFFF"
+      },
+      "description": "A heavy, grounded silhouette: short neck, deep barrel body, thick legs set wide, with a single large back shield that reads as one white mass. The crystal horns are blunt faceted prisms and the rime edges of the shield are the only glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "sylvara",
+      "name": "Sylvara, Rootkeeper",
+      "title": "Heart of the Verdant Canopy",
+      "role": "Healer/Zone",
+      "element": "Nature",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, its outline shaped by a branching leaf-weave antler rack and a mossy frill along the shoulders.",
+      "palette": {
+        "base": "#297a4b",
+        "secondary": "#aedf72",
+        "trim": "#e5b95b",
+        "glow": "#8CE9A1"
+      },
+      "description": "Forest-warden proportions with a deer-like stance and a gentle raised neck, so the antler rack is the tallest point of the whole sheet. The antlers are flat cut-leaf shapes, the shoulder frill is a layered green mass, and only the new leaf tips glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "nocthyr",
+      "name": "Nocthyr, Duskscale",
+      "title": "Dungeon Stalker of the Umbral Mire",
+      "role": "Assassin/Debuff",
+      "element": "Shadow",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, a lean hunched frame crowned with a row of flat shadow spines and a narrow low head.",
+      "palette": {
+        "base": "#201a34",
+        "secondary": "#694299",
+        "trim": "#a1a5e6",
+        "glow": "#FF6DA8"
+      },
+      "description": "The narrowest dragon of the pack: tucked legs, a low crouched neck and long thin wings that trail behind the body. The shadow spines form a serrated ridge along the back, the scales carry a violet iridescent inner layer, and only the eyes and spine tips glow pink.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "voltaryn",
+      "name": "Voltaryn, Stormpiercer",
+      "title": "Glider of the Sunscar Expanse",
+      "role": "Mobility/Burst",
+      "element": "Storm",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, a sleek gliding body with a forked lightning-bolt tail tip and a pair of straight bolt horns.",
+      "palette": {
+        "base": "#f9d64c",
+        "secondary": "#227db4",
+        "trim": "#4d5279",
+        "glow": "#74E0E7"
+      },
+      "description": "An aerodynamic silhouette: narrow chest, swept wings held in a clean delta and a thin tail that ends in a split bolt shape. The yellow hide sits over a blue inner layer, the bolt horns are angular and flat, and only the horn tips and the fork crack glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "astraeon",
+      "name": "Astraeon, Starwarden",
+      "title": "Raid Boss of the Celestial Reaches",
+      "role": "Raid Boss",
+      "element": "Astral",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, an enormous scaled body wearing a crown of six upright horns and a starfield ridge along the back.",
+      "palette": {
+        "base": "#6f46c7",
+        "secondary": "#c7a9ff",
+        "trim": "#e6dba2",
+        "glow": "#A9B8FF"
+      },
+      "description": "Boss-scale mass: a deep chest, thick limbs and a long neck held high under a six-horn crown that breaks the top of the sheet. The body is deep violet with pale star-marks, the horn crown is bone-gold, and the star ridge points are the only glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "terragon",
+      "name": "Terragon, Stoneback",
+      "title": "Guardian of the Auralis Basin",
+      "role": "Guardian/Control",
+      "element": "Earth",
+      "silhouette": "Long-necked quadruped dragon with a hinged jaw, a four-segment tail and two pairs of wings, a massive stone-plated bulk with a low blunt head, stubby crystal knobs and thick overlapping back plates.",
+      "palette": {
+        "base": "#756350",
+        "secondary": "#9ba57b",
+        "trim": "#56abb1",
+        "glow": "#5AF0FC"
+      },
+      "description": "The heaviest build in the pack: short thick legs, a low head carried forward and a shell of overlapping plates over the shoulders and back. The plate edges are flat stone slabs, moss sits in the seams, and only the seam cracks and the eye glow cyan.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "nyxflame",
+      "name": "Nyxflame, Neon Phoenix",
+      "title": "Soulfire of the Emberforge Range",
+      "role": "Flying Companion",
+      "element": "Soulfire",
+      "silhouette": "Bipedal phoenix with a beaked skull, a crest of three flame plumes, three-part wings on each side, two scaled gripping feet and a long trailing flame tail.",
+      "palette": {
+        "base": "#1d1723",
+        "secondary": "#ff3b85",
+        "trim": "#b71446",
+        "glow": "#FF9770"
+      },
+      "description": "A bird anatomy, not a dragon: two legs, an upright chest, a curved beak, wings built from three flat panels per side that fan wide and a streaming flame tail. The black plumage is cut in big overlapping shapes, the crest plumes rise clear of the skull, and the neon fire edges are the only glow.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Fly",
+        "WingFlap",
+        "Attack_A",
+        "Hit",
+        "Death"
+      ]
+    },
+    {
+      "file": "nexo-explorer-01",
+      "name": "Nexus Explorer",
+      "title": "Vanguard of the Open Path",
+      "role": "Player Avatar",
+      "element": "Nexus",
+      "silhouette": "Upright humanoid explorer built from the standard slots: a helmeted head under a short hair crest, an armoured torso, separate legs and boots, a hip accessory pack and a flat aura disc floating behind the shoulder.",
+      "palette": {
+        "base": "#32c9de",
+        "secondary": "#284c7d",
+        "trim": "#e0edf2",
+        "glow": "#5af0fc"
+      },
+      "description": "A neutral, readable player body: one clean block per slot so the silhouette stays legible at game distance. The hair crest under the helmet, the shoulder aura disc and a single band on the chest are the only glow, and the pack at the hip is a simple flat case.",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    }
+  ]
+}

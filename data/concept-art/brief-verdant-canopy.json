@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "region-batch",
+  "groupId": "verdant-canopy",
+  "region": "Verdant Canopy",
+  "element": "Nature",
+  "palette": { "base": "#559563", "secondary": "#243C2B", "trim": "#D2B357", "glow": "#8CE9A1" },
+  "contactSheet": { "file": "batch-verdant-canopy-contact-sheet", "title": "Verdant Canopy" },
+  "entries": [
+    {
+      "file": "verdant-guardian",
+      "name": "Verdant Guardian",
+      "title": "Shield of the Heartroot Grove",
+      "role": "Guardian",
+      "element": "Nature",
+      "silhouette": "Broad figure with an arc-shaped crest of root ribs rising clear of the back and a broadleaf shield held front.",
+      "palette": { "base": "#559563", "secondary": "#243C2B", "trim": "#D2B357", "glow": "#8CE9A1" },
+      "description": "A broad standing body under an arc-shaped crest of root ribs that lifts the silhouette above the shoulders, with one thick leaf used as a shield. The ribs read as ribbed wood, the leaf as a solid blade, and only the leaf veins glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "rootbinder",
+      "name": "Rootbinder",
+      "title": "Keeper of the Seed Vault",
+      "role": "Healer",
+      "element": "Nature",
+      "silhouette": "Slim figure with a spiral root mask for a head and a glowing seed orb cradled at the chest.",
+      "palette": { "base": "#6BB173", "secondary": "#2C4A31", "trim": "#E0C46A", "glow": "#A6F5B6" },
+      "description": "Slim and still, with a spiral root mask as the head landmark and a seed orb cradled in both hands at the chest. The orb is the only glow; bark and cloth stay matte, dark and free of texture detail.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "canopy-scout",
+      "name": "Canopy Scout",
+      "title": "Runner of the High Boughs",
+      "role": "Scout",
+      "element": "Nature",
+      "silhouette": "Light climber with bare forearms, a leaf-shaped hood and a rope-spool harness at the hip.",
+      "palette": { "base": "#3F7A4C", "secondary": "#1E3024", "trim": "#BFA04C", "glow": "#6FDD8A" },
+      "description": "Light, low and bare-armed, with a hood shaped like a single leaf and a spool of wound rope at the hip. The spool is a plain cylinder of fibre; the leaf clasp and the harness knots carry the only faint glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "spineback-rider",
+      "name": "Spineback Rider",
+      "title": "Huntmaster of the Undergrove",
+      "role": "Rider",
+      "element": "Nature",
+      "silhouette": "Lean rider crouched on a broad low spined boar whose single horn rises past the rider's shoulder.",
+      "palette": { "base": "#7BC77F", "secondary": "#35573A", "trim": "#EBD07C", "glow": "#C0FFC9" },
+      "description": "A two-part read: a lean crouching rider over a broad, low, spined boar, the single horn cutting past the rider's shoulder to make one combined silhouette. Bristles are flat quills and the horn tip is the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "grove-sentinel",
+      "name": "Grove Sentinel",
+      "title": "Spear of the Old Growth",
+      "role": "Sentinel",
+      "element": "Nature",
+      "silhouette": "Narrow upright figure with a branch-woven spear and a bark-shell plate standing off the back.",
+      "palette": { "base": "#4E8E5A", "secondary": "#22402A", "trim": "#C7AA5C", "glow": "#7CE894" },
+      "description": "Narrow, vertical and quiet, with a bark-shell plate held off the back like a second skin and a branch-woven spear in both hands. The spear is a straight shaft with a forked tip; only the forked tip glows.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "bloomcaller",
+      "name": "Bloomcaller",
+      "title": "Voice of the Open Heartroot",
+      "role": "Summoner",
+      "element": "Nature",
+      "silhouette": "Slender figure with a diadem of open blossoms and a trailing vine skirt that hides the legs.",
+      "palette": { "base": "#86D18A", "secondary": "#3E6442", "trim": "#F2DC90", "glow": "#D6FFC9" },
+      "description": "Slender, with the legs lost in a trailing vine skirt and a diadem of open five-petal blossoms across the brow. The blossoms are flat discs and their centres are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "canopy-herald",
+      "name": "Canopy Herald",
+      "title": "Caller of the Feather Court",
+      "role": "Herald",
+      "element": "Nature",
+      "silhouette": "Wide figure under a huge split-feather cloak with a horned mask for a head.",
+      "palette": { "base": "#2F6B41", "secondary": "#17291E", "trim": "#A88F42", "glow": "#57C774" },
+      "description": "One wide mass under an enormous cloak of broad flat feathers that splits down the back, with a horned mask above it. The mask horns and one band across the chest are the only glow.",
+      "clips": ["Idle", "Walk", "Run"]
+    },
+    {
+      "file": "heartroot-stag",
+      "name": "Heartroot Stag",
+      "title": "Antler of the Heartroot Grove",
+      "role": "Mount",
+      "element": "Nature",
+      "silhouette": "Tall four-legged elk with long legs and a spiral-root antler rack, leaf-shard fur along the shoulders.",
+      "palette": { "base": "#5FA268", "secondary": "#294531", "trim": "#CFB55E", "glow": "#93F0A4" },
+      "description": "Tall elk body on long clean legs, the antlers twisting into corkscrews of root and the shoulder fur breaking into flat leaf shards. Only the spiral antler tips glow; the rest stays matte and heavy.",
+      "clips": ["Idle", "Walk", "Run", "Attack_A"]
+    }
+  ]
+}
