@@ -34,6 +34,7 @@ const img = document.getElementById('trailer-img');
 const titleEl = document.getElementById('trailer-title');
 const subEl = document.getElementById('trailer-subtitle');
 const bar = document.getElementById('progress-bar');
+const counter = document.getElementById('frame-counter');
 
 function showFrame(i) {
   currentFrame = (i + trailerFrames.length) % trailerFrames.length;
@@ -42,6 +43,7 @@ function showFrame(i) {
   titleEl.textContent = f.title;
   subEl.textContent = f.subtitle;
   bar.style.width = ((currentFrame + 1) / trailerFrames.length * 100) + '%';
+  if (counter) counter.textContent = `${currentFrame + 1} / ${trailerFrames.length}`;
 }
 
 function nextFrame() { showFrame(currentFrame + 1); }
@@ -165,7 +167,6 @@ const mapRegions = [
 
 function drawMap() {
   svg.innerHTML = '';
-  // Connections
   mapRegions.forEach((r, i) => {
     if (i < mapRegions.length - 1) {
       const next = mapRegions[i + 1];
@@ -176,7 +177,6 @@ function drawMap() {
       svg.appendChild(line);
     }
   });
-  // Nodes
   mapRegions.forEach(r => {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('region-node');
@@ -214,7 +214,6 @@ function highlightRegion(id) {
 drawMap();
 highlightRegion('nexus');
 
-// Ambient pulse on map nodes (demo of logic import)
 setInterval(() => {
   document.querySelectorAll('.region-node circle').forEach(c => {
     const id = c.parentElement.dataset.id;

@@ -10,8 +10,33 @@
 <body>
   <header class="topbar">
     <div class="logo">
-      <svg class="logo-svg" viewBox="0 0 64 64"><use href="#nexus-emblem"/></svg>
-      <h1>NEXO<span>MMORPG</span></h1>
+      <svg class="logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5af0fc"/>
+            <stop offset="100%" stop-color="#4be9ef"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Outer hex frame -->
+        <polygon points="60,8 108,32 108,88 60,112 12,88 12,32" fill="none" stroke="#4be9ef" stroke-width="2.5" opacity="0.7"/>
+        <!-- Inner crystal -->
+        <polygon points="60,28 82,42 82,70 60,84 38,70 38,42" fill="url(#cyanGrad)" filter="url(#glow)" opacity="0.95"/>
+        <!-- Accent crystals -->
+        <polygon points="60,12 72,22 60,28 48,22" fill="#ff9770"/>
+        <polygon points="100,48 108,60 100,72 90,60" fill="#61ebdc"/>
+        <polygon points="60,100 72,92 60,84 48,92" fill="#cc66ff"/>
+        <polygon points="20,48 30,60 20,72 12,60" fill="#66bb6a"/>
+        <!-- Center core -->
+        <circle cx="60" cy="56" r="6" fill="#ffffff" opacity="0.9"/>
+      </svg>
+      <div class="logo-text">
+        <h1>NEXO<span>MMORPG</span></h1>
+        <small>Auralis Basin</small>
+      </div>
     </div>
     <nav class="main-nav">
       <button data-screen="trailer" class="nav-btn active">Trailer</button>
@@ -30,17 +55,28 @@
   <main>
     <!-- Trailer Screen -->
     <section id="trailer" class="screen active">
-      <div class="trailer-stage">
-        <img id="trailer-img" alt="Trailer frame" />
-        <div class="trailer-overlay">
-          <h2 id="trailer-title">NexoMMORPG</h2>
-          <p id="trailer-subtitle">Auralis Basin</p>
+      <div class="trailer-wrapper">
+        <div class="trailer-stage">
+          <img id="trailer-img" alt="Trailer frame" />
+          <div class="trailer-overlay">
+            <div class="trailer-logo">
+              <svg viewBox="0 0 80 80" width="64" height="64">
+                <polygon points="40,6 72,22 72,58 40,74 8,58 8,22" fill="none" stroke="#4be9ef" stroke-width="2"/>
+                <polygon points="40,20 54,30 54,48 40,58 26,48 26,30" fill="#4be9ef" opacity="0.8"/>
+              </svg>
+            </div>
+            <h2 id="trailer-title">NexoMMORPG</h2>
+            <p id="trailer-subtitle">Auralis Basin</p>
+          </div>
+          <div class="progress"><div id="progress-bar"></div></div>
         </div>
-        <div class="progress"><div id="progress-bar"></div></div>
-      </div>
-      <div class="trailer-controls">
-        <button id="prev-frame">◀</button>
-        <button id="next-frame">▶</button>
+        <div class="trailer-meta">
+          <span id="frame-counter">1 / 8</span>
+          <div class="trailer-controls">
+            <button id="prev-frame" aria-label="Previous">◀</button>
+            <button id="next-frame" aria-label="Next">▶</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -77,14 +113,6 @@
       <div class="card-grid" id="skill-grid"></div>
     </section>
   </main>
-
-  <!-- Hidden SVG defs -->
-  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="nexus-emblem" viewBox="0 0 64 64">
-      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="none" stroke="#4be9ef" stroke-width="2"/>
-      <circle cx="32" cy="32" r="8" fill="#4be9ef"/>
-    </symbol>
-  </svg>
 
   <script type="module" src="presentation.mjs"></script>
 </body>
