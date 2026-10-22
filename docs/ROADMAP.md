@@ -1,6 +1,21 @@
 # 🚀 NexoMMORPG – Phasen-Roadmap
 
 > Stand: 2026-10-22. **Plan**, keine Liste abgeschlossener Features. Die Dauer ist grobe Entwickler-Schätzung für eine kleine Solo-/Hobby-Entwicklung, nicht verbindlicher Release-Termin.
+  
+## Delivery snapshot — Auralis solo slice
+
+**P1 remains in progress.** The current GLB scene now contains source implementations for the first local gameplay loop. Runtime and device gates are still open.
+
+| System | Code status | Acceptance status |
+| --- | --- | --- |
+| Movement and world collision | Implemented: world bounds and tree-trunk collision | Browser check open |
+| Dragon encounter and quest | Implemented: accept, collect three shards, return | Browser check open |
+| Loot and reward | Implemented: shard pickups and one-time 25 Essence reward | Browser check open |
+| Local save | Implemented: versioned localStorage save with reload/reset flow | Reload and reset check open |
+| 10-minute repeatable path | Not yet accepted | Desktop/Android evidence required |
+
+See [GLB solo-slice controls and QA gates](PLAYABLE_GLB_CLIENT.md). Combat, account sync, server authority and multiplayer remain later work.
+
 
 ## Grundsatz: zuerst ein spielbarer Vertical Slice
 
