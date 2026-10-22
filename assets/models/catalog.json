@@ -3,7 +3,8 @@
   "generatedBy": "tools/validate/validate-models.mjs (do not edit by hand)",
   "categories": [
     "avatar",
-    "creature"
+    "creature",
+    "mount"
   ],
   "styles": [
     "stylized-lowpoly"
@@ -232,6 +233,28 @@
         "Run",
         "Walk",
         "WingFlap"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_saddle"
+      ]
+    },
+    {
+      "id": "mount-tidestrider",
+      "category": "mount",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-quadruped-v1",
+      "file": "assets/models/mount-tidestrider.glb",
+      "preview": "assets/models/previews/mount-tidestrider.png",
+      "tris": 1964,
+      "bytes": 220524,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
       ],
       "sockets": [
         "socket_head",
