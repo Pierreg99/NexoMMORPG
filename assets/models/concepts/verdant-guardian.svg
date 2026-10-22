@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Verdant Guardian — 3D modeling concept"
+     data-concept-name="Verdant Guardian" data-concept-file="verdant-guardian" data-group="verdant-canopy"
+     data-region="Verdant Canopy" data-element="Nature">
+  <title>Verdant Guardian — 3D modeling concept</title>
+  <desc>A broad standing body under an arc-shaped crest of root ribs that lifts the silhouette above the shoulders, with one thick leaf used as a shield. The ribs read as ribbed wood, the leaf as a solid blade, and only the leaf veins glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#8CE9A1" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Verdant Guardian</text>
+  <text x="24" y="62" font-size="13" fill="#8CE9A1" data-label="subtitle">Verdant Canopy · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#8CE9A1">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#559563" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#8CE9A1" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="235" rx="80" ry="9" fill="#000" opacity=".3"/>
+    <!-- crest: arc of root ribs rising clear of the back, uneven heights -->
+    <path d="M-40 -30 C-66 -90 -64 -160 -40 -206 L-27 -199 C-48 -158 -50 -96 -29 -34 Z M-28 -34 C-48 -100 -38 -170 -8 -218 L6 -209 C-22 -164 -32 -104 -17 -36 Z M-14 -36 C-24 -106 -6 -172 22 -212 L33 -201 C10 -164 -8 -106 -3 -38 Z M0 -36 C6 -96 24 -140 46 -166 L54 -154 C34 -130 20 -92 14 -36 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- legs -->
+    <path d="M-40 76 L-58 150 L-54 220 L-24 220 L-26 150 L-14 76 Z" fill="#243C2B" stroke="#D2B357" stroke-width="4"/>
+    <path d="M12 76 L34 150 L30 220 L0 220 L4 150 L-8 76 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- hips -->
+    <path d="M-46 36 L46 36 L40 102 L-30 102 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- torso core mass -->
+    <path d="M-58 -60 L58 -60 L62 42 L-62 42 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- inner mass -->
+    <path d="M-24 -48 L26 -48 L30 30 L-28 30 Z" fill="#243C2B"/>
+    <!-- pauldrons, deliberately uneven -->
+    <path d="M-58 -64 C-94 -60 -104 -18 -80 2 L-48 -14 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <path d="M58 -64 C86 -62 94 -28 74 -14 L48 -24 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- arms -->
+    <path d="M-60 -44 L-88 -4 L-74 18 L-44 -22 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <path d="M58 -44 L76 18 L60 30 L42 -20 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <!-- head, seated straight onto the shoulders -->
+    <path d="M-24 -122 L24 -122 L22 -52 L-22 -52 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <path d="M6 -122 L24 -122 L22 -52 L6 -52 Z" fill="#243C2B"/>
+    <path d="M-15 -108 h9 v8 h-9 Z M7 -108 h9 v8 h-9 Z" fill="#8CE9A1"/>
+    <!-- broadleaf shield, held front -->
+    <path d="M-108 -58 C-72 -32 -68 36 -100 88 C-138 32 -144 -30 -108 -58 Z" fill="#559563" stroke="#D2B357" stroke-width="4"/>
+    <path d="M-106 -54 L-101 84 M-104 -22 L-128 -4 M-103 8 L-84 26 M-102 38 L-124 58" fill="none" stroke="#8CE9A1" stroke-width="3"/>
+    <path d="M-122 -14 L-98 -4 L-101 14 L-124 4 Z" fill="#D2B357"/>
+    <!-- callouts -->
+    <path d="M-166 -146 L-104 -100 L-44 -54" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">crest rib base</text>
+    <path d="M-166 92 L-136 70" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="96" font-size="10" fill="#9AD2E8" data-label="callout">leaf shield</text>
+    <path d="M60 148 L18 104 L-24 92" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="64" y="152" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#8CE9A1">verdant-guardian</text>
+</svg>

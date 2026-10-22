@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Whisperwood Stag — 3D modeling concept"
+  data-concept-name="Whisperwood Stag" data-concept-file="whisperwood-stag" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Whisperwood Stag — 3D modeling concept</title>
+  <desc>Low shoulders, long clean legs and a short antler rack of cut crystal, with the spine plates standing clearly off the back. Antler tips and the plate facets are the only glow, everything else stays matte.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#4FE0F0" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Whisperwood Stag</text>
+  <text x="24" y="62" font-size="13" fill="#4FE0F0" data-label="subtitle">Auralis Basin · Mount</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#4FE0F0">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#35BFCB" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#4FE0F0" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <g transform="translate(4 0)">
+    <ellipse cx="0" cy="235" rx="120" ry="11" fill="#000" opacity=".3"/>
+    <path d="M-140,-46 C-152,-92 -110,-120 -56,-116 C-8,-112 26,-100 48,-76 L42,-24 C10,-44 -80,-34 -122,-4 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="4"/>
+    <path d="M-128,-50 C-122,-90 -88,-112 -44,-108 L-42,-16 L-130,-8 Z" fill="#234B70" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M34,-100 C44,-124 60,-144 80,-154 L94,-128 C74,-118 60,-100 54,-76 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="4"/>
+    <path d="M92,-150 L100,-190 L78,-208 L90,-188 L84,-168 L92,-158 L92,-144 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M78,-152 L66,-188 L40,-198 L48,-182 L66,-172 L74,-144 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M39,-199 L47,-193 M77,-209 L85,-201 M92,-144 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" stroke="#4FE0F0" stroke-width="2.5" fill="none"/>
+    <path d="M78,-158 C94,-166 112,-158 118,-140 L114,-120 C100,-114 82,-124 72,-136 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3.5"/>
+    <path d="M114,-138 L136,-130 L134,-114 L112,-120 Z" fill="#234B70" stroke="#CFE6EC" stroke-width="2.5"/>
+    <path d="M-76,-104 L-52,-126 L-32,-102 L-58,-84 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M-28,-110 L-4,-132 L14,-106 L-12,-88 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M20,-96 L42,-118 L54,-92 L30,-74 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3"/>
+    <path d="M-52,-126 L-32,-102 M-4,-132 L14,-106 M42,-118 L54,-92" stroke="#4FE0F0" stroke-width="2.5" fill="none"/>
+    <path d="M18,-32 L38,-32 L42,104 L38,168 L38,212 L20,212 L20,168 L20,104 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3.5"/>
+    <path d="M50,-28 L68,-28 L74,104 L70,168 L70,212 L52,212 L52,168 L52,104 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3.5"/>
+    <path d="M-116,-26 L-94,-26 L-90,104 L-94,168 L-94,212 L-116,212 L-116,168 L-114,104 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3.5"/>
+    <path d="M-140,-20 L-120,-20 L-116,104 L-120,168 L-120,212 L-142,212 L-142,168 L-138,104 Z" fill="#35BFCB" stroke="#CFE6EC" stroke-width="3.5"/>
+    <path d="M28,104 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M-100,104 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#CFE6EC" stroke="none"/>
+    </g>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M78,-152 L175,-186" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="78" cy="-152" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">antler base</text>
+        <path d="M-4,-104 L-125,-130" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-4" cy="-104" r="2" fill="#9AD2E8"/>
+    <text x="77.8" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">spine ridge</text>
+        <path d="M-96,104 L175,120" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-96" cy="104" r="2" fill="#9AD2E8"/>
+    <text x="170" y="124" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">rear joint</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#4FE0F0">whisperwood-stag</text>
+</svg>

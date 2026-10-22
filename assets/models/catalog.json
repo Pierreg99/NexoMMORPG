@@ -490,6 +490,110 @@
       ]
     },
     {
+      "id": "item-helmet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-helmet.glb",
+      "preview": "assets/models/previews/item-helmet.png",
+      "tris": 560,
+      "bytes": 15248,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-chestplate",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-chestplate.glb",
+      "preview": "assets/models/previews/item-chestplate.png",
+      "tris": 848,
+      "bytes": 19752,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-gauntlets",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-gauntlets.glb",
+      "preview": "assets/models/previews/item-gauntlets.png",
+      "tris": 324,
+      "bytes": 11540,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-boots",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-boots.glb",
+      "preview": "assets/models/previews/item-boots.png",
+      "tris": 196,
+      "bytes": 8280,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-shield",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-shield.glb",
+      "preview": "assets/models/previews/item-shield.png",
+      "tris": 346,
+      "bytes": 9816,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-potion",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-potion.glb",
+      "preview": "assets/models/previews/item-potion.png",
+      "tris": 652,
+      "bytes": 14800,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-food",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-food.glb",
+      "preview": "assets/models/previews/item-food.png",
+      "tris": 548,
+      "bytes": 12904,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-scroll",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "file": "assets/models/item-scroll.glb",
+      "preview": "assets/models/previews/item-scroll.png",
+      "tris": 456,
+      "bytes": 11828,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
       "id": "item-crystal",
       "category": "item",
       "style": "stylized-lowpoly",
@@ -498,6 +602,38 @@
       "preview": "assets/models/previews/item-crystal.png",
       "tris": 264,
       "bytes": 17708,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-amulet",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-amulet.glb",
+      "preview": "assets/models/previews/item-amulet.png",
+      "tris": 444,
+      "bytes": 21488,
+      "clips": [
+        "Spin"
+      ],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-artifact",
+      "category": "item",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-relic-v1",
+      "file": "assets/models/item-artifact.glb",
+      "preview": "assets/models/previews/item-artifact.png",
+      "tris": 744,
+      "bytes": 29452,
       "clips": [
         "Spin"
       ],

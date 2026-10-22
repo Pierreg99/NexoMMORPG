@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img"
+     data-group="umbral-mire" data-contact-sheet="1" data-region="Umbral Mire" data-element="Shadow"
+     data-concept-name="Umbral Mire" data-concept-file="batch-umbral-mire-contact-sheet">
+  <title>Umbral Mire — 8 modeling reference concepts</title>
+  <desc>Umbral Mire concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Umbral Mire</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Umbral Mire · Shadow · 8 MODELING REFERENCE CONCEPTS</text>
+  <rect x="35" y="106" width="1530" height="2" fill="#8460D0"/>
+  <rect x="35" y="106" width="150" height="2" fill="#D7A3E4"/>
+  <circle cx="1565" cy="59" r="9" fill="#FF6DA8"/>
+  <rect x="35" y="698" width="1530" height="1" fill="#25263E"/>
+  <g transform="translate(35 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#8460D0" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#8460D0" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 112 150 L 172 150 L 164 74 L 120 74 Z" fill="#8460D0" stroke="#D7A3E4" stroke-width="2"/>
+      <path d="M 128 74 L 142 34 L 162 74 Z" fill="#8460D0" stroke="#D7A3E4" stroke-width="2"/>
+      <path d="M 126 146 L 152 146 L 148 86 L 130 86 Z" fill="#25263E"/>
+      <path d="M 120 78 C 108 96 100 120 96 140 L 106 142 C 110 122 116 100 126 84 Z M 166 78 C 176 96 182 118 184 138 L 174 140 C 172 120 168 100 160 84 Z" fill="#25263E" stroke="#D7A3E4" stroke-width="1.5"/>
+      <circle cx="142" cy="46" r="4" fill="#FF6DA8"/>
+      <path d="M 134 58 h5 v3 h-5 Z M 146 58 h5 v3 h-5 Z" fill="#FF6DA8"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Shadow Seeker</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF6DA8">1</text>
+  </g>
+  <g transform="translate(339 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#9A6FDD" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#9A6FDD" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 128 148 L 156 148 L 152 70 L 132 70 Z" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="2"/>
+      <circle cx="143" cy="54" r="13" fill="#9A6FDD" stroke="#E4BCEC" stroke-width="2"/>
+      <path d="M 152 82 L 174 58 M 134 84 L 114 108" fill="none" stroke="#9A6FDD" stroke-width="8"/>
+      <path d="M 174 58 L 194 40 L 188 56 Z M 114 108 L 96 122 L 104 104 Z" fill="#E4BCEC"/>
+      <path d="M 130 120 L 100 104 L 128 132 Z M 130 128 L 96 128 L 128 140 Z M 130 136 L 102 150 L 130 146 Z" fill="#E4BCEC"/>
+      <circle cx="130" cy="130" r="5" fill="#FF8FBE"/>
+      <path d="M 138 148 L 136 162 M 152 148 L 154 162" fill="none" stroke="#2E2C4A" stroke-width="9"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Umbral Dancer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF8FBE">2</text>
+  </g>
+  <g transform="translate(643 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#6E52B4" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#6E52B4" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 108 150 L 168 150 L 162 84 L 116 78 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="2"/>
+      <path d="M 108 78 C 108 58 126 48 140 52 L 138 74 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="2"/>
+      <path d="M 108 120 C 90 136 76 152 66 168 L 84 170 C 92 156 104 140 116 130 Z" fill="#1D1E30" stroke="#C08FD0" stroke-width="1.5"/>
+      <path d="M 143 138 L 149 138 L 120 54 L 116 50 Z M 146 140 L 152 140 L 140 36 L 136 32 Z M 149 140 L 155 140 L 162 40 L 158 36 Z M 152 138 L 158 138 L 184 62 L 180 58 Z M 141 136 L 147 136 L 108 80 L 104 76 Z" fill="#6E52B4" stroke="#C08FD0" stroke-width="1.5"/>
+      <path d="M 134 28 L 142 28 L 141 40 L 135 40 Z M 156 32 L 164 32 L 163 44 L 157 44 Z" fill="#E85C96"/>
+      <circle cx="150" cy="140" r="9" fill="#6E52B4" stroke="#C08FD0" stroke-width="2"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Marshwarden</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#E85C96">3</text>
+  </g>
+  <g transform="translate(947 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#A983E6" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#A983E6" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 108 158 L 176 158 L 166 62 L 118 62 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="2"/>
+      <path d="M 122 158 L 150 158 L 148 76 L 124 76 Z" fill="#343152"/>
+      <path d="M 132 56 C 132 40 148 30 158 34 C 168 38 168 54 162 60 L 134 62 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="2"/>
+      <path d="M 140 78 L 142 104" fill="none" stroke="#EED4F3" stroke-width="2.5"/>
+      <path d="M 142 104 L 155 111 L 155 127 L 142 134 L 129 127 L 129 111 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="2"/>
+      <path d="M 142 112 L 148 115 L 148 123 L 142 126 L 136 123 L 136 115 Z" fill="#FFA0C8"/>
+      <circle cx="142" cy="119" r="26" fill="#FFA0C8" opacity=".18"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Umbral Lantern Bearer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FFA0C8">4</text>
+  </g>
+  <g transform="translate(35 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#5C43A0" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#5C43A0" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 130 158 L 156 158 L 152 68 L 134 68 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+      <circle cx="143" cy="56" r="12" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+      <path d="M 136 46 C 148 26 168 18 180 22 C 168 30 156 42 152 54 Z" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+      <path d="M 156 80 L 176 56" fill="none" stroke="#5C43A0" stroke-width="8"/>
+      <circle cx="179" cy="52" r="6" fill="#5C43A0" stroke="#A87FC0" stroke-width="2"/>
+      <path d="M 179 14 L 191 22 L 191 38 L 179 46 L 167 38 L 167 22 Z" fill="#191A2B" stroke="#A87FC0" stroke-width="2"/>
+      <path d="M 179 24 L 184 28 L 184 34 L 179 37 L 174 34 L 174 28 Z" fill="#D24E8A"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Gloamhexer</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#D24E8A">5</text>
+  </g>
+  <g transform="translate(339 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#8C6AD8" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#8C6AD8" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 128 158 L 158 158 L 154 66 L 132 66 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="2"/>
+      <path d="M 136 58 C 136 42 150 36 155 44 C 159 54 151 64 140 62 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="2"/>
+      <path d="M 132 76 L 106 84 L 110 100 L 132 92 Z M 156 76 L 182 84 L 178 100 L 156 92 Z" fill="#8C6AD8" stroke="#D3A9E0" stroke-width="2"/>
+      <path d="M 140 40 L 146 40 L 144 24 L 141 24 Z M 122 44 L 128 41 L 124 27 L 120 30 Z M 162 41 L 168 44 L 170 30 L 166 27 Z M 114 52 L 120 50 L 116 36 L 112 39 Z" fill="#D3A9E0"/>
+      <rect x="137" y="48" width="13" height="4" fill="#FF7FB0"/>
+      <path d="M 132 84 L 116 104 M 156 84 L 172 104" fill="none" stroke="#282845" stroke-width="8"/>
+      <path d="M 134 158 L 132 162 M 152 158 L 154 162" fill="none" stroke="#282845" stroke-width="8"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Aurora Fractalist</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF7FB0">6</text>
+  </g>
+  <g transform="translate(643 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#7A5AC6" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#7A5AC6" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 126 158 L 160 158 L 156 60 L 130 60 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="2"/>
+      <path d="M 136 158 L 144 158 L 146 80 L 138 80 Z" fill="#22233A"/>
+      <circle cx="143" cy="50" r="11" fill="#7A5AC6" stroke="#C796D8" stroke-width="2"/>
+      <path d="M 130 64 L 100 88 L 108 100 L 138 74 Z M 132 58 L 112 78 L 120 90 L 140 68 Z M 156 64 L 186 88 L 178 100 L 148 74 Z M 154 58 L 174 78 L 166 90 L 146 68 Z" fill="#22233A" stroke="#C796D8" stroke-width="1.5"/>
+      <path d="M 172 26 L 168 160" fill="none" stroke="#C796D8" stroke-width="3"/>
+      <path d="M 172 30 C 160 60 156 100 158 140 L 170 140 C 168 100 170 62 180 34 Z" fill="#7A5AC6" stroke="#C796D8" stroke-width="1.5"/>
+      <path d="M 172 30 C 160 60 156 100 158 140" fill="none" stroke="#F0629E" stroke-width="2"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Mirror Herald</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#F0629E">7</text>
+  </g>
+  <g transform="translate(947 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#B078E0" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#B078E0" opacity=".1"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 84 112 C 84 92 110 82 140 82 C 168 82 190 92 192 110 C 194 130 172 140 140 140 C 108 140 84 130 84 112 Z" fill="#B078E0" stroke="#F0D8F5" stroke-width="2"/>
+      <path d="M 186 100 C 200 92 216 92 222 102 C 228 114 220 124 206 124 L 188 116 Z" fill="#B078E0" stroke="#F0D8F5" stroke-width="2"/>
+      <path d="M 100 86 L 112 82 L 104 44 L 96 46 Z M 122 82 L 136 80 L 132 26 L 124 28 Z M 146 80 L 160 84 L 164 40 L 154 38 Z" fill="#B078E0" stroke="#F0D8F5" stroke-width="1.5"/>
+      <path d="M 86 104 C 70 108 56 120 46 138 L 58 144 C 68 126 80 116 92 112 Z" fill="#B078E0" stroke="#F0D8F5" stroke-width="1.5"/>
+      <ellipse cx="198" cy="110" rx="11" ry="7" fill="#FF9CD0"/>
+      <path d="M 104 138 L 108 152 M 134 138 L 136 152 M 112 138 L 110 152" fill="none" stroke="#3A3159" stroke-width="7"/>
+      <rect x="202" y="98" width="6" height="4" fill="#FF9CD0"/>
+    </g>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Duskwing</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#FF9CD0">8</text>
+  </g>
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

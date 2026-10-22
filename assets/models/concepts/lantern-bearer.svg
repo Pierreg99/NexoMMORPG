@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Umbral Lantern Bearer — 3D modeling concept"
+     data-concept-name="Umbral Lantern Bearer" data-concept-file="lantern-bearer" data-group="umbral-mire"
+     data-region="Umbral Mire" data-element="Shadow">
+  <title>Umbral Lantern Bearer — 3D modeling concept</title>
+  <desc>Stooped and draped, with a faceted lantern hanging from a long chain that the figure carries in front of the chest as a light source. The lantern is the brightest element on the sheet, everything around it stays dark.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FFA0C8" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Umbral Lantern Bearer</text>
+  <text x="24" y="62" font-size="13" fill="#FFA0C8" data-label="subtitle">Umbral Mire · Support</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FFA0C8">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#A983E6" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FFA0C8" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="6" cy="235" rx="84" ry="11" fill="#000" opacity=".3"/>
+    <path d="M -50 234 C -58 150 -34 40 -12 -26 L 46 -26 C 64 50 70 156 60 234 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="3.5"/>
+    <path d="M -30 234 C -36 156 -18 66 2 8 L 34 8 C 48 74 52 164 42 234 Z" fill="#343152"/>
+    <path d="M -18 234 C -22 178 -12 116 2 70 L 26 70 C 32 122 34 182 30 234 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="2.5"/>
+    <path d="M 0 4 C 0 -46 20 -96 52 -120 L 84 -88 C 54 -64 40 -20 40 10 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="3.5"/>
+    <path d="M 18 -10 C 18 -46 34 -78 58 -96 L 74 -78 C 52 -56 38 -24 38 0 Z" fill="#343152"/>
+    <path d="M 44 -134 C 46 -172 68 -196 94 -194 C 120 -192 134 -168 132 -142 C 130 -118 106 -104 82 -106 C 58 -108 43 -112 44 -134 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="3.5"/>
+    <path d="M 44 -134 C 46 -172 68 -196 94 -194 C 120 -192 134 -168 132 -142 C 116 -158 80 -162 60 -146 C 52 -141 46 -137 44 -134 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="3"/>
+    <path d="M 60 -130 C 74 -144 106 -150 126 -138 L 124 -120 C 104 -132 78 -130 62 -114 Z" fill="#343152"/>
+    <path d="M 74 -132 h10 v5 h-10 Z M 92 -130 h10 v5 h-10 Z" fill="#EED4F3" opacity=".7"/>
+    <path d="M 34 -110 C 6 -78 -12 -28 -18 20 L 4 12 C 2 -26 18 -62 42 -94 Z" fill="#343152" stroke="#EED4F3" stroke-width="3"/>
+    <path d="M 44 -90 L 74 -60 L 70 -30" fill="none" stroke="#343152" stroke-width="14"/>
+    <circle cx="70" cy="-30" r="5.5" fill="#EED4F3"/>
+    <path d="M 72 -24 L 78 34" fill="none" stroke="#EED4F3" stroke-width="3" stroke-dasharray="4 6"/>
+    <path d="M 80 34 L 103 47 L 103 73 L 80 86 L 57 73 L 57 47 Z" fill="#A983E6" stroke="#EED4F3" stroke-width="3"/>
+    <path d="M 80 47 L 93 54 L 93 66 L 80 73 L 67 66 L 67 54 Z" fill="#FFA0C8"/>
+    <path d="M 72 34 L 88 34 M 80 26 L 80 34" fill="none" stroke="#EED4F3" stroke-width="2.5"/>
+    <circle cx="80" cy="60" r="40" fill="#FFA0C8" opacity=".15"/>
+  </g>
+  <g data-callouts="1" stroke-linecap="round">
+    <path d="M 326 266 L 284 286" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="284" cy="286" r="2.5" fill="#9AD2E8"/>
+    <text x="330" y="270" font-size="10" fill="#9AD2E8" data-label="callout">chain anchor</text>
+    <path d="M 326 426 L 296 378" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="296" cy="378" r="2.5" fill="#9AD2E8"/>
+    <text x="330" y="430" font-size="10" fill="#9AD2E8" data-label="callout">lantern core</text>
+    <path d="M 78 551 L 166 540" fill="none" stroke="#9AD2E8" stroke-width="1" opacity=".75"/>
+    <circle cx="166" cy="540" r="2.5" fill="#9AD2E8"/>
+    <text x="14" y="552" font-size="10" fill="#9AD2E8" data-label="callout">robe hem</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FFA0C8">lantern-bearer</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img" font-family="system-ui,sans-serif"
+     data-group="celestial-reaches" data-contact-sheet="1" data-region="Celestial Reaches" data-element="Astral">
+  <title>Celestial Reaches — 8 modeling reference concepts</title>
+  <desc>Celestial Reaches concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Celestial Reaches</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Celestial Reaches · Astral · 8 MODELING REFERENCE CONCEPTS</text>
+
+  <g transform="translate(35 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#161D3F" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#161D3F" opacity=".1"/>
+    <ellipse cx="142" cy="172" rx="30" ry="5" fill="#161D3F" opacity=".8"/>
+    <path d="M 137 74 L 147 74 L 151 138 L 133 138 Z" fill="#161D3F" stroke="#E8CD6F" stroke-width="2.5"/>
+    <circle cx="142" cy="62" r="9" fill="#161D3F" stroke="#E8CD6F" stroke-width="2.5"/>
+    <path d="M 135 78 L 112 96 L 130 100 Z" fill="#7654C8" stroke="#E8CD6F" stroke-width="2"/>
+    <path d="M 164 54 C 178 84 176 118 162 144" fill="none" stroke="#E8CD6F" stroke-width="3"/>
+    <path d="M 164 54 L 162 144" fill="none" stroke="#A9B8FF" stroke-width="1.5"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#A9B8FF">1</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Celestial Archer</text>
+  </g>
+
+  <g transform="translate(339 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#1D2750" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#1D2750" opacity=".1"/>
+    <ellipse cx="142" cy="172" rx="30" ry="5" fill="#1D2750" opacity=".8"/>
+    <ellipse cx="142" cy="104" rx="56" ry="22" transform="rotate(-16 142 104)" fill="none" stroke="#F0D982" stroke-width="5"/>
+    <ellipse cx="142" cy="104" rx="48" ry="17" transform="rotate(-16 142 104)" fill="none" stroke="#8060D4" stroke-width="2" stroke-dasharray="6 12"/>
+    <path d="M 134 62 L 150 62 L 154 140 L 130 140 Z" fill="#1D2750" stroke="#F0D982" stroke-width="2.5"/>
+    <circle cx="142" cy="52" r="8" fill="#1D2750" stroke="#F0D982" stroke-width="2.5"/>
+    <rect x="154" y="116" width="20" height="36" rx="5" fill="#8060D4" stroke="#F0D982" stroke-width="2"/>
+    <circle cx="188" cy="78" r="4" fill="#BCC8FF"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#BCC8FF">2</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Starfall Cartographer</text>
+  </g>
+
+  <g transform="translate(643 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#141A38" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#141A38" opacity=".1"/>
+    <path d="M 142 46 L 157 78 L 192 75 L 172 104 L 192 133 L 157 130 L 142 162 L 127 130 L 92 133 L 112 104 L 92 75 L 127 78 Z" fill="#6A48BC" stroke="#DCC165" stroke-width="2.5"/>
+    <path d="M 134 70 L 104 88 M 150 70 L 180 88" fill="none" stroke="#DCC165" stroke-width="3"/>
+    <path d="M 136 62 L 148 62 L 150 150 L 134 150 Z" fill="#141A38" stroke="#DCC165" stroke-width="2.5"/>
+    <circle cx="142" cy="52" r="8" fill="#141A38" stroke="#DCC165" stroke-width="2.5"/>
+    <path d="M 142 78 L 148 88 L 142 98 L 136 88 Z" fill="#93A6FF"/>
+    <path d="M 134 46 C 122 36 114 42 112 52 C 118 44 126 44 134 48 Z" fill="#93A6FF"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#93A6FF">3</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Astral Herald</text>
+  </g>
+
+  <g transform="translate(947 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#243060" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#243060" opacity=".1"/>
+    <ellipse cx="142" cy="104" rx="58" ry="26" transform="rotate(-24 142 104)" fill="none" stroke="#8A6AE0" stroke-width="8"/>
+    <ellipse cx="142" cy="104" rx="53" ry="21" transform="rotate(-24 142 104)" fill="none" stroke="#CBD6FF" stroke-width="1.5"/>
+    <ellipse cx="142" cy="104" rx="52" ry="20" transform="rotate(66 142 104)" fill="none" stroke="#8A6AE0" stroke-width="8"/>
+    <ellipse cx="142" cy="104" rx="57" ry="25" transform="rotate(66 142 104)" fill="none" stroke="#CBD6FF" stroke-width="1.5"/>
+    <path d="M 128 62 L 156 62 L 160 152 L 124 152 Z" fill="#243060" stroke="#F5E39A" stroke-width="2.5"/>
+    <ellipse cx="142" cy="60" rx="14" ry="11" fill="#243060" stroke="#F5E39A" stroke-width="2.5"/>
+    <rect x="134" y="56" width="16" height="4" rx="2" fill="#CBD6FF"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#CBD6FF">4</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Orbit Warden</text>
+  </g>
+
+  <g transform="translate(35 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#1A2150" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#1A2150" opacity=".1"/>
+    <ellipse cx="142" cy="172" rx="28" ry="5" fill="#1A2150" opacity=".8"/>
+    <path d="M 136 74 C 120 92 116 124 120 156 L 132 152 C 128 124 130 96 138 80 Z" fill="#6E4CC4" stroke="#EBD47A" stroke-width="2"/>
+    <path d="M 148 74 C 162 92 166 116 160 140 L 150 136 C 156 114 154 94 146 80 Z" fill="#6E4CC4" stroke="#EBD47A" stroke-width="2"/>
+    <path d="M 137 70 L 147 70 L 150 142 L 134 142 Z" fill="#1A2150" stroke="#EBD47A" stroke-width="2.5"/>
+    <circle cx="142" cy="58" r="9" fill="#1A2150" stroke="#EBD47A" stroke-width="2.5"/>
+    <path d="M 128 50 L 133 38 L 138 51 Z M 137 48 L 142 34 L 147 48 Z M 147 50 L 152 40 L 157 52 Z" fill="#EBD47A"/>
+    <circle cx="138" cy="58" r="4" fill="#A0B0FF"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#A0B0FF">5</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Starweaver</text>
+  </g>
+
+  <g transform="translate(339 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#212A58" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#212A58" opacity=".1"/>
+    <ellipse cx="142" cy="172" rx="28" ry="5" fill="#212A58" opacity=".8"/>
+    <path d="M 110 68 A 40 40 0 0 1 176 58" fill="none" stroke="#8FA2FA" stroke-width="5"/>
+    <path d="M 136 76 L 148 76 L 152 150 L 132 150 Z" fill="#212A58" stroke="#EBD985" stroke-width="2.5"/>
+    <path d="M 138 90 L 146 90 L 147 108 L 137 108 Z" fill="#7C5AD0"/>
+    <path d="M 134 80 C 122 100 120 128 124 152 L 134 150 L 140 84 Z" fill="#212A58" stroke="#EBD985" stroke-width="2"/>
+    <path d="M 150 80 C 162 100 164 124 160 142 L 150 140 L 144 84 Z" fill="#212A58" stroke="#EBD985" stroke-width="2"/>
+    <circle cx="142" cy="66" r="8" fill="#212A58" stroke="#EBD985" stroke-width="2.5"/>
+    <ellipse cx="110" cy="98" rx="8" ry="4.5" fill="#8FA2FA"/>
+    <ellipse cx="174" cy="94" rx="8" ry="4.5" fill="#8FA2FA"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#8FA2FA">6</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Astral Mender</text>
+  </g>
+
+  <g transform="translate(643 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#171E45" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#171E45" opacity=".1"/>
+    <path d="M 104 108 C 112 96 160 92 172 104 L 168 122 L 108 122 Z" fill="#171E45" stroke="#DFC670" stroke-width="2.5"/>
+    <path d="M 110 112 L 166 112 L 164 120 L 112 120 Z" fill="#6F52C6"/>
+    <path d="M 114 120 L 110 168 M 130 122 L 128 168 M 156 122 L 160 168 M 168 118 L 172 168" fill="none" stroke="#171E45" stroke-width="4"/>
+    <path d="M 164 104 C 172 86 178 74 182 64 L 192 66 C 188 78 182 94 178 110 Z" fill="#171E45" stroke="#DFC670" stroke-width="2.5"/>
+    <path d="M 104 104 C 92 100 82 92 74 82 L 82 80 C 90 88 98 94 108 98 Z" fill="#171E45" stroke="#DFC670" stroke-width="2"/>
+    <path d="M 74 82 L 64 70 L 82 80 Z" fill="#B4C0FF"/>
+    <path d="M 130 96 L 142 96 L 144 68 L 132 68 Z" fill="#171E45" stroke="#DFC670" stroke-width="2"/>
+    <circle cx="137" cy="58" r="7" fill="#171E45" stroke="#DFC670" stroke-width="2"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#B4C0FF">7</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Zenith Courier</text>
+  </g>
+
+  <g transform="translate(947 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2C3870" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2C3870" opacity=".1"/>
+    <path d="M 142 52 C 176 44 196 62 190 84 C 184 100 156 104 142 92 Z" fill="#2C3870" stroke="#F7E7A8" stroke-width="2.5"/>
+    <path d="M 142 52 C 108 44 88 62 94 84 C 100 100 128 104 142 92 Z" fill="#2C3870" stroke="#F7E7A8" stroke-width="2.5"/>
+    <path d="M 100 96 C 120 82 150 80 168 90 C 150 96 124 100 106 106 Z" fill="#8E72E6"/>
+    <path d="M 142 92 C 148 110 148 140 142 160 C 136 140 136 110 142 92 Z" fill="#D0D8FF" stroke="#F7E7A8" stroke-width="2"/>
+    <path d="M 142 78 C 128 84 124 100 128 112 L 138 108 L 144 86 Z" fill="#2C3870" stroke="#F7E7A8" stroke-width="2"/>
+    <path d="M 142 78 C 156 84 160 100 156 112 L 146 108 L 140 86 Z" fill="#2C3870" stroke="#F7E7A8" stroke-width="2"/>
+    <path d="M 112 100 C 130 106 154 104 172 94" fill="none" stroke="#D0D8FF" stroke-width="1.5"/>
+    <circle cx="142" cy="68" r="8" fill="#2C3870" stroke="#F7E7A8" stroke-width="2"/>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#D0D8FF">8</text>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Starvane Moth</text>
+  </g>
+
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

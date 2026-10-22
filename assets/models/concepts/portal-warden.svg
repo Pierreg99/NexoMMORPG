@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Portal Warden — 3D modeling concept"
+  data-concept-name="Portal Warden" data-concept-file="portal-warden" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Portal Warden — 3D modeling concept</title>
+  <desc>Square mass, floating arch, nothing else: the arch of stone segments must hover clearly behind the shoulders so the guard reads at Portal Plaza even in silhouette. Stone is matte basalt with bevelled edges, and the gaps between the arch segments are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#8AF3FF" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Portal Warden</text>
+  <text x="24" y="62" font-size="13" fill="#8AF3FF" data-label="subtitle">Auralis Basin · Sentinel</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#8AF3FF">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#4FD6E6" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#8AF3FF" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <ellipse cx="0" cy="235" rx="108" ry="11" fill="#000" opacity=".3"/>
+    <path d="M-108,-52 L-84,-58 L-72,-124 L-96,-118 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M-68,-132 L-50,-140 L-28,-172 L-46,-182 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M-46,-158 L-24,-182 L0,-196 L24,-182 L46,-158 L34,-142 L0,-170 L-34,-142 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M50,-140 L28,-172 L46,-182 L68,-132 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M72,-124 L84,-58 L108,-52 L96,-118 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M-81,-125 L-79,-116 M-45,-159 L-41,-168 M45,-168 L41,-159 M79,-116 L81,-125" stroke="#8AF3FF" stroke-width="3" fill="none"/>
+    <path d="M-48,-120 C-22,-132 22,-132 48,-120 L44,-6 L-44,-6 Z" fill="#4FD6E6" stroke="#E6F1F4" stroke-width="4"/>
+    <path d="M-34,-108 L34,-108 L30,-46 L-30,-46 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="3"/>
+    <path d="M-22,-146 L22,-146 L19,-106 L-19,-106 Z" fill="#4FD6E6" stroke="#E6F1F4" stroke-width="3.5"/>
+    <rect x="-16" y="-136" width="32" height="6" fill="#8AF3FF"/>
+    <path d="M-48,-120 L-92,-112 L-100,-62 L-48,-70 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="4"/>
+    <path d="M48,-122 L94,-114 L102,-44 L50,-54 Z" fill="#35608F" stroke="#E6F1F4" stroke-width="4"/>
+    <path d="M-44,-6 L-12,-6 L-16,96 L-20,174 L-22,212 L-60,212 L-58,174 L-52,96 Z" fill="#4FD6E6" stroke="#E6F1F4" stroke-width="3.5"/>
+    <path d="M12,-6 L44,-6 L52,96 L58,174 L60,212 L22,212 L20,174 L16,96 Z" fill="#4FD6E6" stroke="#E6F1F4" stroke-width="3.5"/>
+    <circle cx="-32" cy="96" r="6" fill="#E6F1F4"/>
+    <circle cx="32" cy="96" r="6" fill="#E6F1F4"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-92,-60 L-125,-26" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-92" cy="-60" r="2" fill="#9AD2E8"/>
+    <text x="83.6" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">arch segment</text>
+        <path d="M-70,-100 L-125,-160" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-70" cy="-100" r="2" fill="#9AD2E8"/>
+    <text x="60.4" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">pauldron</text>
+        <path d="M32,92 L175,120" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="32" cy="92" r="2" fill="#9AD2E8"/>
+    <text x="170" y="124" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">knee guard</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#8AF3FF">portal-warden</text>
+</svg>

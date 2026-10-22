@@ -15,3 +15,15 @@ test('real model catalog contains a playable avatar and dragon',()=>{
  assert.ok(c.assets.some(a=>a.category==='avatar'&&a.id==='nexo-explorer-01'));
  assert.ok(c.assets.some(a=>a.category==='creature'&&a.id==='neralyth'));
 });
+
+test('two unique rigged pilot GLBs are selectable from a safe data manifest',()=>{
+ const c=JSON.parse(readFileSync('data/character-pilot-models.json','utf8'));
+ assert.equal(c.assets.length,2);
+ assert.deepEqual(c.assets.map(x=>x.variant),['full','mini']);
+ assert.ok(c.assets.every(x=>x.category==='avatar'&&x.modelStatus==='3d-pilot-not-game-ready'));
+ assert.ok(c.assets.every(x=>x.file.startsWith('assets/characters/pilot/')));
+ const html=readFileSync('client/play-glb.html','utf8');
+ assert.match(html,/character-pilot-models\.json/);
+ assert.match(html,/nexus-scout-full-pilot/);
+ assert.match(html,/characters\\\/pilot/);
+});

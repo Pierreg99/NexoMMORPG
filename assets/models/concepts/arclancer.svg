@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+     aria-label="Arc Lancer — 3D modeling concept"
+     data-concept-name="Arc Lancer" data-concept-file="arclancer" data-group="sunscar-expanse"
+     data-region="Sunscar Expanse" data-element="Storm" font-family="system-ui,sans-serif">
+  <title>Arc Lancer — 3D modeling concept</title>
+  <desc>Lance of the Split Horizon. Tall and narrow, split down the middle by a double-ended spear, with a single storm pennant hanging off the back as the soft counter-shape. The pennant is one long triangle; its edge and the two spear tips are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#57C8DA" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Arc Lancer</text>
+  <text x="24" y="62" font-size="13" fill="#57C8DA" data-label="subtitle">Sunscar Expanse · Duelist</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#57C8DA">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#A87A33" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#57C8DA" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="238" rx="66" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-18 -68 L22 -68 L32 222 L-26 222 Z" fill="#A87A33" stroke="#C29B45" stroke-width="4"/>
+    <path d="M-7 -62 L-3 210 L-15 210 L-14 -62 Z" fill="#1F5A66"/>
+    <path d="M-15 -96 L19 -96 L22 -64 L-17 -64 Z" fill="#A87A33" stroke="#C29B45" stroke-width="4"/>
+    <path d="M-8 -90 L11 -90 L12 -68 L-8 -68 Z" fill="#1F5A66" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-19 -74 L24 -74 L24 -60 L-19 -60 Z" fill="#1F5A66" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-14 -130 L14 -130 L13 -96 L-13 -96 Z" fill="#A87A33" stroke="#C29B45" stroke-width="4"/>
+    <path d="M-15 -132 L-24 -160 L2 -142 L15 -164 L15 -130 Z" fill="#A87A33" stroke="#C29B45" stroke-width="3"/>
+    <path d="M9 -130 L14 -130 L13 -96 L9 -96 Z" fill="#1F5A66"/>
+    <path d="M-10 -120 h7 v6 h-7 Z M0 -120 h7 v6 h-7 Z" fill="#1F5A66"/>
+    <path d="M-30 -90 L0 -78 L-44 22 L-58 2 Z" fill="#A87A33" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-44 22 L-58 2" fill="none" stroke="#57C8DA" stroke-width="3"/>
+    <path d="M8 -198 L2 224" fill="none" stroke="#C29B45" stroke-width="6"/>
+    <path d="M8 -198 L-6 -236 L20 -214 Z" fill="#57C8DA" stroke="#C29B45" stroke-width="2"/>
+    <path d="M2 224 L-6 254 L14 234 Z" fill="#57C8DA" stroke="#C29B45" stroke-width="2"/>
+    <path d="M17 -90 L36 -58 L22 -26 L8 -32 L18 -56 L7 -80 Z" fill="#A87A33" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-15 -90 L-32 -54 L-24 -18 L-38 -12 L-46 -52 L-27 -88 Z" fill="#A87A33" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-22 216 L-6 216 L-4 234 L-26 234 Z M10 216 L28 216 L30 234 L8 234 Z" fill="#1F5A66" stroke="#C29B45" stroke-width="3"/>
+    <path d="M-34 -34 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M28 -30 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C29B45"/>
+    <path d="M58 -206 L16 -214" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="62" y="82" font-size="10" fill="#9AD2E8" data-label="callout">spear head</text>
+    <path d="M-176 46 L-56 24" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">pennant tip</text>
+    <path d="M58 -68 L28 -66" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <text x="62" y="82" font-size="10" fill="#9AD2E8" data-label="callout">hip belt</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#57C8DA">arclancer</text>
+</svg>

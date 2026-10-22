@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - name: Validate client JS and palette consistency
         run: node scripts/check-client.mjs
+      - name: Validate original modeled full and mini 3D pilot GLBs
+        run: node scripts/check-nexus-pilot.mjs
       - name: Check GLB playground catalog bindings
         run: node --test scripts/test-glb-playground.mjs
       - name: Exercise client startup, fallback and controls

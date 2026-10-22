@@ -46,3 +46,11 @@ Der Test prüft Quellstruktur, Eingaben und reale Katalog-IDs. Damit ist **nicht
 - [ ] Test und CI grün; bekannte Runner-Störung [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9)
 
 Der Offline-Prototyp unter `client/index.html` bleibt absichtlich erhalten und funktioniert ohne Three.js-CDN. Diese Demo ist **kein fertig spielbares MMORPG**.
+
+
+## Full-/Mini-Pilot in Avatar-Auswahl (22.10.2026)
+
+- Datenquelle zusätzlich zu `assets/models/catalog.json`: `data/character-pilot-models.json`.
+- `http://localhost:8000/client/play-glb.html?avatar=nexus-scout-full-pilot` oder `?avatar=nexus-scout-mini-pilot`.
+- Eigenständig modellierte GLB-Pilotfiguren mit 16 Joint-Hierarchien, Idle/Walk/Run; **nicht** als in Chrome/Android sichtbar geprüft deklariert.
+- [Modellierung, Validator-Gates und Reproduzierbarkeit](NEXUS_SCOUT_PILOT.md).

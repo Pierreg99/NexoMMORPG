@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Nocthyr, Duskscale — 3D modeling concept"
+     data-concept-name="Nocthyr, Duskscale" data-concept-file="nocthyr" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Shadow">
+  <title>Nocthyr, Duskscale — 3D modeling concept</title>
+  <desc>The narrowest dragon of the pack: tucked legs, a low crouched neck and long thin wings that trail behind the body. The shadow spines form a serrated ridge along the back, the scales carry a violet iridescent inner layer, and only the eyes and spine tips glow pink.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF6DA8" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Nocthyr, Duskscale</text>
+  <text x="24" y="62" font-size="13" fill="#FF6DA8" data-label="subtitle">Nexo · Assassin/Debuff</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF6DA8">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#201a34" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF6DA8" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="24" cy="228" rx="82" ry="8" fill="#000" opacity=".3"/>
+    <path d="M 0 -18 C 40 -40 96 -46 128 -32 C 108 -16 70 -4 30 -2 C 8 -4 -4 -8 0 -18 Z M 40 -6 C 66 -20 96 -20 112 -8 C 100 8 76 16 46 16 C 34 10 34 2 40 -6 Z" fill="#201a34" opacity=".6" stroke="#a1a5e6" stroke-width="2.5"/>
+    <path d="M -30 24 C -24 44 -14 58 -2 68 L -16 80 C -32 64 -44 44 -46 26 Z M 88 28 C 94 46 96 60 92 74 L 76 76 C 78 58 74 44 70 30 Z" fill="#201a34" opacity=".7" stroke="#a1a5e6" stroke-width="2.5"/>
+    <path d="M -56 6 C -54 -22 -18 -34 32 -30 C 76 -26 100 -10 100 12 C 100 38 68 56 22 56 C -20 56 -58 40 -56 6 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="4"/>
+    <path d="M -50 4 C -44 -16 -22 -26 2 -24 C 0 2 -10 26 -28 38 C -44 48 -50 30 -50 4 Z" fill="#694299"/>
+    <path d="M -34 -26 L -26 -52 L -16 -28 Z M -12 -32 L -4 -60 L 6 -34 Z M 12 -34 L 20 -64 L 30 -36 Z M 38 -32 L 46 -58 L 54 -30 Z M 62 -26 L 68 -50 L 76 -22 Z M 84 -18 L 88 -38 L 94 -12 Z" fill="#201a34" stroke="#694299" stroke-width="3"/>
+    <path d="M 96 26 C 118 30 136 40 144 58 L 130 64 C 122 48 108 38 92 34 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="3.5"/>
+    <path d="M 142 56 C 152 50 160 40 164 26 L 150 20 C 146 32 140 38 132 42 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="3"/>
+    <path d="M -30 -12 C -54 -18 -78 -30 -96 -44 L -84 -68 C -62 -54 -38 -42 -16 -32 Z M -150 -52 C -146 -68 -130 -80 -112 -76 C -98 -73 -90 -64 -94 -54 C -106 -34 -138 -30 -150 -52 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="4"/>
+    <path d="M -144 -40 C -132 -28 -112 -22 -94 -28 L -100 -48 C -118 -42 -136 -50 -142 -64 Z" fill="#694299" stroke="#a1a5e6" stroke-width="3"/>
+    <path d="M -58 16 C -44 38 -26 52 -10 62 L -30 80 C -50 66 -64 44 -70 22 Z M -10 62 L -30 80 L -44 196 L -24 198 L -14 78 Z M 70 20 C 80 40 84 56 80 72 L 58 74 C 60 56 56 42 48 28 Z M 80 72 L 58 74 L 46 194 L 66 196 L 76 78 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="3.5"/>
+    <path d="M -10 -26 C 34 -52 100 -60 140 -44 C 116 -26 74 -12 26 -8 C 4 -8 -12 -14 -10 -26 Z" fill="#201a34" stroke="#a1a5e6" stroke-width="4"/>
+    <path d="M -27 68 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M 58 78 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#a1a5e6"/>
+    <path d="M -128 -66 h10 v6 h-10 Z M -116 -62 h10 v6 h-10 Z M -26 -50 L -21 -56 L -16 -50 Z M 6 -58 L 12 -64 L 18 -58 Z M 46 -56 L 50 -62 L 56 -54 Z M 84 -36 L 88 -42 L 92 -34 Z" fill="#FF6DA8"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 120 -96 L 30 -44" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">shadow spines</text>
+    <path d="M -150 -110 L -34 -40" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">wing root</text>
+    <path d="M -120 132 L -28 74" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="136" font-size="10" fill="#9AD2E8" data-label="callout">crouched knee</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF6DA8">nocthyr</text>
+</svg>

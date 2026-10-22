@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" role="img"
+     font-family="system-ui,sans-serif"
+     aria-label="Verdant Canopy — 8 modeling reference concepts"
+     data-group="verdant-canopy" data-contact-sheet="1" data-region="Verdant Canopy" data-element="Nature">
+  <title>Verdant Canopy — 8 modeling reference concepts</title>
+  <desc>Verdant Canopy concept board. 2D modeling references, not GLB assets.</desc>
+  <rect width="1600" height="740" fill="#071423"/>
+  <text x="35" y="59" font-size="38" font-weight="800" fill="#F2FDFF">Verdant Canopy</text>
+  <text x="35" y="94" font-size="18" fill="#9AD2E8">Verdant Canopy · Nature · 8 MODELING REFERENCE CONCEPTS</text>
+
+  <!-- 1 · Verdant Guardian -->
+  <g transform="translate(35 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#559563" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#559563" opacity=".1"/>
+    <path d="M116 146 h18 v38 h-18 Z M150 146 h18 v38 h-18 Z" fill="#559563"/>
+    <path d="M104 86 h76 v62 h-76 Z" fill="#559563" stroke="#D2B357" stroke-width="2"/>
+    <path d="M116 86 C100 54 108 24 130 10 M134 86 C122 56 132 26 154 14 M152 86 C144 60 154 38 174 28" fill="none" stroke="#D2B357" stroke-width="5"/>
+    <path d="M126 58 h32 v28 h-32 Z" fill="#559563" stroke="#D2B357" stroke-width="2"/>
+    <path d="M78 96 C66 116 70 146 86 158 C98 138 94 112 78 96 Z" fill="#559563" stroke="#D2B357" stroke-width="2"/>
+    <path d="M82 102 L86 152" fill="none" stroke="#8CE9A1" stroke-width="2.5"/>
+    <path d="M134 68 h7 v6 h-7 Z M145 68 h7 v6 h-7 Z" fill="#8CE9A1"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Verdant Guardian</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#8CE9A1">1</text>
+  </g>
+
+  <!-- 2 · Rootbinder -->
+  <g transform="translate(339 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#6BB173" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#6BB173" opacity=".1"/>
+    <path d="M132 146 h12 v38 h-12 Z M148 146 h12 v38 h-12 Z" fill="#6BB173"/>
+    <path d="M128 84 h28 v62 h-28 Z" fill="#6BB173" stroke="#E0C46A" stroke-width="2"/>
+    <path d="M134 92 h16 v46 h-16 Z" fill="#2C4A31"/>
+    <path d="M128 56 h28 v28 h-28 Z" fill="#6BB173" stroke="#E0C46A" stroke-width="2"/>
+    <path d="M142 70 a5 5 0 1 1 -5 5 a10 10 0 1 1 10 -10 a15 15 0 1 1 -15 15 a20 20 0 1 1 20 -20" fill="none" stroke="#E0C46A" stroke-width="3"/>
+    <circle cx="142" cy="112" r="15" fill="none" stroke="#E0C46A" stroke-width="2.5"/>
+    <circle cx="142" cy="112" r="10" fill="#A6F5B6"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Rootbinder</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#A6F5B6">2</text>
+  </g>
+
+  <!-- 3 · Canopy Scout -->
+  <g transform="translate(643 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#3F7A4C" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#3F7A4C" opacity=".1"/>
+    <path d="M136 142 h16 v38 h-16 Z M132 140 L114 156 L122 174" fill="#3F7A4C"/>
+    <path d="M120 78 L152 70 L156 142 L118 146 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="2"/>
+    <path d="M126 86 L146 80 L148 130 L126 134 Z" fill="#1E3024"/>
+    <path d="M126 74 C120 46 138 22 172 18 C174 44 154 70 128 76 Z" fill="#3F7A4C" stroke="#BFA04C" stroke-width="2"/>
+    <path d="M110 120 h26 v18 h-26 Z" fill="#BFA04C"/>
+    <path d="M150 84 L168 108" fill="none" stroke="#BFA04C" stroke-width="4"/>
+    <circle cx="138" cy="88" r="5" fill="#6FDD8A"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Canopy Scout</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#6FDD8A">3</text>
+  </g>
+
+  <!-- 4 · Spineback Rider -->
+  <g transform="translate(947 140)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#7BC77F" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#7BC77F" opacity=".1"/>
+    <path d="M104 152 h12 v28 h-12 Z M122 152 h12 v28 h-12 Z M166 152 h12 v28 h-12 Z M182 152 h12 v28 h-12 Z" fill="#7BC77F"/>
+    <path d="M92 130 C90 104 112 92 142 92 C170 92 194 102 196 126 C198 146 176 156 142 156 C108 156 92 148 92 130 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="2"/>
+    <path d="M108 96 L114 74 L120 96 Z M124 96 L130 66 L136 96 Z M162 96 L168 68 L174 96 Z" fill="#35573A"/>
+    <path d="M186 112 C196 100 212 104 214 116 C210 126 198 128 190 126 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="2"/>
+    <path d="M206 106 C210 80 198 58 178 44" fill="none" stroke="#EBD07C" stroke-width="3.5"/>
+    <path d="M180 46 C174 40 170 36 166 32" fill="none" stroke="#C0FFC9" stroke-width="3.5"/>
+    <path d="M124 92 C126 74 134 60 144 56 C152 62 154 78 152 92 Z M146 40 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z" fill="#7BC77F" stroke="#EBD07C" stroke-width="2"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Spineback Rider</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#C0FFC9">4</text>
+  </g>
+
+  <!-- 5 · Grove Sentinel -->
+  <g transform="translate(35 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#4E8E5A" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#4E8E5A" opacity=".1"/>
+    <path d="M134 142 h10 v40 h-10 Z M148 142 h10 v40 h-10 Z" fill="#4E8E5A"/>
+    <path d="M128 76 h30 v68 h-30 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="2"/>
+    <path d="M136 84 h14 v52 h-14 Z" fill="#22402A"/>
+    <path d="M132 52 h22 v24 h-22 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="2"/>
+    <path d="M124 78 C110 84 106 106 110 126 C114 140 124 142 128 130 Z" fill="#4E8E5A" stroke="#C7AA5C" stroke-width="2"/>
+    <path d="M172 178 L174 56" fill="none" stroke="#C7AA5C" stroke-width="3"/>
+    <path d="M174 56 L166 34 M174 56 L182 36" fill="none" stroke="#7CE894" stroke-width="3"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Grove Sentinel</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#7CE894">5</text>
+  </g>
+
+  <!-- 6 · Bloomcaller -->
+  <g transform="translate(339 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#86D18A" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#86D18A" opacity=".1"/>
+    <path d="M124 96 L160 96 L172 176 C150 184 128 184 112 176 Z" fill="#86D18A" stroke="#F2DC90" stroke-width="2"/>
+    <path d="M132 100 h16 v72 h-16 Z" fill="#3E6442"/>
+    <path d="M128 58 h28 v42 h-28 Z" fill="#86D18A" stroke="#F2DC90" stroke-width="2"/>
+    <path d="M156 70 L174 46 M128 72 L116 96" fill="none" stroke="#F2DC90" stroke-width="3"/>
+    <path d="M130 34 h24 v26 h-24 Z" fill="#86D18A" stroke="#F2DC90" stroke-width="2"/>
+    <path d="M124 34 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M138 30 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z M152 34 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z" fill="#F2DC90"/>
+    <path d="M129 34 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M143 30 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M157 34 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z" fill="#D6FFC9"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Bloomcaller</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#D6FFC9">6</text>
+  </g>
+
+  <!-- 7 · Canopy Herald -->
+  <g transform="translate(643 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#2F6B41" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#2F6B41" opacity=".1"/>
+    <path d="M124 70 C98 78 88 108 90 138 C92 164 100 180 108 186 L176 186 C186 172 194 148 194 120 C194 96 182 76 160 70 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="2"/>
+    <path d="M140 76 L145 76 L147 186 L140 186 Z" fill="#17291E"/>
+    <path d="M112 76 C130 60 156 60 174 76 C154 66 130 66 112 76 Z" fill="#17291E"/>
+    <path d="M132 30 h20 v24 h-20 Z" fill="#2F6B41" stroke="#A88F42" stroke-width="2"/>
+    <path d="M130 32 h24 v14 h-24 Z" fill="#A88F42"/>
+    <path d="M134 30 C126 18 126 10 130 4 M150 30 C158 20 158 14 156 8" fill="none" stroke="#57C774" stroke-width="2.5"/>
+    <path d="M96 92 L150 86 L150 94 L96 100 Z" fill="#57C774"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Canopy Herald</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#57C774">7</text>
+  </g>
+
+  <!-- 8 · Heartroot Stag -->
+  <g transform="translate(947 420)">
+    <rect width="284" height="262" rx="15" fill="#16263a" stroke="#5FA268" stroke-width="2"/>
+    <circle cx="142" cy="106" r="66" fill="#5FA268" opacity=".1"/>
+    <path d="M100 152 h11 v38 h-11 Z M118 152 h11 v38 h-11 Z M160 152 h11 v38 h-11 Z M176 152 h11 v38 h-11 Z" fill="#5FA268"/>
+    <path d="M92 124 C90 104 112 94 142 94 C172 94 194 104 196 124 C198 146 176 156 142 156 C108 156 92 144 92 124 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="2"/>
+    <path d="M186 114 C192 96 196 82 198 68 L214 66 C214 84 208 104 202 118 Z M196 52 L216 48 L220 66 L200 70 Z" fill="#5FA268" stroke="#CFB55E" stroke-width="2"/>
+    <path d="M204 50 C200 34 192 24 186 16 M216 48 C218 36 214 26 210 18" fill="none" stroke="#CFB55E" stroke-width="3"/>
+    <path d="M186 16 C180 10 176 8 172 6 M210 18 C206 12 202 10 198 8" fill="none" stroke="#93F0A4" stroke-width="3"/>
+    <path d="M120 96 C112 88 108 98 114 108 Z M136 94 C128 86 124 96 130 106 Z M152 94 C144 86 140 96 146 106 Z" fill="#294531"/>
+    <text x="14" y="236" font-size="14" font-weight="700" fill="#e9faff">Heartroot Stag</text>
+    <text x="268" y="29" text-anchor="end" font-size="12" fill="#93F0A4">8</text>
+  </g>
+
+  <!-- group palette legend -->
+  <text x="1130" y="712" font-size="11" letter-spacing="1" fill="#9AD2E8">GROUP PALETTE</text>
+  <rect x="1250" y="698" width="30" height="16" fill="#559563"/>
+  <rect x="1286" y="698" width="30" height="16" fill="#243C2B"/>
+  <rect x="1322" y="698" width="30" height="16" fill="#D2B357"/>
+  <rect x="1358" y="698" width="30" height="16" fill="#8CE9A1"/>
+
+  <text x="35" y="719" font-size="13" fill="#9AD2E8">2D conceptual index – real GLB outfits, textures and rigging not yet produced</text>
+</svg>

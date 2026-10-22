@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img" font-family="system-ui,sans-serif"
+     aria-label="Nyxflame, Neon Phoenix — 3D modeling concept"
+     data-concept-name="Nyxflame, Neon Phoenix" data-concept-file="nyxflame" data-group="nexo-creatures"
+     data-region="Nexo" data-element="Soulfire">
+  <title>Nyxflame, Neon Phoenix — 3D modeling concept</title>
+  <desc>A bird anatomy, not a dragon: two legs, an upright chest, a curved beak, wings built from three flat panels per side that fan wide and a streaming flame tail. The black plumage is cut in big overlapping shapes, the crest plumes rise clear of the skull, and the neon fire edges are the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#FF9770" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Nyxflame, Neon Phoenix</text>
+  <text x="24" y="62" font-size="13" fill="#FF9770" data-label="subtitle">Nexo · Flying Companion</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#FF9770">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#1d1723" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#FF9770" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="228" rx="70" ry="9" fill="#000" opacity=".3"/>
+    <path d="M -26 -70 C -58 -104 -96 -112 -124 -100 C -110 -72 -74 -50 -32 -44 Z M -28 -46 C -56 -74 -88 -82 -110 -74 C -96 -50 -64 -30 -30 -26 Z M -26 -22 C -50 -44 -76 -50 -94 -44 C -82 -24 -54 -10 -26 -8 Z" fill="#1d1723" stroke="#b71446" stroke-width="3"/>
+    <path d="M -20 -66 C -44 -92 -74 -98 -96 -88 C -86 -68 -58 -50 -24 -46 Z M -22 -42 C -42 -64 -68 -70 -86 -64 C -76 -46 -52 -32 -24 -28 Z" fill="#ff3b85" opacity=".55"/>
+    <path d="M 6 40 C 38 52 66 78 80 112 C 92 142 90 172 76 194 C 84 164 72 136 50 114 C 32 96 12 84 -4 78 Z" fill="#1d1723" stroke="#b71446" stroke-width="3.5"/>
+    <path d="M 14 52 C 40 66 62 90 72 118 C 78 138 76 158 68 172 C 70 148 58 126 38 108 C 24 96 8 88 -4 84 Z" fill="#ff3b85"/>
+    <path d="M -22 -66 C 0 -84 30 -82 40 -60 C 50 -36 46 -6 38 22 C 30 46 8 54 -10 44 C -26 34 -32 2 -30 -26 C -29 -46 -28 -58 -22 -66 Z" fill="#1d1723" stroke="#b71446" stroke-width="4"/>
+    <path d="M -8 -60 C 6 -74 26 -70 30 -54 C 34 -34 26 -8 16 8 C 4 20 -12 12 -16 -6 C -20 -26 -20 -50 -8 -60 Z" fill="#ff3b85"/>
+    <path d="M 8 -80 C -2 -66 -10 -52 -12 -36 L 8 -32 C 12 -48 22 -62 32 -74 Z" fill="#1d1723" stroke="#b71446" stroke-width="3.5"/>
+    <path d="M 4 -120 C 20 -136 44 -134 52 -116 C 60 -98 48 -82 28 -82 C 10 -82 -2 -100 4 -120 Z" fill="#1d1723" stroke="#b71446" stroke-width="4"/>
+    <path d="M 2 -114 C -14 -108 -30 -98 -38 -86 L -14 -84 C -6 -92 0 -102 2 -114 Z" fill="#b71446" stroke="#1d1723" stroke-width="3"/>
+    <path d="M 10 -134 C 4 -164 14 -192 30 -210 C 22 -184 24 -160 30 -138 Z M 26 -136 C 26 -166 40 -190 58 -204 C 48 -178 48 -156 48 -136 Z M 40 -134 C 48 -160 64 -178 82 -186 C 68 -164 58 -148 56 -132 Z" fill="#ff3b85" stroke="#b71446" stroke-width="3"/>
+    <path d="M 30 -76 C 64 -112 106 -122 134 -110 C 120 -80 82 -56 38 -48 Z M 32 -50 C 60 -80 96 -90 118 -82 C 106 -58 72 -36 34 -30 Z M 30 -24 C 54 -46 82 -54 100 -48 C 90 -28 60 -12 30 -6 Z" fill="#1d1723" stroke="#b71446" stroke-width="3.5"/>
+    <path d="M 34 -72 C 64 -104 100 -112 124 -102 C 112 -78 80 -58 42 -50 Z M 36 -46 C 60 -72 90 -82 110 -76 C 100 -56 70 -38 38 -32 Z" fill="#ff3b85" opacity=".6"/>
+    <path d="M -6 36 C -12 58 -16 74 -18 90 L -2 92 C 0 76 4 58 10 38 Z M 22 38 C 24 60 24 76 22 90 L 36 88 C 38 72 38 54 34 36 Z" fill="#1d1723" stroke="#b71446" stroke-width="3.5"/>
+    <path d="M -18 90 L -2 92 L -4 148 L -20 148 Z M 22 90 L 36 88 L 34 146 L 20 148 Z" fill="#ff3b85" stroke="#b71446" stroke-width="3"/>
+    <path d="M -20 148 C -32 156 -44 162 -50 172 L -40 176 C -34 168 -22 162 -8 162 L -4 148 Z M 20 148 C 30 158 42 166 46 176 L 36 180 C 30 170 20 162 8 160 L 6 146 Z" fill="#b71446" stroke="#1d1723" stroke-width="3"/>
+    <path d="M 30 -204 C 24 -214 26 -224 34 -228 C 40 -220 38 -210 30 -204 Z M 58 -198 C 52 -208 56 -218 64 -220 C 68 -212 64 -202 58 -198 Z M 82 -180 C 78 -190 84 -198 92 -198 C 94 -190 88 -182 82 -180 Z M 26 -110 h10 v6 h-10 Z M 38 -106 h10 v6 h-10 Z M 76 194 C 72 208 62 220 48 226 C 62 212 66 200 64 190 Z" fill="#FF9770"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -40 -196 L 18 -150" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="14" y="82" font-size="10" fill="#9AD2E8" data-label="callout">crest plume</text>
+    <path d="M 178 -84 L 96 -70" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">wing fore</text>
+    <path d="M 150 138 L 96 104" fill="none" stroke="#9AD2E8" stroke-width="1"/>
+    <text x="204" y="142" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">flame tail</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#FF9770">nyxflame</text>
+</svg>

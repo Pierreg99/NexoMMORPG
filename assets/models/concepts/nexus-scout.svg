@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" role="img"
+  aria-label="Nexus Scout — 3D modeling concept"
+  data-concept-name="Nexus Scout" data-concept-file="nexus-scout" data-group="auralis-nexus-origins"
+  data-region="Auralis Basin" data-element="Nexus" font-family="system-ui,sans-serif">
+  <title>Nexus Scout — 3D modeling concept</title>
+  <desc>Two big masses: a narrow upright body under a short armoured cape, with the compass disc as chest landmark — the look of the scouts who walk the Whisperwood Trail. Keep the cape in flat segmented plates and let the compass ring plus the two eye slits carry the only glow.</desc>
+  <rect width="420" height="620" rx="18" fill="#101a2b"/>
+  <rect x="5" y="5" width="410" height="610" rx="16" stroke="#5AF0FC" stroke-width="3" stroke-opacity=".65" fill="none"/>
+  <text x="24" y="40" font-size="24" font-weight="800" fill="#FFFFFF" data-label="name">Nexus Scout</text>
+  <text x="24" y="62" font-size="13" fill="#5AF0FC" data-label="subtitle">Auralis Basin · Guardian</text>
+  <text x="396" y="62" text-anchor="end" font-size="11" letter-spacing="1" fill="#5AF0FC">MODELING REFERENCE</text>
+  <circle cx="210" cy="300" r="158" fill="#3BD2E7" opacity=".09"/>
+  <circle cx="210" cy="300" r="138" fill="none" stroke="#5AF0FC" opacity=".28"/>
+  <g data-figure="main" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+
+    <ellipse cx="0" cy="235" rx="76" ry="9" fill="#000" opacity=".3"/>
+    <path d="M-24,-4 L-3,-4 L-8,96 L-11,178 L-13,212 L-35,212 L-32,178 L-27,96 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3.5"/>
+    <path d="M3,-4 L24,-4 L27,96 L32,178 L35,212 L13,212 L11,178 L8,96 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3.5"/>
+    <circle cx="-17" cy="96" r="5.5" fill="#DAE7EC"/>
+    <circle cx="17" cy="96" r="5.5" fill="#DAE7EC"/>
+    <path d="M-28,-124 C-16,-134 16,-134 28,-124 L22,-4 L-22,-4 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3.5"/>
+    <path d="M-20,-114 L20,-114 L16,-52 L-16,-52 Z" fill="#284C7D" stroke="#DAE7EC" stroke-width="3"/>
+    <path d="M-26,-118 C-32,-94 -34,-76 -30,-58 L-19,-62 C-22,-78 -20,-94 -14,-112 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3"/>
+    <path d="M28,-118 C34,-96 38,-80 36,-62 L25,-66 C27,-80 24,-96 18,-112 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3"/>
+    <path d="M16,-126 L31,-124 L49,-22 L23,-34 L10,-50 Z" fill="#284C7D" stroke="#DAE7EC" stroke-width="3.5"/>
+    <path d="M-30,-124 L-19,-128 L-25,-52 L-41,-36 L-49,-22 Z" fill="#284C7D" stroke="#DAE7EC" stroke-width="3.5"/>
+    <path d="M-18,-128 C-22,-152 -12,-168 0,-172 C12,-168 22,-152 18,-128 Z" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="3.5"/>
+    <path d="M-10,-130 C-12,-144 -6,-155 0,-158 C6,-155 12,-144 10,-130 Z" fill="#284C7D"/>
+    <rect x="-8" y="-148" width="7" height="3.5" fill="#5AF0FC"/>
+    <rect x="3" y="-151" width="7" height="3.5" fill="#5AF0FC"/>
+    <circle cx="0" cy="-92" r="18" fill="#3BD2E7" stroke="#DAE7EC" stroke-width="4"/>
+    <circle cx="0" cy="-92" r="11" fill="none" stroke="#5AF0FC" stroke-width="2.5"/>
+    <path d="M0,-105 L6,-92 L0,-79 L-6,-92 Z" fill="#5AF0FC"/>
+  </g>
+  <g data-callouts="1" transform="translate(210 310)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2,-166 L175,-186" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="2" cy="-166" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hood seam</text>
+        <path d="M-16,-80 L-125,-120" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="-16" cy="-80" r="2" fill="#9AD2E8"/>
+    <text x="89.4" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">compass plate</text>
+        <path d="M18,-6 L175,-30" stroke="#9AD2E8" stroke-width="1" fill="none"/>
+    <circle cx="18" cy="-6" r="2" fill="#9AD2E8"/>
+    <text x="170" y="82" text-anchor="end" font-size="10" fill="#9AD2E8" data-label="callout">hip pivot</text>
+  </g>
+  <text x="24" y="592" font-size="11" fill="#a5b8c9" data-label="footer">2D CONCEPT REFERENCE · NOT A GLB</text>
+  <text x="396" y="592" text-anchor="end" font-size="11" fill="#5AF0FC">nexus-scout</text>
+</svg>
