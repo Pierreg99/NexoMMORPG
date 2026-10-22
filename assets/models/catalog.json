@@ -427,6 +427,23 @@
       "sockets": [
         "socket_head"
       ]
+    },
+    {
+      "id": "fauna-beetle",
+      "category": "fauna",
+      "style": "stylized-lowpoly",
+      "rig": "nexo-insect-v1",
+      "file": "assets/models/fauna-beetle.glb",
+      "preview": "assets/models/previews/fauna-beetle.png",
+      "tris": 784,
+      "bytes": 70556,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_head"
+      ]
     }
   ]
 }
