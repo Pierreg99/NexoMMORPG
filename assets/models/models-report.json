@@ -1,0 +1,426 @@
+{
+  "generatedBy": "tools/validate/validate-models.mjs",
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "rig": "nexo-humanoid-v1",
+      "file": "assets/models/nexo-explorer-01.glb",
+      "bytes": 133188,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 1926,
+      "materials": 4,
+      "joints": 20,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "slot_head",
+        "slot_hair",
+        "slot_torso",
+        "slot_legs",
+        "slot_boots",
+        "slot_accessory",
+        "slot_aura"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.588,
+          0,
+          -0.462
+        ],
+        "max": [
+          0.588,
+          1.82,
+          0.462
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "neralyth",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/neralyth.glb",
+      "bytes": 267080,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2066,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.1,
+          0,
+          -1.725
+        ],
+        "max": [
+          2.1,
+          1.98,
+          2.404
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "pyrax",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/pyrax.glb",
+      "bytes": 268980,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2038,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.31,
+          0,
+          -1.898
+        ],
+        "max": [
+          2.31,
+          2.365,
+          2.644
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "cryovar",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/cryovar.glb",
+      "bytes": 271352,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2054,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.415,
+          0,
+          -1.984
+        ],
+        "max": [
+          2.415,
+          2.553,
+          2.765
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "sylvara",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/sylvara.glb",
+      "bytes": 277104,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2292,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.1,
+          0,
+          -1.725
+        ],
+        "max": [
+          2.1,
+          2.3,
+          2.404
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "nocthyr",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/nocthyr.glb",
+      "bytes": 273844,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2066,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.31,
+          0,
+          -1.898
+        ],
+        "max": [
+          2.31,
+          2.288,
+          2.644
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "voltaryn",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/voltaryn.glb",
+      "bytes": 271824,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2054,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.1,
+          0,
+          -1.725
+        ],
+        "max": [
+          2.1,
+          2.22,
+          2.404
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "astraeon",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/astraeon.glb",
+      "bytes": 282428,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2484,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -3.36,
+          0,
+          -2.76
+        ],
+        "max": [
+          3.36,
+          3.728,
+          3.846
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "terragon",
+      "rig": "nexo-dragon-v1",
+      "file": "assets/models/terragon.glb",
+      "bytes": 272288,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 2100,
+      "materials": 4,
+      "joints": 28,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -2.73,
+          0,
+          -2.243
+        ],
+        "max": [
+          2.73,
+          2.616,
+          3.125
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "nyxflame",
+      "rig": "nexo-phoenix-v1",
+      "file": "assets/models/nyxflame.glb",
+      "bytes": 231640,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "hints": 0
+      },
+      "triangles": 1600,
+      "materials": 4,
+      "joints": 21,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk",
+        "WingFlap"
+      ],
+      "meshes": [
+        "body",
+        "accents",
+        "wings"
+      ],
+      "boundsMeters": {
+        "min": [
+          -1.956,
+          0.012,
+          -0.75
+        ],
+        "max": [
+          1.956,
+          2.06,
+          1.551
+        ]
+      },
+      "problems": []
+    }
+  ]
+}
