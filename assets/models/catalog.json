@@ -270,12 +270,13 @@
       "file": "assets/models/mount-emberhound.glb",
       "preview": "assets/models/previews/mount-emberhound.png",
       "tris": 1964,
-      "bytes": 217812,
+      "bytes": 235156,
       "clips": [
         "Attack_A",
         "Death",
         "Hit",
         "Idle",
+        "Jump",
         "Run",
         "Walk"
       ],
