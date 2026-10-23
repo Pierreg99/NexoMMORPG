@@ -26,6 +26,8 @@ jobs:
         run: node scripts/check-nexus-pilot.mjs
       - name: Check GLB playground catalog bindings
         run: node --test scripts/test-glb-playground.mjs
+      - name: Verify local Auralis movement, quest, loot and save behavior
+        run: node --test scripts/test-auralis-slice.mjs
       - name: Exercise client startup, fallback and controls
         run: node --test scripts/test-client.mjs
       - name: Validate full skin catalog and 2 technical GLB containers

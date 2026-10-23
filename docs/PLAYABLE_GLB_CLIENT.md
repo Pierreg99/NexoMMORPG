@@ -20,15 +20,19 @@ Three.js 0.169.0 sowie GLTFLoader und OrbitControls werden über jsDelivr gelade
 - E in Drachenreichweite startet **Erster Kontakt**.
 - Drei sichtbare Nexus-Splitter mit E aufnehmen und zum Drachen zurückkehren.
 - Abschluss gewährt einmalig 25 Nexus-Essenz.
-- Quest, Splitter, Belohnung und Position werden unter `nexo-auralis-solo-v1` in `localStorage` gespeichert. **Fortschritt zurücksetzen** löscht den lokalen Spielstand und startet die Quest neu.
+- Quest, Splitter, Belohnung und Position werden unter `nexo-auralis-solo-v1` in `localStorage` gespeichert. **Fortschritt zurücksetzen** setzt den lokalen Spielstand zurück und startet die Quest neu.
 
 Die Spielregeln liegen renderer-unabhängig in [`client/logic/auralisSlice.mjs`](../client/logic/auralisSlice.mjs); der [Logik-Überblick](../client/logic/README.md) beschreibt Zustände und Datenformat.
+
+## Grafik und Bedienung
+
+PBR-Waldboden, Stein, Rinde, fotografische Nadelvegetation, Sonnenlicht, Schatten und atmosphärischer Himmel ergänzen den Solo-Slice. Über die Grafikqualität lassen sich Cinematic, Ausgewogen und Performance wählen. [Grafikdetails und Quellen](AURALIS_GRAPHICS.md).
 
 ## Status und Grenzen
 
 Die Quest und der lokale Speicher laufen im Client. Sie sind für einen Offline-Solo-Prototyp gedacht und bieten keine Serverautorität oder Schutz vor manipulierten Speicherständen. Kampf, Fähigkeiten, Multiplayer und Account-Synchronisierung sind nicht enthalten.
 
-Die Quelllogik und UI sind implementiert, aber es gibt noch keine bestätigte Laufzeitabnahme für Kollision, Questfortschritt, Speichern nach Reload, GLB-Animation oder Mobilgeräte.
+Automatisierte Logiktests prüfen Kollision, Quest, Loot und Save. Ein reproduzierbarer Headless-Browserlauf prüft die Integration mit echten GLBs; Ergebnisse und Geräte-Grenzen stehen im [QA-Protokoll](qa/AURALIS_SOLO_SLICE.md). Physische Desktop-/Android-Abnahme bleibt offen.
 
 ## Offene QA-Gates
 

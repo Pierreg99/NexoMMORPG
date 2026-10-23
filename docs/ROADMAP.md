@@ -1,21 +1,21 @@
 # 🚀 NexoMMORPG – Phasen-Roadmap
 
-> Stand: 2026-10-22. **Plan**, keine Liste abgeschlossener Features. Die Dauer ist grobe Entwickler-Schätzung für eine kleine Solo-/Hobby-Entwicklung, nicht verbindlicher Release-Termin.
-  
-## Delivery snapshot — Auralis solo slice
+> Stand: 2026-10-23. **Plan**, keine Liste abgeschlossener Features. Die Dauer ist grobe Entwickler-Schätzung für eine kleine Solo-/Hobby-Entwicklung, nicht verbindlicher Release-Termin.
 
-**P1 remains in progress.** The current GLB scene now contains source implementations for the first local gameplay loop. Runtime and device gates are still open.
+## Implementierungsstand — Auralis, 23. Oktober 2026
 
-| System | Code status | Acceptance status |
+**P1 ist in Arbeit.** Der GLB-Client enthält den ersten lokalen Questpfad und eine überarbeitete Umgebung mit fotografischen PBR-Texturen, atmosphärischem Licht, Schatten, instanzierter Vegetation und drei Grafikprofilen.
+
+| System | Implementierung | Abnahme |
 | --- | --- | --- |
-| Movement and world collision | Implemented: world bounds and tree-trunk collision | Browser check open |
-| Dragon encounter and quest | Implemented: accept, collect three shards, return | Browser check open |
-| Loot and reward | Implemented: shard pickups and one-time 25 Essence reward | Browser check open |
-| Local save | Implemented: versioned localStorage save with reload/reset flow | Reload and reset check open |
-| 10-minute repeatable path | Not yet accepted | Desktop/Android evidence required |
+| Bewegung und Kollision | Weltgrenzen und Baumstämme | Automatisierte Logiktests bestanden; Geräteprüfung offen |
+| Begegnung und Quest | Annehmen, drei Splitter sammeln, zurückkehren | Logiktests bestanden; Browser-Regression separat dokumentiert |
+| Loot und Belohnung | Splitter nur in Reichweite; einmalig 25 Essenz | Wiederholte Interaktion und Save/Reload geprüft |
+| Lokaler Spielstand | Versionierung, Zustandsprüfung, Autosave, Reset | Fehlerhafte und inkonsistente Saves geprüft |
+| Grafik und Bedienung | PBR-Boden, Foto-Vegetation, Himmel, Schatten, Material-HUD | Headless-Browser-Diagnose; Hardware-/Android-Gates offen |
+| Wiederholbarer 10-Minuten-Pfad | Noch nicht abgenommen | Desktop-/Android-Nachweise erforderlich |
 
-See [GLB solo-slice controls and QA gates](PLAYABLE_GLB_CLIENT.md). Combat, account sync, server authority and multiplayer remain later work.
-
+Details: [GLB-Solo-Slice](PLAYABLE_GLB_CLIENT.md), [Grafik und Qualität](AURALIS_GRAPHICS.md) und [QA-Protokoll](qa/AURALIS_SOLO_SLICE.md). Kampf und der autoritative Online-Prototyp folgen nach der lokalen Abnahme.
 
 ## Grundsatz: zuerst ein spielbarer Vertical Slice
 

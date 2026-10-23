@@ -12,7 +12,7 @@ const repo=resolve(fileURLToPath(new URL('../../',import.meta.url)));
 const args=process.argv.slice(2),option=(name,defaultValue)=>args.includes(name)?args[args.indexOf(name)+1]:defaultValue;
 const shots=option('--shots','build/pilot-shots'),headless=args.includes('--headless');
 const out=resolve(repo,'build/pilot-browser-report.json');
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.jpg':'image/jpeg','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.svg':'image/svg+xml'};
 const records=[],errors=[];
 const server=createServer((req,res)=>{
  try{
