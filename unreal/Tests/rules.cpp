@@ -5,7 +5,7 @@
 int main()
 {
     using namespace NexoRules;
-    for(int b=0;b<10;++b) for(int x=-24;x<=24;x+=3) for(int y=-24;y<=24;y+=3)
+    for(int b=0;b<11;++b) for(int x=-24;x<=24;x+=3) for(int y=-24;y<=24;y+=3)
     {
         if(!InWalkArea(x,y)) continue;
         const auto type=static_cast<Biome>(b);
@@ -23,5 +23,8 @@ int main()
     assert(!Claim(p,3.1));assert(Claim(p,3));assert(!Claim(p,0));
     assert(CanCast(10,10));assert(!CanCast(9,10));assert(CooldownRemaining(12,10)==0);
     assert(!CanCast(std::numeric_limits<double>::infinity(),0));
+    assert(!EndworldUnlocked(p,p,Progress{}));assert(EndworldUnlocked(p,p,p));
+    assert(DamagedHealth(100,30,false)==70);assert(DamagedHealth(100,30,true)==100);
+    assert(DamagedHealth(10,30,false)==0);assert(DamagedHealth(80,-30,false)==80);
     std::cout << "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards and cooldowns\n";
 }
