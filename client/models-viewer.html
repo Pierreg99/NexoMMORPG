@@ -50,7 +50,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.body.appendChild(renderer.domElement);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const capabilities = inspectGraphics(renderer), surfaces = createModelSurfaces();
+const capabilities = inspectGraphics(renderer), surfaces = createModelSurfaces({simplified:capabilities.software});
 const pipeline = createRenderPipeline(renderer, scene, camera);
 if (!capabilities.software && capabilities.hdr) {
   const room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
@@ -130,6 +130,7 @@ const catalogReady = Promise.all([fetch('../assets/models/catalog.json').then(r 
   catalog = [...(c.assets || []), ...(pilots.assets || [])].filter(entry => /^[a-z0-9-]+$/.test(entry.id) && /^assets\/(?:models|characters\/pilot)\/[a-z0-9-]+\.glb$/.test(entry.file));
   for (const v of c.categories || []) catSelect.add(new Option(v, v));
   for (const v of c.styles || []) styleSelect.add(new Option(v, v));
+  if ([...catSelect.options].some(o=>o.value===params.get('category'))) catSelect.value=params.get('category');
   fillModels();
   status.textContent = catalog.length + ' assets in catalog';
 }).catch((e) => { status.textContent = 'catalog.json missing — run tools/build_models.sh'; console.error(e); });
@@ -187,7 +188,7 @@ function loadModel(id) {
 }
 
 select.addEventListener('change', () => loadModel(select.value));
-catalogReady.then(() => { if (params.get('model')) { select.value = params.get('model'); loadModel(params.get('model')); } });
+catalogReady.then(() => { const id=params.get('model')||[...select.options].find(o=>o.value)?.value;if(id){select.value=id;loadModel(id);} });
 
 function animate() {
   requestAnimationFrame(animate);

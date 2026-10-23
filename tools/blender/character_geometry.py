@@ -1,0 +1,99 @@
+"""Original armored humanoid geometry, shared by the explorer and both Scouts.
+
+Anatomical proportions, shaped plate shells, articulated hands, boot treads,
+separate fasteners and a folded mantle replace the earlier box composition.
+"""
+import math
+
+def armored_parts(Part, mats, bones=None, scale=1, mini=False):
+    bones = bones or {}
+    bone = lambda name: bones.get(name, name)
+    parts = {name: Part(name, scale) for name in ['slot_head','slot_hair','slot_torso','slot_legs','slot_boots','slot_accessory','slot_aura']}
+    steel, cloth, gold = mats['armor'], mats['cloth'], mats['trim']
+    leather, glass = mats.get('leather',cloth), mats.get('glass',gold)
+    def sphere(p, loc, size, mat, joint, **kw):
+        p.sphere(loc,size,mat,bone(joint),**kw)
+    def limb(p,a,b,r0,r1,mat,joint,**kw):
+        p.limb(a,b,r0,r1,mat,bone(joint),**kw)
+    def stud(p,loc,joint,r=.0055):
+        sphere(p,loc,(r,r,r),gold,joint,seg=6,rings=4)
+    head=parts['slot_head']; head_factor=1.18 if mini else 1
+    sphere(head,(0,0,1.68),(.116*head_factor,.132*head_factor,.142*head_factor),steel,'head',seg=16,rings=9)
+    # Separate brow, recessed smoked visor and cheek plates; no oversized cartoon eyes.
+    for sign in (-1,1):
+        sphere(head,(sign*.081,.105,1.635),(.039,.028,.064),steel,'head',seg=12,rings=7,rot=(0,sign*.2,0))
+        limb(head,(sign*.093,.101,1.73),(sign*.018,.137,1.725),.009,.006,gold,'head')
+        for j in range(3):
+            limb(head,(sign*.022,.13,1.63+j*.012),(sign*.061,.123,1.64+j*.012),.002,.002,gold,'head',seg=6)
+    sphere(head,(0,.129,1.698),(.083*head_factor,.016,.027),mats.get('visor',cloth),'head',seg=16,rings=7)
+    limb(head,(0,0,1.47),(0,0,1.56),.057,.052,mats.get('skin',leather),'neck',seg=14)
+    hood=parts['slot_hair']
+    sphere(hood,(0,-.065,1.62),(.103,.072,.12),cloth,'head',seg=14,rings=8)
+
+    torso=parts['slot_torso']
+    sphere(torso,(0,0,1.48),(.074,.075,.022),mats.get('shirt',cloth),'neck',seg=12,rings=6)
+    # Closed cross-section loft: broad chest, tapered waist, modeled abdomen lames.
+    sections=[(1.04,.15,.095),(1.13,.16,.105),(1.26,.19,.12),(1.36,.205,.124),(1.44,.16,.09)]
+    for j in range(len(sections)-1):
+        for i in range(24):
+            points=[];weights=[]
+            for row,col in [(j,i),(j,(i+1)%24),(j+1,(i+1)%24),(j+1,i)]:
+                z,rx,ry=sections[row]; a=col*math.tau/24
+                points.append((rx*math.cos(a),ry*math.sin(a),z))
+                weights.append({bone('spine' if row<2 else 'chest'):1})
+            torso.poly(points,weights,steel,smooth=True)
+    for j in range(4):
+        torso.limb((-.145,.111,1.09+j*.035),(.145,.111,1.09+j*.035),.006,.006,gold,bone('spine'),seg=10)
+        for sign in (-1,1): stud(torso,(sign*.13,.12,1.09+j*.035),'spine',.004)
+    for sign,side in [(-1,'l'),(1,'r')]:
+        shoulder=(sign*.205,0,1.405); elbow=(sign*.36,0,1.18); wrist=(sign*.52,0,.97)
+        sphere(torso,shoulder,(.105,.115,.076),steel,'shoulder_'+side,seg=16,rings=9)
+        sphere(torso,(sign*.218,0,1.385),(.107,.12,.029),gold,'shoulder_'+side,seg=14,rings=7)
+        limb(torso,(sign*.21,0,1.37),elbow,.061,.047,cloth,'upperarm_'+side)
+        sphere(torso,elbow,(.058,.055,.06),gold,'lowerarm_'+side,seg=12,rings=7)
+        limb(torso,elbow,wrist,.057,.039,steel,'lowerarm_'+side,seg=14)
+        # A palm plus five independent fingers with bent phalanges.
+        sphere(torso,(sign*.552,0,.935),(.038,.028,.055),leather,'hand_'+side,seg=12,rings=7)
+        for finger in range(4):
+            y=(finger-1.5)*.017; length=[.049,.062,.058,.044][finger]
+            a=(sign*.562,y,.91); b=(sign*.575,y,.91-length*.55); c=(sign*.565,y+.006,.91-length)
+            limb(torso,a,b,.008,.007,leather,'hand_'+side,seg=6)
+            limb(torso,b,c,.007,.0055,leather,'hand_'+side,seg=6)
+            stud(torso,(sign*.559,y,.927),'hand_'+side,.004)
+        limb(torso,(sign*.532,.026,.952),(sign*.54,.052,.925),.012,.009,leather,'hand_'+side,seg=8)
+        for j in range(5): stud(torso,(sign*(.216+j*.012),.078,1.425-j*.004),'shoulder_'+side)
+
+    legs=parts['slot_legs']
+    sphere(legs,(0,0,.975),(.16,.103,.1),cloth,'pelvis',seg=14,rings=8)
+    for sign,side in [(-1,'l'),(1,'r')]:
+        limb(legs,(sign*.10,0,.98),(sign*.10,0,.53),.087,.058,cloth,'thigh_'+side,seg=14)
+        sphere(legs,(sign*.10,.046,.53),(.066,.046,.075),steel,'calf_'+side,seg=12,rings=8)
+        limb(legs,(sign*.10,0,.49),(sign*.10,0,.14),.058,.042,leather,'calf_'+side,seg=14)
+        for j in range(3):
+            sphere(legs,(sign*.10,.036,.23+j*.068),(.051,.028,.045),steel,'calf_'+side,seg=10,rings=6)
+    boots=parts['slot_boots']
+    for sign,side in [(-1,'l'),(1,'r')]:
+        limb(boots,(sign*.10,0,.24),(sign*.10,0,.08),.054,.055,mats.get('boots',leather),'calf_'+side)
+        sphere(boots,(sign*.10,.055,.062),(.058,.133,.053),mats.get('boots',leather),'foot_'+side,seg=16,rings=8)
+        sphere(boots,(sign*.10,.139,.064),(.059,.055,.033),steel,'foot_'+side,seg=14,rings=7)
+        for j in range(8):
+            boots.box((sign*.10,-.055+j*.028,.014),(.109,.017,.018),leather,bone('foot_'+side))
+        for j in range(4):
+            limb(boots,(sign*.10-.032,.014+j*.023,.11),(sign*.10+.032,.014+j*.023,.11),.0025,.0025,gold,'foot_'+side,seg=6)
+    acc=parts['slot_accessory']
+    for sign in (-1,1):
+        acc.box((sign*.134,-.094,1.01),(.105,.07,.16),leather,bone('pelvis'),rot=(0,sign*.1,0))
+        acc.box((sign*.134,-.132,1.045),(.035,.012,.033),gold,bone('pelvis'))
+    # Double-sided, folded fabric mantle, attached to the cape joint where available.
+    cape_bone=bones.get('cape',bone('chest'))
+    for row in range(12):
+        for col in range(12):
+            pts=[]
+            for r,c in [(row,col),(row+1,col),(row+1,col+1),(row,col+1)]:
+                t=r/12; u=c/12*2-1
+                pts.append((u*(.16+t*.12),-.13-t*.055-.018*math.cos(u*math.pi*4),1.43-t*.62))
+            acc.poly(pts,[{cape_bone:1}]*4,mats.get('cape',cloth),smooth=True)
+    aura=parts['slot_aura']
+    sphere(aura,(0,.135,1.32),(.031,.014,.043),gold,'chest',seg=14,rings=8)
+    sphere(aura,(0,.148,1.32),(.019,.007,.029),glass,'chest',seg=12,rings=7)
+    return list(parts.values())

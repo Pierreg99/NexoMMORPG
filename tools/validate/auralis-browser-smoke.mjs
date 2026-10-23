@@ -100,7 +100,8 @@ try {
       await screenshot(page, 'auralis-cinematic.png');
     }
   }
-  await page.setViewport({ width: 960, height: 640 });
+  // Input/save regressions need actual frames, not a high-resolution software benchmark.
+  await page.setViewport({ width: 480, height: 320 });
   await page.evaluate(() => document.activeElement?.blur());
   passed('local PBR textures and all three graphics profiles load');
   await screenshot(page, 'auralis-start.png');
@@ -135,7 +136,9 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.click('#resetProgress');
   assert.equal((await snapshot(page)).gameplay.quest.accepted, false);
-  await page.keyboard.down('w'); await wait(350); await page.keyboard.up('w');
+  await page.keyboard.down('w');
+  await page.waitForFunction(() => window.__nexoPilotQa().gameplay.position.z < 4.9, { timeout: 60000 });
+  await page.keyboard.up('w');
   assert.ok((await snapshot(page)).gameplay.position.z < 5, 'reset button focus must not swallow movement');
   passed('reset clears progress and keyboard controls still work');
   await page.browserContext().close();
@@ -155,7 +158,8 @@ try {
   const button = await mobile.$('[data-key="KeyW"]');
   const box = await button.boundingBox();
   await mobile.touchscreen.touchStart(box.x + box.width / 2, box.y + box.height / 2);
-  await wait(350); await mobile.touchscreen.touchEnd();
+  await mobile.waitForFunction(() => window.__nexoPilotQa().gameplay.position.z < 4.9, { timeout: 60000 });
+  await mobile.touchscreen.touchEnd();
   assert.ok((await snapshot(mobile)).gameplay.position.z < 5);
   passed('mobile viewport panels do not overlap and touch movement works');
   for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
@@ -183,13 +187,15 @@ try {
   passed('corrupt saved JSON starts a fresh quest');
   await mobile.browserContext().close();
 
-  const blocked = await newPage();
+  const blocked = await newPage({ width: 480, height: 320 });
   await blocked.evaluateOnNewDocument(() => {
     Storage.prototype.setItem = () => { throw new DOMException('Storage disabled', 'SecurityError'); };
   });
   await blocked.goto(url, { waitUntil: 'load' }); await ready(blocked);
-  await blocked.keyboard.down('w'); await wait(350); await blocked.keyboard.up('w');
-  await blocked.waitForFunction(() => /fehlgeschlagen|nicht verfügbar/.test(document.getElementById('saveStatus').textContent));
+  await blocked.keyboard.down('w');
+  await blocked.waitForFunction(() => window.__nexoPilotQa().gameplay.position.z < 4.9, { timeout: 60000 });
+  await blocked.keyboard.up('w');
+  await blocked.waitForFunction(() => /fehlgeschlagen|nicht verfügbar/.test(document.getElementById('saveStatus').textContent), { timeout: 60000 });
   assert.ok((await snapshot(blocked)).gameplay.position.z < 5);
   passed('unavailable storage reports failure while gameplay continues');
   assert.deepEqual(report.errors, []);

@@ -45,7 +45,7 @@ def setup_scene(size, samples):
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.samples = samples
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = bool(getattr(bpy.app.build_options, 'openimagedenoise', False))
     sc.cycles.max_bounces = 4
     sc.render.resolution_x = sc.render.resolution_y = size
     sc.render.film_transparent = False
@@ -157,15 +157,20 @@ def main():
     ap.add_argument('--only', default='')
     ap.add_argument('--size', type=int, default=1024)
     ap.add_argument('--samples', type=int, default=48)
+    ap.add_argument('--include-pilots', action='store_true')
     ap.add_argument('--anim', default='', help='id:Clip:outdir — render all frames of one clip')
     ap.add_argument('--turntable', default='', help='id:Clip:outdir[:frames] — 360 deg orbit at mid-clip pose')
     a = ap.parse_args(argv)
     repo = os.path.abspath(a.repo)
     cfg = json.load(open(os.path.join(repo, 'tools/blender/models.json')))
+    if a.include_pilots:
+        for pilot in json.load(open(os.path.join(repo,'data/character-pilot-models.json')))['assets']:
+            cfg['models'].append({**pilot,'rig':'nexo-scout-pilot-rig-16','clips':['Idle','Walk','Run']})
+    files = {m['id']: os.path.join(repo,m.get('file','assets/models/'+m['id']+'.glb')) for m in cfg['models']}
 
     def load(mid):
         setup_scene(a.size, a.samples)
-        return import_model(os.path.join(repo, 'assets/models', mid + '.glb'))
+        return import_model(files[mid])
 
     if a.anim:
         mid, clip, outdir = a.anim.split(':')
@@ -178,7 +183,8 @@ def main():
             l, h = bounds(meshes)
             lo, hi = Vector(map(min, lo, l)), Vector(map(max, hi, h))
         lo.z = 0.0
-        cam, center, radius, _ = place_camera(lo, hi)
+        direction = (-.85, 1.0, .55) if mid == 'item-shield' else (.75, 1.0, .45)
+        cam, center, radius, _ = place_camera(lo, hi, direction=direction)
         add_studio(center, radius)
         os.makedirs(outdir, exist_ok=True)
         for i, f in enumerate(range(start, end)):  # last frame == first for loops
@@ -225,7 +231,8 @@ def main():
             bpy.context.scene.frame_set(int(round(start + (end - start) * t)))
         lo, hi = bounds(meshes)
         lo.z = 0.0
-        cam, center, radius, _ = place_camera(lo, hi)
+        direction = (-.85, 1.0, .55) if mid == 'item-shield' else (.75, 1.0, .45)
+        cam, center, radius, _ = place_camera(lo, hi, direction=direction)
         add_studio(center, radius)
         path = os.path.join(out, f'{mid}.png')
         render_to(path)

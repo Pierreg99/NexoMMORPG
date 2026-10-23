@@ -10,19 +10,19 @@
     "item"
   ],
   "styles": [
-    "stylized-lowpoly",
+    "physical-procedural",
     "blocky"
   ],
   "assets": [
     {
       "id": "nexo-explorer-01",
       "category": "avatar",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
       "preview": "assets/models/previews/nexo-explorer-01.png",
-      "tris": 1926,
-      "bytes": 133984,
+      "tris": 29220,
+      "bytes": 2549644,
       "clips": [
         "Idle",
         "Run",
@@ -38,12 +38,12 @@
     {
       "id": "neralyth",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
       "preview": "assets/models/previews/neralyth.png",
-      "tris": 2066,
-      "bytes": 267428,
+      "tris": 11932,
+      "bytes": 1385716,
       "clips": [
         "Attack_A",
         "Death",
@@ -61,12 +61,12 @@
     {
       "id": "pyrax",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
       "preview": "assets/models/previews/pyrax.png",
-      "tris": 2038,
-      "bytes": 269316,
+      "tris": 11932,
+      "bytes": 1384416,
       "clips": [
         "Attack_A",
         "Death",
@@ -84,12 +84,12 @@
     {
       "id": "cryovar",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
       "preview": "assets/models/previews/cryovar.png",
-      "tris": 2054,
-      "bytes": 271684,
+      "tris": 12020,
+      "bytes": 1391644,
       "clips": [
         "Attack_A",
         "Death",
@@ -107,12 +107,12 @@
     {
       "id": "sylvara",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
       "preview": "assets/models/previews/sylvara.png",
-      "tris": 2292,
-      "bytes": 277448,
+      "tris": 13086,
+      "bytes": 1446412,
       "clips": [
         "Attack_A",
         "Death",
@@ -130,12 +130,12 @@
     {
       "id": "nocthyr",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
       "preview": "assets/models/previews/nocthyr.png",
-      "tris": 2066,
-      "bytes": 274176,
+      "tris": 12020,
+      "bytes": 1391752,
       "clips": [
         "Attack_A",
         "Death",
@@ -153,12 +153,12 @@
     {
       "id": "voltaryn",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
       "preview": "assets/models/previews/voltaryn.png",
-      "tris": 2054,
-      "bytes": 272172,
+      "tris": 12020,
+      "bytes": 1393780,
       "clips": [
         "Attack_A",
         "Death",
@@ -176,12 +176,12 @@
     {
       "id": "astraeon",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
       "preview": "assets/models/previews/astraeon.png",
-      "tris": 2484,
-      "bytes": 282764,
+      "tris": 13278,
+      "bytes": 1451852,
       "clips": [
         "Attack_A",
         "Death",
@@ -199,12 +199,12 @@
     {
       "id": "terragon",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
       "preview": "assets/models/previews/terragon.png",
-      "tris": 2100,
-      "bytes": 272668,
+      "tris": 12242,
+      "bytes": 1437148,
       "clips": [
         "Attack_A",
         "Death",
@@ -222,12 +222,12 @@
     {
       "id": "nyxflame",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-phoenix-v1",
       "file": "assets/models/nyxflame.glb",
       "preview": "assets/models/previews/nyxflame.png",
-      "tris": 1600,
-      "bytes": 232048,
+      "tris": 5900,
+      "bytes": 599264,
       "clips": [
         "Attack_A",
         "Death",
@@ -246,12 +246,12 @@
     {
       "id": "mount-tidestrider",
       "category": "mount",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
       "preview": "assets/models/previews/mount-tidestrider.png",
-      "tris": 1964,
-      "bytes": 237868,
+      "tris": 11850,
+      "bytes": 1369276,
       "clips": [
         "Attack_A",
         "Death",
@@ -269,12 +269,12 @@
     {
       "id": "mount-emberhound",
       "category": "mount",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
       "preview": "assets/models/previews/mount-emberhound.png",
-      "tris": 1964,
-      "bytes": 235156,
+      "tris": 11850,
+      "bytes": 1368128,
       "clips": [
         "Attack_A",
         "Death",
@@ -292,44 +292,44 @@
     {
       "id": "prop-crate",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/prop-crate.glb",
       "preview": "assets/models/previews/prop-crate.png",
-      "tris": 300,
-      "bytes": 17080,
+      "tris": 1500,
+      "bytes": 587208,
       "clips": [],
       "sockets": []
     },
     {
       "id": "prop-barrel",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/prop-barrel.glb",
       "preview": "assets/models/previews/prop-barrel.png",
-      "tris": 1050,
-      "bytes": 24288,
+      "tris": 1282,
+      "bytes": 67456,
       "clips": [],
       "sockets": []
     },
     {
       "id": "prop-signpost",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/prop-signpost.glb",
       "preview": "assets/models/previews/prop-signpost.png",
-      "tris": 378,
-      "bytes": 16404,
+      "tris": 1810,
+      "bytes": 135320,
       "clips": [],
       "sockets": []
     },
     {
       "id": "prop-lantern",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/prop-lantern.glb",
       "preview": "assets/models/previews/prop-lantern.png",
-      "tris": 168,
-      "bytes": 11984,
+      "tris": 824,
+      "bytes": 516824,
       "clips": [],
       "sockets": [
         "socket_light"
@@ -338,12 +338,12 @@
     {
       "id": "prop-chest",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-chest.glb",
       "preview": "assets/models/previews/prop-chest.png",
-      "tris": 358,
-      "bytes": 31224,
+      "tris": 1368,
+      "bytes": 571892,
       "clips": [
         "Open"
       ],
@@ -354,12 +354,12 @@
     {
       "id": "prop-banner",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-banner.glb",
       "preview": "assets/models/previews/prop-banner.png",
-      "tris": 179,
-      "bytes": 18696,
+      "tris": 555,
+      "bytes": 896952,
       "clips": [
         "Wave"
       ],
@@ -368,12 +368,12 @@
     {
       "id": "prop-campfire",
       "category": "prop",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-campfire.glb",
       "preview": "assets/models/previews/prop-campfire.png",
-      "tris": 524,
-      "bytes": 27804,
+      "tris": 2100,
+      "bytes": 135348,
       "clips": [
         "Loop"
       ],
@@ -382,12 +382,12 @@
     {
       "id": "fauna-fox",
       "category": "fauna",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-fox.glb",
       "preview": "assets/models/previews/fauna-fox.png",
-      "tris": 1110,
-      "bytes": 73032,
+      "tris": 4382,
+      "bytes": 282824,
       "clips": [
         "Idle",
         "Walk"
@@ -399,12 +399,12 @@
     {
       "id": "fauna-bird",
       "category": "fauna",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-bird-v1",
       "file": "assets/models/fauna-bird.glb",
       "preview": "assets/models/previews/fauna-bird.png",
-      "tris": 670,
-      "bytes": 60908,
+      "tris": 2706,
+      "bytes": 196800,
       "clips": [
         "Fly",
         "Idle"
@@ -416,12 +416,12 @@
     {
       "id": "fauna-frog",
       "category": "fauna",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-frog.glb",
       "preview": "assets/models/previews/fauna-frog.png",
-      "tris": 1036,
-      "bytes": 59192,
+      "tris": 4840,
+      "bytes": 294576,
       "clips": [
         "Hop",
         "Idle"
@@ -433,12 +433,12 @@
     {
       "id": "fauna-beetle",
       "category": "fauna",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-insect-v1",
       "file": "assets/models/fauna-beetle.glb",
       "preview": "assets/models/previews/fauna-beetle.png",
-      "tris": 784,
-      "bytes": 70556,
+      "tris": 3322,
+      "bytes": 239056,
       "clips": [
         "Idle",
         "Walk"
@@ -450,12 +450,12 @@
     {
       "id": "enemy-shardling",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-shardling.glb",
       "preview": "assets/models/previews/enemy-shardling.png",
-      "tris": 1068,
-      "bytes": 145140,
+      "tris": 3954,
+      "bytes": 364580,
       "clips": [
         "Attack_A",
         "Death",
@@ -471,12 +471,12 @@
     {
       "id": "enemy-bogwraith",
       "category": "creature",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-bogwraith.glb",
       "preview": "assets/models/previews/enemy-bogwraith.png",
-      "tris": 1300,
-      "bytes": 152012,
+      "tris": 4984,
+      "bytes": 430232,
       "clips": [
         "Attack_A",
         "Death",
@@ -492,11 +492,11 @@
     {
       "id": "item-helmet",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-helmet.glb",
       "preview": "assets/models/previews/item-helmet.png",
-      "tris": 560,
-      "bytes": 15248,
+      "tris": 5364,
+      "bytes": 653756,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -505,11 +505,11 @@
     {
       "id": "item-chestplate",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-chestplate.glb",
       "preview": "assets/models/previews/item-chestplate.png",
-      "tris": 848,
-      "bytes": 19752,
+      "tris": 8676,
+      "bytes": 1244016,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -518,11 +518,11 @@
     {
       "id": "item-gauntlets",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-gauntlets.glb",
       "preview": "assets/models/previews/item-gauntlets.png",
-      "tris": 324,
-      "bytes": 11540,
+      "tris": 2304,
+      "bytes": 529516,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -531,11 +531,11 @@
     {
       "id": "item-boots",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-boots.glb",
       "preview": "assets/models/previews/item-boots.png",
-      "tris": 196,
-      "bytes": 8280,
+      "tris": 728,
+      "bytes": 972776,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -544,11 +544,11 @@
     {
       "id": "item-shield",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-shield.glb",
       "preview": "assets/models/previews/item-shield.png",
-      "tris": 346,
-      "bytes": 9816,
+      "tris": 7614,
+      "bytes": 729668,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -557,11 +557,11 @@
     {
       "id": "item-potion",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-potion.glb",
       "preview": "assets/models/previews/item-potion.png",
-      "tris": 652,
-      "bytes": 14800,
+      "tris": 4864,
+      "bytes": 179596,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -570,11 +570,11 @@
     {
       "id": "item-food",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-food.glb",
       "preview": "assets/models/previews/item-food.png",
-      "tris": 548,
-      "bytes": 12904,
+      "tris": 2316,
+      "bytes": 85740,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -583,11 +583,11 @@
     {
       "id": "item-scroll",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "file": "assets/models/item-scroll.glb",
       "preview": "assets/models/previews/item-scroll.png",
-      "tris": 456,
-      "bytes": 11828,
+      "tris": 1644,
+      "bytes": 86084,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -596,12 +596,12 @@
     {
       "id": "item-crystal",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-crystal.glb",
       "preview": "assets/models/previews/item-crystal.png",
-      "tris": 264,
-      "bytes": 17708,
+      "tris": 7264,
+      "bytes": 803632,
       "clips": [
         "Spin"
       ],
@@ -612,12 +612,12 @@
     {
       "id": "item-amulet",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-amulet.glb",
       "preview": "assets/models/previews/item-amulet.png",
-      "tris": 444,
-      "bytes": 21488,
+      "tris": 2512,
+      "bytes": 551544,
       "clips": [
         "Spin"
       ],
@@ -628,12 +628,12 @@
     {
       "id": "item-artifact",
       "category": "item",
-      "style": "stylized-lowpoly",
+      "style": "physical-procedural",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-artifact.glb",
       "preview": "assets/models/previews/item-artifact.png",
-      "tris": 744,
-      "bytes": 29452,
+      "tris": 8792,
+      "bytes": 876528,
       "clips": [
         "Spin"
       ],
@@ -649,8 +649,8 @@
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/explorer-blocky.glb",
       "preview": "assets/models/previews/explorer-blocky.png",
-      "tris": 384,
-      "bytes": 104208,
+      "tris": 1512,
+      "bytes": 298352,
       "clips": [
         "Idle",
         "Run",
@@ -672,7 +672,7 @@
       "file": "assets/models/pyrax-blocky.glb",
       "preview": "assets/models/previews/pyrax-blocky.png",
       "tris": 672,
-      "bytes": 256076,
+      "bytes": 322300,
       "clips": [
         "Attack_A",
         "Death",
@@ -696,7 +696,7 @@
       "file": "assets/models/sylvara-blocky.glb",
       "preview": "assets/models/previews/sylvara-blocky.png",
       "tris": 720,
-      "bytes": 260468,
+      "bytes": 329260,
       "clips": [
         "Attack_A",
         "Death",
@@ -720,7 +720,7 @@
       "file": "assets/models/mount-tidestrider-blocky.glb",
       "preview": "assets/models/previews/mount-tidestrider-blocky.png",
       "tris": 504,
-      "bytes": 212816,
+      "bytes": 271000,
       "clips": [
         "Attack_A",
         "Death",

@@ -14,6 +14,13 @@ export const AURALIS_REQUIRED_SHARDS = 3;
 export const AURALIS_REWARD_ESSENCE = 25;
 export const AURALIS_DRAGON_POSITION = Object.freeze({ x: 3, z: -9 });
 export const AURALIS_START_POSITION = Object.freeze({ x: 0, z: 5 });
+export const AURALIS_PROPS = Object.freeze([
+  Object.freeze({id:'prop-chest',x:-7,z:-7,radius:.8}),
+  Object.freeze({id:'prop-campfire',x:8,z:-13,radius:.8}),
+  Object.freeze({id:'prop-lantern',x:7,z:-12,radius:.3}),
+  Object.freeze({id:'prop-crate',x:-8,z:-8,radius:.8}),
+  Object.freeze({id:'prop-signpost',x:-3,z:4,radius:.35})
+]);
 
 export const AURALIS_TREES = Object.freeze(Array.from({ length: 24 }, (_, index) => {
   const angle = index * 2.399;
@@ -39,7 +46,7 @@ function isBlocked(x, z) {
   if (x < AURALIS_BOUNDS.minX || x > AURALIS_BOUNDS.maxX ||
       z < AURALIS_BOUNDS.minZ || z > AURALIS_BOUNDS.maxZ) return true;
 
-  return AURALIS_TREES.some(tree => {
+  return [...AURALIS_TREES,...AURALIS_PROPS].some(tree => {
     const dx = x - tree.x;
     const dz = z - tree.z;
     const radius = AURALIS_PLAYER_RADIUS + tree.radius;

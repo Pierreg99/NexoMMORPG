@@ -24,7 +24,7 @@ for(const item of data.assets){
  const binaryLength=dv.getUint32(chunkOffset,true);
  assert.equal(chunkOffset+8+binaryLength,bytes.length);
  assert.equal(body.buffers[0].byteLength,binaryLength);
- assert.equal(body.nodes.filter(n=>n.mesh!==undefined).length,1);
+ assert.ok(body.nodes.filter(n=>n.mesh!==undefined).length>=7,'expected separate crafted body slots');
  const triangles=body.meshes.flatMap(m=>m.primitives).reduce((sum,p)=>{
    for(const attr of ['POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0'])assert.ok(p.attributes[attr]>=0);
    const a=body.accessors[p.attributes.POSITION];
@@ -90,11 +90,15 @@ for(const item of data.assets){
  for(const animation of body.animations){
   assert.ok(animation.channels.length>0,'empty animation clip');
   for(const ch of animation.channels)assert.ok(ch.sampler<animation.samplers.length&&ch.target.node<body.nodes.length,'invalid animation channel');
-  for(const sampler of animation.samplers){
+  for(const [samplerIndex,sampler] of animation.samplers.entries()){
    const times=values(sampler.input).map(v=>v[0]),samples=values(sampler.output);
    assert.ok(times.length>1&&times.every((t,i)=>t>=0&&(i===0||t>times[i-1])),'non-monotonic clip times');
    assert.equal(samples.length,times.length);
-   assert.ok(samples.every(q=>q.length===4&&Math.abs(q.reduce((s,n)=>s+n*n,0)-1)<0.005),'invalid rotation quaternion');
+   const paths=animation.channels.filter(ch=>ch.sampler===samplerIndex).map(ch=>ch.target.path);
+   for(const path of paths){
+    if(path==='rotation')assert.ok(samples.every(q=>q.length===4&&Math.abs(q.reduce((s,n)=>s+n*n,0)-1)<0.005),'invalid rotation quaternion');
+    else assert.ok(['translation','scale'].includes(path)&&samples.every(v=>v.length===3),'invalid transform animation');
+   }
   }
  }
  assert.ok(vertices>1000,'pilot has no meaningful geometry');
