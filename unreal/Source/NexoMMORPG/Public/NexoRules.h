@@ -1,0 +1,53 @@
+#pragma once
+// Engine-independent rules in metres/seconds; also compiled by the standalone tests.
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+namespace NexoRules
+{
+    enum class Biome { Forest, Snow, Volcanic, Coast, Desert, Marsh, Astral, Hyper, Quantum, Haze };
+    constexpr double WalkRadius = 24.;
+    inline bool InWalkArea(double x, double y) { return std::isfinite(x) && std::isfinite(y) && std::hypot(x,y) <= WalkRadius; }
+    inline double Hash(double x, double y)
+    {
+        const double n = std::sin(x * 127.1 + y * 311.7) * 43758.5453;
+        return n - std::floor(n);
+    }
+    inline double Noise(double x, double y)
+    {
+        const double ix = std::floor(x), iy = std::floor(y), fx = x - ix, fy = y - iy;
+        const double u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+        const auto lerp = [](double a, double b, double t) { return a + (b - a) * t; };
+        return lerp(lerp(Hash(ix, iy), Hash(ix + 1, iy), u), lerp(Hash(ix, iy + 1), Hash(ix + 1, iy + 1), u), v);
+    }
+    inline double Height(Biome type, double x, double y)
+    {
+        const double r = std::hypot(x,y), n = Noise(x*.055+17,y*.055+9), f = Noise(x*.22,y*.22)*.17;
+        switch(type)
+        {
+        case Biome::Snow: return .6+n*3+std::max(0.,r-29)*(.35+Noise(x*.04,y*.04)*.8)+f;
+        case Biome::Volcanic: return .1+n*1.4+std::max(0.,r-28)*.35-std::exp(-std::pow((x-38)/8,2))*4+f;
+        case Biome::Coast: return 1.6+n*.65-std::max(0.,r-18)*.15+std::sin(x*.11+y*.08)*.35+f;
+        case Biome::Desert: return 1.5+std::sin(x*.065+std::sin(y*.038))*1.5+std::sin(x*.16+y*.025)*.42+n*1.6+f;
+        case Biome::Marsh: return -.27+n*.78+std::max(0.,r-38)*.08+f*.3;
+        case Biome::Astral: return 1.5+n*1.4-std::max(0.,r-29)*1.7+std::max(0.,r-60)*1.7+f;
+        case Biome::Hyper: return 1.3+n*.8+std::sin(x*.14)*std::cos(y*.14)*.45+std::max(0.,r-30)*.35;
+        case Biome::Quantum: return 1+n*.65+std::sin(r*.19)*.3+std::max(0.,r-32)*.15;
+        case Biome::Haze: return .8+n*1.7+f+std::max(0.,r-28)*.55;
+        default: return .3+n*2+std::max(0.,r-32)*.15+f;
+        }
+    }
+    struct Progress { std::uint8_t Anchors = 0; bool Rewarded = false; };
+    inline bool Activate(Progress& p, int index, double distance)
+    {
+        if(index < 0 || index > 2 || !std::isfinite(distance) || distance < 0 || distance > 2.5 || (p.Anchors & (1 << index))) return false;
+        p.Anchors = static_cast<std::uint8_t>(p.Anchors | (1 << index)); return true;
+    }
+    inline bool Claim(Progress& p, double distance)
+    {
+        if(p.Anchors != 7 || p.Rewarded || !std::isfinite(distance) || distance < 0 || distance > 3) return false;
+        p.Rewarded = true; return true;
+    }
+    inline double CooldownRemaining(double now, double readyAt) { return std::max(0., readyAt - now); }
+    inline bool CanCast(double now, double readyAt) { return std::isfinite(now) && std::isfinite(readyAt) && now >= readyAt; }
+}
