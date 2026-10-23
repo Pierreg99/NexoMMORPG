@@ -62,9 +62,10 @@ const buildScout=function buildScout(mini=false){
  };
  const cone=(m,b,x,y,z,bot,top,h,n=10)=>{
    const g=groups[m],first=g.v.length/3;
+   const slope=(bot-top)/h,normalLength=Math.hypot(1,slope);
    for(let row=0;row<=1;row++)for(let i=0;i<=n;i++){
      const rad=row?top:bot,theta=2*Math.PI*i/n,c=Math.cos(theta),s=Math.sin(theta);
-     addVertex(m,[x+rad*c,y+(row?1:-1)*h/2,z+rad*s],[c,.12,s],[i/n,row],b);
+     addVertex(m,[x+rad*c,y+(row?1:-1)*h/2,z+rad*s],[c/normalLength,slope/normalLength,s/normalLength],[i/n,row],b);
    }
    for(let i=0;i<n;i++){const a=first+i,p=first+n+1+i;g.ix.push(a,p,a+1,p,p+1,a+1);}
  };
@@ -159,7 +160,8 @@ const buildScout=function buildScout(mini=false){
  }
  const inv=[];for(const p of world)inv.push(1,0,0,0,0,1,0,0,0,0,1,0,-p[0],-p[1],-p[2],1);
  const ibm=acc(inv,'MAT4',5126,16);
- const nodes=[{name:'SCENE_ROOT',children:[1,bones.length+1]}];
+ // A skinned mesh must be a scene root; the skeleton remains in its own root group.
+ const nodes=[{name:'SCENE_ROOT',children:[1]}];
  for(let i=0;i<bones.length;i++)nodes.push({name:bones[i][0],translation:bones[i][2],...(bones.some(b=>b[1]===i)?{children:bones.flatMap((b,j)=>b[1]===i?[j+1]:[])}:{})});
  nodes.push({name:mini?'NEXO_SCOUT_MINI_MESH':'NEXO_SCOUT_HERO_MESH',mesh:0,skin:0});
  function quat(axis,angle){const h=angle/2,s=Math.sin(h);return axis==='x'?[s,0,0,Math.cos(h)]:axis==='y'?[0,s,0,Math.cos(h)]:[0,0,s,Math.cos(h)];}
@@ -177,7 +179,7 @@ const buildScout=function buildScout(mini=false){
  const animations=[animate('Idle',2.4,.055),animate('Walk',1.0,.52),animate('Run',.60,.80)];
  const gltf={
   asset:{version:'2.0',generator:'Nexo procedural original lowpoly tailored avatar pilot v1'},
-  scene:0,scenes:[{nodes:[0]}],nodes,
+  scene:0,scenes:[{nodes:[0,bones.length+1]}],nodes,
   meshes:[{name:mini?'NexusScoutMiniChibiV1':'NexusScoutHeroV1',primitives}],
   skins:[{name:mini?'nexo-mini-pilot-rig':'nexo-humanoid-pilot-rig',inverseBindMatrices:ibm,joints:bones.map((_,i)=>i+1),skeleton:1}],
   materials:colors.map(([name,color,metallic,roughness],i)=>({name,pbrMetallicRoughness:{baseColorFactor:color,metallicFactor:metallic,roughnessFactor:roughness},...([5,9].includes(i)?{emissiveFactor:i===5?[.08,.72,.8]:[.25,.12,.45]}:{})})),

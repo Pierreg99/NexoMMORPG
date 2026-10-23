@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
-const html = readFileSync('client/index.html', 'utf8');
+const html = readFileSync('client/blockout.html', 'utf8');
 assert.match(html, /<script src="main\.js"><\/script>/);
 const source = readFileSync('client/main.js', 'utf8');
 new Script(source, {filename: 'client/main.js'});

@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "gltf-validator": "2.0.0-dev.3.10",
-    "puppeteer-core": "^24.43.1"
+    "puppeteer-core": "^24.43.1",
+    "three": "0.169.0"
   }
 }

@@ -1,1 +1,4 @@
 build/
+!client/vendor/three/build/
+!client/vendor/three/build/three.module.js
+tools/validate/node_modules/

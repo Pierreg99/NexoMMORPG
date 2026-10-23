@@ -26,6 +26,8 @@ jobs:
         run: node scripts/check-nexus-pilot.mjs
       - name: Check GLB playground catalog bindings
         run: node --test scripts/test-glb-playground.mjs
+      - name: Verify graphics budgets, preferences and licensed local runtime integrity
+        run: node --test scripts/test-graphics.mjs
       - name: Verify local Auralis movement, quest, loot and save behavior
         run: node --test scripts/test-auralis-slice.mjs
       - name: Exercise client startup, fallback and controls
@@ -38,4 +40,30 @@ jobs:
         run: node scripts/check-png-previews.mjs
       - name: Validate concept board SVG XML
         run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/characters/skin-concepts.svg'); print('SVG XML OK')"
+  graphics-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/validate/package-lock.json
+      - name: Install browser test dependencies
+        run: npm ci --prefix tools/validate --no-audit --no-fund
+      - name: Test local graphics, settings and all 42 model imports
+        run: node tools/validate/graphics-browser-smoke.mjs --screenshots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          NEXO_CHROME_NO_SANDBOX: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexo-graphics-browser
+          path: |
+            build/graphics-browser-report.json
+            build/auralis-photo.png
+            build/material-studio.png
+          if-no-files-found: warn
 

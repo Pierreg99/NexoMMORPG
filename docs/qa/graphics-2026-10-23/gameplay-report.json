@@ -1,0 +1,53 @@
+{
+  "status": "browser-regression-pass",
+  "scope": "full",
+  "headless": true,
+  "hardwareAcceptance": "unverified",
+  "checks": [
+    "local PBR textures and all three graphics profiles load",
+    "quest accepted through keyboard interaction",
+    "mid-quest save and position restored after reload",
+    "all pickups, quest reward, duplicate interaction and completed save",
+    "reset clears progress and keyboard controls still work",
+    "mobile viewport panels do not overlap and touch movement works",
+    "narrow portrait and landscape touch layouts remain usable",
+    "corrupt saved JSON starts a fresh quest",
+    "unavailable storage reports failure while gameplay continues"
+  ],
+  "errors": [],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "models": {
+    "hero": {
+      "assetId": "nexus-scout-full-pilot",
+      "clip": "Idle",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "meshes": 10,
+      "skinnedMeshes": 10,
+      "joints": 16,
+      "surfaceMaterials": 10,
+      "fallback": false
+    },
+    "dragon": {
+      "assetId": "neralyth",
+      "clip": "Idle",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "meshes": 8,
+      "skinnedMeshes": 8,
+      "joints": 28,
+      "surfaceMaterials": 4,
+      "fallback": false
+    }
+  }
+}
