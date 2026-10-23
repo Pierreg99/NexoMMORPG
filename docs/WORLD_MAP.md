@@ -4,7 +4,7 @@
 
 ## Zweck und Verbindlichkeit
 
-Die Karte ist **Konzeptgrafik, kein Level-Export und keine georeferenzierte Karte**. Routen, Landmarken und Marker sind Entwürfe. Ein späterer World Editor erstellt Terrain, Höhenprofile, Collider, Navmesh und skalierbare Chunks.
+Die Karte ist **Konzeptgrafik, kein Level-Export und keine georeferenzierte Karte**. Routen, Landmarken und Marker sind Entwürfe. Acht begehbare 3D-Szenen sind im [Spiel](../client/play-glb.html) auswählbar. Auralis enthält eine lokale Quest; die sieben weiteren Biome besitzen deterministische Höhenfelder und einfache Kollisionen. Geplante Landmarken, Portalrouten, Navmesh und Streaming-Chunks sind noch nicht umgesetzt.
 
 ## Regionen
 
@@ -40,9 +40,9 @@ flowchart LR
 - Karten-Icons und Wege müssen in kleiner Darstellung lesbar bleiben.
 - **Nicht mit Realtime-Kartendiensten verwechseln**: diese SVG ist eine interne Fantasy-Weltkarte.
 
-## Nächste Karte
+## Weitere Levelarbeit
 
-Ein **Auralis-Gameplay-Blockout** mit Maßstab, Spawn, Dorf, 2 Wegen, Begegnungsplatz und Abkürzung erstellen. Als Ergebnis `world/auralis/*` erst hinzufügen, wenn es eine gewählte Engine und eine lauffähige Szene gibt.
+Die begehbaren Landschaften benötigen als nächste Produktionsschritte gestaltete Orte, Wege, Begegnungen und Übergänge. Die aktuellen Höhenfelder stehen in `client/logic/regionTerrain.mjs`; der WebGL-Aufbau liegt in `client/graphics/biomeEnvironment.mjs`. Auralis behält seine bestehende Gelände- und Questlogik.
 
 
 ## Interaktive Visualisierung der vorhandenen Assets

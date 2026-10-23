@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "purpose": "Concept atlas for fantasy world; only Auralis has an MVP blockout; no region coords are geographic or level positions",
+  "purpose": "Eight accessible 3D exploration scenes; Auralis includes a local quest. Map coordinates and named POIs remain worldbuilding concepts, not physical level positions.",
   "worldMap": "assets/world/nexo-world-map.svg",
   "regions": [
     {
       "id": "auralis",
       "name": "Auralis Basin",
       "element": "Nexus",
-      "stage": "MVP-Blockout",
+      "stage": "3D-Startgebiet",
       "pois": [
         "Portal Plaza",
         "Whisperwood Trail"
@@ -26,7 +26,7 @@
       "id": "frostspire",
       "name": "Frostspire Peaks",
       "element": "Frost",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Glacial Observatory"
       ],
@@ -44,7 +44,7 @@
       "id": "emberforge",
       "name": "Emberforge Range",
       "element": "Fire",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Ash Cathedral",
         "Flame Gate"
@@ -64,7 +64,7 @@
       "id": "sunscar",
       "name": "Sunscar Expanse",
       "element": "Storm",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Thunder Spire"
       ],
@@ -82,7 +82,7 @@
       "id": "tideglass",
       "name": "Tideglass Isles",
       "element": "Water",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Coral Shrine",
         "Moon Pool"
@@ -101,7 +101,7 @@
       "id": "umbral",
       "name": "Umbral Mire",
       "element": "Shadow",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Mirror Marsh"
       ],
@@ -119,7 +119,7 @@
       "id": "verdant",
       "name": "Verdant Canopy",
       "element": "Nature",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Heartroot Grove"
       ],
@@ -137,7 +137,7 @@
       "id": "celestial",
       "name": "Celestial Reaches",
       "element": "Astral",
-      "stage": "Konzept",
+      "stage": "3D-Erkundung",
       "pois": [
         "Starfall Observatory"
       ],

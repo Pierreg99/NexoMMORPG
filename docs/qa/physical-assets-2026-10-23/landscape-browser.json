@@ -1,0 +1,702 @@
+{
+  "status": "physical-browser-pass",
+  "hardwareAcceptance": "unverified",
+  "regions": [
+    {
+      "renderPaused": true,
+      "graphics": {
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "reducedMotion": false,
+        "texturesReady": true,
+        "textureFailures": [],
+        "grassInstances": 9000,
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "shadowMapSize": 1024,
+        "lake": true,
+        "ferns": 180,
+        "rain": false,
+        "particles": 300,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "neralyth",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 10,
+        "skinnedMeshes": 10,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "auralis",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 0,
+        "quest": {
+          "id": "first-contact",
+          "accepted": true,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 83,
+        "textures": 61
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "frostspire",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 45,
+        "rockInstances": 88,
+        "water": false,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "cryovar",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "frostspire",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 2.4798205535595925,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 38,
+        "textures": 39
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "emberforge",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 0,
+        "rockInstances": 88,
+        "water": true,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "pyrax",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "emberforge",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 1.0496725956833264,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 38,
+        "textures": 36
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "tideglass",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 0,
+        "rockInstances": 88,
+        "water": true,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "neralyth",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 10,
+        "skinnedMeshes": 10,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "tideglass",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 2.2499621611706218,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 39,
+        "textures": 39
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "verdant",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 110,
+        "rockInstances": 64,
+        "water": false,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "sylvara",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "verdant",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 1.598478080284274,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 37,
+        "textures": 39
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "umbral",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 84,
+        "rockInstances": 64,
+        "water": true,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "nocthyr",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "umbral",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 0.2241850692748395,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 37,
+        "textures": 37
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "sunscar",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 0,
+        "rockInstances": 88,
+        "water": false,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "voltaryn",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "sunscar",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 2.8999117824390033,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 37,
+        "textures": 39
+      }
+    },
+    {
+      "renderPaused": true,
+      "graphics": {
+        "region": "celestial",
+        "quality": "balanced",
+        "atmosphere": "golden",
+        "texturesReady": true,
+        "textureFailures": [],
+        "softwareRenderer": true,
+        "simplifiedRenderer": false,
+        "shadowsEnabled": true,
+        "reducedMotion": false,
+        "terrainVertices": 25921,
+        "treeInstances": 0,
+        "rockInstances": 88,
+        "water": false,
+        "postProcessing": true,
+        "ambientOcclusion": false,
+        "bloom": true,
+        "hdr": true
+      },
+      "loaded": "ready",
+      "hero": {
+        "assetId": "nexus-scout-full-pilot",
+        "clip": "Idle",
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run"
+        ],
+        "meshes": 22,
+        "skinnedMeshes": 22,
+        "joints": 16,
+        "surfaceMaterials": 10,
+        "fallback": false
+      },
+      "dragon": {
+        "assetId": "astraeon",
+        "clip": "Idle",
+        "clips": [
+          "Attack_A",
+          "Death",
+          "Fly",
+          "Hit",
+          "Idle",
+          "Run",
+          "Walk"
+        ],
+        "meshes": 9,
+        "skinnedMeshes": 9,
+        "joints": 28,
+        "surfaceMaterials": 4,
+        "fallback": false
+      },
+      "region": "celestial",
+      "gameplay": {
+        "position": {
+          "x": 0,
+          "z": 5
+        },
+        "height": 2.4496725963190826,
+        "quest": {
+          "id": "first-contact",
+          "accepted": false,
+          "completed": false
+        },
+        "inventory": {
+          "nexusShards": 0,
+          "nexusEssence": 0
+        },
+        "collectedShards": []
+      },
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "resources": {
+        "geometries": 38,
+        "textures": 36
+      }
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "movement": {
+    "before": {
+      "position": {
+        "x": 0,
+        "z": 5
+      },
+      "height": 2.2499621611706218,
+      "quest": {
+        "id": "first-contact",
+        "accepted": false,
+        "completed": false
+      },
+      "inventory": {
+        "nexusShards": 0,
+        "nexusEssence": 0
+      },
+      "collectedShards": []
+    },
+    "after": {
+      "position": {
+        "x": 0,
+        "z": 4.780219999995083
+      },
+      "height": 2.2428547335884623,
+      "quest": {
+        "id": "first-contact",
+        "accepted": false,
+        "completed": false
+      },
+      "inventory": {
+        "nexusShards": 0,
+        "nexusEssence": 0
+      },
+      "collectedShards": []
+    },
+    "protectedSave": true
+  }
+}

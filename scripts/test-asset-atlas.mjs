@@ -15,8 +15,8 @@ test('world map has eight unique regions with concept sheets and valid markers',
   assert.ok(/^#[0-9a-f]{6}$/i.test(r.color));
   assert.ok(existsSync(r.conceptSheet),r.conceptSheet);
  }
- assert.equal(data.regions.filter(r=>r.stage==='MVP-Blockout').length,1);
- assert.equal(data.regions.find(r=>r.id==='auralis').stage,'MVP-Blockout');
+ assert.equal(data.regions.filter(r=>r.stage==='3D-Erkundung').length,7);
+ assert.equal(data.regions.find(r=>r.id==='auralis').stage,'3D-Startgebiet');
  assert.ok(existsSync(data.worldMap));
 });
 test('asset catalogue references remain factual and local',()=>{

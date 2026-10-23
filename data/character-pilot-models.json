@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "purpose": "First unique 3D pilot character pair, separate from the 100 final production skin catalog",
   "generatedAt": "2026-10-23",
-  "assetStatus": "structural-and-khronos-E0-W0; headless-browser-verified; hardware-and-Blender-unverified",
+  "assetStatus": "Khronos-E0-W0; Blender-import-and-Cycles-render; hardware-acceptance-open",
   "conceptId": "chr-nexus-scout-001",
   "rigFamily": "nexo-scout-pilot-rig-16",
   "animations": [
@@ -13,26 +13,26 @@
   "assets": [
     {
       "id": "nexus-scout-full-pilot",
-      "label": "Nexus Scout — Full 3D pilot",
+      "label": "Nexus Scout — Full · armored 3D pilot",
       "category": "avatar",
-      "style": "styled-nexus-pilot",
+      "style": "physical-procedural",
       "file": "assets/characters/pilot/nexus-scout-full-v1.glb",
       "conceptId": "chr-nexus-scout-001",
       "variant": "full",
       "modelStatus": "3d-pilot-not-game-ready",
-      "preview": null
+      "preview": "assets/models/previews/nexus-scout-full-pilot.png"
     },
     {
       "id": "nexus-scout-mini-pilot",
-      "label": "Nexus Scout — Mini Chibi 3D pilot",
+      "label": "Nexus Scout — Mini · armored 3D pilot",
       "category": "avatar",
-      "style": "styled-nexus-pilot",
+      "style": "physical-procedural",
       "file": "assets/characters/pilot/nexus-scout-mini-v1.glb",
       "conceptId": "chr-nexus-scout-001",
       "variant": "mini",
       "modelStatus": "3d-pilot-not-game-ready",
-      "preview": null
+      "preview": "assets/models/previews/nexus-scout-mini-pilot.png"
     }
   ],
-  "productionDefinition": "Does not imply 100 final 3D skin pairs. Structural checks, Khronos E0/W0 and headless Three.js loading passed on 2026-10-23; Blender, physical desktop GPU and Android acceptance remain pending."
+  "productionDefinition": "Two detailed procedural armored pilots with embedded CC0 PBR. Does not imply 100 final 3D skin pairs. Khronos and Blender import/render checked; physical desktop GPU, Android and art acceptance remain pending."
 }

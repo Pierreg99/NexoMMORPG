@@ -3,7 +3,7 @@ import { GRAPHICS_PROFILES, graphicsProfile } from './graphicsProfiles.mjs';
 
 // Object-space microstructure also works on the legacy GLBs without UVs.
 // No geometry, bones, animation tracks or catalog files are altered.
-export function createModelSurfaces() {
+export function createModelSurfaces({simplified=false}={}) {
   const detail = { value: 1 };
   function enhance(root, category = '') {
     const replacements = new Map();
@@ -11,6 +11,12 @@ export function createModelSurfaces() {
       if (!object.isMesh) return;
       object.castShadow = object.receiveShadow = true;
       const convert = original => {
+        if(simplified&&original?.isMeshStandardMaterial){
+          if(replacements.has(original))return replacements.get(original);
+          const material=new THREE.MeshLambertMaterial({color:original.color,map:original.map,emissive:original.emissive,emissiveMap:original.emissiveMap,emissiveIntensity:original.emissiveIntensity,transparent:original.transparent,opacity:original.opacity,alphaTest:original.alphaTest,side:original.side});
+          material.userData={...original.userData,nexoSurface:true};replacements.set(original,material);return material;
+        }
+        if (original?.userData.nexoAuthoredPBR) { original.userData.nexoSurface = true; return original; }
         if (!original?.isMeshStandardMaterial || original.userData.nexoSurface) return original;
         if (replacements.has(original)) return replacements.get(original);
         const name = original.name.toLowerCase();

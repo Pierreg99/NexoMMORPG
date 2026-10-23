@@ -6,7 +6,7 @@ Stand: 23. Oktober 2026. Einstieg: `python3 -m http.server 8000`, dann [Auralis]
 
 Die gemeinsame Pipeline verarbeitet lineare HDR-Farben, SSAO im Cinematic-Profil, zurückhaltendes Highlight-Bloom, Farbkorrektur, ACES-Tonemapping, sRGB-Ausgabe und FXAA. Schattenkarten und Reflexionen aus dem atmosphärischen Himmel ergänzen die Beleuchtung. Das Performance-Profil rendert direkt und gibt die Post-Processing-Ziele frei.
 
-Alle importierten Standard-/PBR-Materialien bekommen im Spiel und im Viewer dieselbe Oberflächenbehandlung: Schuppen, Stoff, Haut, Metall und Membranen unterscheiden sich in Rauheit, Mikrostruktur, Glanz und Beschichtung. Die Mikrostruktur verwendet Objektkoordinaten und funktioniert auch bei älteren GLBs ohne UVs. Frequenzfilter reduzieren Flimmern aus der Entfernung. Vorhandene Texturen, Transparenz, Rigs und Animationsclips werden übernommen; Gameplay-Werte werden nicht verändert. Die zwei Scout-GLBs wurden separat mit korrigierten Flächennormalen und einer gültigen Skin-Hierarchie regeneriert; beide bestehen nun den offiziellen Khronos-Validator mit E0/W0.
+Die neu erzeugten GLBs besitzen eigene UVs, Tangenten und eingebettete fotografische PBR-Materialien; Spiel und Viewer übernehmen diese unverändert. Die zusätzliche objektbasierte Mikrostruktur bleibt für ältere Materialien ohne eigene Texturen verfügbar. Software-WebGL verwendet vereinfachte Lambert-Materialien. Rigs, Clips und Sockets bleiben erhalten. [Modell- und Landschaftsumbau mit Prüfstand](qa/PHYSICAL_ASSETS_2026-10-23.md).
 
 Elf lokale fotografische 1K-Texturen liefern Farbe, Normalen und Rauheit für Boden, Rinde, Stein und Nadelvegetation. [CC0-Quellen und Prüfsummen](../assets/textures/auralis/README.md). Grobe Farbvariation reduziert die sichtbare Wiederholung des Waldbodens; Regen verdunkelt feuchte Flächen und senkt ihre Rauheit.
 
@@ -16,6 +16,10 @@ Elf lokale fotografische 1K-Texturen liefern Farbe, Normalen und Rauheit für Bo
 - Flacher See mit animierten Oberflächennormalen, Himmelsreflexion und felsigem Ufer. Er liegt westlich außerhalb der unveränderten begehbaren Fläche.
 - Atmosphärischer Himmel mit prozeduralen Wolken, Landschaftsnebel und vier Stimmungen: Goldene Stunde, Tageslicht, Blaue Stunde und Regen. Himmelsreflexion und Licht werden gemeinsam aktualisiert.
 - In höheren Profilen animierter Regen beziehungsweise dezente schwebende Partikel. Dies sind Darstellungszustände, keine zusätzlichen spielbaren Regionen.
+
+## Weitere Landschaften
+
+Über die Regionsauswahl sind zusätzlich Frostspire, Emberforge, Tideglass, Verdant, Umbral, Sunscar und Celestial begehbar. Sie kombinieren deterministische Höhenfelder mit fotografischen Schnee-, Sand-, Gesteins- und Erdböden, passender Vegetation sowie Wasser oder Lava. Kollision und Spielfigur nutzen dieselbe Höhenfunktion; der Auralis-Spielstand bleibt beim Erkunden erhalten. Die sieben zusätzlichen Szenen enthalten noch keine eigenen Quests oder ausgearbeiteten Orte. [21 zusätzliche CC0-Originale](../assets/textures/physical/README.md).
 
 ## Grafikprofile für PC und Handy
 

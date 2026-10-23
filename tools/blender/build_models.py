@@ -3,9 +3,9 @@
 Run via tools/build_models.sh, or directly:
   blender --background --factory-startup --python tools/blender/build_models.py -- --repo . [--only id1,id2]
 
-Builds stylized low-poly placeholder models from tools/blender/models.json plus the
-palettes in data/dragons.json and data/character-skins.json, rigs them with rigid
-(1 bone per part) skin weights, keys in-place animation clips and exports glTF 2.0
+Builds detailed procedural models with embedded photographic PBR surfaces and four
+archived blocky variants. Character cloth uses blended skin weights; most hard
+parts use rigid weights. Keys in-place animation clips and exports glTF 2.0
 binary (.glb, Y-up, meters) into assets/models/. Optionally saves .blend sources.
 """
 import argparse
@@ -13,6 +13,7 @@ import json
 import math
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
 import bmesh
@@ -46,6 +47,9 @@ def make_material(name, color, rough=0.6, metal=0.0, emissive=None, strength=1.0
         bsdf.inputs['Emission Color'].default_value = hex_rgba(emissive)
         bsdf.inputs['Emission Strength'].default_value = strength
     m.use_backface_culling = not double_sided
+    if not BLOCKY:
+        from physical_assets import material
+        material(m, name)
     return m
 
 
@@ -147,6 +151,7 @@ class Part:
         self.name, self.s = name, scale
         self.bm = bmesh.new()
         self.dl = self.bm.verts.layers.deform.verify()
+        self.bm.loops.layers.uv.verify()
         self.mats, self.groups = [], []
         self.blocky = BlockyBoxes() if BLOCKY else None
 
@@ -186,6 +191,7 @@ class Part:
         if self.blocky:
             c, e = self.V(loc), ellipsoid_extent(rot, Vector(scale) * self.s)
             return self._blk([c - e, c + e], mat, bone)
+        seg, rings = min(32, max(12, seg * 2)), min(18, max(8, rings * 2))
         r = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=1.0,
                                       matrix=self._m(loc, rot, scale), calc_uvs=True)
         self._tag(r['verts'], mat, bone)
@@ -196,6 +202,10 @@ class Part:
             return self._blk([M @ Vector((x, y, z)) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], mat, bone)
         r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=self._m(loc, rot, size), calc_uvs=True)
         self._tag(r['verts'], mat, bone, smooth=False)
+        edges = {edge for vertex in r['verts'] for edge in vertex.link_edges}
+        bevel = bmesh.ops.bevel(self.bm, geom=list(edges), offset=min(size) * self.s * .075, segments=2, affect='EDGES', clamp_overlap=True)
+        verts = {v for face in bevel['faces'] for v in face.verts}
+        self._tag(verts, mat, bone, smooth=False)
 
     def limb(self, p0, p1, r0, r1, mat, bone, seg=8, flat=(1.0, 1.0)):
         """Tapered cylinder from p0 to p1 (r1=0 gives a cone/spike). flat scales X/Y of the cross-section."""
@@ -207,6 +217,7 @@ class Part:
             return self._blk([a - ext(r0), a + ext(r0), b - ext(max(r1, 0.0)), b + ext(max(r1, 0.0))], mat, bone)
         q = Vector((0, 0, 1)).rotation_difference(d.normalized())
         m = Matrix.LocRotScale((a + b) / 2, q, Vector((flat[0], flat[1], 1.0)))
+        seg = min(24, max(12, seg * 2))
         r = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
                                   radius1=r0 * self.s, radius2=max(r1, 0.0) * self.s, depth=d.length,
                                   matrix=m, calc_uvs=True)
@@ -235,7 +246,7 @@ class Part:
                                    rows[(i + 1) % maj][(j + 1) % mino], rows[i][(j + 1) % mino]))
         self._tag([v for row in rows for v in row], mat, bone)
 
-    def poly(self, pts, weights, mat):
+    def poly(self, pts, weights, mat, smooth=False):
         """Single polygon with explicit per-vertex weights (used for wing membranes)."""
         if self.blocky:  # one slab, rigid to the bone with the largest summed weight
             tot = {}
@@ -252,7 +263,12 @@ class Part:
             vs.append(v)
         f = self.bm.faces.new(vs)
         f.material_index = mi
-        f.smooth = False
+        f.smooth = smooth
+        f.normal_update()
+        axes = [i for i in range(3) if i != max(range(3), key=lambda i: abs(f.normal[i]))]
+        uv = self.bm.loops.layers.uv.verify()
+        for loop in f.loops:
+            loop[uv].uv = (loop.vert.co[axes[0]] * 3, loop.vert.co[axes[1]] * 3)
 
     def finish(self, arm):
         if self.blocky:
@@ -270,6 +286,7 @@ class Part:
         return self._finish_mesh(arm)
 
     def _finish_mesh(self, arm):
+        bmesh.ops.triangulate(self.bm, faces=list(self.bm.faces))
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
         self.bm.free()
@@ -394,53 +411,16 @@ def build_humanoid(model, cfg, repo):
     skins = json.load(open(os.path.join(repo, 'data/character-skins.json')))['skins']
     skin = next(sk for sk in skins if sk['id'] == model.get('skin', 'nexus'))
     c = skin['colors']
-    base = make_material('base', c['base'], rough=0.55)
+    base = make_material('base' if BLOCKY else 'steel armor', c['base'], rough=0.55)
     sec = make_material('secondary', c['secondary'], rough=0.7)
     trim = make_material('trim', c['trim'], rough=0.45, metal=0.1)
-    glow = make_material('glow', c['glow'], rough=0.3, emissive=c['glow'], strength=1.0)
+    glow = make_material('glow', c['glow'], rough=0.3, emissive=c['glow'], strength=1.0 if BLOCKY else .2)
     s = model.get('heightMeters', 1.8) / 1.8
     arm = build_armature(model['id'], HUMANOID_BONES, s)
 
-    head = Part('slot_head', s)
-    head.sphere((0, 0.01, 1.67), (0.12, 0.125, 0.135), trim, 'head', seg=14, rings=9)
-    head.box((0, 0.105, 1.68), (0.17, 0.04, 0.05), glow, 'head')           # visor (faces +Y = glTF -Z)
-    head.limb((0, 0, 1.44), (0, 0, 1.57), 0.05, 0.05, trim, 'neck')
-
-    hair = Part('slot_hair', s)
-    hair.sphere((0, -0.015, 1.74), (0.13, 0.13, 0.08), sec, 'head', seg=14, rings=6)
-    hair.limb((0, -0.08, 1.74), (0, -0.2, 1.6), 0.045, 0.0, sec, 'head', seg=6)
-
-    torso = Part('slot_torso', s)
-    torso.sphere((0, 0, 1.33), (0.2, 0.12, 0.17), base, 'chest', seg=12, rings=8)
-    torso.sphere((0, 0, 1.15), (0.16, 0.1, 0.12), base, 'spine', seg=12, rings=7)
-    torso.box((0, 0.105, 1.33), (0.12, 0.02, 0.1), glow, 'chest')          # chest core
-    for side, sx in (('l', -1), ('r', 1)):
-        torso.sphere((0.19 * sx, 0, 1.41), (0.07, 0.07, 0.06), trim, f'shoulder_{side}')
-        torso.limb((0.18 * sx, 0, 1.42), (0.36 * sx, 0, 1.18), 0.048, 0.04, base, f'upperarm_{side}')
-        torso.limb((0.36 * sx, 0, 1.18), (0.52 * sx, 0, 0.97), 0.04, 0.034, sec, f'lowerarm_{side}')
-        torso.sphere((0.55 * sx, 0, 0.93), (0.04, 0.03, 0.06), trim, f'hand_{side}', seg=8, rings=5)
-
-    legs = Part('slot_legs', s)
-    legs.sphere((0, 0, 0.97), (0.17, 0.11, 0.1), sec, 'pelvis', seg=12, rings=6)
-    for side, sx in (('l', -1), ('r', 1)):
-        legs.limb((0.1 * sx, 0, 0.97), (0.1 * sx, 0, 0.52), 0.07, 0.055, sec, f'thigh_{side}')
-        legs.limb((0.1 * sx, 0, 0.52), (0.1 * sx, 0, 0.2), 0.052, 0.042, sec, f'calf_{side}')
-
-    boots = Part('slot_boots', s)
-    for side, sx in (('l', -1), ('r', 1)):
-        boots.limb((0.1 * sx, 0, 0.24), (0.1 * sx, 0, 0.06), 0.055, 0.058, base, f'calf_{side}')
-        boots.box((0.1 * sx, 0.06, 0.035), (0.1, 0.24, 0.07), trim, f'foot_{side}')
-
-    acc = Part('slot_accessory', s)
-    acc.box((0, -0.15, 1.3), (0.24, 0.09, 0.3), sec, 'chest')               # backpack
-    acc.limb((0.08, -0.2, 1.42), (0.08, -0.2, 1.62), 0.012, 0.012, trim, 'chest', seg=5)  # antenna
-    acc.sphere((0.08, -0.2, 1.63), (0.022, 0.022, 0.022), glow, 'chest', seg=8, rings=5)
-
-    aura = Part('slot_aura', s)
-    aura.torus((0, 0, 0.02), 0.45, 0.012, glow, 'root', maj=32, mino=4)
-
-    for p in (head, hair, torso, legs, boots, acc, aura):
-        p.finish(arm)
+    from character_geometry import armored_parts
+    for part in armored_parts(Part, {'armor':base,'cloth':sec,'trim':trim,'glass':glow,'visor':sec},scale=s):
+        part.finish(arm)
 
     arm['rigFamily'] = 'nexo-humanoid-v1'
     add_socket(arm, 'socket_head', 'head', (0, 0, 1.82), s)
@@ -634,6 +614,9 @@ def build_dragon(model, cfg, creature):
         saddle = None
     for p in parts:
         p.finish(arm)
+    if not BLOCKY:
+        from physical_assets import dragon_details
+        dragon_details(Part, arm, s, B, (mbody, mhorn))
     arm['rigFamily'] = model['rig']
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
@@ -1209,7 +1192,7 @@ ANIMATED_PROPS = {'prop-chest': prop_chest, 'prop-banner': prop_banner, 'prop-ca
 def export(path):
     bpy.ops.export_scene.gltf(
         filepath=path, export_format='GLB', use_selection=False, export_yup=True,
-        export_apply=False, export_texcoords=True, export_normals=True, export_materials='EXPORT',
+        export_apply=False, export_texcoords=True, export_normals=True, export_tangents=True, export_materials='EXPORT',
         export_skins=True, export_all_influences=False, export_def_bones=False,
         export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True,
         export_frame_step=1, export_anim_slide_to_zero=True, export_reset_pose_bones=True,
@@ -1261,6 +1244,9 @@ def main():
             build_phoenix(model, cfg, creatures[mid_src])
         else:
             raise SystemExit('unknown rig ' + model['rig'])
+        if model['category'] == 'item':
+            from physical_assets import item_details
+            item_details(model, Part, list(bpy.data.materials))
         path = os.path.join(out, mid + '.glb')
         export(path)
         if a.save_blend:

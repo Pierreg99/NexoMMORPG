@@ -16,6 +16,7 @@
 <aside id="menu" class="panel" aria-label="Expedition und Grafik"><b>Deine Expedition</b>
 <label for="hero">Reisender</label><select id="hero"><option>Lade Modellkatalog …</option></select>
 <label for="dragon">Begleiter</label><select id="dragon"><option>Lade Modellkatalog …</option></select>
+<label for="region">Region</label><select id="region" aria-label="Region erkunden"></select>
 <label for="renderQuality">Grafikqualität</label><select id="renderQuality"><option value="cinematic">Cinematic</option><option value="balanced">Ausgewogen</option><option value="performance">Performance · Mobil</option></select><small id="graphicsStatus" role="status"></small>
 <details id="visualOptions"><summary>Licht &amp; Fotomodus</summary>
 <label for="atmosphere">Lichtstimmung</label><select id="atmosphere"><option value="golden">Goldene Stunde</option><option value="daylight">Klares Tageslicht</option><option value="bluehour">Blaue Stunde</option><option value="rain">Regen</option></select>
@@ -37,26 +38,31 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createAuralisEnvironment } from './graphics/auralisEnvironment.mjs';
+import { createBiomeEnvironment } from './graphics/biomeEnvironment.mjs';
+import { REGION_DEFINITIONS, regionId, moveRegionPlayer } from './logic/regionTerrain.mjs';
 import { createRenderPipeline } from './graphics/renderPipeline.mjs';
 import { createModelSurfaces } from './graphics/modelSurfaces.mjs';
 import { GRAPHICS_SAVE_KEY, readGraphicsSettings } from './graphics/graphicsSettings.mjs';
 import {
- AURALIS_DRAGON_POSITION,AURALIS_SHARDS,AURALIS_SAVE_KEY,
+ AURALIS_DRAGON_POSITION,AURALIS_SHARDS,AURALIS_SAVE_KEY,AURALIS_PROPS,
  createAuralisState,getNearbyAuralisTarget,interactWithAuralis,moveAuralisPlayer,
  readAuralisSave,serializeAuralisSave
 } from './logic/auralisSlice.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
-const restoredSave=(()=>{try{return readAuralisSave(localStorage.getItem(AURALIS_SAVE_KEY));}catch{return {state:createAuralisState(),status:'unavailable'};}})();
+const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
+for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
+$('region').value=currentRegion;document.querySelector('header strong span').textContent=regionDefinition.name.toUpperCase();document.title='NEXO · '+regionDefinition.name;
+const restoredSave=(()=>{if(exploring)return {state:createAuralisState(),status:'exploration'};try{return readAuralisSave(localStorage.getItem(AURALIS_SAVE_KEY));}catch{return {state:createAuralisState(),status:'unavailable'};}})();
 let gameState=restoredSave.state,localSaveAvailable=restoredSave.status!=='unavailable',saveTimer=null;
 const position=new THREE.Vector3(gameState.position.x,0,gameState.position.z),dragonPosition=new THREE.Vector3(AURALIS_DRAGON_POSITION.x,0,AURALIS_DRAGON_POSITION.z);
 let heroActor=null,dragonActor=null,heroVersion=0,dragonVersion=0,heroOK=false,dragonOK=false;
 let renderPaused=false,freezeNextFrame=false;
-const params=new URLSearchParams(location.search);
 const catalogPath='../assets/models/catalog.json';
 const viewportWidth=()=>document.documentElement.clientWidth,viewportHeight=()=>window.visualViewport?.height||document.documentElement.clientHeight;
 function report(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
 function setSaveStatus(text){$('saveStatus').textContent=text;}
 function persistProgress(immediate=false){
+ if(exploring)return;
  if(!localSaveAvailable){setSaveStatus('Lokaler Speicher ist nicht verfügbar.');return;}
  const write=()=>{try{localStorage.setItem(AURALIS_SAVE_KEY,serializeAuralisSave(gameState));setSaveStatus('Lokal gespeichert.');}catch{localSaveAvailable=false;setSaveStatus('Speichern fehlgeschlagen.');}};
  if(immediate){if(saveTimer!==null)clearTimeout(saveTimer);saveTimer=null;write();return;}
@@ -64,6 +70,7 @@ function persistProgress(immediate=false){
 }
 let previousHint='';
 function updateInteractionHint(){
+ if(exploring)return;
  const target=getNearbyAuralisTarget({x:position.x,z:position.z},{x:dragonPosition.x,z:dragonPosition.z},gameState);
  let hint='Gehe zu einem sichtbaren Splitter oder zum Drachen.';
  if(target?.kind==='dragon')hint=gameState.quest.completed?'E · Mit dem Drachen sprechen':!gameState.quest.accepted?'E · Quest beginnen':gameState.inventory.nexusShards===AURALIS_SHARDS.length?'E · Belohnung abholen':'E · Mit dem Drachen sprechen';
@@ -71,6 +78,9 @@ function updateInteractionHint(){
  if(hint!==previousHint){$('interactionHint').textContent=hint;previousHint=hint;}
 }
 function refreshQuestUi(message=''){
+ if(exploring){$('quest').querySelector('b').textContent=regionDefinition.name;$('questText').textContent=regionDefinition.description;
+  for(const id of ['shardProgress','inventoryText','saveStatus','actionMessage','resetProgress','interact'])$(id).hidden=true;
+  $('interactionHint').textContent='WASD · Erkunden · Wähle Auralis, um deine Quest fortzusetzen.';return;}
  const count=gameState.inventory.nexusShards;
  if(gameState.quest.completed)$('questText').textContent='Quest abgeschlossen. Kehre jederzeit zum Drachen zurück.';
  else if(!gameState.quest.accepted)$('questText').textContent='Finde den Drachen und drücke E, um die Begegnung zu beginnen.';
@@ -91,11 +101,12 @@ if(!document.createElement('canvas').getContext('webgl2')){report('WebGL 2 nicht
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b2333);scene.fog=new THREE.Fog(0x174153,20,220);
 const camera=new THREE.PerspectiveCamera(50,viewportWidth()/Math.max(viewportHeight(),1),.1,240);camera.position.set(position.x+4.8,3.4,position.z+7.5);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(viewportWidth(),viewportHeight(),false);document.body.insertBefore(renderer.domElement,document.body.firstChild);
-renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Auralis Spielwelt · H zeigt das HUD, Escape beendet den Fotomodus');
+renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label',regionDefinition.name+' Spielwelt · H zeigt das HUD, Escape beendet den Fotomodus');
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enablePan=false;orbit.enableDamping=true;orbit.target.set(position.x,1.5,position.z);orbit.minDistance=5;orbit.maxDistance=21;orbit.maxPolarAngle=Math.PI*.48;orbit.update();
 const material=color=>new THREE.MeshStandardMaterial({color,roughness:.72});
-const environment=createAuralisEnvironment(scene,renderer,{forceFull:params.get('qa')==='1'&&params.get('effects')==='full'});
-const surfaces=createModelSurfaces();
+const environment=exploring?createBiomeEnvironment(scene,renderer,currentRegion,{forceFull:params.get('qa')==='1'&&params.get('effects')==='full'}):createAuralisEnvironment(scene,renderer,{forceFull:params.get('qa')==='1'&&params.get('effects')==='full'});
+if(exploring){position.y=environment.sampleHeight(position.x,position.z);dragonPosition.y=environment.sampleHeight(dragonPosition.x,dragonPosition.z);camera.position.y+=position.y;orbit.target.y+=position.y;orbit.update();}
+const surfaces=createModelSurfaces({simplified:environment.diagnostics().simplifiedRenderer});
 const pipeline=createRenderPipeline(renderer,scene,camera,{forceEffects:params.get('qa')==='1'&&params.get('effects')==='full'});
 environment.addContactShadow(position,.8);environment.addContactShadow(dragonPosition,1.45);
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,10 +124,11 @@ $('atmosphere').addEventListener('change',()=>{environment.setAtmosphere($('atmo
 $('reduceMotion').addEventListener('change',()=>{environment.setReducedMotion($('reduceMotion').checked);saveGraphics();});
 motionPreference.addEventListener('change',event=>{$('reduceMotion').checked=event.matches;environment.setReducedMotion(event.matches);saveGraphics();});
 function photoMode(active){document.body.classList.toggle('photo-mode',active);$('photoExit').hidden=!active;keys.clear();if(active)renderer.domElement.focus();else $('photoMode').focus();}
+if(params.get('qa')==='1'&&params.get('capture')==='1'){freezeNextFrame=true;photoMode(true);}
 $('photoMode').addEventListener('click',()=>photoMode(true));$('photoExit').addEventListener('click',()=>photoMode(false));
 environment.ready.then(()=>{const graphics=environment.diagnostics();if(graphics.textureFailures.length)$('graphicsStatus').textContent='Einige Umgebungstexturen fehlen. Basisdarstellung aktiv.';else if(graphics.softwareRenderer)$('graphicsStatus').textContent='Reduzierte Grafik · Hardwarebeschleunigung nicht verfügbar.';});
 const shardActors=new Map();
-for(const [index,shard] of AURALIS_SHARDS.entries()){
+for(const [index,shard] of (exploring?[]:AURALIS_SHARDS).entries()){
  const root=new THREE.Group();
  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.15,color:0x9fddd2,emissive:0x286d72,emissiveIntensity:.9,roughness:.12,metalness:.55}));
  gem.position.y=.62;root.add(gem);
@@ -124,7 +136,23 @@ for(const [index,shard] of AURALIS_SHARDS.entries()){
  marker.rotation.x=-Math.PI/2;marker.position.y=.06;root.add(marker);
  root.position.set(shard.x,0,shard.z);scene.add(root);shardActors.set(shard.id,{root,index});
 }
-const loader=new GLTFLoader(),clock=new THREE.Clock(),assets=[];
+const loader=new GLTFLoader(),clock=new THREE.Clock(),assets=[],sceneryActors=[];
+async function loadWorldProps(catalog){
+ if(exploring)return;
+ const placements=AURALIS_PROPS.map(p=>({...p,category:'prop'}));
+ for(const shard of AURALIS_SHARDS)placements.push({id:'item-crystal',x:shard.x,z:shard.z,category:'item',shard});
+ await Promise.all(placements.map(async p=>{
+  const entry=catalog.find(e=>e.id===p.id&&safe(e,p.category));if(!entry)return;
+  try{
+   const gltf=await loader.loadAsync('../'+entry.file);surfaces.enhance(gltf.scene,p.category);
+   let root=gltf.scene;
+   if(p.shard){const item=shardActors.get(p.shard.id);const old=item.root.children[0];item.root.remove(old);old.geometry.dispose();old.material.dispose();item.root.add(root);root.scale.setScalar(1.6);root.position.y=.3;}
+   else{root.position.set(p.x,0,p.z);root.rotation.y=.4;scene.add(root);}
+   const mixer=gltf.animations.length?new THREE.AnimationMixer(root):null;
+   if(mixer)mixer.clipAction(gltf.animations[0]).play();sceneryActors.push({root,mixer});
+  }catch(error){$('graphicsStatus').textContent='Einige Ausstattungsmodelle konnten nicht geladen werden.';console.error(error);}
+ }));
+}
 function setLoaded(){document.body.dataset.loaded=heroOK&&dragonOK?'ready':heroOK||dragonOK?'partial':'loading';}
 function safe(e,category){return e&&e.category===category&&/^[a-z0-9-]+$/.test(e.id)&&/^assets\/(?:models|characters\/pilot)\/[a-z0-9-]+\.glb$/.test(e.file);}
 function dispose(a){
@@ -162,7 +190,7 @@ function qaActor(a){
 function qaSnapshot(){
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
  return {renderPaused,graphics:{...environment.diagnostics(),...pipeline.diagnostics()},loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
-  gameplay:{position:{...gameState.position},quest:{...gameState.quest},inventory:{...gameState.inventory},collectedShards:[...gameState.collectedShards]},
+  region:currentRegion,gameplay:{position:{...gameState.position},height:position.y,quest:{...gameState.quest},inventory:{...gameState.inventory},collectedShards:[...gameState.collectedShards]},
   webgl2:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,
   gpu:{vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null},
   resources:{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}};
@@ -181,6 +209,7 @@ if(player){heroActor=actor;heroOK=true;}else{dragonActor=actor;dragonOK=true;}se
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
 setLoaded();report(entry.id+' konnte nicht geladen werden · Platzhalter aktiv',true);console.error(e);}}
 function interact(){
+ if(exploring)return;
  const target=getNearbyAuralisTarget({x:position.x,z:position.z},{x:dragonPosition.x,z:dragonPosition.z},gameState);
  const result=interactWithAuralis(gameState,target);gameState=result.state;
  const messages={
@@ -212,24 +241,26 @@ document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListene
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(b.dataset.key);b.setPointerCapture(e.pointerId);});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
 hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
+$('region').addEventListener('change',()=>{const next=new URL(location.href);next.searchParams.set('region',$('region').value);next.searchParams.set('avatar',hero.value);next.searchParams.delete('dragon');next.searchParams.delete('capture');location.assign(next.href);});
 try{const [response,pilotResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json')]);
 if(!response.ok)throw Error('Catalog HTTP '+response.status);
 const data=await response.json(),pilotData=pilotResponse.ok?await pilotResponse.json():{assets:[]};
 const allAssets=[...(data.assets||[]),...(pilotData.assets||[])];
 const avatars=allAssets.filter(e=>safe(e,'avatar')),creatures=allAssets.filter(e=>safe(e,'creature'));
 if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
-const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill(dragon,creatures,params.get('dragon')||'neralyth');
-await Promise.all([load('hero',a),load('dragon',d),environment.ready]);
+const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill(dragon,creatures,params.get('dragon')||regionDefinition.dragon);
+await Promise.all([load('hero',a),load('dragon',d),loadWorldProps(allAssets),environment.ready]);
 }catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
-let lastTarget=new THREE.Vector3(position.x,1.5,position.z),time=0,count=0;function frame(){
+let lastTarget=new THREE.Vector3(position.x,position.y+1.5,position.z),time=0,count=0;function frame(){
 requestAnimationFrame(frame);if(renderPaused){clock.getDelta();return;}const frameDt=clock.getDelta(),dt=Math.min(frameDt,.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
-const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const next=moveAuralisPlayer(gameState.position,{x,z,sprint},dt);
- if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};position.set(next.x,0,next.z);persistProgress();updateInteractionHint();}}
+const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const next=exploring?moveRegionPlayer(currentRegion,gameState.position,{x,z,sprint},dt):moveAuralisPlayer(gameState.position,{x,z,sprint},dt);
+ if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};position.set(next.x,exploring?environment.sampleHeight(next.x,next.z):0,next.z);persistProgress();updateInteractionHint();}}
 if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=Math.atan2(-x,-z);animation(heroActor,len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
 dragonActor?.mixer?.update(dt);environment.update(dt,clock.elapsedTime,gameState.quest.accepted,position);
+for(const actor of sceneryActors)actor.mixer?.update(dt);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){const still=$('reduceMotion').checked;item.root.position.y=.1+(still?0:Math.sin(clock.elapsedTime*2+item.index)*.12);if(!still)item.root.rotation.y+=dt*.7;}}
-const target=new THREE.Vector3(position.x,1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
-pipeline.render(dt);if(freezeNextFrame){renderPaused=true;freezeNextFrame=false;}count++;time+=frameDt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report('Auralis · '+Math.round(count/time)+' FPS');time=0;count=0;}}
+const target=new THREE.Vector3(position.x,position.y+1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
+pipeline.render(dt);if(freezeNextFrame){renderPaused=true;freezeNextFrame=false;}count++;time+=frameDt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report(regionDefinition.name+' · '+Math.round(count/time)+' FPS');time=0;count=0;}}
 function resizeViewport(){const width=viewportWidth(),height=viewportHeight();camera.aspect=width/Math.max(height,1);camera.updateProjectionMatrix();renderer.setSize(width,height,false);pipeline.resize(width,height);}
 frame();window.addEventListener('resize',resizeViewport);window.visualViewport?.addEventListener('resize',resizeViewport);
 </script>

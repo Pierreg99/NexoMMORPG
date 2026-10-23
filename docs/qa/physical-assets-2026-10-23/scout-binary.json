@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "records": [
+    {
+      "id": "nexus-scout-full-pilot",
+      "size": 3030172,
+      "sha256": "71ad71d6c9796b0e28e6c1427d5c2f04eb98535a5f9732dd7907e64802dead86",
+      "vertices": 21216,
+      "triangles": 29220,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "structureChecks": "pass"
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "size": 3029104,
+      "sha256": "32a305f0fb92ca14b117c996349186390d1478e70b6bf472d20c7c5b247dc166",
+      "vertices": 21200,
+      "triangles": 29220,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "structureChecks": "pass"
+    }
+  ],
+  "scope": "Targeted binary GLB contract; NOT official Khronos, Blender, WebGL2, Android or game-ready approval"
+}

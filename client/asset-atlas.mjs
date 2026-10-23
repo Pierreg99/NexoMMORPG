@@ -39,10 +39,11 @@ function choose(id){
  const element=el('span','pill',region.element);
  detail.append(stage,element);
  const dl=el('dl');
- for(const [key,value] of [['Orte',region.pois.join(' · ')],['Kreaturen',region.creatures.join(' · ')],['Status',region.id==='auralis'?'Nur MVP-Szenen-Blockout':'Regionskonzept; kein spielbares 3D-Level']]){
+ for(const [key,value] of [['Geplante Orte',region.pois.join(' · ')],['Kreaturen',region.creatures.join(' · ')],['Status',region.id==='auralis'?'3D-Startgebiet mit lokaler Quest':'Begehbare 3D-Landschaft; Quests und geplante Orte noch offen']]){
   dl.append(el('dt','',key),el('dd','',value));
  }
  detail.append(dl,link('Weltplan lesen','docs/WORLD_MAP.md'));
+ const explore=el('a','','Region in 3D erkunden');explore.href='play-glb.html?region='+encodeURIComponent(region.id);detail.append(explore);
  $('map-selected').textContent=region.name+' · '+region.element+' · '+region.stage;
  if(safePath(region.conceptSheet)){
   $('region-sheet').src='../'+region.conceptSheet;
@@ -73,14 +74,14 @@ function renderAssets(){
     const img=el('img');img.src='../'+conceptual;img.alt='2D-Skin-Konzept, nicht der GLB-Render von '+a.id;img.loading='lazy';figure.append(img);
    }else figure.append(el('div','no-preview','Keine Bildvorschau vorhanden'));
   }
-  figure.append(el('figcaption','',a.pilot?'2D-Konzept · 3D-Pilot':labels[a.category]+' · GLB'));
+  figure.append(el('figcaption','',a.pilot?'GLB-Studiobild · 3D-Pilot':labels[a.category]+' · GLB'));
   const info=el('div','asset-info');
   info.append(el('h3','',a.label||a.id));
   const description=a.pilot?'GLB-Pilot vorhanden, GPU-/Android-Freigabe offen.':(a.tris?Number(a.tris).toLocaleString('de-DE')+' Dreiecke · ':'')+((a.clips||[]).length?('Clips: '+a.clips.join(', ')):'Keine Animationsclips');
   info.append(el('p','',description));
   const actions=el('div','actions');
   actions.append(link('GLB-Datei',a.file));
-  if(!a.pilot&&a.category!=='item'&&a.category!=='prop'){
+  {
    const viewer=el('a','', 'Im Viewer');
    viewer.href='./models-viewer.html?model='+encodeURIComponent(a.id);
    actions.append(viewer);
