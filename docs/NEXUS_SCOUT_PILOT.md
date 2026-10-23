@@ -1,6 +1,6 @@
 # Nexus Scout — first Full + Mini 3D pilot (22.10.2026)
 
-**Status:** Two **actual 3D glTF binary meshes** with custom full-body geometry, separate chibi proportions, joint rigs, PBR materials and three animation clips. Structural GLB tests are implemented, but **not yet browser/Blender/Khronos or mobile GPU validated**. **Not production-approved.**
+**Status:** Two **actual 3D glTF binary meshes** with custom full-body geometry, separate chibi proportions, joint rigs, PBR materials and three animation clips. Structural checks, Khronos **E0/W0** and headless Three.js rendering passed on **23.10.2026** after correcting cone normals and the skin scene hierarchy. **Physical desktop GPU, Blender and Android acceptance remain open**. **Not production-approved.**
 
 ## Files
 
@@ -24,7 +24,7 @@ node scripts/check-nexus-pilot.mjs
 python3 -m http.server 8000
 ```
 
-Browse `http://localhost:8000/client/play-glb.html`. The character selector has options for **Nexus Scout Full 3D pilot** and **Nexus Scout Mini Chibi 3D pilot** from the supplemental pilot manifest. The default is Full and Neralyth as encounter dragon. Network needed for Three.js CDN import.
+Browse `http://localhost:8000/client/play-glb.html`. The character selector has options for **Nexus Scout Full 3D pilot** and **Nexus Scout Mini Chibi 3D pilot** from the supplemental pilot manifest. The default is Full and Neralyth as encounter dragon. All Three.js modules and textures are loaded locally; no CDN is needed.
 
 ## Acceptance not yet completed
 
@@ -32,7 +32,8 @@ Browse `http://localhost:8000/client/play-glb.html`. The character selector has 
 - [x] Real binary GLB2 geometry with 16-joint rigs.
 - [x] Idle, Walk, Run animation channels.
 - [x] Entry points integrated into the player GLB selector.
-- [ ] Khronos glTF Validator E0/W0 and Blender import/round-trip.
+- [x] Khronos glTF Validator E0/W0 for both regenerated pilots (23.10.2026).
+- [ ] Blender import/round-trip.
 - [ ] Real Three.js GLTFLoader/AnimationMixer visual test on Desktop.
 - [ ] Android test at 30/60 FPS profile, joint weights/deformation, memory leak check.
 - [ ] Art director signoff / final production asset pipeline.

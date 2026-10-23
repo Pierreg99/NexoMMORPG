@@ -67,6 +67,7 @@ for(const item of data.assets){
   return result;
  }
  const skin=body.skins[0];
+ for(const [index,node] of body.nodes.entries())if(node.skin!==undefined)assert.ok(body.scenes[body.scene].nodes.includes(index),'skinned mesh must be a scene root');
  assert.ok(skin.joints.every(i=>Number.isInteger(i)&&i>=0&&i<body.nodes.length),'invalid joint node');
  assert.equal(body.accessors[skin.inverseBindMatrices].type,'MAT4');
  assert.equal(values(skin.inverseBindMatrices).length,16);
@@ -76,6 +77,7 @@ for(const item of data.assets){
   const uv=values(primitive.attributes.TEXCOORD_0),joint=values(primitive.attributes.JOINTS_0);
   const weight=values(primitive.attributes.WEIGHTS_0),index=values(primitive.indices);
   assert.equal(position.length,normal.length);
+  assert.ok(normal.every(row=>Math.abs(Math.hypot(...row)-1)<1e-4),'non-unit surface normal');
   assert.equal(position.length,uv.length);
   assert.equal(position.length,joint.length);
   assert.equal(position.length,weight.length);

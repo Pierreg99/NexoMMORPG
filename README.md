@@ -14,7 +14,7 @@
 [![Skins](https://img.shields.io/badge/Skin%20pairs-100%20concepts-e976a0)](docs/SKIN_FACTORY.md)
 [![CI](https://img.shields.io/badge/CI-not%20green-d7934c)](https://github.com/Pierreg99/NexoMMORPG/issues/9)
 
-[**Interaktiver Asset Atlas**](client/asset-atlas.html) · [**GLB-Testlevel**](client/play-glb.html) · [**Offline-Prototyp**](client/index.html) · [**3D-Modellviewer**](client/models-viewer.html) · [**Interaktive Präsentation**](client/presentation/index.html) · [**Aktuelle Roadmap**](docs/ROADMAP_2026-10-22.md)
+[**Interaktiver Asset Atlas**](client/asset-atlas.html) · [**GLB-Testlevel**](client/play-glb.html) · [**Blockout-Archiv**](client/blockout.html) · [**3D-Modellviewer**](client/models-viewer.html) · [**Interaktive Präsentation**](client/presentation/index.html) · [**Aktuelle Roadmap**](docs/ROADMAP_2026-10-22.md)
 
 </div>
 
@@ -32,12 +32,12 @@ python3 -m http.server 8000
 
 | Einstieg | Link lokal | Status / Abhängigkeiten |
 |---|---|---|
-| **Auralis GLB-Testlevel** | [`/client/play-glb.html`](client/play-glb.html) | Bewegung mit Baumkollision, lokale Quest/Loot/Save; Browser-/GPU-QA offen. Three.js benötigt Internet |
-| **Offline-WebGL-Client** | [`/client/`](client/index.html) | Startregion als Geometrie-Blockout, 4 Farbpresets, ohne CDN |
-| **GLB-Modellviewer** | [`/client/models-viewer.html?model=neralyth`](client/models-viewer.html?model=neralyth) | 3D-Modelle, Rigs und Animationsclip-Auswahl; Three.js-CDN notwendig |
+| **Auralis · Standardstart** | [`/client/`](client/index.html) | Bewegung mit Baumkollision, lokale Quest/Loot/Save; Lokale Module/Assets; Headless-Questtest bestanden, Hardware-QA offen |
+| **Blockout-Archiv** | [`/client/blockout.html`](client/blockout.html) | Startregion als Geometrie-Blockout, 4 Farbpresets, ohne CDN |
+| **GLB-Modellviewer** | [`/client/models-viewer.html?model=neralyth`](client/models-viewer.html?model=neralyth) | 42 Modelle inkl. Piloten, gemeinsame PBR-Darstellung, Qualitätsstufen; ohne CDN |
 | **Projektpräsentation** | [`/client/presentation/`](client/presentation/index.html) | Regionenkarten, Trailer-/Konzeptseiten; kein Gameplay |
 
-Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`http://localhost:8000/client/play-glb.html`**. Der GLB-Testlevel ist neu implementiert; **Hardware-/Android-/GPU-Lauftest und CI bleiben offene Gates**. Ein `file://`-Aufruf ist für GLB und ES-Module ungeeignet.
+Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`http://localhost:8000/client/play-glb.html`**. Der GLB-Testlevel lädt alle Module und Assets lokal. **Hardware-/Android-/GPU-Lauftest und CI bleiben offene Gates**. Ein `file://`-Aufruf ist für GLB und ES-Module ungeeignet.
 
 ### Steuerung
 
@@ -57,11 +57,11 @@ Als erster Modellierungs-Pilot liegen zwei eigenständige, geriggte 3D-Modelle v
 
 **[▶ Nexus Scout Full in Auralis starten](client/play-glb.html?avatar=nexus-scout-full-pilot&dragon=neralyth)** · **[▶ Chibi-Mini starten](client/play-glb.html?avatar=nexus-scout-mini-pilot&dragon=neralyth)** · [GLB-Produktionsbericht](docs/NEXUS_SCOUT_PILOT.md)
 
-Die beiden GLBs sind technische Piloten, keine freigegebenen *game-ready*-Skins. Khronos- und Blender-Validierung, Desktop-Browser- und Android-Lauftests, GPU-Performance sowie Art- und Rechtefreigabe stehen noch aus. Die 100 Full-/Mini-Skinpaare bleiben 2D-Konzepte; keines ist als individuelles GLB-Outfit produziert. [Abnahmeplan für Desktop, Android, Blender und Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
+Die beiden GLBs sind technische Piloten, keine freigegebenen *game-ready*-Skins. Beide regenerierten Piloten bestehen den Khronos-Validator mit E0/W0 und die Headless-Browserprüfung. Blender, physische Desktop-/Android-Geräte, GPU-Performance sowie Art- und Rechtefreigabe stehen noch aus. Die 100 Full-/Mini-Skinpaare bleiben 2D-Konzepte; keines ist als individuelles GLB-Outfit produziert. [Abnahmeplan für Desktop, Android, Blender und Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
 
 ### Auralis — neue Grafik und Steuerung
 
-Fotografische PBR-Texturen, atmosphärischer Himmel, warmes Sonnenlicht, Schatten, Nadelvegetation und windbewegtes Gras ersetzen den bisherigen Geometrie-Blockout. Das neue Obsidian-/Bronze-HUD bietet griffige Buttons, sichtbaren Tastaturfokus und Touch-Steuerung in Portrait und Landscape. **Cinematic**, **Ausgewogen** und **Performance** lassen sich direkt im Level wählen.
+Eine gemeinsame HDR-Render-Pipeline für Spiel und Materialstudio ergänzt **SSAO, Bloom, ACES, Schatten und Himmelsreflexionen**. Elf fotografische PBR-Texturen, dichtere Nadelvegetation, Farne, ein See und vier Licht-/Wetterstimmungen verbessern die Umgebung. Alle geladenen Figuren und Drachen erhalten materialabhängige Schuppen-, Stoff-, Haut- und Metalldetails; auch ältere GLBs ohne UVs werden unterstützt. **Cinematic**, **Ausgewogen** und **Performance · Mobil** lassen sich direkt wählen und werden gespeichert. **H** aktiviert den Fotomodus, **Esc** zeigt das HUD wieder. Das Spiel und der Viewer benötigen kein CDN.
 
 [Grafikdetails und Qualitätsprofile](docs/AURALIS_GRAPHICS.md) · [CC0-Texturquellen](assets/textures/auralis/README.md) · [Gameplay-QA](docs/qa/AURALIS_SOLO_SLICE.md). Die bestehenden Charakter-/Drachenmodelle bleiben stilisierte Piloten; vollständig fotorealistische Figuren sind noch ein eigener Produktionsschritt.
 
@@ -155,13 +155,14 @@ node scripts/check-client.mjs
 node --test scripts/test-client.mjs
 node --test scripts/test-glb-playground.mjs
 node --test scripts/test-auralis-slice.mjs
+node --test scripts/test-graphics.mjs
 node scripts/check-skin-factory.mjs
 node scripts/check-png-previews.mjs
 ```
 
 Diese Befehle prüfen lokale Struktur und Logik; sie belegen weder fehlerfreie GLB-Semantik noch GPU-Darstellung oder Geräte-Performance. Die Modellpipeline und weitere Prüfschritte stehen im [Build-Workflow](.github/workflows/build-models.yml) und beim [Viewer-Smoke](tools/validate/viewer-smoke.mjs). GitHub Actions ist derzeit nicht grün; [Issue #9](https://github.com/Pierreg99/NexoMMORPG/issues/9) und die [Runner-Triage](docs/CI_RUNNER_TRIAGE.md) dokumentieren den CI-Blocker. Die [Runner-Probe](.github/workflows/runner-probe.yml) hilft, fehlende Runner-Zuteilung von Testfehlern zu unterscheiden.
 
-**Technologie:** bestehender Vanilla-WebGL-Offline-Prototyp; neuer Three.js-GLB-Testlevel über CDN; Blender- und glTF-Pipeline für die Assetproduktion. Ein finaler Produktions-Stack samt Backend wurde noch nicht verbindlich umgesetzt.
+**Technologie:** bestehender Vanilla-WebGL-Offline-Prototyp; neuer Three.js-GLB-Testlevel mit lokalem Runtime-Bestand; Blender- und glTF-Pipeline für die Assetproduktion. Ein finaler Produktions-Stack samt Backend wurde noch nicht verbindlich umgesetzt.
 
 **Dokumentation:** [3D Testlevel](docs/PLAYABLE_GLB_CLIENT.md) · [Architektur](docs/ARCHITECTURE.md) · [Handover](HANDOVER.md) · [Engineering-Handoff](HANDOFF.md) · [Roadmap](docs/ROADMAP_2026-10-22.md) · [Concept Art](docs/CONCEPT_ART_STYLE.md).
 

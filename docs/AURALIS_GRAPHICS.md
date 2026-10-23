@@ -1,41 +1,55 @@
-# Auralis — Grafik und Bedienung
+# NEXO — realistischere Grafik
 
-Stand: 23. Oktober 2026. Der visuelle Ausbau ist in `client/play-glb.html` integriert.
+Stand: 23. Oktober 2026. Einstieg: `python3 -m http.server 8000`, dann [Auralis](../client/index.html). `/client/` startet direkt die neue Darstellung; der frühere Offline-Blockout liegt unter `client/blockout.html`. Spielclient und [Materialstudio](../client/models-viewer.html?model=neralyth) laden ihre Three.js-Module und Assets vollständig lokal. Für den Spielstart ist kein npm und kein CDN erforderlich.
 
-## Umgebung und Materialien
+## Renderer und Oberflächen
 
-- Fotografische 1K-Farb-, Normal- und Rauheitstexturen für den Waldboden.
-- Eigene Farbtexturen für Rinde und Stein sowie fotografische Nadel- und Alphakarten für die Vegetation.
-- ACES-Tonemapping, sRGB-Farbausgabe, atmosphärischer Himmel und daraus berechnete Umgebungsreflexionen.
-- Warmes Sonnenlicht, Kontaktschatten, Distanznebel und eine unregelmäßige Steinspur.
-- Instanzierte Bäume und windbewegtes Gras; die Bäume innerhalb der Spielzone verwenden die Positionen der Kollisionslogik.
-- Ein Steinportal mit animiertem Energiefeld und lokalen Lichtreflexen.
+Die gemeinsame Pipeline verarbeitet lineare HDR-Farben, SSAO im Cinematic-Profil, zurückhaltendes Highlight-Bloom, Farbkorrektur, ACES-Tonemapping, sRGB-Ausgabe und FXAA. Schattenkarten und Reflexionen aus dem atmosphärischen Himmel ergänzen die Beleuchtung. Das Performance-Profil rendert direkt und gibt die Post-Processing-Ziele frei.
 
-Alle sieben fotografischen Texturen liegen im Repository. Die [Quellen und SHA-256-Prüfsummen](../assets/textures/auralis/README.md) dokumentieren ihre CC0-Herkunft. Three.js benötigt weiterhin das vorhandene CDN.
+Alle importierten Standard-/PBR-Materialien bekommen im Spiel und im Viewer dieselbe Oberflächenbehandlung: Schuppen, Stoff, Haut, Metall und Membranen unterscheiden sich in Rauheit, Mikrostruktur, Glanz und Beschichtung. Die Mikrostruktur verwendet Objektkoordinaten und funktioniert auch bei älteren GLBs ohne UVs. Frequenzfilter reduzieren Flimmern aus der Entfernung. Vorhandene Texturen, Transparenz, Rigs und Animationsclips werden übernommen; Gameplay-Werte werden nicht verändert. Die zwei Scout-GLBs wurden separat mit korrigierten Flächennormalen und einer gültigen Skin-Hierarchie regeneriert; beide bestehen nun den offiziellen Khronos-Validator mit E0/W0.
 
-Die Figuren und der Drache bleiben die bestehenden stilisierten Pilotmodelle. Der realistischere Renderer ersetzt keine detailreiche Charaktermodellierung, Retopologie, Haut-/Schuppenmaterialien oder Geräteabnahme.
+Elf lokale fotografische 1K-Texturen liefern Farbe, Normalen und Rauheit für Boden, Rinde, Stein und Nadelvegetation. [CC0-Quellen und Prüfsummen](../assets/textures/auralis/README.md). Grobe Farbvariation reduziert die sichtbare Wiederholung des Waldbodens; Regen verdunkelt feuchte Flächen und senkt ihre Rauheit.
 
-## Grafikprofile
+## Auralis
 
-| Profil | Pixelverhältnis maximal | Schattenkarte | Grashalme |
-| --- | ---: | ---: | ---: |
-| Cinematic | 1,75 | 2048 | 14.000 |
-| Ausgewogen | 1,25 | 1024 | 6.500 |
-| Performance | 1,0 | deaktiviert | 1.800 |
+- Dichtere, instanzierte Nadelbäume, bis zu 22.000 windbewegte Grashalme, Farne und kleine Steine.
+- Flacher See mit animierten Oberflächennormalen, Himmelsreflexion und felsigem Ufer. Er liegt westlich außerhalb der unveränderten begehbaren Fläche.
+- Atmosphärischer Himmel mit prozeduralen Wolken, Landschaftsnebel und vier Stimmungen: Goldene Stunde, Tageslicht, Blaue Stunde und Regen. Himmelsreflexion und Licht werden gemeinsam aktualisiert.
+- In höheren Profilen animierter Regen beziehungsweise dezente schwebende Partikel. Dies sind Darstellungszustände, keine zusätzlichen spielbaren Regionen.
 
-Touch-Geräte starten mit **Ausgewogen**, andere Geräte mit **Cinematic**. URL-Beispiel: `play-glb.html?quality=performance`.
+## Grafikprofile für PC und Handy
 
-Erkannte Software-Renderer verwenden höchstens Pixelverhältnis 1, einen einfachen Nebelhintergrund, diffuse Umgebungsmaterialien, weniger Vegetation und weiche Kontaktflächen statt Schattenkarten. Normal-/Rauheitsauswertung und vollständige PBR-Beleuchtung werden auf Hardware geprüft. Auf Hardware nutzt Ausgewogen vereinfachte Baumkronen für die Schatten; Cinematic verwendet die Nadelgeometrie. Die Software-Diagnose ist keine GPU-Leistungsmessung oder Hardware-Schattenabnahme.
+| Profil | Pixelverhältnis max. | Schattenkarte | Gras | Bäume max. | Effekte |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Cinematic | 1,75 | 2048 | 22.000 | 190 | HDR, SSAO, Bloom, Farbkorrektur, FXAA |
+| Ausgewogen | 1,25 | 1024 | 9.000 | 110 | HDR, Bloom, Farbkorrektur, FXAA |
+| Performance · Mobil | 1,0 | aus | 1.800 | 55 | direkte Darstellung, reduzierte Oberflächendetails |
 
-## HUD und Buttons
+Touch-Geräte starten mit Ausgewogen, andere Geräte mit Cinematic. Das Gerät begrenzt zusätzlich das Pixelverhältnis. Qualität, Licht und Umgebungsbewegung werden unabhängig vom Quest-Spielstand unter `nexo-graphics-v1` gespeichert. Gesperrter oder beschädigter lokaler Speicher verhindert den Start nicht. URL-Parameter überschreiben das gespeicherte Profil: `play-glb.html?quality=performance&atmosphere=daylight`.
 
-Obsidianfarbene Panels, warme Metallkanten, klare Beschriftungen und abgestufte Druck-/Hover-Zustände ersetzen die blauen Demo-Panels. Tastaturfokus ist sichtbar, die Bewegungsbuttons verwenden SVG-Pfeile und die Questanzeige besitzt drei Fortschrittsmarken. Touch-Steuerung und Questpanel stehen in einem gemeinsamen Layout, damit sie sich beim Drehen des Geräts nicht verdecken.
+Software-Renderer verwenden eine vereinfachte Umgebung, Kontaktflächen und weniger Vegetation, ohne HDR-Effekte oder Schattenkarten. Fehlendes `EXT_color_buffer_float` deaktiviert die HDR-Pipeline ebenfalls. `?qa=1&effects=full` erzwingt die vollständigen Effekte für Shader-Diagnosen; es ist kein Leistungsprofil für Spieler.
+
+## Licht, Fotomodus und Bewegung
+
+Unter **Licht & Fotomodus** lassen sich die Stimmung und **Weniger Umgebungsbewegung** einstellen. Der Systemwunsch `prefers-reduced-motion` wird beim ersten Start berücksichtigt. Reduzierte Bewegung stoppt Regen, Wind, Wasseranimation, Portalpuls und Splitterschweben. Figurenanimation und Kamera bleiben bedienbar.
+
+**H** blendet das HUD für eigene Screenshots aus. **H**, **Esc** oder der sichtbare Rückkehrbutton stellen es wieder her. Die Orbit-Kamera bleibt verfügbar; die Grafikoptionen sind auch per Tastatur bedienbar.
+
+Das Materialstudio zeigt alle 40 Katalogmodelle und beide Full-/Mini-Piloten mit derselben Oberflächenbehandlung, Studio-Reflexionen, Boden, optionalem Raster und drei Qualitätsstufen. Modellwechsel geben Geometrien, Materialien, Texturen und Skelette frei; verspätete Ladevorgänge überschreiben keine neuere Auswahl.
 
 ## Reproduzierbare Prüfung
 
 ```bash
-(cd tools/validate && npm ci)
-CHROME_PATH=/path/to/chrome node tools/validate/auralis-browser-smoke.mjs
+npm ci --prefix tools/validate
+node --test scripts/test-graphics.mjs
+CHROME_PATH=/path/to/chrome node tools/validate/auralis-browser-smoke.mjs --screenshots
+CHROME_PATH=/path/to/chrome node tools/validate/graphics-browser-smoke.mjs --full-effects --screenshots
 ```
 
-Der Browserlauf lädt die echten GLBs und lokalen Texturen, schaltet alle Profile, durchläuft Quest und Save/Reload und prüft die Bedienung in drei mobilen Viewports. Der Bericht entsteht unter `build/`; `--screenshots` ergänzt Bildaufnahmen. Das [QA-Protokoll](qa/AURALIS_SOLO_SLICE.md) trennt diese Diagnose von den offenen Desktop-/Android-Hardware-Gates.
+Der erste Browserlauf prüft Bewegung, Quest, Loot, Save/Reload und Touch-Layouts. Der Grafiklauf blockiert alle externen Requests und prüft lokale Texturen/Module, Materialwechsel, Einstellungen, Fotomodus und sämtliche 42 Modelle im Materialstudio. `--full-effects` führt zusätzlich HDR, SSAO, Bloom, Schatten, Wasser und Regen aus und prüft den Wechsel zur direkten Darstellung. JSON-Berichte und optionale Screenshots entstehen in `build/`.
+
+Der vendorte Three.js-Bestand trägt die originale MIT-Lizenz und ein SHA-256-Manifest. Regeneration: `npm ci --prefix tools/validate && node scripts/vendor-three.mjs`. Fremdcode wird nicht manuell verändert.
+
+## Grenzen
+
+Figuren und Drachen bleiben geometrisch einfache Pilotmodelle. Renderer- und Materialverbesserungen ersetzen keine anatomisch detaillierten Modelle, UV-/PBR-Produktion, Haare, Gesichtsanimation oder LOD-Produktion. Die sieben anderen Regionen bleiben Konzepte. Das Ergebnis ist eine realistischere Darstellung des vorhandenen Spiels, kein vollständig fotorealistisches MMORPG. Headless- und Software-WebGL-Läufe belegen Shader-Funktion, keine Desktop-GPU- oder Android-Leistung.

@@ -2,61 +2,94 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NexoMMORPG · 3D Models Viewer</title>
 <link rel="icon" href="data:,">
 <style>
-body{margin:0;overflow:hidden;background:#071421;font-family:system-ui,sans-serif;color:#f0faff}
-#info{position:absolute;top:12px;left:12px;background:rgba(7,19,35,.85);padding:12px 16px;border-radius:12px;border:1px solid #4be9ef44;z-index:10}
-select{background:#10243b;color:#caddf0;border:1px solid #345068;border-radius:8px;padding:6px 10px;margin-left:8px}
+body{margin:0;overflow:hidden;background:#202723;font:12px/1.6 system-ui,sans-serif;color:#f0e8d7}
+#info{position:absolute;top:12px;left:12px;max-width:calc(100vw - 56px);max-height:calc(100dvh - 56px);overflow:auto;background:#111b18eb;padding:12px 16px;border-radius:5px;border:1px solid #b99b624d;z-index:10}
+select{max-width:100%;background:#1d2724;color:#f0e8d7;border:1px solid #8f977c66;border-radius:3px;padding:6px 10px;margin:4px 6px}
+a{color:#d4b67b}label{display:inline-block}input{accent-color:#d4b67b}select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d4b67b;outline-offset:2px}canvas{display:block;touch-action:none}
 </style>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
 </head>
 <body>
 <div id="info">
-  <strong>NEXO Models Viewer</strong><br>
+  <strong>NEXO · Materialstudio</strong> &nbsp; <a href="./play-glb.html">Zum Spiel</a><br>
   <label>Category: <select id="catSelect"><option value="">all</option></select></label>
   <label>Style: <select id="styleSelect"><option value="">all</option></select></label><br>
   <label>Model: <select id="modelSelect"><option value="">-- select --</option></select></label>
   <label>Clip: <select id="clipSelect" disabled><option value="">--</option></select></label>
+  <br><label>Grafik: <select id="renderQuality"><option value="cinematic">Cinematic</option><option value="balanced" selected>Ausgewogen</option><option value="performance">Performance · Mobil</option></select></label>
+  <label><input id="showGrid" type="checkbox"> Raster</label>
   <div id="status">Loading catalog…</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createRenderPipeline } from './graphics/renderPipeline.mjs';
+import { createModelSurfaces } from './graphics/modelSurfaces.mjs';
+import { GRAPHICS_PROFILES, inspectGraphics } from './graphics/graphicsProfiles.mjs';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x071421);
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+scene.background = new THREE.Color(0x252e29); scene.fog = new THREE.Fog(0x252e29, 18, 65);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
 camera.position.set(0, 1.6, 4);
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const capabilities = inspectGraphics(renderer), surfaces = createModelSurfaces();
+const pipeline = createRenderPipeline(renderer, scene, camera);
+if (!capabilities.software && capabilities.hdr) {
+  const room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
+  const studio = pmrem.fromScene(room, .04); scene.environment = studio.texture; scene.environmentIntensity = .65;
+  room.dispose(); pmrem.dispose();
+}
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1, 0);
 controls.update();
 
-const hemi = new THREE.HemisphereLight(0x88ccff, 0x223344, 1.2);
+const hemi = new THREE.HemisphereLight(0xdde9e8, 0x595545, 1.25);
 scene.add(hemi);
-const dir = new THREE.DirectionalLight(0xffffff, 1.5);
-dir.position.set(3, 6, 4);
+const dir = new THREE.DirectionalLight(0xffead2, 3);
+dir.position.set(-3, 7, -5); dir.castShadow = true; dir.shadow.normalBias = .035;
+dir.shadow.camera.left = dir.shadow.camera.bottom = -8; dir.shadow.camera.right = dir.shadow.camera.top = 8;
+dir.shadow.camera.far = 40;
 scene.add(dir);
+const rim = new THREE.DirectionalLight(0xb4dce7, 1.5); rim.position.set(4, 4, 4); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), new THREE.MeshStandardMaterial({color:0x3e443b, roughness:.74, metalness:.08}));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -.025; floor.receiveShadow = true; scene.add(floor);
 
 const grid = new THREE.GridHelper(20, 20, 0x4be9ef, 0x1a3344);
 scene.add(grid);
+grid.visible = false;
+document.getElementById('showGrid').addEventListener('change', event => { grid.visible = event.target.checked; });
+const quality = document.getElementById('renderQuality');
+function applyQuality() {
+  const profile = GRAPHICS_PROFILES[quality.value];
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, capabilities.software ? 1 : profile.pixelRatio));
+  renderer.shadowMap.enabled = profile.shadows && !capabilities.software;
+  if (dir.shadow.mapSize.x !== profile.shadowSize) { dir.shadow.map?.dispose(); dir.shadow.map = null; dir.shadow.mapSize.setScalar(profile.shadowSize); }
+  surfaces.setQuality(quality.value); pipeline.setQuality(quality.value); pipeline.resize(innerWidth, innerHeight);
+}
+quality.addEventListener('change', applyQuality); applyQuality();
 
 const loader = new GLTFLoader();
 const clock = new THREE.Clock();
-let current, mixer, clips = [];
+let current, mixer, clips = [], loadVersion = 0;
 const clipSelect = document.getElementById('clipSelect');
 const params = new URLSearchParams(location.search);
 
@@ -77,7 +110,7 @@ clipSelect.addEventListener('change', () => playClip(clipSelect.value));
 const status = document.getElementById('status');
 const select = document.getElementById('modelSelect');
 
-// The model list comes only from the generated assets/models/catalog.json.
+// Catalog models and the two separate Full/Mini pilots share the same rendering path.
 let catalog = [];
 const catSelect = document.getElementById('catSelect');
 const styleSelect = document.getElementById('styleSelect');
@@ -93,17 +126,28 @@ function fillModels() {
 }
 catSelect.addEventListener('change', fillModels);
 styleSelect.addEventListener('change', fillModels);
-const catalogReady = fetch('../assets/models/catalog.json').then((r) => r.json()).then((c) => {
-  catalog = c.assets || [];
+const catalogReady = Promise.all([fetch('../assets/models/catalog.json').then(r => {if(!r.ok)throw Error('Catalog HTTP '+r.status);return r.json();}), fetch('../data/character-pilot-models.json').then(r => {if(!r.ok)throw Error('Pilot catalog HTTP '+r.status);return r.json();})]).then(([c,pilots]) => {
+  catalog = [...(c.assets || []), ...(pilots.assets || [])].filter(entry => /^[a-z0-9-]+$/.test(entry.id) && /^assets\/(?:models|characters\/pilot)\/[a-z0-9-]+\.glb$/.test(entry.file));
   for (const v of c.categories || []) catSelect.add(new Option(v, v));
   for (const v of c.styles || []) styleSelect.add(new Option(v, v));
   fillModels();
   status.textContent = catalog.length + ' assets in catalog';
 }).catch((e) => { status.textContent = 'catalog.json missing — run tools/build_models.sh'; console.error(e); });
 
+function disposeModel(root) {
+  if (!root) return;
+  scene.remove(root); const geometries=new Set(), materials=new Set(), textures=new Set(), skeletons=new Set();
+  root.traverse(object=>{if(object.isSkinnedMesh)skeletons.add(object.skeleton);if(!object.isMesh)return;
+    geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material]){
+      materials.add(material);for(const value of Object.values(material))if(value?.isTexture)textures.add(value);
+    }});
+  for(const skeleton of skeletons)skeleton.dispose();for(const geometry of geometries)geometry.dispose();
+  for(const texture of textures)texture.dispose();for(const material of materials)material.dispose();
+}
 function loadModel(id) {
-  if (current) { scene.remove(current); current = null; }
-  if (mixer) { mixer.stopAllAction(); mixer = null; }
+  const version = ++loadVersion; document.body.dataset.loaded = '';
+  if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(current); mixer = null; }
+  disposeModel(current); current = null;
   clips = []; clipSelect.innerHTML = '<option value="">--</option>'; clipSelect.disabled = true;
   if (!id) { status.textContent = 'No model selected'; return; }
   status.textContent = 'Loading ' + id + '...';
@@ -112,7 +156,9 @@ function loadModel(id) {
   loader.load(
     '../' + entry.file,
     (gltf) => {
+      if (version !== loadVersion) { disposeModel(gltf.scene); return; }
       current = gltf.scene;
+      surfaces.enhance(current, entry.category);
       scene.add(current);
       // center
       const box = new THREE.Box3().setFromObject(current);
@@ -120,9 +166,9 @@ function loadModel(id) {
       current.position.sub(center);
       const size = box.getSize(new THREE.Vector3());
       current.position.y += size.y / 2;
-      // frame the model (models face -Z, so the default view is from behind; ?cam=x,y,z overrides the direction)
+      // Models face -Z; frame their front. ?cam=x,y,z overrides the direction.
       const radius = Math.max(size.x, size.y, size.z);
-      const dirv = new THREE.Vector3(...(params.get('cam') || '0.9,0.5,1').split(',').map(Number)).normalize();
+      const dirv = new THREE.Vector3(...(params.get('cam') || '0.9,0.5,-1').split(',').map(Number)).normalize();
       controls.target.set(0, size.y / 2, 0);
       camera.position.copy(controls.target).addScaledVector(dirv, radius * 1.6);
       controls.update();
@@ -136,7 +182,7 @@ function loadModel(id) {
       document.body.dataset.loaded = id;
     },
     undefined,
-    (err) => { status.textContent = 'Failed to load ' + id + '.glb (file missing?)'; document.body.dataset.loaded = 'error'; console.error(err); }
+    (err) => { if (version !== loadVersion) return; status.textContent = 'Failed to load ' + id + '.glb (file missing?)'; document.body.dataset.loaded = 'error'; console.error(err); }
   );
 }
 
@@ -148,7 +194,7 @@ function animate() {
   const dt = clock.getDelta();
   if (mixer && !params.has('t')) mixer.update(dt);
   controls.update();
-  renderer.render(scene, camera);
+  pipeline.render(dt);
 }
 animate();
 
@@ -156,6 +202,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  pipeline.resize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "purpose": "First unique 3D pilot character pair, separate from the 100 final production skin catalog",
-  "generatedAt": "2026-10-22",
-  "assetStatus": "modeled-and-structurally-validated; browser-render-unverified",
+  "generatedAt": "2026-10-23",
+  "assetStatus": "structural-and-khronos-E0-W0; headless-browser-verified; hardware-and-Blender-unverified",
   "conceptId": "chr-nexus-scout-001",
   "rigFamily": "nexo-scout-pilot-rig-16",
   "animations": [
@@ -34,5 +34,5 @@
       "preview": null
     }
   ],
-  "productionDefinition": "Does not imply 100 final 3D skin pairs; structural GLB tests passed; Khronos glTF Validator + Blender + Three.js GPU/Android tests pending."
+  "productionDefinition": "Does not imply 100 final 3D skin pairs. Structural checks, Khronos E0/W0 and headless Three.js loading passed on 2026-10-23; Blender, physical desktop GPU and Android acceptance remain pending."
 }

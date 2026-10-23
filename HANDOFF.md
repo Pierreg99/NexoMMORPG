@@ -91,3 +91,8 @@ Start: `python3 -m http.server 8000`, dann `http://localhost:8000/client/play-gl
 ## Interaktiver Asset Atlas
 
 `client/asset-atlas.html` plus `client/asset-atlas.mjs` visualisieren die acht Konzeptregionen mit Original-Weltkarte, bestehenden Regionen-Kontaktbögen und 40 Hauptkatalog-GLBs plus zwei ausdrücklich ungeprüften Pilot-GLBs. `data/world-regions.json` ist der UI-Datenvertrag. Keine Geo-/Level-Positionen und keine bestandene Runtime-/GPU-Abnahme behaupten. `node --test scripts/test-asset-atlas.mjs` prüft Referenzen und UI-Syntax (CI-Runner #9 weiterhin zu klären).
+
+
+## Gemeinsame Grafik-Pipeline · 23.10.2026
+
+`client/graphics/` enthält jetzt gemeinsame Qualitätsbudgets, HDR/Post-Processing, Oberflächenbehandlung für sämtliche importierten Standard-/PBR-Materialien, Licht-/Wetterpresets und Landschaftsdetails. `play-glb.html` und `models-viewer.html` verwenden lokale MIT-Three.js-Module aus `client/vendor/three/`; das Materialstudio lädt zusätzlich die zwei Piloten. `node --test scripts/test-graphics.mjs` prüft Budgets, Preferences und die SHA-256-Manifeste. `tools/validate/graphics-browser-smoke.mjs --full-effects --screenshots` ergänzt echte WebGL-Shader-, Profil-, Material- und Offline-Modulprüfungen. Details und Grenzen: [AURALIS_GRAPHICS](docs/AURALIS_GRAPHICS.md). Die Figuren bleiben geometrische Piloten; Software-WebGL ersetzt keine Hardware-/Android-Abnahme.
