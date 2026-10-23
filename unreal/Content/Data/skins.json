@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "scope": "100 runtime palette presets on the Full/Mini Scout meshes, not 200 individually modeled production outfits",
+  "skins": [
+    {
+      "id": "chr-nexus-scout-001",
+      "name": "Nexus Scout",
+      "palette": {
+        "primary": "#3BD2E7",
+        "secondary": "#284C7D",
+        "trim": "#DAE7EC",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-ember-warden-002",
+      "name": "Ember Warden",
+      "palette": {
+        "primary": "#EB6070",
+        "secondary": "#60283E",
+        "trim": "#ECBB7F",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-tide-mystic-003",
+      "name": "Tide Mystic",
+      "palette": {
+        "primary": "#588DE7",
+        "secondary": "#653AAA",
+        "trim": "#E2E6FE",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-shadow-seeker-004",
+      "name": "Shadow Seeker",
+      "palette": {
+        "primary": "#8460D0",
+        "secondary": "#25263E",
+        "trim": "#D7A3E4",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-frostspire-sentinel-005",
+      "name": "Frostspire Sentinel",
+      "palette": {
+        "primary": "#E9FFFF",
+        "secondary": "#3C4D8A",
+        "trim": "#9ED1F7",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-verdant-rootbinder-006",
+      "name": "Verdant Rootbinder",
+      "palette": {
+        "primary": "#559563",
+        "secondary": "#243C2B",
+        "trim": "#D2B357",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-sunscar-stormrunner-007",
+      "name": "Sunscar Stormrunner",
+      "palette": {
+        "primary": "#D6A452",
+        "secondary": "#2F6F7C",
+        "trim": "#F4D35E",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-astral-cartographer-008",
+      "name": "Astral Cartographer",
+      "palette": {
+        "primary": "#161D3F",
+        "secondary": "#7654C8",
+        "trim": "#E8CD6F",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-terragon-stonekeeper-009",
+      "name": "Terragon Stonekeeper",
+      "palette": {
+        "primary": "#26BDD2",
+        "secondary": "#284C7D",
+        "trim": "#E8F5FA",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-tideglass-coral-dancer-010",
+      "name": "Tideglass Coral Dancer",
+      "palette": {
+        "primary": "#6499F3",
+        "secondary": "#653AAA",
+        "trim": "#DADEF6",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-emberforge-ash-alchemist-011",
+      "name": "Emberforge Ash Alchemist",
+      "palette": {
+        "primary": "#EB6070",
+        "secondary": "#60283E",
+        "trim": "#ECBB7F",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-umbral-lantern-bearer-012",
+      "name": "Umbral Lantern Bearer",
+      "palette": {
+        "primary": "#8A66D6",
+        "secondary": "#25263E",
+        "trim": "#D39FE0",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-prismglass-architect-013",
+      "name": "Prismglass Architect",
+      "palette": {
+        "primary": "#29C0D5",
+        "secondary": "#284C7D",
+        "trim": "#E6F3F8",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-rune-loom-weaver-014",
+      "name": "Rune Loom Weaver",
+      "palette": {
+        "primary": "#3ED5EA",
+        "secondary": "#284C7D",
+        "trim": "#D8E5EA",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-cloudforge-smith-015",
+      "name": "Cloudforge Smith",
+      "palette": {
+        "primary": "#38CFE4",
+        "secondary": "#284C7D",
+        "trim": "#DCE9EE",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-crystal-surveyor-016",
+      "name": "Crystal Surveyor",
+      "palette": {
+        "primary": "#5B90EA",
+        "secondary": "#653AAA",
+        "trim": "#E0E4FC",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-rootsong-harvester-017",
+      "name": "Rootsong Harvester",
+      "palette": {
+        "primary": "#E25767",
+        "secondary": "#60283E",
+        "trim": "#F2C185",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-dusk-relic-curator-018",
+      "name": "Dusk Relic Curator",
+      "palette": {
+        "primary": "#D1EAF3",
+        "secondary": "#3C4D8A",
+        "trim": "#AEE1FF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-sun-dial-keeper-019",
+      "name": "Sun Dial Keeper",
+      "palette": {
+        "primary": "#589866",
+        "secondary": "#243C2B",
+        "trim": "#D0B155",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-starwell-engraver-020",
+      "name": "Starwell Engraver",
+      "palette": {
+        "primary": "#35CCE1",
+        "secondary": "#284C7D",
+        "trim": "#DEEBF0",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-nexus-gatekeeper-021",
+      "name": "Nexus Gatekeeper",
+      "palette": {
+        "primary": "#588DE7",
+        "secondary": "#653AAA",
+        "trim": "#E2E6FE",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-reef-sentinel-022",
+      "name": "Reef Sentinel",
+      "palette": {
+        "primary": "#DF5464",
+        "secondary": "#60283E",
+        "trim": "#F4C387",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-molten-vanguard-023",
+      "name": "Molten Vanguard",
+      "palette": {
+        "primary": "#E9FFFF",
+        "secondary": "#3C4D8A",
+        "trim": "#9ED1F7",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-icefall-marshal-024",
+      "name": "Icefall Marshal",
+      "palette": {
+        "primary": "#559563",
+        "secondary": "#243C2B",
+        "trim": "#D2B357",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-canopy-guardian-025",
+      "name": "Canopy Guardian",
+      "palette": {
+        "primary": "#8D69D9",
+        "secondary": "#25263E",
+        "trim": "#D19DDE",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-mire-pathfinder-026",
+      "name": "Mire Pathfinder",
+      "palette": {
+        "primary": "#D09E4C",
+        "secondary": "#2F6F7C",
+        "trim": "#F8D762",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-thunder-bastion-027",
+      "name": "Thunder Bastion",
+      "palette": {
+        "primary": "#101739",
+        "secondary": "#7654C8",
+        "trim": "#ECD173",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-orbit-custodian-028",
+      "name": "Orbit Custodian",
+      "palette": {
+        "primary": "#3BD2E7",
+        "secondary": "#284C7D",
+        "trim": "#DAE7EC",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-riftline-ranger-029",
+      "name": "Riftline Ranger",
+      "palette": {
+        "primary": "#5E93ED",
+        "secondary": "#653AAA",
+        "trim": "#DEE2FA",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-pearl-harborer-030",
+      "name": "Pearl Harborer",
+      "palette": {
+        "primary": "#E55A6A",
+        "secondary": "#60283E",
+        "trim": "#F0BF83",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-mossglow-pilgrim-031",
+      "name": "Mossglow Pilgrim",
+      "palette": {
+        "primary": "#D4EDF6",
+        "secondary": "#3C4D8A",
+        "trim": "#ACDFFF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-stormtrail-drifter-032",
+      "name": "Stormtrail Drifter",
+      "palette": {
+        "primary": "#5B9B69",
+        "secondary": "#243C2B",
+        "trim": "#CEAF53",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-moonlit-courser-033",
+      "name": "Moonlit Courser",
+      "palette": {
+        "primary": "#936FDF",
+        "secondary": "#25263E",
+        "trim": "#CD99DA",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-ashthorn-tracker-034",
+      "name": "Ashthorn Tracker",
+      "palette": {
+        "primary": "#D6A452",
+        "secondary": "#2F6F7C",
+        "trim": "#F4D35E",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-glacier-foxwalker-035",
+      "name": "Glacier Foxwalker",
+      "palette": {
+        "primary": "#161D3F",
+        "secondary": "#7654C8",
+        "trim": "#E8CD6F",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-coral-wayfinder-036",
+      "name": "Coral Wayfinder",
+      "palette": {
+        "primary": "#26BDD2",
+        "secondary": "#284C7D",
+        "trim": "#E8F5FA",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-rootfeather-nomad-037",
+      "name": "Rootfeather Nomad",
+      "palette": {
+        "primary": "#6499F3",
+        "secondary": "#653AAA",
+        "trim": "#DADEF6",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-nexus-pathfinder-038",
+      "name": "Nexus Pathfinder",
+      "palette": {
+        "primary": "#EB6070",
+        "secondary": "#60283E",
+        "trim": "#ECBB7F",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-mirage-duelist-039",
+      "name": "Mirage Duelist",
+      "palette": {
+        "primary": "#DAF3FC",
+        "secondary": "#3C4D8A",
+        "trim": "#A8DBFF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-astral-tidewalker-040",
+      "name": "Astral Tidewalker",
+      "palette": {
+        "primary": "#468654",
+        "secondary": "#243C2B",
+        "trim": "#DCBD61",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-azure-wyrm-herald-041",
+      "name": "Azure Wyrm Herald",
+      "palette": {
+        "primary": "#9975E5",
+        "secondary": "#25263E",
+        "trim": "#C995D6",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-crimson-scale-adept-042",
+      "name": "Crimson Scale Adept",
+      "palette": {
+        "primary": "#DCAA58",
+        "secondary": "#2F6F7C",
+        "trim": "#F0CF5A",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-frosthorn-envoy-043",
+      "name": "Frosthorn Envoy",
+      "palette": {
+        "primary": "#1C2345",
+        "secondary": "#7654C8",
+        "trim": "#E4C96B",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-emerald-drakesong-044",
+      "name": "Emerald Drakesong",
+      "palette": {
+        "primary": "#2CC3D8",
+        "secondary": "#284C7D",
+        "trim": "#E4F1F6",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-nightscale-oracle-045",
+      "name": "Nightscale Oracle",
+      "palette": {
+        "primary": "#4F84DE",
+        "secondary": "#653AAA",
+        "trim": "#E8ECFF",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-voltwing-rider-046",
+      "name": "Voltwing Rider",
+      "palette": {
+        "primary": "#F16676",
+        "secondary": "#60283E",
+        "trim": "#E8B77B",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-starlight-dragonseal-047",
+      "name": "Starlight Dragonseal",
+      "palette": {
+        "primary": "#E0F9FF",
+        "secondary": "#3C4D8A",
+        "trim": "#A4D7FD",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-stoneback-envoy-048",
+      "name": "Stoneback Envoy",
+      "palette": {
+        "primary": "#4C8C5A",
+        "secondary": "#243C2B",
+        "trim": "#D8B95D",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-opal-dragoncall-049",
+      "name": "Opal Dragoncall",
+      "palette": {
+        "primary": "#8460D0",
+        "secondary": "#25263E",
+        "trim": "#D7A3E4",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-skyfang-guardian-050",
+      "name": "Skyfang Guardian",
+      "palette": {
+        "primary": "#E2B05E",
+        "secondary": "#2F6F7C",
+        "trim": "#ECCB56",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-nyxflame-emberkin-051",
+      "name": "Nyxflame Emberkin",
+      "palette": {
+        "primary": "#22294B",
+        "secondary": "#7654C8",
+        "trim": "#E0C567",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-soulflare-conductor-052",
+      "name": "Soulflare Conductor",
+      "palette": {
+        "primary": "#32C9DE",
+        "secondary": "#284C7D",
+        "trim": "#E0EDF2",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-ashrose-dancer-053",
+      "name": "Ashrose Dancer",
+      "palette": {
+        "primary": "#558AE4",
+        "secondary": "#653AAA",
+        "trim": "#E4E8FF",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-neonwing-oracle-054",
+      "name": "Neonwing Oracle",
+      "palette": {
+        "primary": "#DC5161",
+        "secondary": "#60283E",
+        "trim": "#F6C589",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-cinderplume-keeper-055",
+      "name": "Cinderplume Keeper",
+      "palette": {
+        "primary": "#E6FFFF",
+        "secondary": "#3C4D8A",
+        "trim": "#A0D3F9",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-rebirth-lantern-056",
+      "name": "Rebirth Lantern",
+      "palette": {
+        "primary": "#529260",
+        "secondary": "#243C2B",
+        "trim": "#D4B559",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-rosefire-skirmisher-057",
+      "name": "Rosefire Skirmisher",
+      "palette": {
+        "primary": "#8A66D6",
+        "secondary": "#25263E",
+        "trim": "#D39FE0",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-blackwing-arcanist-058",
+      "name": "Blackwing Arcanist",
+      "palette": {
+        "primary": "#CD9B49",
+        "secondary": "#2F6F7C",
+        "trim": "#FAD964",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-dawnflare-courier-059",
+      "name": "Dawnflare Courier",
+      "palette": {
+        "primary": "#282F51",
+        "secondary": "#7654C8",
+        "trim": "#DCC163",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-magenta-eclipse-060",
+      "name": "Magenta Eclipse",
+      "palette": {
+        "primary": "#38CFE4",
+        "secondary": "#284C7D",
+        "trim": "#DCE9EE",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-lunar-glassblade-061",
+      "name": "Lunar Glassblade",
+      "palette": {
+        "primary": "#5B90EA",
+        "secondary": "#653AAA",
+        "trim": "#E0E4FC",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-nebula-seedkeeper-062",
+      "name": "Nebula Seedkeeper",
+      "palette": {
+        "primary": "#E25767",
+        "secondary": "#60283E",
+        "trim": "#F2C185",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-pale-comet-watcher-063",
+      "name": "Pale Comet Watcher",
+      "palette": {
+        "primary": "#D1EAF3",
+        "secondary": "#3C4D8A",
+        "trim": "#AEE1FF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-violet-starweaver-064",
+      "name": "Violet Starweaver",
+      "palette": {
+        "primary": "#589866",
+        "secondary": "#243C2B",
+        "trim": "#D0B155",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-aurora-fractalist-065",
+      "name": "Aurora Fractalist",
+      "palette": {
+        "primary": "#906CDC",
+        "secondary": "#25263E",
+        "trim": "#CF9BDC",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-silver-hollowmage-066",
+      "name": "Silver Hollowmage",
+      "palette": {
+        "primary": "#D3A14F",
+        "secondary": "#2F6F7C",
+        "trim": "#F6D560",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-duskwell-astrologer-067",
+      "name": "Duskwell Astrologer",
+      "palette": {
+        "primary": "#131A3C",
+        "secondary": "#7654C8",
+        "trim": "#EACF71",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-moonstone-pilgrim-068",
+      "name": "Moonstone Pilgrim",
+      "palette": {
+        "primary": "#3ED5EA",
+        "secondary": "#284C7D",
+        "trim": "#D8E5EA",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-cyan-parallax-069",
+      "name": "Cyan Parallax",
+      "palette": {
+        "primary": "#6196F0",
+        "secondary": "#653AAA",
+        "trim": "#DCE0F8",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-obsidian-astralist-070",
+      "name": "Obsidian Astralist",
+      "palette": {
+        "primary": "#E85D6D",
+        "secondary": "#60283E",
+        "trim": "#EEBD81",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-thorncourt-diplomat-071",
+      "name": "Thorncourt Diplomat",
+      "palette": {
+        "primary": "#D7F0F9",
+        "secondary": "#3C4D8A",
+        "trim": "#AADDFF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-reefcrest-admiral-072",
+      "name": "Reefcrest Admiral",
+      "palette": {
+        "primary": "#438351",
+        "secondary": "#243C2B",
+        "trim": "#DEBF63",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-forgegate-regent-073",
+      "name": "Forgegate Regent",
+      "palette": {
+        "primary": "#9672E2",
+        "secondary": "#25263E",
+        "trim": "#CB97D8",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-glacier-wardmaster-074",
+      "name": "Glacier Wardmaster",
+      "palette": {
+        "primary": "#D9A755",
+        "secondary": "#2F6F7C",
+        "trim": "#F2D15C",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-emerald-bannerlord-075",
+      "name": "Emerald Bannerlord",
+      "palette": {
+        "primary": "#192042",
+        "secondary": "#7654C8",
+        "trim": "#E6CB6D",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-veilspire-chancellor-076",
+      "name": "Veilspire Chancellor",
+      "palette": {
+        "primary": "#29C0D5",
+        "secondary": "#284C7D",
+        "trim": "#E6F3F8",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-sandstorm-vizier-077",
+      "name": "Sandstorm Vizier",
+      "palette": {
+        "primary": "#679CF6",
+        "secondary": "#653AAA",
+        "trim": "#D8DCF4",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-astral-crownwarden-078",
+      "name": "Astral Crownwarden",
+      "palette": {
+        "primary": "#EE6373",
+        "secondary": "#60283E",
+        "trim": "#EAB97D",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-nexus-bastionlord-079",
+      "name": "Nexus Bastionlord",
+      "palette": {
+        "primary": "#DDF6FF",
+        "secondary": "#3C4D8A",
+        "trim": "#A6D9FF",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-dawncrest-magistrate-080",
+      "name": "Dawncrest Magistrate",
+      "palette": {
+        "primary": "#498957",
+        "secondary": "#243C2B",
+        "trim": "#DABB5F",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-solstice-firekeeper-081",
+      "name": "Solstice Firekeeper",
+      "palette": {
+        "primary": "#815DCD",
+        "secondary": "#25263E",
+        "trim": "#D9A5E6",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-equinox-tidekeeper-082",
+      "name": "Equinox Tidekeeper",
+      "palette": {
+        "primary": "#DFAD5B",
+        "secondary": "#2F6F7C",
+        "trim": "#EECD58",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-winter-bloom-083",
+      "name": "Winter Bloom",
+      "palette": {
+        "primary": "#1F2648",
+        "secondary": "#7654C8",
+        "trim": "#E2C769",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-summer-thunderbolt-084",
+      "name": "Summer Thunderbolt",
+      "palette": {
+        "primary": "#2FC6DB",
+        "secondary": "#284C7D",
+        "trim": "#E2EFF4",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-eclipse-wanderer-085",
+      "name": "Eclipse Wanderer",
+      "palette": {
+        "primary": "#5287E1",
+        "secondary": "#653AAA",
+        "trim": "#E6EAFF",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-festival-petalguard-086",
+      "name": "Festival Petalguard",
+      "palette": {
+        "primary": "#F46979",
+        "secondary": "#60283E",
+        "trim": "#E6B579",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-meteor-caravaner-087",
+      "name": "Meteor Caravaner",
+      "palette": {
+        "primary": "#E3FCFF",
+        "secondary": "#3C4D8A",
+        "trim": "#A2D5FB",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-nightfall-herald-088",
+      "name": "Nightfall Herald",
+      "palette": {
+        "primary": "#4F8F5D",
+        "secondary": "#243C2B",
+        "trim": "#D6B75B",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-sky-lantern-spirit-089",
+      "name": "Sky Lantern Spirit",
+      "palette": {
+        "primary": "#8763D3",
+        "secondary": "#25263E",
+        "trim": "#D5A1E2",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-aurora-songbearer-090",
+      "name": "Aurora Songbearer",
+      "palette": {
+        "primary": "#CA9846",
+        "secondary": "#2F6F7C",
+        "trim": "#FCDB66",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-infinite-nexus-archon-091",
+      "name": "Infinite Nexus Archon",
+      "palette": {
+        "primary": "#252C4E",
+        "secondary": "#7654C8",
+        "trim": "#DEC365",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-phoenixheart-ascendant-092",
+      "name": "Phoenixheart Ascendant",
+      "palette": {
+        "primary": "#35CCE1",
+        "secondary": "#284C7D",
+        "trim": "#DEEBF0",
+        "emissive": "#5AF0FC"
+      }
+    },
+    {
+      "id": "chr-ancient-wyrm-sovereign-093",
+      "name": "Ancient Wyrm Sovereign",
+      "palette": {
+        "primary": "#588DE7",
+        "secondary": "#653AAA",
+        "trim": "#E2E6FE",
+        "emissive": "#61EBDC"
+      }
+    },
+    {
+      "id": "chr-celestial-paragon-094",
+      "name": "Celestial Paragon",
+      "palette": {
+        "primary": "#DF5464",
+        "secondary": "#60283E",
+        "trim": "#F4C387",
+        "emissive": "#FF9770"
+      }
+    },
+    {
+      "id": "chr-voidglass-monarch-095",
+      "name": "Voidglass Monarch",
+      "palette": {
+        "primary": "#E9FFFF",
+        "secondary": "#3C4D8A",
+        "trim": "#9ED1F7",
+        "emissive": "#F6FFFF"
+      }
+    },
+    {
+      "id": "chr-prismatic-worldwalker-096",
+      "name": "Prismatic Worldwalker",
+      "palette": {
+        "primary": "#559563",
+        "secondary": "#243C2B",
+        "trim": "#D2B357",
+        "emissive": "#8CE9A1"
+      }
+    },
+    {
+      "id": "chr-stormcrown-eternal-097",
+      "name": "Stormcrown Eternal",
+      "palette": {
+        "primary": "#8D69D9",
+        "secondary": "#25263E",
+        "trim": "#D19DDE",
+        "emissive": "#FF6DA8"
+      }
+    },
+    {
+      "id": "chr-verdant-origin-sage-098",
+      "name": "Verdant Origin Sage",
+      "palette": {
+        "primary": "#D09E4C",
+        "secondary": "#2F6F7C",
+        "trim": "#F8D762",
+        "emissive": "#74E0E7"
+      }
+    },
+    {
+      "id": "chr-mythic-emberstar-099",
+      "name": "Mythic Emberstar",
+      "palette": {
+        "primary": "#101739",
+        "secondary": "#7654C8",
+        "trim": "#ECD173",
+        "emissive": "#A9B8FF"
+      }
+    },
+    {
+      "id": "chr-first-nexus-guardian-100",
+      "name": "First Nexus Guardian",
+      "palette": {
+        "primary": "#3BD2E7",
+        "secondary": "#284C7D",
+        "trim": "#DAE7EC",
+        "emissive": "#5AF0FC"
+      }
+    }
+  ]
+}

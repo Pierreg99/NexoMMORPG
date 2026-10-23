@@ -1,0 +1,19 @@
+{
+  "scope": "Portable C++ rules and migration data checks. Unreal build/import/render/network acceptance is separate.",
+  "checks": [
+    {
+      "check": "portable-rules",
+      "status": "pass"
+    },
+    {
+      "check": "migration-data",
+      "status": "pass",
+      "preparedRequired": true
+    }
+  ],
+  "unreal": {
+    "status": "not-run",
+    "reason": "UE_ROOT is unset; no Unreal Editor/SDK build was run"
+  },
+  "status": "available-checks-pass"
+}

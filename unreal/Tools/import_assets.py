@@ -1,0 +1,242 @@
+"""Run with UnrealEditor-Cmd -run=pythonscript -script=<this file>.
+
+Imports prepared FBX/texture sources, builds real material assets, and saves 12 maps.
+Requires the project's native Editor target to have been compiled first.
+"""
+import json
+import re
+from pathlib import Path
+import unreal
+
+PROJECT=Path(unreal.Paths.project_dir())
+SOURCE=PROJECT/'SourceAssets'
+DATA=PROJECT/'Content/Data'
+TOOLS=unreal.AssetToolsHelpers.get_asset_tools()
+LIB=unreal.EditorAssetLibrary
+MAT=unreal.MaterialEditingLibrary
+REPORT={'status':'running','models':[],'maps':[],'warnings':[],
+    'scope':'FBX/texture/material import and map package creation; no gameplay, rendering or networking acceptance',
+    'materialApproximation':'glTF transmission is represented by a translucent material; exact volume/refraction parity requires visual acceptance'}
+
+def name(value):return re.sub(r'[^a-zA-Z0-9_]','_',value)
+def mkdir(path):LIB.make_directory(path)
+def load(path):return unreal.load_asset(path) if LIB.does_asset_exist(path) else None
+def save(asset):LIB.save_loaded_asset(asset)
+def asset(asset_name,path,cls,factory):
+    existing=load(path+'/'+asset_name)
+    return existing or TOOLS.create_asset(asset_name,path,cls,factory)
+
+def expression(material,cls,param=None,x=0,y=0):
+    node=MAT.create_material_expression(material,cls,x,y)
+    if param is not None:node.set_editor_property('parameter_name',param)
+    if node is None:raise RuntimeError('Could not create material expression '+str(cls))
+    return node
+
+def link(a,out,b,slot):
+    if not MAT.connect_material_expressions(a,out,b,slot):raise RuntimeError('Material connection failed: '+slot)
+
+def master_material(asset_name,glow=False,glass=False):
+    existing=load('/Game/Nexo/Materials/'+asset_name)
+    if existing:return existing
+    m=asset(asset_name,'/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided',True)
+    if glow:
+        m.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+        m.set_editor_property('blend_mode',unreal.BlendMode.BLEND_ADDITIVE)
+    if glass:
+        m.set_editor_property('blend_mode',unreal.BlendMode.BLEND_TRANSLUCENT)
+        opacity=expression(m,unreal.MaterialExpressionScalarParameter,'Opacity',0,600)
+        opacity.set_editor_property('default_value',.22)
+        MAT.connect_material_property(opacity,'',unreal.MaterialProperty.MP_OPACITY)
+    base=expression(m,unreal.MaterialExpressionVectorParameter,'BaseColor',-600,0)
+    base.set_editor_property('default_value',unreal.LinearColor(.4,.4,.4,1))
+    emission=expression(m,unreal.MaterialExpressionVectorParameter,'EmissiveColor',-600,600)
+    emission.set_editor_property('default_value',unreal.LinearColor(0,0,0,1))
+    MAT.connect_material_property(emission,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    if not glow:
+        sample=expression(m,unreal.MaterialExpressionTextureSampleParameter2D,'BaseMap',-600,-200)
+        sample.set_editor_property('texture',texture('Defaults/White.png','color'))
+        sample.set_editor_property('sampler_type',unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        uv=expression(m,unreal.MaterialExpressionTextureCoordinate,x=-1200,y=-200)
+        tiling=expression(m,unreal.MaterialExpressionScalarParameter,'UVScale',-1200,-400)
+        tiling.set_editor_property('default_value',1.)
+        uv_mul=expression(m,unreal.MaterialExpressionMultiply,x=-900,y=-200)
+        link(uv,'',uv_mul,'A');link(tiling,'',uv_mul,'B');link(uv_mul,'',sample,'UVs')
+        product=expression(m,unreal.MaterialExpressionMultiply,x=-250,y=0)
+        link(base,'',product,'A');link(sample,'RGB',product,'B')
+        MAT.connect_material_property(product,'',unreal.MaterialProperty.MP_BASE_COLOR)
+        normal=expression(m,unreal.MaterialExpressionTextureSampleParameter2D,'NormalMap',-600,200)
+        normal.set_editor_property('texture',texture('Defaults/Normal.png','normal'))
+        normal.set_editor_property('sampler_type',unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        link(uv_mul,'',normal,'UVs')
+        normal_scale=expression(m,unreal.MaterialExpressionVectorParameter,'NormalScale',-600,300)
+        normal_scale.set_editor_property('default_value',unreal.LinearColor(1,1,1,1))
+        normal_mul=expression(m,unreal.MaterialExpressionMultiply,x=-250,y=200)
+        normal_unit=expression(m,unreal.MaterialExpressionNormalize,x=0,y=200)
+        link(normal,'RGB',normal_mul,'A');link(normal_scale,'',normal_mul,'B');link(normal_mul,'',normal_unit,'VectorInput')
+        MAT.connect_material_property(normal_unit,'',unreal.MaterialProperty.MP_NORMAL)
+        orm=expression(m,unreal.MaterialExpressionTextureSampleParameter2D,'ORMMap',-600,400)
+        orm.set_editor_property('texture',texture('Defaults/White.png','orm'))
+        orm.set_editor_property('sampler_type',unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+        link(uv_mul,'',orm,'UVs')
+        for parameter,channel,prop,default in [('Roughness','G',unreal.MaterialProperty.MP_ROUGHNESS,.8),('Metallic','B',unreal.MaterialProperty.MP_METALLIC,0.)]:
+            factor=expression(m,unreal.MaterialExpressionScalarParameter,parameter,-250,400)
+            factor.set_editor_property('default_value',default)
+            multiply=expression(m,unreal.MaterialExpressionMultiply,x=0,y=400)
+            link(orm,channel,multiply,'A');link(factor,'',multiply,'B');MAT.connect_material_property(multiply,'',prop)
+    MAT.recompile_material(m);save(m);return m
+
+TEXTURES={}
+def texture(relative,kind='color'):
+    if not relative:return None
+    key=(relative,kind)
+    if key in TEXTURES:return TEXTURES[key]
+    p=SOURCE/relative
+    if not p.is_file():raise RuntimeError('Missing prepared texture '+str(p))
+    target='T_'+name(p.stem)+'_'+kind
+    path='/Game/Nexo/Textures/'+target
+    result=load(path)
+    if result is None:
+        task=unreal.AssetImportTask();task.set_editor_property('filename',str(p));task.set_editor_property('destination_path','/Game/Nexo/Textures')
+        task.set_editor_property('destination_name',target);task.set_editor_property('automated',True);task.set_editor_property('replace_existing',True);task.set_editor_property('save',True)
+        TOOLS.import_asset_tasks([task])
+        imported=task.get_editor_property('imported_object_paths')
+        if not imported:raise RuntimeError('Texture import failed '+relative)
+        result=load(imported[0])
+    result.set_editor_property('srgb',kind=='color')
+    if kind=='normal':result.set_editor_property('compression_settings',unreal.TextureCompressionSettings.TC_NORMALMAP)
+    elif kind=='orm':result.set_editor_property('compression_settings',unreal.TextureCompressionSettings.TC_MASKS)
+    if kind=='normal':result.set_editor_property('flip_green_channel',True) # glTF/OpenGL -> UE/DirectX tangent convention
+    save(result);TEXTURES[key]=result;return result
+
+def instance(asset_name,parent,path='/Game/Nexo/Materials'):
+    result=asset(asset_name,path,unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
+    MAT.set_material_instance_parent(result,parent);return result
+
+def vector(instance,key,values):
+    MAT.set_material_instance_vector_parameter_value(instance,key,unreal.LinearColor(*values[:3],1.))
+def scalar(instance,key,value):MAT.set_material_instance_scalar_parameter_value(instance,key,float(value))
+
+def model_material(record):
+    m=instance(record['asset'],GLASS if record['glass'] else PBR)
+    vector(m,'BaseColor',record['baseColor']);vector(m,'EmissiveColor',record['emissive'])
+    scalar(m,'Metallic',record['metallic']);scalar(m,'Roughness',record['roughness'])
+    normal_scale=record.get('normalScale',1.)
+    vector(m,'NormalScale',[normal_scale,normal_scale,1])
+    if record['glass']:scalar(m,'Opacity',max(.05,1.-record.get('transmission',.78)))
+    for param,field,kind in [('BaseMap','baseMap','color'),('NormalMap','normalMap','normal'),('ORMMap','ormMap','orm')]:
+        if record[field]:MAT.set_material_instance_texture_parameter_value(m,param,texture(record[field],kind))
+    save(m);return m
+
+def fbx_import(file,package,asset_name,options):
+    task=unreal.AssetImportTask();task.set_editor_property('filename',str(SOURCE/file))
+    task.set_editor_property('destination_path',package);task.set_editor_property('destination_name',asset_name)
+    task.set_editor_property('automated',True);task.set_editor_property('replace_existing',True);task.set_editor_property('save',True);task.set_editor_property('options',options)
+    # The authored options below are legacy FBX settings. Explicitly select
+    # that factory instead of silently switching to an Interchange pipeline.
+    task.set_editor_property('factory',unreal.FbxFactory())
+    TOOLS.import_asset_tasks([task])
+    imported=task.get_editor_property('imported_object_paths')
+    result=load(package+'/'+asset_name)
+    if not imported or result is None:raise RuntimeError('FBX import did not produce '+package+'/'+asset_name)
+    return result
+
+def import_model(config):
+    prepared=SOURCE/config['name']/'asset.json'
+    if not prepared.is_file():raise RuntimeError('Run prepare_assets.py for every model first: '+str(prepared))
+    m=json.loads(prepared.read_text())
+    if m['sourceSha256']!=config['sha256']:raise RuntimeError('Stale prepared FBX source: '+m['id'])
+    options=unreal.FbxImportUI()
+    options.set_editor_property('automated_import_should_detect_type',False)
+    options.set_editor_property('import_as_skeletal',m['skeletal']);options.set_editor_property('import_mesh',True)
+    options.set_editor_property('import_animations',False);options.set_editor_property('import_materials',False);options.set_editor_property('import_textures',False)
+    options.set_editor_property('override_full_name',True)
+    options.set_editor_property('mesh_type_to_import',unreal.FBXImportType.FBXIT_SKELETAL_MESH if m['skeletal'] else unreal.FBXImportType.FBXIT_STATIC_MESH)
+    data=options.skeletal_mesh_import_data if m['skeletal'] else options.static_mesh_import_data
+    data.set_editor_property('convert_scene',True);data.set_editor_property('convert_scene_unit',True)
+    data.set_editor_property('force_front_x_axis',True)
+    data.set_editor_property('normal_import_method',unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
+    if not m['skeletal']:
+        data.set_editor_property('combine_meshes',True)
+        data.set_editor_property('auto_generate_collision',False)
+    mesh=fbx_import(m['mesh'],m['package'],m['asset'],options)
+    materials={name(item['name']).casefold():model_material(item) for item in m['materials']}
+    slots=mesh.get_editor_property('materials' if m['skeletal'] else 'static_materials')
+    if not slots:raise RuntimeError('Imported mesh has no material slots '+m['id'])
+    for i,slot in enumerate(slots):
+        key=name(str(slot.get_editor_property('material_slot_name'))).casefold()
+        match=materials.get(key)
+        if match is None:raise RuntimeError('Unmatched material slot '+key+' on '+m['id'])
+        slot.set_editor_property('material_interface',match)
+    mesh.set_editor_property('materials' if m['skeletal'] else 'static_materials',slots);save(mesh)
+    if m['skeletal']:
+        skeleton=mesh.get_editor_property('skeleton')
+        for clip,path in m['animations'].items():
+            opts=unreal.FbxImportUI();opts.set_editor_property('automated_import_should_detect_type',False)
+            opts.set_editor_property('mesh_type_to_import',unreal.FBXImportType.FBXIT_ANIMATION)
+            opts.set_editor_property('import_as_skeletal',True);opts.set_editor_property('import_mesh',False)
+            opts.set_editor_property('import_animations',True);opts.set_editor_property('skeleton',skeleton)
+            opts.set_editor_property('override_animation_name','A_'+m['name']+'_'+name(clip))
+            opts.set_editor_property('import_materials',False);opts.set_editor_property('import_textures',False)
+            opts.anim_sequence_import_data.set_editor_property('convert_scene',True)
+            opts.anim_sequence_import_data.set_editor_property('convert_scene_unit',True)
+            opts.anim_sequence_import_data.set_editor_property('force_front_x_axis',True)
+            opts.anim_sequence_import_data.set_editor_property('animation_length',unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME)
+            opts.anim_sequence_import_data.set_editor_property('use_default_sample_rate',True)
+            fbx_import(path,m['package'],'A_'+m['name']+'_'+name(clip),opts)
+    REPORT['models'].append({'id':m['id'],'clips':len(m['animations']),'asset':mesh.get_path_name()})
+    unreal.log('[nexo-unreal] Imported '+m['id'])
+
+def landscapes():
+    for ground in ['metal_plate','denim_fabric','brown_leather','snow_02','coast_sand_01','dark_rock_02','brown_mud_02']:
+        m=instance('MI_Ground_'+ground,PBR)
+        for param,channel,kind in [('BaseMap','diff','color'),('NormalMap','nor_gl','normal'),('ORMMap','rough','orm')]:
+            MAT.set_material_instance_texture_parameter_value(m,param,texture('Landscape/'+ground+'_'+channel+'.jpg',kind))
+        vector(m,'BaseColor',[1,1,1]);scalar(m,'Metallic',0);scalar(m,'Roughness',.9);scalar(m,'UVScale',1);save(m)
+    bark=instance('MI_Bark',PBR)
+    for param,file,kind in [('BaseMap','bark-color.jpg','color'),('NormalMap','bark-normal.jpg','normal'),('ORMMap','bark-roughness.jpg','orm')]:
+        MAT.set_material_instance_texture_parameter_value(bark,param,texture('Landscape/'+file,kind))
+    vector(bark,'BaseColor',[1,1,1]);scalar(bark,'Metallic',0);scalar(bark,'Roughness',.95);save(bark)
+    if load('/Game/Nexo/Materials/M_NexoFoliage') is None:
+        foliage=asset('M_NexoFoliage','/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+        foliage.set_editor_property('two_sided',True);foliage.set_editor_property('blend_mode',unreal.BlendMode.BLEND_MASKED)
+        foliage.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_TWOSIDED_FOLIAGE)
+        foliage.set_editor_property('opacity_mask_clip_value',.45)
+        uv=expression(foliage,unreal.MaterialExpressionTextureCoordinate,x=-900,y=0)
+        # Crop the same needle-bearing area as the tested browser tree cards.
+        crop=expression(foliage,unreal.MaterialExpressionConstant2Vector,x=-900,y=150)
+        crop.set_editor_property('r',.39);crop.set_editor_property('g',.38)
+        shift=expression(foliage,unreal.MaterialExpressionConstant2Vector,x=-900,y=300)
+        shift.set_editor_property('r',.27);shift.set_editor_property('g',.22)
+        multiply=expression(foliage,unreal.MaterialExpressionMultiply,x=-650,y=0)
+        offset=expression(foliage,unreal.MaterialExpressionAdd,x=-400,y=0)
+        link(uv,'',multiply,'A');link(crop,'',multiply,'B');link(multiply,'',offset,'A');link(shift,'',offset,'B')
+        for file,kind,prop,output in [('fir-needles-color.jpg','color',unreal.MaterialProperty.MP_BASE_COLOR,'RGB'),('fir-needles-alpha.jpg','orm',unreal.MaterialProperty.MP_OPACITY_MASK,'R')]:
+            sample=expression(foliage,unreal.MaterialExpressionTextureSample,x=-150,y=0)
+            sample.set_editor_property('texture',texture('Landscape/'+file,kind))
+            sample.set_editor_property('sampler_type',unreal.MaterialSamplerType.SAMPLERTYPE_COLOR if kind=='color' else unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            link(offset,'',sample,'UVs');MAT.connect_material_property(sample,output,prop)
+            if kind=='color':MAT.connect_material_property(sample,'RGB',unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
+        MAT.recompile_material(foliage);save(foliage)
+
+try:
+    for folder in ['Materials','Models','Textures','Maps']:mkdir('/Game/Nexo/'+folder)
+    PBR=master_material('M_NexoPBR');GLOW=master_material('M_NexoGlow',glow=True);GLASS=master_material('M_NexoGlass',glass=True)
+    for model in json.loads((DATA/'models.json').read_text())['models']:import_model(model)
+    landscapes()
+    subsystem=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    for world in json.loads((DATA/'worlds.json').read_text())['worlds']:
+        path='/Game/Nexo/Maps/'+world['map']
+        if not LIB.does_asset_exist(path):
+            if not subsystem.new_level(path):raise RuntimeError('Map creation failed '+path)
+            subsystem.save_current_level()
+        REPORT['maps'].append(path)
+    LIB.save_directory('/Game/Nexo',only_if_is_dirty=True,recursive=True)
+    REPORT['status']='unreal-import-pass'
+except Exception as error:
+    REPORT['status']='unreal-import-fail';REPORT['error']=str(error)
+    raise
+finally:
+    out=PROJECT/'Saved/NexoQA';out.mkdir(parents=True,exist_ok=True)
+    (out/'import-report.json').write_text(json.dumps(REPORT,indent=2)+'\n')
+    unreal.log(json.dumps(REPORT))

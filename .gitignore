@@ -3,3 +3,12 @@ build/
 !client/vendor/three/build/three.module.js
 tools/validate/node_modules/
 __pycache__/
+# Unreal-generated project/build data; source GLBs remain the asset source of truth.
+unreal/Binaries/
+unreal/DerivedDataCache/
+unreal/Intermediate/
+unreal/Saved/
+unreal/.vs/
+unreal/*.sln
+unreal/*.suo
+unreal/SourceAssets/

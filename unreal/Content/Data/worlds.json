@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "units": "metres in portable rules, centimetres in Unreal",
+  "worlds": [
+    {
+      "id": "auralis",
+      "name": "Auralis Basin",
+      "map": "Auralis",
+      "biome": 0,
+      "ground": "brown_mud_02",
+      "fog": "#84988b",
+      "accent": "#58f4ec",
+      "dragon": "neralyth",
+      "objective": "Nexus-Splitter bergen"
+    },
+    {
+      "id": "frostspire",
+      "name": "Frostspire Peaks",
+      "map": "Frostspire",
+      "biome": 1,
+      "ground": "snow_02",
+      "fog": "#b7cbd2",
+      "accent": "#9fddff",
+      "dragon": "cryovar",
+      "objective": "Das Frostsignal erneuern"
+    },
+    {
+      "id": "emberforge",
+      "name": "Emberforge Range",
+      "map": "Emberforge",
+      "biome": 2,
+      "ground": "dark_rock_02",
+      "fog": "#77665f",
+      "accent": "#ff661e",
+      "dragon": "pyrax",
+      "objective": "Die Schmiede entfachen"
+    },
+    {
+      "id": "tideglass",
+      "name": "Tideglass Isles",
+      "map": "Tideglass",
+      "biome": 3,
+      "ground": "coast_sand_01",
+      "fog": "#a8ccd0",
+      "accent": "#44d6d3",
+      "dragon": "neralyth",
+      "objective": "Gezeitenanker verbinden"
+    },
+    {
+      "id": "verdant",
+      "name": "Verdant Canopy",
+      "map": "Verdant",
+      "biome": 0,
+      "ground": "brown_mud_02",
+      "fog": "#84988b",
+      "accent": "#8be37d",
+      "dragon": "sylvara",
+      "objective": "Den Hain erwecken"
+    },
+    {
+      "id": "umbral",
+      "name": "Umbral Mire",
+      "map": "Umbral",
+      "biome": 5,
+      "ground": "brown_mud_02",
+      "fog": "#6c7c7d",
+      "accent": "#be81dc",
+      "dragon": "nocthyr",
+      "objective": "Irrlichter zurückführen"
+    },
+    {
+      "id": "sunscar",
+      "name": "Sunscar Expanse",
+      "map": "Sunscar",
+      "biome": 4,
+      "ground": "coast_sand_01",
+      "fog": "#cfb58d",
+      "accent": "#f0c86c",
+      "dragon": "voltaryn",
+      "objective": "Sturmsiegel sammeln"
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reaches",
+      "map": "Celestial",
+      "biome": 6,
+      "ground": "dark_rock_02",
+      "fog": "#8b8eaf",
+      "accent": "#b6a4ff",
+      "dragon": "astraeon",
+      "objective": "Sternenpfade öffnen"
+    },
+    {
+      "id": "hyper-dimension",
+      "name": "Hyper Dimension",
+      "map": "HyperDimension",
+      "biome": 7,
+      "ground": "dark_rock_02",
+      "fog": "#292344",
+      "accent": "#56f0e2",
+      "dragon": "astraeon",
+      "objective": "Die gefaltete Dimension stabilisieren"
+    },
+    {
+      "id": "quantum-realms",
+      "name": "Quantum Realms",
+      "map": "QuantumRealms",
+      "biome": 8,
+      "ground": "dark_rock_02",
+      "fog": "#15343e",
+      "accent": "#79eaff",
+      "dragon": "voltaryn",
+      "objective": "Drei Quantenknoten synchronisieren"
+    },
+    {
+      "id": "devil-haze-sky",
+      "name": "Devil Haze Sky",
+      "map": "DevilHazeSky",
+      "biome": 9,
+      "ground": "dark_rock_02",
+      "fog": "#48212d",
+      "accent": "#ff783e",
+      "dragon": "pyrax",
+      "objective": "Den Himmelsriss versiegeln"
+    },
+    {
+      "id": "endworld",
+      "name": "Endworld",
+      "map": "Endworld",
+      "biome": 10,
+      "ground": "dark_rock_02",
+      "fog": "#1c182b",
+      "accent": "#ffd69a",
+      "dragon": "nocthyr",
+      "objective": "Den letzten Nexus zurückerobern"
+    }
+  ]
+}
