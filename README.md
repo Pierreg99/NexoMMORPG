@@ -18,7 +18,7 @@
 
 </div>
 
-> **Projektstand · 22.10.2026:** Das Repository enthält einen Offline-WebGL-Blockout und einen separaten Three.js-GLB-Testlevel. Der Hauptkatalog führt **40 Modelle**; insgesamt liegen **44 GLB-Dateien** im Repository: 40 Katalogmodelle, zwei generische Rig-Blockouts und zwei Nexus-Scout-Piloten. Die **100 Full- und 100 Mini-Skins sind 2D-Konzepte**; keines der Paare ist als 3D-Produktionsskin freigegeben. Kampf, Quest-/Speicherfortschritt, Multiplayer und Backend fehlen. GitHub Actions ist nicht grün; echte Desktop-, Android- und GPU-Tests stehen noch aus.
+> **Projektstand · 23.10.2026:** Das Repository enthält einen Offline-WebGL-Blockout und einen separaten Three.js-GLB-Testlevel. Der Hauptkatalog führt **40 Modelle**; insgesamt liegen **44 GLB-Dateien** im Repository: 40 Katalogmodelle, zwei generische Rig-Blockouts und zwei Nexus-Scout-Piloten. Die **100 Full- und 100 Mini-Skins sind 2D-Konzepte**; keines der Paare ist als 3D-Produktionsskin freigegeben. Der lokale Auralis-Loop enthält Baumkollision, Quest, Loot und einen versionierten Spielstand. Kampf, Multiplayer und Backend fehlen. GitHub Actions ist nicht grün; echte Desktop-, Android- und GPU-Tests stehen noch aus.
 
 ## 🎮 Schnellstart – drei Wege ins Spiel
 
@@ -37,7 +37,7 @@ python3 -m http.server 8000
 | **GLB-Modellviewer** | [`/client/models-viewer.html?model=neralyth`](client/models-viewer.html?model=neralyth) | 3D-Modelle, Rigs und Animationsclip-Auswahl; Three.js-CDN notwendig |
 | **Projektpräsentation** | [`/client/presentation/`](client/presentation/index.html) | Regionenkarten, Trailer-/Konzeptseiten; kein Gameplay |
 
-Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`http://localhost:8000/client/play-glb.html`**. Der GLB-Testlevel ist neu implementiert; **Browser-/Android-/GPU-Lauftest und CI bleiben offene Gates**. Ein `file://`-Aufruf ist für GLB und ES-Module ungeeignet.
+Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`http://localhost:8000/client/play-glb.html`**. Der GLB-Testlevel ist neu implementiert; **Hardware-/Android-/GPU-Lauftest und CI bleiben offene Gates**. Ein `file://`-Aufruf ist für GLB und ES-Module ungeeignet.
 
 ### Steuerung
 
@@ -45,11 +45,11 @@ Ersetze die Pfade vor dem Link durch `http://localhost:8000`, zum Beispiel **`ht
 |---|---|
 | **W A S D** / Pfeile | Bewegung im Auralis-Testlevel |
 | **Shift** | Sprint |
-| **E** | In Drachen-Nähe interagieren |
+| **E** | Mit Drache oder Nexus-Splitter interagieren |
 | Maus ziehen / Touch | Orbit-Kamera |
 | Touch-Pad | Richtungstasten und E auf Mobilgeräten |
 
-Der GLB-Testlevel lädt Avatare und Kreaturen aus dem Hauptmodellkatalog; die zwei Nexus-Scout-Piloten kommen zusätzlich aus `data/character-pilot-models.json`. Er zeigt eine kurze Kontaktmeldung, aber **noch keinen Kampf, Loot, Quest-Tracker, Speichersystem oder Multiplayer**.
+Der GLB-Testlevel lädt Avatare und Kreaturen aus dem Hauptmodellkatalog; die zwei Nexus-Scout-Piloten kommen zusätzlich aus `data/character-pilot-models.json`. Der lokale Loop bietet Baumkollision, die Quest **Erster Kontakt**, drei Nexus-Splitter, eine einmalige Belohnung von 25 Essenz und einen versionierten Spielstand mit Reset. Kampf und Multiplayer bleiben offen.
 
 ## ✨ Nexus Scout: erstes 3D-Pilotpaar
 
@@ -59,13 +59,11 @@ Als erster Modellierungs-Pilot liegen zwei eigenständige, geriggte 3D-Modelle v
 
 Die beiden GLBs sind technische Piloten, keine freigegebenen *game-ready*-Skins. Khronos- und Blender-Validierung, Desktop-Browser- und Android-Lauftests, GPU-Performance sowie Art- und Rechtefreigabe stehen noch aus. Die 100 Full-/Mini-Skinpaare bleiben 2D-Konzepte; keines ist als individuelles GLB-Outfit produziert. [Abnahmeplan für Desktop, Android, Blender und Khronos](docs/qa/NEXUS_SCOUT_ACCEPTANCE.md).
 
-## ✨ Erstes echtes 3D-Avatar-Paar: Nexus Scout Full & Mini
+### Auralis — neue Grafik und Steuerung
 
-Der nächste Produktionsschritt ist als **Pilot umgesetzt**: zwei getrennte, skinnte 3D-Meshes statt nur SVG-Konzeptblättern. **16 Gelenke, 10 PBR-Materialien, Idle / Walk / Run;** Full- und Mini-Version besitzen eigenständige Proportionen und Silhouetten. Beide werden über `data/character-pilot-models.json` in den spielbaren Auralis-GLB-Client aufgenommen.
+Fotografische PBR-Texturen, atmosphärischer Himmel, warmes Sonnenlicht, Schatten, Nadelvegetation und windbewegtes Gras ersetzen den bisherigen Geometrie-Blockout. Das neue Obsidian-/Bronze-HUD bietet griffige Buttons, sichtbaren Tastaturfokus und Touch-Steuerung in Portrait und Landscape. **Cinematic**, **Ausgewogen** und **Performance** lassen sich direkt im Level wählen.
 
-**[▶ Nexus Scout Full in Auralis starten](client/play-glb.html?avatar=nexus-scout-full-pilot&dragon=neralyth)** · **[▶ Chibi-Mini starten](client/play-glb.html?avatar=nexus-scout-mini-pilot&dragon=neralyth)** · [GLB-Produktionsbericht](docs/NEXUS_SCOUT_PILOT.md)
-
-Das sind **2 tatsächliche, individuell geometrisch modellierte 3D-Pilotfiguren**, aber keine finalen, auf Browser/GPU getesteten *game-ready*-Skins. Die bisherige 100+100-Skin-Designserie bleibt ein eigenständiger Konzeptkatalog. Renderer-Screenshots, Khronos-/Blender-Validierung und Mobile-FPS sind noch offen.
+[Grafikdetails und Qualitätsprofile](docs/AURALIS_GRAPHICS.md) · [CC0-Texturquellen](assets/textures/auralis/README.md) · [Gameplay-QA](docs/qa/AURALIS_SOLO_SLICE.md). Die bestehenden Charakter-/Drachenmodelle bleiben stilisierte Piloten; vollständig fotorealistische Figuren sind noch ein eigener Produktionsschritt.
 
 ## 🐲 Modelle: von Konzept zur GLB
 
@@ -88,7 +86,7 @@ Der Hauptkatalog enthält **40 Modelle**: Avatare, Drachen, weitere Kreaturen, M
 - Bestehende glTF-/GLB-Dateien, Rig- und Clipnamen sowie Export-/Validierungsskripte.
 - Modellviewer mit wählbaren Katalogeinträgen und Animationsclips.
 - GLB-Testlevel mit Kamera, Bewegung, Baumkollision, lokaler Quest, Loot und Save.
-- Noch nachzuweisen: ein grüner GitHub-Actions-Lauf, echte Desktop-/Android-Screenshots, stabile Performance, Character Skin-Switch mit GLB-Outfits, zuverlässige Animationen sowie Kampf- und Multiplayer-Logik. Quest/Loot/Save benötigen noch Browser-QA.
+- Noch nachzuweisen: ein grüner GitHub-Actions-Lauf, echte Desktop-/Android-Screenshots, stabile Performance, Character Skin-Switch mit GLB-Outfits, zuverlässige Animationen sowie Kampf- und Multiplayer-Logik. Quest/Loot/Save benötigen weiterhin Geräteabnahme.
 - Blender-/glTF-Validator-Ergebnisse aus automatisch erzeugten JSON-Reports sind **nicht** gleichbedeutend mit einer unabhängigen aktuellen Freigabe aller Modelle.
 
 </details>
@@ -148,7 +146,7 @@ flowchart LR
   E --> G["12 Pilotpaare → 100 Paare"]
 ```
 
-**Nächste Prioritäten:** (1) Runner-/CI-Problem [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9), (2) den neuen Solo-Loop samt GLBs auf Desktop und Android real prüfen, (3) ein tatsächliches Full-/Mini-Skinpaar integrieren. Quest, Loot, Kollision und lokaler Save sind im Quellcode umgesetzt, aber noch nicht als Laufzeitergebnis bestätigt. [Datierte Roadmap](docs/ROADMAP_2026-10-22.md).
+**Nächste Prioritäten:** (1) Runner-/CI-Problem [#9](https://github.com/Pierreg99/NexoMMORPG/issues/9), (2) den neuen Solo-Loop samt GLBs auf Desktop und Android real prüfen, (3) ein tatsächliches Full-/Mini-Skinpaar integrieren. Quest, Loot, Kollision und lokaler Save sind im Quellcode umgesetzt, die Geräteabnahme bleibt offen. [Datierte Roadmap](docs/ROADMAP_2026-10-22.md).
 
 ## 🛠️ Entwicklung, Tests und Grenzen
 
@@ -156,6 +154,7 @@ flowchart LR
 node scripts/check-client.mjs
 node --test scripts/test-client.mjs
 node --test scripts/test-glb-playground.mjs
+node --test scripts/test-auralis-slice.mjs
 node scripts/check-skin-factory.mjs
 node scripts/check-png-previews.mjs
 ```

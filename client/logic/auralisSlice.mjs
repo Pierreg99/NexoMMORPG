@@ -87,9 +87,13 @@ export function readAuralisSave(raw) {
     }
 
     const validIds = new Set(AURALIS_SHARDS.map(shard => shard.id));
-    const collectedShards = [...new Set(save.collectedShards.filter(id => validIds.has(id)))];
-    const accepted = save.quest.accepted || save.quest.completed;
-    if (save.quest.completed && (!accepted || collectedShards.length !== AURALIS_REQUIRED_SHARDS)) {
+    if (save.collectedShards.some(id => !validIds.has(id))) {
+      throw new Error('Unknown shard in Auralis save');
+    }
+    const collectedShards = [...new Set(save.collectedShards)];
+    const accepted = save.quest.accepted;
+    if ((!accepted && (collectedShards.length > 0 || save.quest.completed)) ||
+        (save.quest.completed && collectedShards.length !== AURALIS_REQUIRED_SHARDS)) {
       throw new Error('Inconsistent Auralis quest save');
     }
 
@@ -186,14 +190,27 @@ export function getNearbyAuralisTarget(position, dragonPosition = AURALIS_DRAGON
  * Applies one nearby interaction and returns a new state plus a UI event.
  */
 export function interactWithAuralis(state, target) {
+  const collectedShards = AURALIS_SHARDS
+    .map(shard => shard.id)
+    .filter(id => state.collectedShards.includes(id));
   const next = {
     ...state,
     quest: { ...state.quest },
-    collectedShards: [...state.collectedShards],
-    inventory: { ...state.inventory }
+    collectedShards,
+    inventory: { ...state.inventory, nexusShards: collectedShards.length }
   };
 
   if (!target) return { state: next, event: 'out-of-range', changed: false };
+
+  // Use world definitions, never coordinates or radii supplied by the caller.
+  const worldTarget = target.kind === 'dragon' && target.id === 'auralis-dragon'
+    ? { ...AURALIS_DRAGON_POSITION, radius: 3.8 }
+    : target.kind === 'shard' && AURALIS_SHARDS.find(shard => shard.id === target.id);
+  if (!worldTarget) return { state: next, event: 'invalid-target', changed: false };
+  if (!isFiniteNumber(next.position?.x) || !isFiniteNumber(next.position?.z) ||
+      Math.hypot(next.position.x - worldTarget.x, next.position.z - worldTarget.z) > worldTarget.radius) {
+    return { state: next, event: 'out-of-range', changed: false };
+  }
 
   if (target.kind === 'dragon' && target.id === 'auralis-dragon') {
     if (next.quest.completed) return { state: next, event: 'quest-complete', changed: false };

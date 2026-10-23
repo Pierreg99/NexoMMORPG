@@ -2,69 +2,48 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NexoMMORPG · Playable GLB Auralis</title>
+<title>NEXO · Auralis Basin</title>
 <meta name="description" content="Auralis GLB-Solo-Slice mit Kollision, Quest, Loot und lokalem Spielstand.">
-<style>
-:root{color-scheme:dark;font:14px/1.5 system-ui,sans-serif;--neon:#69eaf1}
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#081625;color:#e6f9ff}
-canvas{display:block;touch-action:none}
-.panel{position:fixed;z-index:5;background:#07172be8;border:1px solid #4be9ef66;border-radius:15px;padding:12px 15px;backdrop-filter:blur(12px);box-shadow:0 10px 30px #0006}
-header{top:10px;left:10px}
-header strong{font-size:18px;letter-spacing:.7px}
-header strong span{color:var(--neon)}
-a{color:#8bf3ff}
-#status{top:10px;right:10px;max-width:200px;font-size:11px}
-#status.error{border-color:#ff7484;color:#ffd5dc}
-#menu{left:10px;bottom:10px;width:min(292px,58vw)}
-#menu label{display:block;color:#a8d2df;font-size:11px;margin-top:8px}
-select{width:100%;display:block;background:#143349;color:white;border:1px solid #477285;padding:8px;border-radius:8px;font:inherit}
-p,small{margin:8px 0 0;color:#a8cddd;font-size:11px}
-#quest{bottom:10px;right:10px;max-width:260px;width:min(260px,40vw);font-size:12px}
-#quest b{display:block;color:var(--neon)}
-#quest span,#quest small{display:block}
-#quest small{margin-top:5px;color:#a8cddd;font-size:10px}
-#quest button{margin-top:7px;background:#143f53;color:#e6f9ff;border:1px solid #4bafcf;border-radius:7px;padding:5px 8px;font:inherit;font-size:10px}
-#touch{display:none;position:fixed;z-index:6;right:10px;bottom:140px;grid-template-columns:repeat(3,44px);gap:4px}
-#touch button{width:44px;height:44px;touch-action:none;border:1px solid #4bafcf;background:#143f53d9;color:white;border-radius:10px;font-size:17px}
-#touch button.e{background:#21636b;font-size:12px}
-@media(max-width:700px){header strong{font-size:14px}#status{max-width:130px;font-size:10px}#touch{display:grid}#menu{width:54vw}#menu p{display:none}#quest{width:42vw;max-width:260px;font-size:10px}#quest small{font-size:9px}}
-@media(max-height:510px){#quest{max-width:210px;padding:8px;font-size:10px}#touch{bottom:65px}}
-</style>
+<link rel="stylesheet" href="./styles/auralis.css">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
 </script>
 </head>
 <body>
-<header class="panel"><strong>NEXO <span>GLB • AURALIS</span></strong><br><small><a href="./index.html">Offline</a> · <a href="./models-viewer.html?model=neralyth">3D-Viewer</a></small></header>
-<div id="status" class="panel" role="status" aria-live="polite">Starte Three.js … Internet erforderlich.</div>
-<aside id="menu" class="panel"><b>🎮 3D Testlevel</b>
-<label for="hero">Spielbarer Avatar</label><select id="hero"><option>Lade Modellkatalog …</option></select>
-<label for="dragon">Drache / Begegnung</label><select id="dragon"><option>Lade Modellkatalog …</option></select>
-<p>WASD / Pfeile bewegen · Shift sprintet · E interagiert · Maus/Touch dreht Kamera. Lokale Quest, Loot und Saves; noch kein Kampf oder Server.</p>
+<header class="panel"><strong>NEXO<span>AURALIS BASIN</span></strong><small><a href="./index.html">Übersicht</a> &nbsp;·&nbsp; <a href="./models-viewer.html?model=neralyth">Modelle</a></small></header>
+<div id="status" class="panel" role="status" aria-live="polite">Deine Expedition wird vorbereitet …</div>
+<aside id="menu" class="panel" aria-label="Expedition und Grafik"><b>Deine Expedition</b>
+<label for="hero">Reisender</label><select id="hero"><option>Lade Modellkatalog …</option></select>
+<label for="dragon">Begleiter</label><select id="dragon"><option>Lade Modellkatalog …</option></select>
+<label for="renderQuality">Grafikqualität</label><select id="renderQuality"><option value="cinematic">Cinematic</option><option value="balanced">Ausgewogen</option><option value="performance">Performance</option></select><small id="graphicsStatus" role="status"></small><p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion<br>Maus ziehen &nbsp; Kamera</p>
 </aside>
-<div id="quest" class="panel" aria-live="polite"><b>✦ Erster Kontakt</b><span id="questText"></span><small id="inventoryText"></small><small id="interactionHint"></small><small id="saveStatus"></small><small id="actionMessage"></small><button type="button" id="resetProgress">Fortschritt zurücksetzen</button></div>
+<div id="rightHud">
 <div id="touch" aria-label="Bewegung">
-<i></i><button data-key="KeyW" aria-label="Vorwärts">▲</button><i></i>
-<button data-key="KeyA" aria-label="Links">◀</button><button data-key="KeyS" aria-label="Zurück">▼</button><button data-key="KeyD" aria-label="Rechts">▶</button>
-<i></i><button class="e" id="interact">E</button><i></i>
+<i></i><button data-key="KeyW" aria-label="Vorwärts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button><i></i>
+<button data-key="KeyA" aria-label="Links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="KeyS" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><button data-key="KeyD" aria-label="Rechts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<i></i><button class="e" id="interact" aria-label="Interagieren">E</button><i></i>
+</div>
+<div id="quest" class="panel" aria-live="polite"><b>Erster Kontakt</b><div id="shardProgress" aria-hidden="true"><i></i><i></i><i></i></div><span id="questText"></span><small id="inventoryText"></small><small id="interactionHint"></small><small id="saveStatus"></small><small id="actionMessage"></small><button type="button" id="resetProgress">Fortschritt zurücksetzen</button></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createAuralisEnvironment } from './graphics/auralisEnvironment.mjs';
 import {
- AURALIS_DRAGON_POSITION,AURALIS_SHARDS,AURALIS_TREES,AURALIS_SAVE_KEY,
+ AURALIS_DRAGON_POSITION,AURALIS_SHARDS,AURALIS_SAVE_KEY,
  createAuralisState,getNearbyAuralisTarget,interactWithAuralis,moveAuralisPlayer,
  readAuralisSave,serializeAuralisSave
 } from './logic/auralisSlice.mjs';
-const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),keys=new Set();
+const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const restoredSave=(()=>{try{return readAuralisSave(localStorage.getItem(AURALIS_SAVE_KEY));}catch{return {state:createAuralisState(),status:'unavailable'};}})();
 let gameState=restoredSave.state,localSaveAvailable=restoredSave.status!=='unavailable',saveTimer=null;
 const position=new THREE.Vector3(gameState.position.x,0,gameState.position.z),dragonPosition=new THREE.Vector3(AURALIS_DRAGON_POSITION.x,0,AURALIS_DRAGON_POSITION.z);
 let heroActor=null,dragonActor=null,heroVersion=0,dragonVersion=0,heroOK=false,dragonOK=false;
+let renderPaused=false,freezeNextFrame=false;
 const params=new URLSearchParams(location.search);
 const catalogPath='../assets/models/catalog.json';
+const viewportWidth=()=>document.documentElement.clientWidth,viewportHeight=()=>window.visualViewport?.height||document.documentElement.clientHeight;
 function report(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
 function setSaveStatus(text){$('saveStatus').textContent=text;}
 function persistProgress(immediate=false){
@@ -77,7 +56,7 @@ let previousHint='';
 function updateInteractionHint(){
  const target=getNearbyAuralisTarget({x:position.x,z:position.z},{x:dragonPosition.x,z:dragonPosition.z},gameState);
  let hint='Gehe zu einem sichtbaren Splitter oder zum Drachen.';
- if(target?.kind==='dragon')hint=gameState.quest.completed?'E · Mit dem Drachen sprechen':'E · Mit dem Drachen sprechen';
+ if(target?.kind==='dragon')hint=gameState.quest.completed?'E · Mit dem Drachen sprechen':!gameState.quest.accepted?'E · Quest beginnen':gameState.inventory.nexusShards===AURALIS_SHARDS.length?'E · Belohnung abholen':'E · Mit dem Drachen sprechen';
  else if(target?.kind==='shard')hint=gameState.quest.accepted?'E · Nexus-Splitter aufnehmen':'Sprich zuerst mit dem Drachen.';
  if(hint!==previousHint){$('interactionHint').textContent=hint;previousHint=hint;}
 }
@@ -87,6 +66,7 @@ function refreshQuestUi(message=''){
  else if(!gameState.quest.accepted)$('questText').textContent='Finde den Drachen und drücke E, um die Begegnung zu beginnen.';
  else if(count<AURALIS_SHARDS.length)$('questText').textContent='Sammle die Nexus-Splitter: '+count+'/'+AURALIS_SHARDS.length+'.';
  else $('questText').textContent='Kehre zum Drachen zurück und drücke E.';
+ for(const [index,pip] of [...$('shardProgress').children].entries())pip.classList.toggle('filled',index<count);
  $('inventoryText').textContent='Nexus-Splitter: '+count+'/'+AURALIS_SHARDS.length+' · Essenz: '+gameState.inventory.nexusEssence;
  if(message)$('actionMessage').textContent=message;
  updateInteractionHint();
@@ -96,23 +76,24 @@ else if(restoredSave.status==='invalid')setSaveStatus('Save ungültig; ein neuer
 else if(restoredSave.status==='unavailable')setSaveStatus('Lokaler Speicher ist nicht verfügbar.');
 else setSaveStatus('Neuer lokaler Spielstand.');
 window.addEventListener('beforeunload',()=>persistProgress(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();persistProgress(true);}});
 if(!document.createElement('canvas').getContext('webgl2')){report('WebGL 2 nicht verfügbar',true);document.body.dataset.loaded='error';throw Error('WebGL2 unavailable');}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b2333);scene.fog=new THREE.Fog(0x174153,20,85);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/Math.max(innerHeight,1),.1,130);camera.position.set(position.x+10,10,position.z+12);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b2333);scene.fog=new THREE.Fog(0x174153,20,220);
+const camera=new THREE.PerspectiveCamera(50,viewportWidth()/Math.max(viewportHeight(),1),.1,240);camera.position.set(position.x+8,6.5,position.z+12);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(viewportWidth(),viewportHeight(),false);document.body.insertBefore(renderer.domElement,document.body.firstChild);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enablePan=false;orbit.enableDamping=true;orbit.target.set(position.x,1.5,position.z);orbit.minDistance=5;orbit.maxDistance=21;orbit.maxPolarAngle=Math.PI*.48;orbit.update();
-scene.add(new THREE.HemisphereLight(0xbdecff,0x244038,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(9,18,6);scene.add(sun);
-const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.87});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),material(0x2b6659));ground.rotation.x=-Math.PI/2;scene.add(ground);
-const walkway=new THREE.Mesh(new THREE.PlaneGeometry(6,24),material(0x58727b));walkway.rotation.x=-Math.PI/2;walkway.position.set(0,.015,-4);scene.add(walkway);
-for(const [i,tree] of AURALIS_TREES.entries()){const {x,z}=tree;
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.29,2,6),material(0x4b443e));trunk.position.set(x,1,z);
-const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.3,4,7),material(i%2?0x1b8172:0x286c6a));leaves.position.set(x,3,z);scene.add(trunk,leaves);}
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.2,12,34),new THREE.MeshStandardMaterial({color:0x64cce5,emissive:0x137b99,emissiveIntensity:1.4}));ring.position.set(0,2.15,-13);scene.add(ring);
+const material=color=>new THREE.MeshStandardMaterial({color,roughness:.72});
+const environment=createAuralisEnvironment(scene,renderer);
+environment.addContactShadow(position,.8);environment.addContactShadow(dragonPosition,1.45);
+quality.value=params.get('quality')||(matchMedia('(pointer:coarse)').matches?'balanced':'cinematic');
+if(!quality.value)quality.value='balanced';
+environment.setQuality(quality.value);
+quality.addEventListener('change',()=>environment.setQuality(quality.value));
+environment.ready.then(()=>{const graphics=environment.diagnostics();if(graphics.textureFailures.length)$('graphicsStatus').textContent='Einige Umgebungstexturen fehlen. Basisdarstellung aktiv.';else if(graphics.softwareRenderer)$('graphicsStatus').textContent='Reduzierte Grafik · Hardwarebeschleunigung nicht verfügbar.';});
 const shardActors=new Map();
 for(const [index,shard] of AURALIS_SHARDS.entries()){
  const root=new THREE.Group();
- const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0x76f4ff,emissive:0x148eaa,emissiveIntensity:1.1,roughness:.35,metalness:.12}));
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:.15,color:0x9fddd2,emissive:0x286d72,emissiveIntensity:.9,roughness:.12,metalness:.55}));
  gem.position.y=.62;root.add(gem);
  const marker=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,24),new THREE.MeshStandardMaterial({color:0x63ddec,emissive:0x145b70,emissiveIntensity:.8}));
  marker.rotation.x=-Math.PI/2;marker.position.y=.06;root.add(marker);
@@ -153,20 +134,21 @@ function qaActor(a){
 }
 function qaSnapshot(){
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
- return {loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
+ return {renderPaused,graphics:environment.diagnostics(),loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
+  gameplay:{position:{...gameState.position},quest:{...gameState.quest},inventory:{...gameState.inventory},collectedShards:[...gameState.collectedShards]},
   webgl2:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,
   gpu:{vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null},
   resources:{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}};
 }
-if(params.get('qa')==='1')Object.defineProperty(window,'__nexoPilotQa',{value:qaSnapshot});
+if(params.get('qa')==='1')Object.defineProperty(window,'__nexoPilotQa',{value:Object.assign(qaSnapshot,{freezeFrame:()=>{freezeNextFrame=true;},resume:()=>{renderPaused=false;}})});
 function fill(select,list,prefer){select.replaceChildren();for(const m of list)select.add(new Option(m.label||m.id,m.id));select.value=list.some(m=>m.id===prefer)?prefer:list[0].id;return select.value;}
 async function load(kind,id){const player=kind==='hero',version=player?++heroVersion:++dragonVersion,pos=player?position:dragonPosition;
 if(player){dispose(heroActor);heroActor=null;heroOK=false;}else{dispose(dragonActor);dragonActor=null;dragonOK=false;}
 setLoaded();const entry=assets.find(x=>x.id===id&&x.category===(player?'avatar':'creature'));
-if(!entry){report('Ungültige Modell-ID',true);return;}report('Lade '+entry.id+' …');
+if(!entry){report('Ungültige Modell-ID',true);return;}report(player?'Reisender wird vorbereitet …':'Begleiter wird vorbereitet …');
 try{const gltf=await loader.loadAsync('../'+entry.file);
 if(version!==(player?heroVersion:dragonVersion)){dispose({root:gltf.scene});return;}
-const root=gltf.scene;root.position.copy(pos);scene.add(root);const clips=gltf.animations||[];
+const root=gltf.scene;root.position.copy(pos);root.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}});scene.add(root);const clips=gltf.animations||[];
 const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null,assetId:id};animation(actor,'Idle');
 if(player){heroActor=actor;heroOK=true;}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
@@ -195,7 +177,7 @@ $('resetProgress').addEventListener('click',()=>{
 });
 refreshQuestUi();
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
-document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;
+document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
 if(e.code==='KeyE'&&!e.repeat){interact();e.preventDefault();return;}if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(b.dataset.key);b.setPointerCapture(e.pointerId);});
@@ -208,18 +190,19 @@ const allAssets=[...(data.assets||[]),...(pilotData.assets||[])];
 const avatars=allAssets.filter(e=>safe(e,'avatar')),creatures=allAssets.filter(e=>safe(e,'creature'));
 if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
 const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill(dragon,creatures,params.get('dragon')||'neralyth');
-await Promise.all([load('hero',a),load('dragon',d)]);
+await Promise.all([load('hero',a),load('dragon',d),environment.ready]);
 }catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
 let lastTarget=new THREE.Vector3(position.x,1.5,position.z),time=0,count=0;function frame(){
-requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
+requestAnimationFrame(frame);if(renderPaused){clock.getDelta();return;}const frameDt=clock.getDelta(),dt=Math.min(frameDt,.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
 const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const next=moveAuralisPlayer(gameState.position,{x,z,sprint},dt);
  if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};position.set(next.x,0,next.z);persistProgress();updateInteractionHint();}}
 if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=Math.atan2(-x,-z);animation(heroActor,len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
-dragonActor?.mixer?.update(dt);ring.rotation.z+=dt*.22;if(gameState.quest.accepted)ring.material.emissiveIntensity=1.2+.4*Math.sin(clock.elapsedTime*2);
+dragonActor?.mixer?.update(dt);environment.update(dt,clock.elapsedTime,gameState.quest.accepted);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){item.root.position.y=.1+Math.sin(clock.elapsedTime*2+item.index)*.12;item.root.rotation.y+=dt*.7;}}
 const target=new THREE.Vector3(position.x,1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
-renderer.render(scene,camera);count++;time+=dt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report('GLB Avatar ✓ · Drache ✓ · '+Math.round(count/time)+' FPS');time=0;count=0;}}
-frame();window.addEventListener('resize',()=>{camera.aspect=innerWidth/Math.max(innerHeight,1);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);});
+renderer.render(scene,camera);if(freezeNextFrame){renderPaused=true;freezeNextFrame=false;}count++;time+=frameDt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report('Auralis · '+Math.round(count/time)+' FPS');time=0;count=0;}}
+function resizeViewport(){const width=viewportWidth(),height=viewportHeight();camera.aspect=width/Math.max(height,1);camera.updateProjectionMatrix();environment.setQuality(quality.value);renderer.setSize(width,height,false);}
+frame();window.addEventListener('resize',resizeViewport);window.visualViewport?.addEventListener('resize',resizeViewport);
 </script>
 </body>
 </html>
