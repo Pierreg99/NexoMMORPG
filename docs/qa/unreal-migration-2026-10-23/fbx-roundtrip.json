@@ -1,0 +1,326 @@
+{
+  "status": "pass",
+  "engine": "Blender 4.3.2",
+  "scope": "Source GLB versus re-imported prepared FBX; not Unreal Editor/runtime acceptance",
+  "models": [
+    {
+      "id": "astraeon",
+      "source": {
+        "meshes": 4,
+        "triangles": 13278,
+        "vertices": 9646,
+        "extent": [
+          6.720000743865967,
+          6.606610298156738,
+          3.7279999256134033
+        ],
+        "bones": [
+          "chest",
+          "foot_l",
+          "foot_r",
+          "forearm_l",
+          "forearm_r",
+          "hand_l",
+          "hand_r",
+          "head",
+          "jaw",
+          "neck_01",
+          "neck_02",
+          "pelvis",
+          "root",
+          "shin_l",
+          "shin_r",
+          "spine",
+          "tail_01",
+          "tail_02",
+          "tail_03",
+          "tail_04",
+          "thigh_l",
+          "thigh_r",
+          "upperarm_l",
+          "upperarm_r",
+          "wing_fore_l",
+          "wing_fore_r",
+          "wing_upper_l",
+          "wing_upper_r"
+        ],
+        "weightedVertices": 9646
+      },
+      "roundtrip": {
+        "meshes": 4,
+        "triangles": 13278,
+        "vertices": 9646,
+        "extent": [
+          6.720001697540283,
+          6.606610298156738,
+          3.7279999256134033
+        ],
+        "bones": [
+          "chest",
+          "foot_l",
+          "foot_r",
+          "forearm_l",
+          "forearm_r",
+          "hand_l",
+          "hand_r",
+          "head",
+          "jaw",
+          "neck_01",
+          "neck_02",
+          "pelvis",
+          "root",
+          "shin_l",
+          "shin_r",
+          "spine",
+          "tail_01",
+          "tail_02",
+          "tail_03",
+          "tail_04",
+          "thigh_l",
+          "thigh_r",
+          "upperarm_l",
+          "upperarm_r",
+          "wing_fore_l",
+          "wing_fore_r",
+          "wing_upper_l",
+          "wing_upper_r"
+        ],
+        "weightedVertices": 9646
+      },
+      "clips": [
+        {
+          "name": "Attack_A",
+          "frames": 30.0,
+          "seconds": 1.0,
+          "sourceSeconds": 1
+        },
+        {
+          "name": "Death",
+          "frames": 45.0,
+          "seconds": 1.5,
+          "sourceSeconds": 1.5
+        },
+        {
+          "name": "Fly",
+          "frames": 24.0,
+          "seconds": 0.8,
+          "sourceSeconds": 0.8
+        },
+        {
+          "name": "Hit",
+          "frames": 15.0,
+          "seconds": 0.5,
+          "sourceSeconds": 0.5
+        },
+        {
+          "name": "Idle",
+          "frames": 90.0,
+          "seconds": 3.0,
+          "sourceSeconds": 3
+        },
+        {
+          "name": "Run",
+          "frames": 20.0,
+          "seconds": 0.6666666666666666,
+          "sourceSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Walk",
+          "frames": 36.0,
+          "seconds": 1.2,
+          "sourceSeconds": 1.2
+        }
+      ]
+    },
+    {
+      "id": "prop-crate",
+      "source": {
+        "meshes": 1,
+        "triangles": 1500,
+        "vertices": 3032,
+        "extent": [
+          0.8400000333786011,
+          0.8400000333786011,
+          0.800000011920929
+        ],
+        "bones": [],
+        "weightedVertices": 0
+      },
+      "roundtrip": {
+        "meshes": 1,
+        "triangles": 1500,
+        "vertices": 3032,
+        "extent": [
+          0.8400000929832458,
+          0.8400000929832458,
+          0.800000011920929
+        ],
+        "bones": [],
+        "weightedVertices": 0
+      },
+      "clips": []
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "source": {
+        "meshes": 7,
+        "triangles": 29220,
+        "vertices": 21216,
+        "extent": [
+          1.179999828338623,
+          0.39699965715408325,
+          1.8169997930526733
+        ],
+        "bones": [
+          "Arm_L",
+          "Arm_R",
+          "Cape",
+          "Chest",
+          "Hand_L",
+          "Hand_R",
+          "Head",
+          "Hips",
+          "Leg_L",
+          "Leg_R",
+          "Neck",
+          "Shin_L",
+          "Shin_R",
+          "Shoulder_L",
+          "Shoulder_R",
+          "Spine"
+        ],
+        "weightedVertices": 21216
+      },
+      "roundtrip": {
+        "meshes": 7,
+        "triangles": 29220,
+        "vertices": 21216,
+        "extent": [
+          1.1799999475479126,
+          0.39699965715408325,
+          1.816999912261963
+        ],
+        "bones": [
+          "Arm_L",
+          "Arm_R",
+          "Cape",
+          "Chest",
+          "Hand_L",
+          "Hand_R",
+          "Head",
+          "Hips",
+          "Leg_L",
+          "Leg_R",
+          "Neck",
+          "Shin_L",
+          "Shin_R",
+          "Shoulder_L",
+          "Shoulder_R",
+          "Spine"
+        ],
+        "weightedVertices": 21216
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "frames": 72.0,
+          "seconds": 2.4,
+          "sourceSeconds": 2.4
+        },
+        {
+          "name": "Walk",
+          "frames": 30.0,
+          "seconds": 1.0,
+          "sourceSeconds": 1
+        },
+        {
+          "name": "Run",
+          "frames": 18.0,
+          "seconds": 0.6,
+          "sourceSeconds": 0.6
+        }
+      ]
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "source": {
+        "meshes": 7,
+        "triangles": 29220,
+        "vertices": 21200,
+        "extent": [
+          0.7315999269485474,
+          0.2461397349834442,
+          1.1423871517181396
+        ],
+        "bones": [
+          "Arm_L",
+          "Arm_R",
+          "Cape",
+          "Chest",
+          "Hand_L",
+          "Hand_R",
+          "Head",
+          "Hips",
+          "Leg_L",
+          "Leg_R",
+          "Neck",
+          "Shin_L",
+          "Shin_R",
+          "Shoulder_L",
+          "Shoulder_R",
+          "Spine"
+        ],
+        "weightedVertices": 21200
+      },
+      "roundtrip": {
+        "meshes": 7,
+        "triangles": 29220,
+        "vertices": 21200,
+        "extent": [
+          0.7315999865531921,
+          0.2461397498846054,
+          1.1423871517181396
+        ],
+        "bones": [
+          "Arm_L",
+          "Arm_R",
+          "Cape",
+          "Chest",
+          "Hand_L",
+          "Hand_R",
+          "Head",
+          "Hips",
+          "Leg_L",
+          "Leg_R",
+          "Neck",
+          "Shin_L",
+          "Shin_R",
+          "Shoulder_L",
+          "Shoulder_R",
+          "Spine"
+        ],
+        "weightedVertices": 21200
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "frames": 72.0,
+          "seconds": 2.4,
+          "sourceSeconds": 2.4
+        },
+        {
+          "name": "Walk",
+          "frames": 30.0,
+          "seconds": 1.0,
+          "sourceSeconds": 1
+        },
+        {
+          "name": "Run",
+          "frames": 18.0,
+          "seconds": 0.6,
+          "sourceSeconds": 0.6
+        }
+      ]
+    }
+  ]
+}

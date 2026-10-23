@@ -1,0 +1,4037 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "name": "nexo_explorer_01",
+      "source": "assets/models/nexo-explorer-01.glb",
+      "sha256": "b337dc46175444862d3040e3199a95d45ca1baa60075f598c755aea8557a2ba2",
+      "category": "avatar",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/nexo_explorer_01",
+      "asset": "SK_nexo_explorer_01",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03189603239297867,
+              0.5840784311294556,
+              0.7304607629776001,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.75,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "trim",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.8468732237815857,
+              0.8879231214523315,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.75,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "secondary",
+          "normalTexture": {
+            "index": 6,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 7
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 8
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.02044834674072782,
+            0.1742734219770643,
+            0.19468906215860038
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        }
+      ]
+    },
+    {
+      "id": "neralyth",
+      "name": "neralyth",
+      "source": "assets/models/neralyth.glb",
+      "sha256": "bd33bea3330dfaa8224ca238aa170a15e3cf32b9d152dc37be4fa978e8ac94e6",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/neralyth",
+      "asset": "SK_neralyth",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0,
+              0.6172065734863281,
+              0.7083757519721985,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.17464740574359894,
+              0.040915198624134064,
+              0.7083757519721985,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.8069522380828857,
+            0.4793201684951782,
+            0.0802198201417923
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8069522380828857,
+              0.4793201684951782,
+              0.0802198201417923,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9473065137863159,
+              0.9559733271598816,
+              0.9646862745285034,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "pyrax",
+      "name": "pyrax",
+      "source": "assets/models/pyrax.glb",
+      "sha256": "ca4819f4c710d50faab494253bf812ffc7307b14cd808c936ceaee66dca582dc",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/pyrax",
+      "asset": "SK_pyrax",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01599629409611225,
+              0.014443843625485897,
+              0.02518685907125473,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8796223998069763,
+              0.11953842639923096,
+              0.02955683507025242,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.8796223998069763,
+            0.11953842639923096,
+            0.02955683507025242
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8796223998069763,
+              0.11953842639923096,
+              0.02955683507025242,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8307698965072632,
+              0.42869049310684204,
+              0.09084171056747437,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "cryovar",
+      "name": "cryovar",
+      "source": "assets/models/cryovar.glb",
+      "sha256": "e050fdebe6341878a9787a23c4aa987a9e18a589a7249720070f803d0eec5142",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/cryovar",
+      "asset": "SK_cryovar",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6938717365264893,
+              0.9301108717918396,
+              1,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10461648553609848,
+              0.5028864741325378,
+              0.8148465752601624,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10461648553609848,
+            0.5028864741325378,
+            0.8148465752601624
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10461648553609848,
+              0.5028864741325378,
+              0.8148465752601624,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.18782077729701996,
+              0.2581828534603119,
+              0.3762621283531189,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "sylvara",
+      "name": "sylvara",
+      "source": "assets/models/sylvara.glb",
+      "sha256": "38795f4bc4bc6510762b0d57f9793ba5f7a9656d0148b96c12f6e4847117cba3",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/sylvara",
+      "asset": "SK_sylvara",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.022173885256052017,
+              0.1946178376674652,
+              0.07036009430885315,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.423267662525177,
+              0.7379103899002075,
+              0.16826939582824707,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.423267662525177,
+            0.7379103899002075,
+            0.16826939582824707
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.423267662525177,
+              0.7379103899002075,
+              0.16826939582824707,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7835378050804138,
+              0.48514994978904724,
+              0.10461648553609848,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "nocthyr",
+      "name": "nocthyr",
+      "source": "assets/models/nocthyr.glb",
+      "sha256": "0daac68c207dc8d0a5556f572ae8e0157659a3d3718e5989e8a550b816ed7843",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/nocthyr",
+      "asset": "SK_nocthyr",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.014443843625485897,
+              0.01032982300966978,
+              0.03433980792760849,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.14126329123973846,
+              0.05448027700185776,
+              0.31854677200317383,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.14126329123973846,
+            0.05448027700185776,
+            0.31854677200317383
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.14126329123973846,
+              0.05448027700185776,
+              0.31854677200317383,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.35640013217926025,
+              0.3762621283531189,
+              0.7912979125976562,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "voltaryn",
+      "name": "voltaryn",
+      "source": "assets/models/voltaryn.glb",
+      "sha256": "9378caef04ea3a034be7ae3a54d76bce13da41cc955c480311d3e78a9a731f08",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/voltaryn",
+      "asset": "SK_voltaryn",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9473065137863159,
+              0.672443151473999,
+              0.07227185368537903,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01599629409611225,
+              0.20507873594760895,
+              0.4564110338687897,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.01599629409611225,
+            0.20507873594760895,
+            0.4564110338687897
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01599629409611225,
+              0.20507873594760895,
+              0.4564110338687897,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.07421357184648514,
+              0.08437620848417282,
+              0.19120168685913086,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "astraeon",
+      "name": "astraeon",
+      "source": "assets/models/astraeon.glb",
+      "sha256": "0c4be336d6368320f130653c765fcd0288ef9c52255800ed8d2494068c138d74",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/astraeon",
+      "asset": "SK_astraeon",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.15896083414554596,
+              0.061246052384376526,
+              0.5711248517036438,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5711248517036438,
+              0.3967552185058594,
+              1,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.5711248517036438,
+            0.3967552185058594,
+            1
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5711248517036438,
+              0.3967552185058594,
+              1,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7912979125976562,
+              0.7083757519721985,
+              0.3613067865371704,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "terragon",
+      "name": "terragon",
+      "source": "assets/models/terragon.glb",
+      "sha256": "924267dbca45d6632c938a558345480bcecc8c1ebcdcacb85fc6d6b5156981ee",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/terragon",
+      "asset": "SK_terragon",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.177888423204422,
+              0.12477181851863861,
+              0.0802198201417923,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.3277781009674072,
+              0.3762621283531189,
+              0.19806931912899017,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.3277781009674072,
+            0.3762621283531189,
+            0.19806931912899017
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.3277781009674072,
+              0.3762621283531189,
+              0.19806931912899017,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.09305896610021591,
+              0.40724021196365356,
+              0.43965718150138855,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "nyxflame",
+      "name": "nyxflame",
+      "source": "assets/models/nyxflame.glb",
+      "sha256": "63fdf97ad89c31cb873008ad669966f933e842eb0d017e38e1ad157a96750ff2",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/nyxflame",
+      "asset": "SK_nyxflame",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk",
+        "WingFlap"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "plumage",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.012286487966775894,
+              0.008568125776946545,
+              0.016807375475764275,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "doubleSided": true,
+          "emissiveFactor": [
+            1,
+            0.04373503103852272,
+            0.2345505803823471
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "soulfire",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.04373503103852272,
+              0.2345505803823471,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "beak",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8879231214523315,
+              0.5520114302635193,
+              0.15292614698410034,
+              1
+            ],
+            "metallicFactor": 0.10000000149011612,
+            "roughnessFactor": 0.4000000059604645
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "feather",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.47353148460388184,
+              0.006995410192757845,
+              0.061246052384376526,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "mount-tidestrider",
+      "name": "mount_tidestrider",
+      "source": "assets/models/mount-tidestrider.glb",
+      "sha256": "70877e84d897cab0d81249f3d98a36a8651545edc58bfec2fb1c505b1372bde1",
+      "category": "mount",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/mount_tidestrider",
+      "asset": "SK_mount_tidestrider",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03189603239297867,
+              0.5840784311294556,
+              0.7304607629776001,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10224173218011856,
+            0.8713670969009399,
+            0.9734452962875366
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.8468732237815857,
+              0.8879231214523315,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "mount-emberhound",
+      "name": "mount_emberhound",
+      "source": "assets/models/mount-emberhound.glb",
+      "sha256": "cc80bd357a7ca0a4360f0520449a6a95c3bc6c6e3a56a8fed111192b3231e465",
+      "category": "mount",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/mount_emberhound",
+      "asset": "SK_mount_emberhound",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hide",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.11697066575288773,
+              0.021219009533524513,
+              0.04817182570695877,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "membrane",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8069522380828857,
+              0.109461709856987,
+              0.15292614698410034,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            1,
+            0.30946892499923706,
+            0.16202937066555023
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.30946892499923706,
+              0.16202937066555023,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8549926280975342,
+              0.5088813304901123,
+              0.21952620148658752,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-crate",
+      "name": "prop_crate",
+      "source": "assets/models/prop-crate.glb",
+      "sha256": "eb07529050df77043644aeecba2380e83366370b3d7c1397d115019e880c2357",
+      "category": "prop",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/prop_crate",
+      "asset": "SM_prop_crate",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "wood",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.32314321398735046,
+              0.14702726900577545,
+              0.04970656707882881,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "frame",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10702310502529144,
+              0.04373503103852272,
+              0.01599629409611225,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.75
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "metal",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.2622506618499756,
+              0.28744083642959595,
+              0.31854677200317383,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.75,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-barrel",
+      "name": "prop_barrel",
+      "source": "assets/models/prop-barrel.glb",
+      "sha256": "a368a128148e51d9c1579eeec8c7a3b3eb81a13dde841a1ade084b382ed14b13",
+      "category": "prop",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/prop_barrel",
+      "asset": "SM_prop_barrel",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "staves",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.2541520893573761,
+              0.10224173218011856,
+              0.03433980792760849,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.75
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "lid",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.46207699179649353,
+              0.2541520893573761,
+              0.10224173218011856,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "hoops",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.06847816705703735,
+              0.07818742096424103,
+              0.09530746936798096,
+              1
+            ],
+            "metallicFactor": 0.800000011920929,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-signpost",
+      "name": "prop_signpost",
+      "source": "assets/models/prop-signpost.glb",
+      "sha256": "e95275b3e2f0d42f6cc71ce71fb151bbb4b20ee587f98138d27d91cdb96622bc",
+      "category": "prop",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/prop_signpost",
+      "asset": "SM_prop_signpost",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "post",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.14702726900577545,
+              0.06847816705703735,
+              0.027320891618728638,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "boards",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4793201684951782,
+              0.2581828534603119,
+              0.09530746936798096,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "paint",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03189603239297867,
+              0.5840784311294556,
+              0.7304607629776001,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "stone",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.20507873594760895,
+              0.21223075687885284,
+              0.23839756846427917,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-lantern",
+      "name": "prop_lantern",
+      "source": "assets/models/prop-lantern.glb",
+      "sha256": "7532302bcfc57a06780f609da0e3f9c313f472ca25eadf7ecf50fb184c397d7a",
+      "category": "prop",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/prop_lantern",
+      "asset": "SM_prop_lantern",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "iron",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.0423114113509655,
+              0.04970656707882881,
+              0.06301001459360123,
+              1
+            ],
+            "metallicFactor": 0.800000011920929,
+            "roughnessFactor": 0.44999998807907104
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "brass",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5840784311294556,
+              0.3613067865371704,
+              0.06847816705703735,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            1,
+            0.4507857859134674,
+            0.06301001459360123
+          ],
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.8799999952316284
+            },
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow_glass",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.7605245113372803,
+              0.3915724754333496,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.11999999731779099
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-chest",
+      "name": "prop_chest",
+      "source": "assets/models/prop-chest.glb",
+      "sha256": "1fc4276dddc4af0e0912bce7c833fef6cfd76ef96c592f6b9eabeaa81e20eef0",
+      "category": "prop",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/prop_chest",
+      "asset": "SK_prop_chest",
+      "clips": [
+        "Open"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "wood",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.1946178376674652,
+              0.06847816705703735,
+              0.023153366521000862,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.75
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "lining",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.2622506618499756,
+              0.028426039963960648,
+              0.0423114113509655,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "bands",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.04666508734226227,
+              0.05780543014407158,
+              0.0802198201417923,
+              1
+            ],
+            "metallicFactor": 0.8500000238418579,
+            "roughnessFactor": 0.3499999940395355
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.2663769470205679,
+            0.15998292008967852,
+            0.022855615778987204
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8879231214523315,
+              0.533276379108429,
+              0.07618538290262222,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-banner",
+      "name": "prop_banner",
+      "source": "assets/models/prop-banner.glb",
+      "sha256": "1d7a111b8180b8cafa4f96275c4690808a6941d404b776cf63a6a9ab736e29d7",
+      "category": "prop",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/prop_banner",
+      "asset": "SK_prop_banner",
+      "clips": [
+        "Wave"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "pole",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10702310502529144,
+              0.04373503103852272,
+              0.01599629409611225,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "metal",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5840784311294556,
+              0.3613067865371704,
+              0.06847816705703735,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cloth",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "emissiveFactor": [
+            0.06134504174570399,
+            0.5228202789155745,
+            0.5840672009812664
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "emblem",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        }
+      ]
+    },
+    {
+      "id": "prop-campfire",
+      "name": "prop_campfire",
+      "source": "assets/models/prop-campfire.glb",
+      "sha256": "a36f0a12513642cec38ebef2fd12f5d236981d487d44d5780ebcf2031796475c",
+      "category": "prop",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/prop_campfire",
+      "asset": "SK_prop_campfire",
+      "clips": [
+        "Loop"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "stone",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.20507873594760895,
+              0.21223075687885284,
+              0.23839756846427917,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "logs",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10702310502529144,
+              0.04373503103852272,
+              0.01599629409611225,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8500000238418579
+          }
+        },
+        {
+          "emissiveFactor": [
+            1,
+            0.6514056324958801,
+            0.14702726900577545
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2.5
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "ember",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.6514056324958801,
+              0.14702726900577545,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        },
+        {
+          "emissiveFactor": [
+            1,
+            0.1946178376674652,
+            0.028426039963960648
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.5
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "flame",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.1946178376674652,
+              0.028426039963960648,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        }
+      ]
+    },
+    {
+      "id": "fauna-fox",
+      "name": "fauna_fox",
+      "source": "assets/models/fauna-fox.glb",
+      "sha256": "acd71d922f9a72615c20b3ec75579e6daaac53b966527c29d581c40f774f2776",
+      "category": "fauna",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/fauna_fox",
+      "asset": "SK_fauna_fox",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "fur",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6938717365264893,
+              0.177888423204422,
+              0.028426039963960648,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cream",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9046611785888672,
+              0.7912979125976562,
+              0.6307571530342102,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.024157632142305374,
+              0.017641954123973846,
+              0.014443843625485897,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.6000000238418579,
+            0.3866878305549548,
+            0.11677070724052996
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "eye",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.6444796919822693,
+              0.1946178376674652,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        }
+      ]
+    },
+    {
+      "id": "fauna-bird",
+      "name": "fauna_bird",
+      "source": "assets/models/fauna-bird.glb",
+      "sha256": "b96bcbeb093bcd4bfb98c68d04f9ebd8d4307e9d4da40312d79960799cb02c6d",
+      "category": "fauna",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/fauna_bird",
+      "asset": "SK_fauna_bird",
+      "clips": [
+        "Fly",
+        "Idle"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "plumage",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.04970656707882881,
+              0.21223075687885284,
+              0.520995557308197,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "breast",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8879231214523315,
+              0.44520118832588196,
+              0.10702310502529144,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "beak",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7912979125976562,
+              0.3613067865371704,
+              0.045186202973127365,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "eye",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.007499032188206911,
+              0.007499032188206911,
+              0.007499032188206911,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "fauna-frog",
+      "name": "fauna_frog",
+      "source": "assets/models/fauna-frog.glb",
+      "sha256": "3022573fb661e25f24603b4f08d3e9cf5ddbe282d1c06670ff548d02288a46eb",
+      "category": "fauna",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/fauna_frog",
+      "asset": "SK_fauna_frog",
+      "clips": [
+        "Hop",
+        "Idle"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "skin",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.07227185368537903,
+              0.42869049310684204,
+              0.0802198201417923,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.3499999940395355
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "belly",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.68668532371521,
+              0.8069522380828857,
+              0.35153260827064514,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.4565493166446686,
+            0.3956489562988281,
+            0.062385909259319305
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "eye",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.9130986332893372,
+              0.7912979125976562,
+              0.12477181851863861,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "spots",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.013702083379030228,
+              0.1119324266910553,
+              0.023153366521000862,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        }
+      ]
+    },
+    {
+      "id": "fauna-beetle",
+      "name": "fauna_beetle",
+      "source": "assets/models/fauna-beetle.glb",
+      "sha256": "2e85d7478a1ad4881634de8e5c8f5d6669f4f038184684914f62ad4877936a43",
+      "category": "fauna",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/fauna_beetle",
+      "asset": "SK_fauna_beetle",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "body",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.011612244881689548,
+              0.013702083379030228,
+              0.024157632142305374,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "shell",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.023153366521000862,
+              0.15896083414554596,
+              0.17144110798835754,
+              1
+            ],
+            "metallicFactor": 0.4000000059604645,
+            "roughnessFactor": 0.25
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.08179338696291127,
+            0.6970936879082572,
+            0.7787562486344015
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemy-shardling",
+      "name": "enemy_shardling",
+      "source": "assets/models/enemy-shardling.glb",
+      "sha256": "588f2e56b8ed48299ce490ed1b8afe90517c071cc0f34ba174f3d5b4bf929826",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/enemy_shardling",
+      "asset": "SK_enemy_shardling",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "stone",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.109461709856987,
+              0.12213877588510513,
+              0.177888423204422,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8500000238418579
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "core",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.026241222396492958,
+              0.02955683507025242,
+              0.05126945674419403,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.577580451965332,
+            0.9301108717918396,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.5
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.577580451965332,
+              0.9301108717918396,
+              1,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.12733845918728726,
+            0.46089071674707327,
+            0.6000000238418579
+          ],
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.2199999988079071
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "crystal",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.21223075687885284,
+              0.7681511640548706,
+              1,
+              1
+            ],
+            "metallicFactor": 0.10000000149011612,
+            "roughnessFactor": 0.11999999731779099
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemy-bogwraith",
+      "name": "enemy_bogwraith",
+      "source": "assets/models/enemy-bogwraith.glb",
+      "sha256": "af9733323ef3fb7c7ed98a8af2b284e145ba7bb0e638fd34e9c6ab88ecbce054",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/enemy_bogwraith",
+      "asset": "SK_enemy_bogwraith",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "robe",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.028426039963960648,
+              0.0423114113509655,
+              0.02518685907125473,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "bone",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6938717365264893,
+              0.6444796919822693,
+              0.4677838087081909,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.33716362714767456,
+            1,
+            0.1441284716129303
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.33716362714767456,
+              1,
+              0.1441284716129303,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "moss",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.09084171056747437,
+              0.14702726900577545,
+              0.028426039963960648,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-helmet",
+      "name": "item_helmet",
+      "source": "assets/models/item-helmet.glb",
+      "sha256": "5934247f20221c342e4ff6ac1b4b711aac3f35b2c464f44e2e565009d6e49b44",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_helmet",
+      "asset": "SM_item_helmet",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.32314321398735046,
+              0.37123769521713257,
+              0.43965718150138855,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "trim",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10503079378989404,
+            0.8951372000297336,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.460167944431305
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "visor",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-chestplate",
+      "name": "item_chestplate",
+      "source": "assets/models/item-chestplate.glb",
+      "sha256": "fc6f7a82ecf62e0c92060531484b8c8df5f0824a78c7af9750a01ffa2bde02b9",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_chestplate",
+      "asset": "SM_item_chestplate",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.32314321398735046,
+              0.37123769521713257,
+              0.43965718150138855,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "leather",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10702310502529144,
+              0.04373503103852272,
+              0.01599629409611225,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10503079378989404,
+            0.8951372000297336,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.460167944431305
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "core",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "trim",
+          "normalTexture": {
+            "index": 6,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 7
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-gauntlets",
+      "name": "item_gauntlets",
+      "source": "assets/models/item-gauntlets.glb",
+      "sha256": "6d3a8b7aa289e1e283ab2591fdc30ae191e05556b04f47625179797492f5d69d",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_gauntlets",
+      "asset": "SM_item_gauntlets",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.32314321398735046,
+              0.37123769521713257,
+              0.43965718150138855,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "trim",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10503079378989404,
+            0.8951372000297336,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.460167944431305
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "rune",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-boots",
+      "name": "item_boots",
+      "source": "assets/models/item-boots.glb",
+      "sha256": "27459e0caac7d199eacd7512230a7eb4bfe584bcc95bb7ce7528b313917bb731",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_boots",
+      "asset": "SM_item_boots",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "leather",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.14702726900577545,
+              0.06847816705703735,
+              0.027320891618728638,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.32314321398735046,
+              0.37123769521713257,
+              0.43965718150138855,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10503079378989404,
+            0.8951372000297336,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.1681344019625328
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "rune",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-shield",
+      "name": "item_shield",
+      "source": "assets/models/item-shield.glb",
+      "sha256": "116ed794429e8e3cfb5752e81d9ccbeaaf4af967aca4d191fc3df26975e8ecaf",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_shield",
+      "asset": "SM_item_shield",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "face",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "rim",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5840784311294556,
+              0.6172065734863281,
+              0.672443151473999,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8999999761581421,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.10503079378989404,
+            0.8951372000297336,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 1.460167944431305
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "emblem",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.10224173218011856,
+              0.8713670969009399,
+              0.9734452962875366,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-potion",
+      "name": "item_potion",
+      "source": "assets/models/item-potion.glb",
+      "sha256": "673a79f99f3b4392e56e0ab4ee881b130c6f6615ada04c1ed1bddeda82ad1e00",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_potion",
+      "asset": "SM_item_potion",
+      "clips": [],
+      "materials": [
+        {
+          "doubleSided": true,
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.8799999952316284
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glass",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6239603757858276,
+              0.8069522380828857,
+              1,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.11999999731779099
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.9683427241779441,
+            0.039725720970857914,
+            0.18351138367300734
+          ],
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.2199999988079071
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "liquid",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8069522380828857,
+              0.03310476616024971,
+              0.15292614698410034,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.11999999731779099
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cork",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.35153260827064514,
+              0.17464740574359894,
+              0.04970656707882881,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-food",
+      "name": "item_food",
+      "source": "assets/models/item-food.glb",
+      "sha256": "2d1881d25a7e618a41acf5b615efa6cb5cb719d3b7104892bb79c831890bd503",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_food",
+      "asset": "SM_item_food",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "meat",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.2541520893573761,
+              0.04373503103852272,
+              0.01599629409611225,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "crust",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4793201684951782,
+              0.12743768095970154,
+              0.02518685907125473,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "bone",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8631572127342224,
+              0.7758222222328186,
+              0.6239603757858276,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-scroll",
+      "name": "item_scroll",
+      "source": "assets/models/item-scroll.glb",
+      "sha256": "92a991f1bd4f97fa0a684557ea19896f29d293e351492a961c20aec73ba0fdc7",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_scroll",
+      "asset": "SM_item_scroll",
+      "clips": [],
+      "materials": [
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "paper",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8631572127342224,
+              0.7454041838645935,
+              0.4793201684951782,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.8999999761581421
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "rod",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.14702726900577545,
+              0.06847816705703735,
+              0.027320891618728638,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.421692091549815,
+            0.03273215938705443,
+            0.019326106001825716
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "seal",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5271151065826416,
+              0.040915198624134064,
+              0.024157632142305374,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.30000001192092896
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-crystal",
+      "name": "item_crystal",
+      "source": "assets/models/item-crystal.glb",
+      "sha256": "bbf98b2b1c1d737a4d72d5360bd68d492bfe83668587f6a6b8218051cc0dee0c",
+      "category": "item",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/item_crystal",
+      "asset": "SK_item_crystal",
+      "clips": [
+        "Spin"
+      ],
+      "materials": [
+        {
+          "emissiveFactor": [
+            0.16978460803307005,
+            0.6145209404009719,
+            0.800000011920929
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.21223075687885284,
+              0.7681511640548706,
+              1,
+              1
+            ],
+            "metallicFactor": 0.20000000298023224,
+            "roughnessFactor": 0.15000000596046448
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.577580451965332,
+            0.9301108717918396,
+            1
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.577580451965332,
+              0.9301108717918396,
+              1,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.949999988079071,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-amulet",
+      "name": "item_amulet",
+      "source": "assets/models/item-amulet.glb",
+      "sha256": "e21fe2694f39d5602a54d49fad62304fa23a15b0cb617cfa451702c5e55b938c",
+      "category": "item",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/item_amulet",
+      "asset": "SK_item_amulet",
+      "clips": [
+        "Spin"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.949999988079071,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.421692091549815,
+            0.03384912958516373,
+            0.15569427245399758
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.5271151065826416,
+              0.0423114113509655,
+              0.1946178376674652,
+              1
+            ],
+            "metallicFactor": 0.20000000298023224,
+            "roughnessFactor": 0.15000000596046448
+          }
+        },
+        {
+          "emissiveFactor": [
+            1,
+            0.32314321398735046,
+            0.637596845626831
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.32314321398735046,
+              0.637596845626831,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-artifact",
+      "name": "item_artifact",
+      "source": "assets/models/item-artifact.glb",
+      "sha256": "5e48b17a14a94d3080ddbc5fa4dd4afe00dd8cc4bb376a80309727bcbf198b0c",
+      "category": "item",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/item_artifact",
+      "asset": "SK_item_artifact",
+      "clips": [
+        "Spin"
+      ],
+      "materials": [
+        {
+          "emissiveFactor": [
+            1,
+            0.8148465752601624,
+            0.3915724754333496
+          ],
+          "extensions": {
+            "KHR_materials_emissive_strength": {
+              "emissiveStrength": 2
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "glow",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              1,
+              0.8148465752601624,
+              0.3915724754333496,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.20000000298023224
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7454041838645935,
+              0.4793201684951782,
+              0.10224173218011856,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.949999988079071,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.12716866921139758,
+            0.04899684263761106,
+            0.4568998881712538
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.15896083414554596,
+              0.061246052384376526,
+              0.5711248517036438,
+              1
+            ],
+            "metallicFactor": 0.20000000298023224,
+            "roughnessFactor": 0.15000000596046448
+          }
+        }
+      ]
+    },
+    {
+      "id": "explorer-blocky",
+      "name": "explorer_blocky",
+      "source": "assets/models/explorer-blocky.glb",
+      "sha256": "b128576cd2f255f21cefdc5287ddedefee17cda516911cadca6253fd8405e019",
+      "category": "avatar",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/explorer_blocky",
+      "asset": "SK_explorer_blocky",
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "name": "block_main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03189603239297867,
+              0.5840784311294556,
+              0.7304607629776001,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "name": "block_accent",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        }
+      ]
+    },
+    {
+      "id": "pyrax-blocky",
+      "name": "pyrax_blocky",
+      "source": "assets/models/pyrax-blocky.glb",
+      "sha256": "d589239a32264c2dd113b718751ddd691646e3f3e8895562c7f531390e20d9df",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/pyrax_blocky",
+      "asset": "SK_pyrax_blocky",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "name": "block_main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01599629409611225,
+              0.014443843625485897,
+              0.02518685907125473,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.43981119990348816,
+            0.05976921319961548,
+            0.01477841753512621
+          ],
+          "name": "block_accent",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.8796223998069763,
+              0.11953842639923096,
+              0.02955683507025242,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        }
+      ]
+    },
+    {
+      "id": "sylvara-blocky",
+      "name": "sylvara_blocky",
+      "source": "assets/models/sylvara-blocky.glb",
+      "sha256": "f06d552b9eac8219482521eadc39e4b3027740774b07d28ad8da35f84890eb71",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/sylvara_blocky",
+      "asset": "SK_sylvara_blocky",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "name": "block_main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.022173885256052017,
+              0.1946178376674652,
+              0.07036009430885315,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.2116338312625885,
+            0.36895519495010376,
+            0.08413469791412354
+          ],
+          "name": "block_accent",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.423267662525177,
+              0.7379103899002075,
+              0.16826939582824707,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        }
+      ]
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "name": "mount_tidestrider_blocky",
+      "source": "assets/models/mount-tidestrider-blocky.glb",
+      "sha256": "c054f2e985d8b60b80186e34f5d9641a3a3e051feb6f8ab18154b0cd204431d7",
+      "category": "mount",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/mount_tidestrider_blocky",
+      "asset": "SK_mount_tidestrider_blocky",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "name": "block_main",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03189603239297867,
+              0.5840784311294556,
+              0.7304607629776001,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.800000011920929
+          }
+        },
+        {
+          "name": "block_accent",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.021219009533524513,
+              0.07227185368537903,
+              0.20507873594760895,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.6000000238418579
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "name": "nexus_scout_full_pilot",
+      "source": "assets/characters/pilot/nexus-scout-full-v1.glb",
+      "sha256": "71ad71d6c9796b0e28e6c1427d5c2f04eb98535a5f9732dd7907e64802dead86",
+      "category": "avatar",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/nexus_scout_full_pilot",
+      "asset": "SK_nexus_scout_full_pilot",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05448027700185776,
+              0.19806931912899017,
+              0.18447498977184296,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold trim",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4677838087081909,
+              0.3277781009674072,
+              0.12743768095970154,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "smoked visor",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.006995410192757845,
+              0.01850022003054619,
+              0.02518685907125473,
+              1
+            ],
+            "metallicFactor": 0.20000000298023224,
+            "roughnessFactor": 0.18000000715255737
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "warm skin",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4910208582878113,
+              0.26635560393333435,
+              0.16202937066555023,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "navy fabric",
+          "normalTexture": {
+            "index": 6,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.019382361322641373,
+              0.03071344457566738,
+              0.0423114113509655,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 7
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 8
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cloud shirt fabric",
+          "normalTexture": {
+            "index": 9,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43965718150138855,
+              0.46207699179649353,
+              0.38642942905426025,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 10
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 11
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 12,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.016807375475764275,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 13
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 14
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "graphite boots",
+          "normalTexture": {
+            "index": 15,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01850022003054619,
+              0.023153366521000862,
+              0.024157632142305374,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 16
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 17
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "violet mantle fabric",
+          "normalTexture": {
+            "index": 18,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05612849071621895,
+              0.04970656707882881,
+              0.08650045841932297,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 19
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 20
+            }
+          }
+        },
+        {
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.8799999952316284
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cyan glass",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.177888423204422,
+              0.5520114302635193,
+              0.6172065734863281,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.11999999731779099
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "name": "nexus_scout_mini_pilot",
+      "source": "assets/characters/pilot/nexus-scout-mini-v1.glb",
+      "sha256": "32a305f0fb92ca14b117c996349186390d1478e70b6bf472d20c7c5b247dc166",
+      "category": "avatar",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/nexus_scout_mini_pilot",
+      "asset": "SK_nexus_scout_mini_pilot",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05448027700185776,
+              0.19806931912899017,
+              0.18447498977184296,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "gold trim",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4677838087081909,
+              0.3277781009674072,
+              0.12743768095970154,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 4
+            },
+            "metallicFactor": 0.8500000238418579,
+            "metallicRoughnessTexture": {
+              "index": 5
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "smoked visor",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.006995410192757845,
+              0.01850022003054619,
+              0.02518685907125473,
+              1
+            ],
+            "metallicFactor": 0.20000000298023224,
+            "roughnessFactor": 0.18000000715255737
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "warm skin",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4910208582878113,
+              0.26635560393333435,
+              0.16202937066555023,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.699999988079071
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "navy fabric",
+          "normalTexture": {
+            "index": 6,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.019382361322641373,
+              0.03071344457566738,
+              0.0423114113509655,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 7
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 8
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cloud shirt fabric",
+          "normalTexture": {
+            "index": 9,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43965718150138855,
+              0.46207699179649353,
+              0.38642942905426025,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 10
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 11
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 12,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.016807375475764275,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 13
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 14
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "graphite boots",
+          "normalTexture": {
+            "index": 15,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01850022003054619,
+              0.023153366521000862,
+              0.024157632142305374,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 16
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 17
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "violet mantle fabric",
+          "normalTexture": {
+            "index": 18,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05612849071621895,
+              0.04970656707882881,
+              0.08650045841932297,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 19
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 20
+            }
+          }
+        },
+        {
+          "extensions": {
+            "KHR_materials_transmission": {
+              "transmissionFactor": 0.8799999952316284
+            },
+            "KHR_materials_ior": {
+              "ior": 1.4600000381469727
+            }
+          },
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cyan glass",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.177888423204422,
+              0.5520114302635193,
+              0.6172065734863281,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "roughnessFactor": 0.11999999731779099
+          }
+        }
+      ]
+    }
+  ]
+}
