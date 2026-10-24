@@ -26,6 +26,8 @@ def main():
         command=[sys.executable,str(ROOT/'unreal/Tests/test_data.py')]
         if args.require_prepared:command.append('--require-prepared')
         subprocess.run(command,check=True);report['checks'].append({'check':'migration-data','status':'pass','preparedRequired':args.require_prepared})
+        subprocess.run([sys.executable,str(ROOT/'unreal/Tests/test_android_packaging.py')],check=True)
+        report['checks'].append({'check':'android-artifact-gates','status':'pass','scope':'Mocked UAT and ZIP fixtures; no APK compilation or device run'})
         engine_root=os.environ.get('UE_ROOT')
         if not engine_root:report['unreal']['reason']='UE_ROOT is unset; no Unreal Editor/SDK build was run'
         else:

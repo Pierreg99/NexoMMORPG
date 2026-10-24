@@ -34,6 +34,8 @@ ANexoCharacter::ANexoCharacter()
     FollowCamera->bUsePawnControlRotation=false;
     Equipment=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Equipment"));Equipment->SetupAttachment(GetMesh());
     Equipment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    AnimatedEquipment=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("AnimatedEquipment"));AnimatedEquipment->SetupAttachment(GetMesh());
+    AnimatedEquipment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FallbackVisual=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MissingAssetProxy"));FallbackVisual->SetupAttachment(RootComponent);
     FallbackVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);FallbackVisual->SetRelativeScale3D(FVector(.65,.65,1.6));
     if(auto* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")))FallbackVisual->SetStaticMesh(Sphere);
@@ -115,6 +117,7 @@ void ANexoCharacter::Tick(float Delta)
     const auto* GI=GetGameInstance<UNexoGameInstance>();const auto* PS=GetPlayerState<ANexoPlayerState>();
     const auto* Model=GI?GI->Model(PS?PS->AvatarId:TEXT("nexus-scout-full-pilot")):nullptr;
     if(!Model||!GetMesh()->GetSkeletalMeshAsset())return;
+    AnimatedEquipment->GlobalAnimRateScale=GI->bReducedMotion?0.f:1.f;
     const float Speed=GetVelocity().Size2D();const FString Desired=Speed>500?TEXT("Run"):Speed>10?TEXT("Walk"):TEXT("Idle");
     if(Desired!=CurrentClip)
     {
@@ -151,14 +154,20 @@ void ANexoCharacter::EquipItem(const FString& Id)
 void ANexoCharacter::OnRep_Equipment()
 {
     const auto* GI=GetGameInstance<UNexoGameInstance>();const auto* M=GI?GI->Model(EquippedId):nullptr;
-    Equipment->SetStaticMesh(M?LoadObject<UStaticMesh>(nullptr,*M->ObjectPath()):nullptr);
+    Equipment->SetStaticMesh(M&&!M->bSkeletal?LoadObject<UStaticMesh>(nullptr,*M->ObjectPath()):nullptr);
+    AnimatedEquipment->SetSkeletalMesh(M&&M->bSkeletal?LoadObject<USkeletalMesh>(nullptr,*M->ObjectPath()):nullptr);
+    if(M&&M->bSkeletal&&!M->Clips.IsEmpty())
+        if(auto* Clip=LoadObject<UAnimSequence>(nullptr,*M->AnimationPath(M->Clips[0])))AnimatedEquipment->PlayAnimation(Clip,true);
     FString Bone=TEXT("Hand_R");float Offset=0.f;
     if(EquippedId==TEXT("item-shield"))Bone=TEXT("Hand_L");
     else if(EquippedId==TEXT("item-helmet")){Bone=TEXT("Head");Offset=15.f;}
     else if(EquippedId==TEXT("item-chestplate")||EquippedId==TEXT("item-amulet"))Bone=TEXT("Chest");
+    else if(EquippedId==TEXT("item-boots"))Bone=TEXT("Foot_R");
     if(GetMesh()->GetBoneIndex(FName(*Bone))==INDEX_NONE)Bone=Bone.ToLower();
     Equipment->AttachToComponent(GetMesh(),FAttachmentTransformRules::SnapToTargetIncludingScale,FName(*Bone));
     Equipment->SetRelativeLocation(FVector(0,0,Offset));
+    AnimatedEquipment->AttachToComponent(GetMesh(),FAttachmentTransformRules::SnapToTargetIncludingScale,FName(*Bone));
+    AnimatedEquipment->SetRelativeLocation(FVector(0,0,Offset));
 }
 void ANexoCharacter::MulticastAbility_Implementation(int32 Index)
 {

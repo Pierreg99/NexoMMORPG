@@ -5,6 +5,7 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
 UCLASS()
 class NEXOMMORPG_API ANexoCharacter : public ACharacter
 {
@@ -33,6 +34,7 @@ private:
     UPROPERTY() TObjectPtr<USpringArmComponent> CameraBoom;
     UPROPERTY() TObjectPtr<UCameraComponent> FollowCamera;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Equipment;
+    UPROPERTY() TObjectPtr<USkeletalMeshComponent> AnimatedEquipment;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> FallbackVisual;
     FString CurrentClip;
     void TurnRate(float Value);
