@@ -2,6 +2,8 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
+Die erste [signierte Entwicklungs-APK ist als Vorschau verfügbar](https://github.com/Pierreg99/NexoMMORPG/releases/tag/v0.3.0-godot-preview.1). Sie enthält die verfeinerten Assets und ist **121.357.337 Bytes** groß. [Tatsächlicher Export-/Signaturbericht](qa/clients-2026-10-24/godot-android.json) · [Gesamter Prüfstand](qa/CLIENTS_2026-10-24.md). Die Prüfsummen stehen zusätzlich beim Download; Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+
 ## Voraussetzungen
 
 - **Godot 4.6.3 Standard** und die dazu passenden Android-Exportvorlagen. Im Editor lassen sich diese über *Editor → Manage Export Templates* installieren. [Offizieller Download](https://github.com/godotengine/godot-builds/releases/tag/4.6.3-stable)

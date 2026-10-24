@@ -22,7 +22,7 @@ python3 -m http.server 8080 --directory build/web
 
 Der Ausgabeordner wird ersetzt und muss ein Unterordner von `build/` sein. Die Profile entfernen keine Funktionen aus den eigentlichen Spielquellen. Im erzeugten `play`-Katalog stehen nur Modelle, die in dieser Distribution tatsächlich vorhanden sind. `full` fügt die zusätzlichen Modelle für das Studio hinzu; ein sichtbares Item oder Reittier im Viewer ist noch keine neue Gameplay-Funktion.
 
-Die lokal gemessenen Nutzdaten betragen rund **44,6 MB für `play`** und **55,5 MB für `full`**, unkomprimiert. Der reine Kopier-/Prüfbuild dauerte hier rund 0,1–0,3 Sekunden. Netzwerk, Hosting-Upload, GPU-Leistung und künftige Assetänderungen beeinflussen tatsächliche Lade- und Deployzeiten.
+Die lokal gemessenen Nutzdaten betragen rund **53,7 MB für `play`** und **67,4 MB für `full`**, unkomprimiert. Der reine Kopier-/Prüfbuild dauerte hier rund 0,1–0,3 Sekunden. Netzwerk, Hosting-Upload, GPU-Leistung und künftige Assetänderungen beeinflussen tatsächliche Lade- und Deployzeiten.
 
 ## Veröffentlichen
 

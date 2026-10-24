@@ -21,8 +21,8 @@
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
       "preview": "assets/models/previews/nexo-explorer-01.png",
-      "tris": 29220,
-      "bytes": 2549644,
+      "tris": 31616,
+      "bytes": 2804020,
       "clips": [
         "Idle",
         "Run",
@@ -42,8 +42,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
       "preview": "assets/models/previews/neralyth.png",
-      "tris": 11932,
-      "bytes": 1385716,
+      "tris": 16212,
+      "bytes": 1924604,
       "clips": [
         "Attack_A",
         "Death",
@@ -65,8 +65,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
       "preview": "assets/models/previews/pyrax.png",
-      "tris": 11932,
-      "bytes": 1384416,
+      "tris": 16212,
+      "bytes": 1923296,
       "clips": [
         "Attack_A",
         "Death",
@@ -88,8 +88,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
       "preview": "assets/models/previews/cryovar.png",
-      "tris": 12020,
-      "bytes": 1391644,
+      "tris": 16300,
+      "bytes": 1930524,
       "clips": [
         "Attack_A",
         "Death",
@@ -111,8 +111,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
       "preview": "assets/models/previews/sylvara.png",
-      "tris": 13086,
-      "bytes": 1446412,
+      "tris": 17366,
+      "bytes": 1985296,
       "clips": [
         "Attack_A",
         "Death",
@@ -134,8 +134,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
       "preview": "assets/models/previews/nocthyr.png",
-      "tris": 12020,
-      "bytes": 1391752,
+      "tris": 16300,
+      "bytes": 1930632,
       "clips": [
         "Attack_A",
         "Death",
@@ -157,8 +157,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
       "preview": "assets/models/previews/voltaryn.png",
-      "tris": 12020,
-      "bytes": 1393780,
+      "tris": 16300,
+      "bytes": 1932660,
       "clips": [
         "Attack_A",
         "Death",
@@ -180,8 +180,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
       "preview": "assets/models/previews/astraeon.png",
-      "tris": 13278,
-      "bytes": 1451852,
+      "tris": 17558,
+      "bytes": 1990736,
       "clips": [
         "Attack_A",
         "Death",
@@ -203,8 +203,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
       "preview": "assets/models/previews/terragon.png",
-      "tris": 12242,
-      "bytes": 1437148,
+      "tris": 16522,
+      "bytes": 1976028,
       "clips": [
         "Attack_A",
         "Death",
@@ -250,8 +250,8 @@
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
       "preview": "assets/models/previews/mount-tidestrider.png",
-      "tris": 11850,
-      "bytes": 1369276,
+      "tris": 16130,
+      "bytes": 1908164,
       "clips": [
         "Attack_A",
         "Death",
@@ -273,8 +273,8 @@
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
       "preview": "assets/models/previews/mount-emberhound.png",
-      "tris": 11850,
-      "bytes": 1368128,
+      "tris": 16130,
+      "bytes": 1907008,
       "clips": [
         "Attack_A",
         "Death",
@@ -296,7 +296,7 @@
       "file": "assets/models/prop-crate.glb",
       "preview": "assets/models/previews/prop-crate.png",
       "tris": 1500,
-      "bytes": 587208,
+      "bytes": 1080300,
       "clips": [],
       "sockets": []
     },
@@ -318,7 +318,7 @@
       "file": "assets/models/prop-signpost.glb",
       "preview": "assets/models/previews/prop-signpost.png",
       "tris": 1810,
-      "bytes": 135320,
+      "bytes": 476272,
       "clips": [],
       "sockets": []
     },
@@ -329,7 +329,7 @@
       "file": "assets/models/prop-lantern.glb",
       "preview": "assets/models/previews/prop-lantern.png",
       "tris": 824,
-      "bytes": 516824,
+      "bytes": 516808,
       "clips": [],
       "sockets": [
         "socket_light"
@@ -343,7 +343,7 @@
       "file": "assets/models/prop-chest.glb",
       "preview": "assets/models/previews/prop-chest.png",
       "tris": 1368,
-      "bytes": 571892,
+      "bytes": 1065016,
       "clips": [
         "Open"
       ],
@@ -359,7 +359,7 @@
       "file": "assets/models/prop-banner.glb",
       "preview": "assets/models/previews/prop-banner.png",
       "tris": 555,
-      "bytes": 896952,
+      "bytes": 896924,
       "clips": [
         "Wave"
       ],
@@ -373,7 +373,7 @@
       "file": "assets/models/prop-campfire.glb",
       "preview": "assets/models/previews/prop-campfire.png",
       "tris": 2100,
-      "bytes": 135348,
+      "bytes": 969404,
       "clips": [
         "Loop"
       ],
@@ -454,8 +454,8 @@
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-shardling.glb",
       "preview": "assets/models/previews/enemy-shardling.png",
-      "tris": 3954,
-      "bytes": 364580,
+      "tris": 4874,
+      "bytes": 821144,
       "clips": [
         "Attack_A",
         "Death",
@@ -475,8 +475,8 @@
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-bogwraith.glb",
       "preview": "assets/models/previews/enemy-bogwraith.png",
-      "tris": 4984,
-      "bytes": 430232,
+      "tris": 7496,
+      "bytes": 1784120,
       "clips": [
         "Attack_A",
         "Death",
@@ -496,7 +496,7 @@
       "file": "assets/models/item-helmet.glb",
       "preview": "assets/models/previews/item-helmet.png",
       "tris": 5364,
-      "bytes": 653756,
+      "bytes": 653724,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -509,7 +509,7 @@
       "file": "assets/models/item-chestplate.glb",
       "preview": "assets/models/previews/item-chestplate.png",
       "tris": 8676,
-      "bytes": 1244016,
+      "bytes": 1243972,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -522,7 +522,7 @@
       "file": "assets/models/item-gauntlets.glb",
       "preview": "assets/models/previews/item-gauntlets.png",
       "tris": 2304,
-      "bytes": 529516,
+      "bytes": 529484,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -535,7 +535,7 @@
       "file": "assets/models/item-boots.glb",
       "preview": "assets/models/previews/item-boots.png",
       "tris": 728,
-      "bytes": 972776,
+      "bytes": 972744,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -548,7 +548,7 @@
       "file": "assets/models/item-shield.glb",
       "preview": "assets/models/previews/item-shield.png",
       "tris": 7614,
-      "bytes": 729668,
+      "bytes": 1222764,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -561,7 +561,7 @@
       "file": "assets/models/item-potion.glb",
       "preview": "assets/models/previews/item-potion.png",
       "tris": 4864,
-      "bytes": 179596,
+      "bytes": 672772,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -574,7 +574,7 @@
       "file": "assets/models/item-food.glb",
       "preview": "assets/models/previews/item-food.png",
       "tris": 2316,
-      "bytes": 85740,
+      "bytes": 335460,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -587,7 +587,7 @@
       "file": "assets/models/item-scroll.glb",
       "preview": "assets/models/previews/item-scroll.png",
       "tris": 1644,
-      "bytes": 86084,
+      "bytes": 579268,
       "clips": [],
       "sockets": [
         "socket_attach"
@@ -601,7 +601,7 @@
       "file": "assets/models/item-crystal.glb",
       "preview": "assets/models/previews/item-crystal.png",
       "tris": 7264,
-      "bytes": 803632,
+      "bytes": 803616,
       "clips": [
         "Spin"
       ],
@@ -617,7 +617,7 @@
       "file": "assets/models/item-amulet.glb",
       "preview": "assets/models/previews/item-amulet.png",
       "tris": 2512,
-      "bytes": 551544,
+      "bytes": 551532,
       "clips": [
         "Spin"
       ],
@@ -633,7 +633,7 @@
       "file": "assets/models/item-artifact.glb",
       "preview": "assets/models/previews/item-artifact.png",
       "tris": 8792,
-      "bytes": 876528,
+      "bytes": 876512,
       "clips": [
         "Spin"
       ],
@@ -649,8 +649,8 @@
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/explorer-blocky.glb",
       "preview": "assets/models/previews/explorer-blocky.png",
-      "tris": 1512,
-      "bytes": 298352,
+      "tris": 1848,
+      "bytes": 346364,
       "clips": [
         "Idle",
         "Run",

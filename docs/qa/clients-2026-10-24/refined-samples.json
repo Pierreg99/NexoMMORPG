@@ -1,0 +1,155 @@
+{
+  "status": "pass",
+  "models": [
+    {
+      "id": "enemy-shardling",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 364580,
+      "afterBytes": 817784,
+      "beforeTriangles": 3954,
+      "afterTriangles": 4858,
+      "bones": 20,
+      "clips": [
+        {
+          "name": "Attack_A",
+          "duration": 1.2
+        },
+        {
+          "name": "Death",
+          "duration": 1.5
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5
+        },
+        {
+          "name": "Idle",
+          "duration": 3
+        },
+        {
+          "name": "Walk",
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "enemy-bogwraith",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 430232,
+      "afterBytes": 1784120,
+      "beforeTriangles": 4984,
+      "afterTriangles": 7496,
+      "bones": 20,
+      "clips": [
+        {
+          "name": "Attack_A",
+          "duration": 1.2
+        },
+        {
+          "name": "Death",
+          "duration": 1.5
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5
+        },
+        {
+          "name": "Idle",
+          "duration": 3
+        },
+        {
+          "name": "Walk",
+          "duration": 1.0666666666666667
+        }
+      ]
+    },
+    {
+      "id": "neralyth",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 1385716,
+      "afterBytes": 1924604,
+      "beforeTriangles": 11932,
+      "afterTriangles": 16212,
+      "bones": 28,
+      "clips": [
+        {
+          "name": "Attack_A",
+          "duration": 1
+        },
+        {
+          "name": "Death",
+          "duration": 1.5
+        },
+        {
+          "name": "Fly",
+          "duration": 0.8
+        },
+        {
+          "name": "Hit",
+          "duration": 0.5
+        },
+        {
+          "name": "Idle",
+          "duration": 3
+        },
+        {
+          "name": "Run",
+          "duration": 0.6666666666666666
+        },
+        {
+          "name": "Walk",
+          "duration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "item-helmet",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 653756,
+      "afterBytes": 653724,
+      "beforeTriangles": 5364,
+      "afterTriangles": 5364,
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "id": "item-shield",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 729668,
+      "afterBytes": 1222764,
+      "beforeTriangles": 7614,
+      "afterTriangles": 7614,
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "id": "nexo-explorer-01",
+      "errors": 0,
+      "warnings": 0,
+      "beforeBytes": 2549644,
+      "afterBytes": 2804020,
+      "beforeTriangles": 29220,
+      "afterTriangles": 31616,
+      "bones": 20,
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 3
+        },
+        {
+          "name": "Run",
+          "duration": 0.6666666666666666
+        },
+        {
+          "name": "Walk",
+          "duration": 1.0666666666666667
+        }
+      ]
+    }
+  ]
+}

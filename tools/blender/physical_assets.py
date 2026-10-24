@@ -3,6 +3,61 @@ import math
 import os
 import bpy
 
+def detail_tile(kind, channel):
+    """Small baked, portable normal/roughness tiles; no runtime-only noise nodes."""
+    import numpy as np
+    name = 'nexo-refined-' + kind + '-' + channel
+    existing = bpy.data.images.get(name)
+    if existing:
+        return existing
+    folder = os.path.join(ROOT, 'build/physical-textures')
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, name + '.png')
+    if not os.path.exists(path):
+        y, x = np.mgrid[0:512, 0:512].astype(np.float32) / 512
+        if kind == 'scales':
+            row = np.floor(y * 12)
+            u = ((x * 16 + (row % 2) * .5) % 1 - .5) / .55
+            v = ((y * 12) % 1 - .5) / .56
+            dome = np.maximum(0, 1 - u*u - v*v) ** .7
+            height = dome * .75 + .035 * np.sin(x*math.tau*96) * np.sin(y*math.tau*72)
+        else:
+            height = .15*np.sin(x*math.tau*38 + .8*np.sin(y*math.tau*6)) + .08*np.sin(x*math.tau*83)
+        rgba = np.ones((512,512,4), dtype=np.float32)
+        if channel == 'nor':
+            dx = (np.roll(height,-1,axis=1)-np.roll(height,1,axis=1)) * 4
+            dy = (np.roll(height,-1,axis=0)-np.roll(height,1,axis=0)) * 4
+            normals = np.stack((-dx,-dy,np.ones_like(dx)),axis=2)
+            normals /= np.linalg.norm(normals,axis=2,keepdims=True)
+            rgba[:,:,:3] = normals*.5+.5
+        else:
+            value = .48 + .27 * (1-height) if kind == 'scales' else .38+.18*(height+.3)
+            rgba[:,:,:3] = np.clip(value, .2, .9)[:,:,None]
+        image = bpy.data.images.new(name, width=512, height=512)
+        image.colorspace_settings.name = 'Non-Color'
+        image.pixels.foreach_set(rgba.ravel())
+        image.filepath_raw = path; image.file_format = 'PNG'; image.save()
+        bpy.data.images.remove(image)
+    image = bpy.data.images.load(path, check_existing=False)
+    image.name = name; image.colorspace_settings.name = 'Non-Color'
+    return image
+
+def bark_image(channel):
+    name = 'nexo-bark-' + channel
+    existing = bpy.data.images.get(name)
+    if existing: return existing
+    source = os.path.join(ROOT, 'assets/textures/auralis/bark-' + {'diff':'color','nor_gl':'normal','rough':'roughness'}[channel] + '.jpg')
+    cache = os.path.join(ROOT, 'build/physical-textures', name+'.jpg')
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    if not os.path.exists(cache):
+        image = bpy.data.images.load(source, check_existing=False)
+        image.colorspace_settings.name = 'sRGB' if channel == 'diff' else 'Non-Color'
+        image.scale(512,512); image.filepath_raw=cache; image.file_format='JPEG'; image.save()
+        bpy.data.images.remove(image)
+    image = bpy.data.images.load(cache, check_existing=False)
+    image.name=name; image.colorspace_settings.name='sRGB' if channel=='diff' else 'Non-Color'
+    return image
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 
 def image(asset, channel):
@@ -41,28 +96,38 @@ def material(m, name):
         return
     if bsdf.inputs['Emission Strength'].default_value > 0 and any(k in name for k in ('glow','core','rune','visor','emblem','neon')):
         return
-    if 'horn' in name:
+    if 'horn' in name or name == 'bone':
         bsdf.inputs['Metallic'].default_value = .05
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        texture=nodes.new('ShaderNodeTexImage');texture.image=detail_tile('keratin','nor')
+        normal=nodes.new('ShaderNodeNormalMap');normal.inputs['Strength'].default_value=.4
+        links.new(texture.outputs['Color'],normal.inputs['Color']);links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
         return
     if any(k in name for k in ('steel','metal','trim','gold','armor','rim','brass')):
         asset = 'metal_plate'
         bsdf.inputs['Metallic'].default_value = max(.75, bsdf.inputs['Metallic'].default_value)
-    elif any(k in name for k in ('fabric','cloth','shirt','cape','secondary','mantle')):
+    elif any(k in name for k in ('fabric','cloth','shirt','cape','secondary','mantle','robe')):
         asset = 'denim_fabric'
+    elif any(k in name for k in ('stone','moss')):
+        asset = 'brown_mud_02' if 'moss' in name else 'dark_rock_02'
+    elif any(k in name for k in ('wood','logs','rod','cork')) or name == 'face':
+        asset = 'bark'
     elif any(k in name for k in ('leather','hide','membrane','boot','strap','saddle','base')):
         asset = 'brown_leather'
     else:
         return
     nodes, links = m.node_tree.nodes, m.node_tree.links
-    color = nodes.new('ShaderNodeTexImage'); color.image = image(asset, 'diff')
+    source_image = bark_image if asset == 'bark' else lambda channel: image(asset,channel)
+    color = nodes.new('ShaderNodeTexImage'); color.image = source_image('diff')
     # Blender 4.3's glTF exporter recognizes the modern Mix node's constant factor.
     tint = nodes.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1
     tint.inputs[7].default_value = bsdf.inputs['Base Color'].default_value
     links.new(color.outputs['Color'], tint.inputs[6]); links.new(tint.outputs[2], bsdf.inputs['Base Color'])
-    rough = nodes.new('ShaderNodeTexImage'); rough.image = image(asset, 'rough')
+    scaled_hide = name == 'hide'
+    rough = nodes.new('ShaderNodeTexImage'); rough.image = detail_tile('scales','rough') if scaled_hide else source_image('rough')
     links.new(rough.outputs['Color'], bsdf.inputs['Roughness'])
-    normal = nodes.new('ShaderNodeTexImage'); normal.image = image(asset, 'nor_gl')
-    normal_map = nodes.new('ShaderNodeNormalMap'); normal_map.inputs['Strength'].default_value = .35
+    normal = nodes.new('ShaderNodeTexImage'); normal.image = detail_tile('scales','nor') if scaled_hide else source_image('nor_gl')
+    normal_map = nodes.new('ShaderNodeNormalMap'); normal_map.inputs['Strength'].default_value = .8 if scaled_hide else .5
     links.new(normal.outputs['Color'], normal_map.inputs['Color']); links.new(normal_map.outputs['Normal'], bsdf.inputs['Normal'])
 
 def item_details(model, Part, materials):
@@ -139,4 +204,62 @@ def dragon_details(Part, arm, scale, bulk, mats):
         p.limb((sign*.075,1.42,1.92),(sign*.15,1.52,1.92),.022,.008,hide,'head',seg=12)
         for j in range(5):
             p.limb((sign*.06,1.5+j*.034,1.747),(sign*.06,1.5+j*.034,1.704),.007,0,horn,'jaw',seg=8)
+    # Overlapping ventral scutes catch real highlights along the belly and neck.
+    for row in range(8):
+        y=.75-row*.13
+        joint='chest' if row<3 else 'spine' if row<6 else 'pelvis'
+        p.sphere((0,y,.805*bulk),(.19*bulk,.085,.025),horn,joint,seg=10,rings=5)
+    for sign in (-1,1):
+        # A bony eye socket/rim gives the emissive iris a recessed anatomical edge.
+        p.sphere((sign*.111,1.48,1.88),(.047,.018,.035),hide,'head',seg=12,rings=7)
+        p.limb((sign*.128,1.48,1.9),(sign*.18,1.31,1.95),.012,.005,horn,'head',seg=10)
+    p.finish(arm)
+
+def guardian_details(model, Part):
+    """Actual rigged plates/ribs/claws, rather than a lighting-only guardian change."""
+    if model['id'] not in ('enemy-shardling','enemy-bogwraith'): return
+    arm = next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
+    scale=model.get('heightMeters',1.8)/1.8
+    materials={m.name.split('.')[0]:m for m in bpy.data.materials}
+    p=Part('crafted_guardian',scale)
+    if model['id']=='enemy-shardling':
+        stone,core,crystal=materials['stone'],materials['core'],materials['crystal']
+        def plate(at,rx,rz,depth,bone,mat=stone):
+            x,y,z=at
+            ring=[(x+rx*math.cos(i*math.tau/8),y,z+rz*math.sin(i*math.tau/8)) for i in range(8)]
+            front=(x,y+depth,z+.025)
+            rear=(x,y-.018,z)
+            for i in range(8):
+                j=(i+1)%8
+                p.poly([ring[i],ring[j],front],[{bone:1}]*3,mat,smooth=False)
+                p.poly([ring[j],ring[i],rear],[{bone:1}]*3,mat,smooth=False)
+        for sx in (-1,1):
+            # Split breast plates leave the original luminous heart visible.
+            plate((sx*.135,.16,1.32),.13,.18,.06,'chest')
+        for j in range(3): plate((0,.16,1.13-j*.055),.18-j*.018,.045,.045,'spine')
+        for sx,side in [(-1,'l'),(1,'r')]:
+            plate((sx*.3,.08,1.43),.145,.105,.065,'shoulder_'+side)
+            plate((sx*.11,.075,.53),.105,.11,.065,'calf_'+side)
+            plate((sx*.46,.065,1.08),.105,.1,.045,'lowerarm_'+side)
+            for j in range(4):
+                a=(sx*(.52+j*.025),.06,.89)
+                b=(sx*(.53+j*.026),.105,.78)
+                p.limb(a,b,.017,.009,core,'hand_'+side,seg=8)
+            for j in range(3):
+                p.limb((sx*.14,.16,1.27-j*.04),(sx*.19,.13,1.28-j*.04),.006,.006,crystal,'chest',seg=6)
+    else:
+        robe,bone=materials['robe'],materials['bone']
+        # Sculpted ribcage and folded, frayed robe panels preserve the existing rig.
+        for row in range(5):
+            for sx in [-1,1]:
+                p.limb((sx*.025,.165,1.38-row*.055),(sx*(.15-row*.012),.19,1.35-row*.055),.012,.007,bone,'chest',seg=10)
+        for j in range(12):
+            a=math.tau*j/12
+            x,y=math.cos(a),math.sin(a)
+            top=(x*.205,y*.205,1.4)
+            lo=(x*.29,y*.29,.88)
+            p.poly([top,(top[0]+.016,top[1]+.014,top[2]),(lo[0]+.018,lo[1]+.015,lo[2]),lo],[{'chest':1}]*4,robe,smooth=True)
+        for sx,side in [(-1,'l'),(1,'r')]:
+            for j in range(3):
+                p.sphere((sx*(.225+j*.026),.012,1.44-j*.024),(.026,.035,.015),bone,'shoulder_'+side,seg=8,rings=5)
     p.finish(arm)

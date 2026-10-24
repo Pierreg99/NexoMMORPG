@@ -2,11 +2,29 @@
 import os
 import sys
 import math
+import json
+import struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_models as bm
 from character_geometry import armored_parts
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+
+def preserve_pilot_contract(path, mini):
+    """Keep the pilot's public clip order and root metadata after Blender export."""
+    with open(path,'rb') as source: raw=source.read()
+    old_size=struct.unpack_from('<I',raw,12)[0]
+    body=json.loads(raw[20:20+old_size])
+    order={'Idle':0,'Walk':1,'Run':2}
+    body['animations'].sort(key=lambda clip:order[clip['name']])
+    body['extras']={'conceptId':'chr-nexus-scout-001','mini':mini,'modelStatus':'3d-pilot-not-game-ready',
+                    'geometry':'Original anatomical armored mesh, articulated fingers, forged belt and buckle, stitched mantle and photographic PBR'}
+    encoded=json.dumps(body,separators=(',',':'),ensure_ascii=False).encode('utf-8')
+    encoded+=b' '*((-len(encoded))%4)
+    binary=raw[20+old_size:]
+    with open(path,'wb') as target:
+        target.write(struct.pack('<III',0x46546c67,2,20+len(encoded)+len(binary)))
+        target.write(struct.pack('<II',len(encoded),0x4e4f534a));target.write(encoded);target.write(binary)
 
 def build(mini=False):
     factor=.62 if mini else 1
@@ -53,6 +71,7 @@ def build(mini=False):
         animator.clip(name,frames,motion(amplitude),step=2)
     path=os.path.join(ROOT,'assets/characters/pilot',mid+'.glb')
     bm.export(path)
+    preserve_pilot_contract(path,mini)
     print('[nexo] physical Scout '+path)
 
 build(False)

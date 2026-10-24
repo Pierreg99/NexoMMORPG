@@ -169,6 +169,7 @@ func _texture_material(ground: String) -> StandardMaterial3D:
 		material.normal_enabled = true
 		material.normal_texture = load(base + "-nor_gl.jpg")
 	if ResourceLoader.exists(base + "-rough.jpg"):
+		material.roughness = 1.0
 		material.roughness_texture = load(base + "-rough.jpg")
 		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -428,6 +429,7 @@ func _create_forest(random: RandomNumberGenerator, biome: int) -> void:
 		bark.normal_enabled = true
 		bark.normal_texture = load("res://Assets/Textures/bark-normal.jpg")
 	if ResourceLoader.exists("res://Assets/Textures/bark-roughness.jpg"):
+		bark.roughness = 1.0
 		bark.roughness_texture = load("res://Assets/Textures/bark-roughness.jpg")
 		bark.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	var needle_material: Material = _material(Color("#304b2b"))

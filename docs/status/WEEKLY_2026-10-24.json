@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-24",
-  "capturedAtUtc": "2026-10-24T00:04:11+00:00",
+  "capturedAtUtc": "2026-10-24T15:31:41+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "45a5ba6eac2ce70f61196be4dc7a4ec2a2904da4",
-    "branch": "feat/unreal-dimensional-worlds",
+    "commit": "51158471bbf5b27d1608131071784af96ad017e1",
+    "branch": "feat/godot-android-mjs",
     "workingTreeHasChanges": true,
-    "changedEntries": 11,
+    "changedEntries": 70,
     "commitHistoryAvailable": true
   },
   "counts": {
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-6jt8_fp4/nexo-rules"
+        "/tmp/nexo-weekly-ibxwft96/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.076s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.139s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -147,6 +147,41 @@
   },
   "commitsLastSevenDays": [
     {
+      "sha": "5115847",
+      "date": "2026-10-24",
+      "subject": "Implement native Godot Android client with twelve playable regions"
+    },
+    {
+      "sha": "c40ac65",
+      "date": "2026-10-24",
+      "subject": "Add fast MJS play/full distributions and deploy only runtime files"
+    },
+    {
+      "sha": "19e64b9",
+      "date": "2026-10-24",
+      "subject": "Stage shared Godot model sources and retain engine and texture notices"
+    },
+    {
+      "sha": "b6e289c",
+      "date": "2026-10-24",
+      "subject": "Record the first weekly run blocked by GitHub account limits"
+    },
+    {
+      "sha": "d8f85e7",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #47 from Pierreg99/feat/unreal-dimensional-worlds"
+    },
+    {
+      "sha": "27db646",
+      "date": "2026-10-24",
+      "subject": "Use explicit native color defaults across Unreal versions"
+    },
+    {
+      "sha": "f0ca29b",
+      "date": "2026-10-24",
+      "subject": "Refine Unreal README, gated weekly roadmap and automated status merges"
+    },
+    {
       "sha": "45a5ba6",
       "date": "2026-10-24",
       "subject": "Prepare ARM64 Android packaging and support animated equipment"
@@ -155,6 +190,11 @@
       "sha": "46a4e05",
       "date": "2026-10-23",
       "subject": "Implement native world campaign, characters, UMG touch and session networking"
+    },
+    {
+      "sha": "f1d6b2d",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #46 from Pierreg99/feat/unreal-dimensional-worlds"
     },
     {
       "sha": "f684097",
@@ -255,46 +295,6 @@
       "sha": "374b47d",
       "date": "2026-10-22",
       "subject": "Merge remote-tracking branch 'origin/feat/integrate-all-3d-art-and-first-rigged-pair'"
-    },
-    {
-      "sha": "65faece",
-      "date": "2026-10-22",
-      "subject": "Deploy the static web game with GitHub Pages"
-    },
-    {
-      "sha": "f47682a",
-      "date": "2026-10-22",
-      "subject": "Add a root gate for the playable web clients"
-    },
-    {
-      "sha": "4461a03",
-      "date": "2026-10-22",
-      "subject": "Harden Auralis input and dragon targeting"
-    },
-    {
-      "sha": "c547028",
-      "date": "2026-10-22",
-      "subject": "Restore camera around saved player position"
-    },
-    {
-      "sha": "d18999e",
-      "date": "2026-10-22",
-      "subject": "Merge pull request #31 from Pierreg99/docs/readme-refinement-2026-10-22"
-    },
-    {
-      "sha": "7ed7cec",
-      "date": "2026-10-22",
-      "subject": "Update README for Auralis solo gameplay slice"
-    },
-    {
-      "sha": "560c9d7",
-      "date": "2026-10-22",
-      "subject": "Record Auralis gameplay slice implementation status"
-    },
-    {
-      "sha": "752691b",
-      "date": "2026-10-22",
-      "subject": "Add current Auralis implementation checkpoint"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

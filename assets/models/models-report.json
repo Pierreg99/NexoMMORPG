@@ -5,14 +5,14 @@
       "id": "nexo-explorer-01",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
-      "bytes": 2549644,
+      "bytes": 2804020,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 6,
         "hints": 0
       },
-      "triangles": 29220,
+      "triangles": 31616,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -44,7 +44,7 @@
         "max": [
           0.59,
           1.822,
-          0.203
+          0.206
         ]
       },
       "problems": []
@@ -53,14 +53,14 @@
       "id": "neralyth",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
-      "bytes": 1385716,
+      "bytes": 1924604,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 11932,
+      "triangles": 16212,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -100,14 +100,14 @@
       "id": "pyrax",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
-      "bytes": 1384416,
+      "bytes": 1923296,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 11932,
+      "triangles": 16212,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -147,14 +147,14 @@
       "id": "cryovar",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
-      "bytes": 1391644,
+      "bytes": 1930524,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 12020,
+      "triangles": 16300,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -194,14 +194,14 @@
       "id": "sylvara",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
-      "bytes": 1446412,
+      "bytes": 1985296,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 13086,
+      "triangles": 17366,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -241,14 +241,14 @@
       "id": "nocthyr",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
-      "bytes": 1391752,
+      "bytes": 1930632,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 12020,
+      "triangles": 16300,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -288,14 +288,14 @@
       "id": "voltaryn",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
-      "bytes": 1393780,
+      "bytes": 1932660,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 12020,
+      "triangles": 16300,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -335,14 +335,14 @@
       "id": "astraeon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
-      "bytes": 1451852,
+      "bytes": 1990736,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 13278,
+      "triangles": 17558,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -382,14 +382,14 @@
       "id": "terragon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
-      "bytes": 1437148,
+      "bytes": 1976028,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 12242,
+      "triangles": 16522,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -476,14 +476,14 @@
       "id": "mount-tidestrider",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
-      "bytes": 1369276,
+      "bytes": 1908164,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 12,
+        "infos": 6,
         "hints": 0
       },
-      "triangles": 11850,
+      "triangles": 16130,
       "materials": 4,
       "joints": 24,
       "clips": [
@@ -523,14 +523,14 @@
       "id": "mount-emberhound",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
-      "bytes": 1368128,
+      "bytes": 1907008,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 12,
+        "infos": 6,
         "hints": 0
       },
-      "triangles": 11850,
+      "triangles": 16130,
       "materials": 4,
       "joints": 24,
       "clips": [
@@ -570,11 +570,11 @@
       "id": "prop-crate",
       "rig": null,
       "file": "assets/models/prop-crate.glb",
-      "bytes": 587208,
+      "bytes": 1080300,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 4,
+        "infos": 2,
         "hints": 0
       },
       "triangles": 1500,
@@ -636,11 +636,11 @@
       "id": "prop-signpost",
       "rig": null,
       "file": "assets/models/prop-signpost.glb",
-      "bytes": 135320,
+      "bytes": 476272,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 8,
+        "infos": 6,
         "hints": 0
       },
       "triangles": 1810,
@@ -669,7 +669,7 @@
       "id": "prop-lantern",
       "rig": null,
       "file": "assets/models/prop-lantern.glb",
-      "bytes": 516824,
+      "bytes": 516808,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -704,11 +704,11 @@
       "id": "prop-chest",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-chest.glb",
-      "bytes": 571892,
+      "bytes": 1065016,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 7,
+        "infos": 5,
         "hints": 0
       },
       "triangles": 1368,
@@ -741,7 +741,7 @@
       "id": "prop-banner",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-banner.glb",
-      "bytes": 896952,
+      "bytes": 896924,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -776,11 +776,11 @@
       "id": "prop-campfire",
       "rig": "nexo-prop-v1",
       "file": "assets/models/prop-campfire.glb",
-      "bytes": 135348,
+      "bytes": 969404,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 8,
+        "infos": 4,
         "hints": 0
       },
       "triangles": 2100,
@@ -964,14 +964,14 @@
       "id": "enemy-shardling",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-shardling.glb",
-      "bytes": 364580,
+      "bytes": 821144,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 12,
         "hints": 0
       },
-      "triangles": 3954,
+      "triangles": 4874,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -982,7 +982,8 @@
         "Walk"
       ],
       "meshes": [
-        "body"
+        "body",
+        "crafted_guardian"
       ],
       "sockets": [
         "socket_head",
@@ -992,7 +993,7 @@
         "min": [
           -0.596,
           0,
-          -0.187
+          -0.196
         ],
         "max": [
           0.596,
@@ -1006,14 +1007,14 @@
       "id": "enemy-bogwraith",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-bogwraith.glb",
-      "bytes": 430232,
+      "bytes": 1784120,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 4,
         "hints": 0
       },
-      "triangles": 4984,
+      "triangles": 7496,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -1024,7 +1025,8 @@
         "Walk"
       ],
       "meshes": [
-        "body"
+        "body",
+        "crafted_guardian"
       ],
       "sockets": [
         "socket_head",
@@ -1048,7 +1050,7 @@
       "id": "item-helmet",
       "rig": null,
       "file": "assets/models/item-helmet.glb",
-      "bytes": 653756,
+      "bytes": 653724,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1084,7 +1086,7 @@
       "id": "item-chestplate",
       "rig": null,
       "file": "assets/models/item-chestplate.glb",
-      "bytes": 1244016,
+      "bytes": 1243972,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1120,7 +1122,7 @@
       "id": "item-gauntlets",
       "rig": null,
       "file": "assets/models/item-gauntlets.glb",
-      "bytes": 529516,
+      "bytes": 529484,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1156,7 +1158,7 @@
       "id": "item-boots",
       "rig": null,
       "file": "assets/models/item-boots.glb",
-      "bytes": 972776,
+      "bytes": 972744,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1192,11 +1194,11 @@
       "id": "item-shield",
       "rig": null,
       "file": "assets/models/item-shield.glb",
-      "bytes": 729668,
+      "bytes": 1222764,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 5,
+        "infos": 3,
         "hints": 0
       },
       "triangles": 7614,
@@ -1228,11 +1230,11 @@
       "id": "item-potion",
       "rig": null,
       "file": "assets/models/item-potion.glb",
-      "bytes": 179596,
+      "bytes": 672772,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 9,
+        "infos": 5,
         "hints": 0
       },
       "triangles": 4864,
@@ -1264,11 +1266,11 @@
       "id": "item-food",
       "rig": null,
       "file": "assets/models/item-food.glb",
-      "bytes": 85740,
+      "bytes": 335460,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 7,
+        "infos": 5,
         "hints": 0
       },
       "triangles": 2316,
@@ -1299,11 +1301,11 @@
       "id": "item-scroll",
       "rig": null,
       "file": "assets/models/item-scroll.glb",
-      "bytes": 86084,
+      "bytes": 579268,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 9,
+        "infos": 5,
         "hints": 0
       },
       "triangles": 1644,
@@ -1335,7 +1337,7 @@
       "id": "item-crystal",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-crystal.glb",
-      "bytes": 803632,
+      "bytes": 803616,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1373,7 +1375,7 @@
       "id": "item-amulet",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-amulet.glb",
-      "bytes": 551544,
+      "bytes": 551532,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1411,7 +1413,7 @@
       "id": "item-artifact",
       "rig": "nexo-relic-v1",
       "file": "assets/models/item-artifact.glb",
-      "bytes": 876528,
+      "bytes": 876512,
       "validator": {
         "errors": 0,
         "warnings": 0,
@@ -1449,14 +1451,14 @@
       "id": "explorer-blocky",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/explorer-blocky.glb",
-      "bytes": 298352,
+      "bytes": 346364,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 30,
         "hints": 0
       },
-      "triangles": 1512,
+      "triangles": 1848,
       "materials": 2,
       "joints": 20,
       "clips": [
@@ -1488,7 +1490,7 @@
         "max": [
           0.6,
           1.8,
-          0.2
+          0.3
         ]
       },
       "problems": []
