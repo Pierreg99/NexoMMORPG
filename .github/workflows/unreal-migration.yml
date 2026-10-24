@@ -1,0 +1,63 @@
+name: Unreal migration checks
+on:
+  pull_request:
+    paths:
+      - 'unreal/**'
+      - 'scripts/update-project-status.py'
+      - 'scripts/generate-weekly-status.py'
+      - '.github/workflows/unreal-migration.yml'
+      - 'README.md'
+  push:
+    branches: [main]
+    paths:
+      - 'unreal/**'
+      - 'scripts/update-project-status.py'
+      - '.github/workflows/unreal-migration.yml'
+  workflow_dispatch:
+    inputs:
+      run_unreal:
+        description: 'Build and import using an installed self-hosted Unreal 5.6 runner'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: unreal-migration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  portable-rules-and-data:
+    name: Portable C++ rules and migration data (not Unreal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and execute engine-independent rules and inspect source data
+        run: python3 unreal/Tools/verify.py
+      - name: Check README counts
+        run: python3 scripts/update-project-status.py --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-migration-checks
+          path: build/unreal/verification.json
+          if-no-files-found: warn
+  engine-build-and-import:
+    name: Unreal 5.6 Editor build and asset import
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_unreal }}
+    runs-on: [self-hosted, Linux, Unreal-5.6]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export, compile and import with the installed engine
+        run: bash unreal/Tools/bootstrap.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unreal-editor-build-and-import
+          path: |
+            unreal/Saved/NexoQA/
+            unreal/Saved/Logs/
+          if-no-files-found: warn

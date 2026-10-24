@@ -4,16 +4,16 @@
 
 # NEXO MMORPG
 
-### Deine Reise beginnt am Nexus.
+### Vom Nexus bis zur Endworld.
 
-Erkunde acht Landschaften, begegne deinem Drachen und entdecke eine Fantasy-Welt im Aufbau.
-Ein Browser-RPG-Prototyp mit detaillierten 3D-Modellen und fotografischen Oberflächen.
+Ein Fantasy-MMORPG in Entwicklung. Der neue Spielclient entsteht in **Unreal Engine 5.6**.
+Der bisherige Browser-Prototyp mit acht Landschaften bleibt als spielbare Referenz erhalten.
 
-**[Lokal spielen](#spielen) &nbsp; · &nbsp; [Die Welt](#die-welt) &nbsp; · &nbsp; [Figuren & Drachen](#figuren-und-drachen) &nbsp; · &nbsp; [Items](#items) &nbsp; · &nbsp; [Entwicklung](#entwicklung)**
+**[Unreal einrichten](#unreal-engine-5) &nbsp; · &nbsp; [Roadmap](docs/UNREAL_ROADMAP.md) &nbsp; · &nbsp; [Browser spielen](#spielen) &nbsp; · &nbsp; [Wochenberichte](docs/status/README.md)**
 
 [![Auralis Basin – tatsächliche WebGL-Aufnahme des Startgebiets mit Nexus, Wald und Spielerfigur](assets/previews/world/auralis.png)](#spielen)
 
-<sub>Auralis Basin · Aufnahme aus dem Spiel · Pre-Alpha</sub>
+<sub>Auralis Basin · Aufnahme aus dem Browser-Prototyp · keine Unreal-Aufnahme</sub>
 
 <table>
   <tr>
@@ -25,6 +25,53 @@ Ein Browser-RPG-Prototyp mit detaillierten 3D-Modellen und fotografischen Oberfl
 
 </div>
 
+## Unreal Engine 5
+
+Die Migration erweitert die bisherigen Regionen um **Hyper Dimension**, **Quantum Realms**, **Devil Haze Sky** und eine zusätzliche **Endworld**. Die native Projektstruktur und die Importpipeline liegen in [unreal/](unreal/README.md). Die darunter gezeigten Screenshots und Studiobilder stammen aus der bereits vorhandenen Browser-/Blender-Version.
+
+<!-- NEXO_STATUS:START -->
+| Unreal-Migrationsdaten | Aktueller Umfang |
+|---|---|
+| Weltdefinitionen | **12**, einschließlich Hyper Dimension, Quantum Realms, Devil Haze Sky und Endworld |
+| Modellquellen für den Import | **42 GLBs**, darunter **4 Spieler-Modelle** und **11 Items** |
+| Kosmetische Farbpresets | **100** für vorhandene Full-/Mini-Geometrie; keine 200 individuell modellierten Outfits |
+| Fähigkeitsdefinitionen | **9** mit Dauer, Farbe und Abklingzeit |
+| Unreal-Editor, Packaging und Mehrclient-Lauf | **Noch nicht nachgewiesen**; siehe [Migrations-Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
+<!-- NEXO_STATUS:END -->
+
+**Umsetzungsziel:** animierte 3D-Landschaften, eine lokale Kampagnenfolge mit Quests und Items, Charakter- und Farbwahl, Fähigkeiten, Menüs, Touch-Steuerung und Multiplayer über Listen-/Dedicated Server. Endworld bildet ein zusätzliches Endgame-Gebiet. Serverquellen und Daten allein sind noch kein Nachweis eines funktionierenden Online-MMORPGs.
+
+<details>
+<summary><strong>Unreal-Projekt vorbereiten und starten</strong></summary>
+
+Benötigt werden eine eigene Installation von **Unreal Engine 5.6**, die passende C++-Toolchain und **Blender 4.3 oder neuer**. Der Engine-Download ist nicht Bestandteil des Repositories. Die Pipeline erstellt aus den vorhandenen GLBs echte FBX- und Texturquellen, kompiliert das Editor-Target und importiert Modelle, Materialien, Animationen und Karten.
+
+Windows, PowerShell:
+
+```powershell
+./unreal/Tools/bootstrap.ps1 -EngineRoot "C:/Program Files/Epic Games/UE_5.6"
+```
+
+Linux:
+
+```bash
+UE_ROOT=/path/to/UnrealEngine bash unreal/Tools/bootstrap.sh
+```
+
+Öffne anschließend `unreal/NexoMMORPG.uproject`. Build, Import und Spielbetrieb müssen in einer Unreal-Installation geprüft werden; in der aktuellen Arbeitsumgebung steht kein Unreal Editor zur Verfügung. [Einrichtung und Prüfschritte](unreal/README.md)
+
+</details>
+
+### Roadmap und Wochenstand
+
+[Roadmap mit Wochenzielen](docs/UNREAL_ROADMAP.md) · [Wochenberichte](docs/status/README.md) · [Unreal-Prüfstand](docs/qa/UNREAL_MIGRATION.md)
+
+Die Roadmap nennt konkrete Arbeitspakete, Abnahmekriterien und Abhängigkeiten. Der Wochenworkflow erzeugt Berichte aus dem Repository-Stand und versucht nach bestandenen Prüfungen den Merge ausschließlich der erzeugten Berichts-/README-Dateien. Ob ein geplanter Lauf starten und mergen kann, hängt von den GitHub-Actions-Konto- und Repository-Einstellungen ab.
+
+Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktualisiert. `--check` erkennt veraltete README-Angaben. Dabei wird aus vorhandenen Quellen niemals ein bestandener Unreal- oder Online-Test abgeleitet.
+
+**Xiaomi Pad 7:** Android ARM64 mit ASTC-Texturen, Touch und einem sparsamen Grafikprofil ist als Ziel vorbereitet. [APK bauen und auf dem Tablet prüfen](unreal/README.md#android-arm64--xiaomi-pad-7). Eine installierbare APK und ein physischer Tablet-Test liegen noch nicht vor.
+
 ## Spielen
 
 ```bash
@@ -33,7 +80,7 @@ cd NexoMMORPG
 python3 -m http.server 8000
 ```
 
-Öffne **[localhost:8000/client/](http://localhost:8000/client/)**. Three.js, Modelle und Texturen liegen lokal im Repository; zum Spielen sind weder npm noch ein CDN nötig. Der HTTP-Server wird für ES-Module und GLB-Dateien benötigt.
+**Browser-Referenz:** Öffne **[localhost:8000/client/](http://localhost:8000/client/)**. Three.js, Modelle und Texturen liegen lokal im Repository; zum Spielen sind weder npm noch ein CDN nötig. Der HTTP-Server wird für ES-Module und GLB-Dateien benötigt.
 
 **Dein erster Weg:** Sprich in Auralis mit Neralyth, sammle drei Nexus-Splitter und hole dir einmalig **25 Essenz**. Position, Quest und Inventar werden lokal gespeichert. Region, Reisender, Begleiter und Grafik lassen sich im Spiel auswählen.
 
@@ -44,6 +91,8 @@ python3 -m http.server 8000
 Auf Handys stehen Bildschirmtasten bereit. Die verlinkten Galeriebilder öffnen die jeweilige Szene oder das Modell im lokalen Client auf **localhost:8000**. Starte dafür zuerst den Server wie oben beschrieben.
 
 ## Die Welt
+
+Die folgenden acht Szenen zeigen den bisherigen Browser-Prototyp. Die vier zusätzlichen Unreal-Gebiete sind im Migrationsdatenbestand beschrieben und hier noch nicht als Editoraufnahmen dargestellt.
 
 Vom gefrorenen Gebirge bis zur warmen Küste: Jedes Biom besitzt eine eigene Geländeform und passende Oberflächen, Felsen, Vegetation oder Wasser. **Auralis ist das Startgebiet mit Quest; die sieben weiteren Regionen sind Erkundungsszenen.** Ihr Besuch überschreibt den Auralis-Spielstand nicht.
 
@@ -106,6 +155,8 @@ Vom gefrorenen Gebirge bis zur warmen Küste: Jedes Biom besitzt eine eigene Gel
 <sub>Die Regionsbilder sind tatsächliche WebGL-Aufnahmen. Die schematische Weltkarte und die Kontaktbögen im Atlas zeigen geplante Orte und Routen.</sub>
 
 ## Figuren und Drachen
+
+Im vorhandenen 3D-Katalog gibt es **vier auswählbare Spieler-Modelle** und insgesamt **24 Figurenmodelle**, wenn Drachen, Gegner, Reittiere und Fauna mitgezählt werden. Hinzu kommen elf Item- und sieben Requisitenmodelle. Die Unreal-Pipeline übernimmt alle 42 Modellquellen; ihre Darstellung im Editor ist noch offen.
 
 **Ein Reisender, zwei Proportionen.** Nexus Scout Full und Mini tragen geformte Rüstung, Stoff, Leder und einen gefalteten Umhang. Finger, Verschlüsse und Stiefelprofile sind modelliert. Beide Piloten besitzen 16 Gelenke und die Animationen Idle, Walk und Run.
 
@@ -287,11 +338,11 @@ Qualität, Lichtstimmung und reduzierte Bewegung werden lokal gespeichert. Softw
 
 ## Projektstand
 
-**Spielbar:** acht einzeln auswählbare Landschaften, die lokale Auralis-Quest, Loot und Spielstand, Touch-Steuerung, Modellwechsel und Fotomodus.
+**Browser-Prototyp, spielbar:** acht einzeln auswählbare Landschaften, die lokale Auralis-Quest, Loot und Spielstand, Touch-Steuerung, Modellwechsel und Fotomodus.
 
-**Lokal geprüft:** alle 42 Katalog- und Pilot-GLBs bestehen den Khronos-Validator mit **E0/W0**. Acht Regionen und alle 42 Modelle wurden im Headless-Browser gerendert. Quest, Speicher und Touch-Eingabe sind durch die dokumentierten Tests abgedeckt. [Prüfberichte und echte Aufnahmen](docs/qa/PHYSICAL_ASSETS_2026-10-23.md)
+**Vor der Unreal-Migration lokal geprüft:** alle 42 Katalog- und Pilot-GLBs bestehen den Khronos-Validator mit **E0/W0**. Acht Regionen und alle 42 Modelle wurden im Headless-Browser gerendert. Quest, Speicher und Touch-Eingabe sind durch die dokumentierten Tests abgedeckt. [Prüfberichte und echte Aufnahmen](docs/qa/PHYSICAL_ASSETS_2026-10-23.md)
 
-**In Entwicklung:** eigene Quests und gestaltete Orte in den weiteren Biomen, zusammenhängende Regionen, Kampf, Multiplayer, Backend, LODs, Gesichtsmimik und finale Art-Abnahme. Vollständiger Fotorealismus und eine Freigabe auf physischen Endgeräten sind noch nicht erreicht.
+**Unreal-Migration und weitere Produktion:** eigene Quests und gestaltete Orte in den weiteren Biomen, zusammenhängende Regionen, Kampf, Multiplayer, Backend, LODs, Gesichtsmimik und finale Art-Abnahme. Vollständiger Fotorealismus und eine Freigabe auf physischen Endgeräten sind noch nicht erreicht.
 
 ## Entwicklung
 

@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-24",
+  "capturedAtUtc": "2026-10-24T00:04:11+00:00",
+  "week": {
+    "from": "2026-10-19",
+    "to": "2026-10-25"
+  },
+  "source": {
+    "commit": "45a5ba6eac2ce70f61196be4dc7a4ec2a2904da4",
+    "branch": "feat/unreal-dimensional-worlds",
+    "workingTreeHasChanges": true,
+    "changedEntries": 11,
+    "commitHistoryAvailable": true
+  },
+  "counts": {
+    "browserRegions": 8,
+    "catalogAndPilotModels": 42,
+    "categories": {
+      "avatar": 4,
+      "creature": 13,
+      "mount": 3,
+      "prop": 7,
+      "fauna": 4,
+      "item": 11
+    },
+    "unrealWorldDefinitions": 12,
+    "unrealModelRecords": 42,
+    "unrealAbilityDefinitions": 9,
+    "runtimePalettePresets": 100,
+    "fullSkinConcepts": 100,
+    "miniSkinConcepts": 100,
+    "preparedLocalFbxRecords": 42,
+    "generatedLocalUnrealMaps": 0
+  },
+  "worlds": [
+    {
+      "id": "auralis",
+      "name": "Auralis Basin"
+    },
+    {
+      "id": "frostspire",
+      "name": "Frostspire Peaks"
+    },
+    {
+      "id": "emberforge",
+      "name": "Emberforge Range"
+    },
+    {
+      "id": "tideglass",
+      "name": "Tideglass Isles"
+    },
+    {
+      "id": "verdant",
+      "name": "Verdant Canopy"
+    },
+    {
+      "id": "umbral",
+      "name": "Umbral Mire"
+    },
+    {
+      "id": "sunscar",
+      "name": "Sunscar Expanse"
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reaches"
+    },
+    {
+      "id": "hyper-dimension",
+      "name": "Hyper Dimension"
+    },
+    {
+      "id": "quantum-realms",
+      "name": "Quantum Realms"
+    },
+    {
+      "id": "devil-haze-sky",
+      "name": "Devil Haze Sky"
+    },
+    {
+      "id": "endworld",
+      "name": "Endworld"
+    }
+  ],
+  "unreal": {
+    "targetVersion": "5.6",
+    "editorDetected": false,
+    "moduleBuild": "unverified",
+    "editorRuntime": "unverified",
+    "multiplayerRuntime": "unverified",
+    "physicalDevices": "unverified"
+  },
+  "checks": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iunreal/Source/NexoMMORPG/Public",
+        "unreal/Tests/rules.cpp",
+        "-o",
+        "/tmp/nexo-weekly-6jt8_fp4/nexo-rules"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "",
+      "name": "Portable C++-Spielregeln kompilieren"
+    },
+    {
+      "command": [
+        "<temporary native rules executable>"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards and cooldowns\n",
+      "name": "Portable C++-Spielregeln ausführen"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "unreal/Tests/test_data.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.076s\n\nOK\n",
+      "name": "Unreal-Migrationsdaten und Quellprüfsummen"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "scripts/update-project-status.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "README status matches the committed migration catalogs; no engine test inferred.\n",
+      "name": "README-Status entspricht den Daten"
+    }
+  ],
+  "dataReadErrors": [],
+  "commitWindow": {
+    "daysIncludingReportDate": 7,
+    "maximumListedCommits": 30
+  },
+  "commitsLastSevenDays": [
+    {
+      "sha": "45a5ba6",
+      "date": "2026-10-24",
+      "subject": "Prepare ARM64 Android packaging and support animated equipment"
+    },
+    {
+      "sha": "46a4e05",
+      "date": "2026-10-23",
+      "subject": "Implement native world campaign, characters, UMG touch and session networking"
+    },
+    {
+      "sha": "f684097",
+      "date": "2026-10-23",
+      "subject": "Add reproducible Unreal asset pipeline and twelve world catalogs"
+    },
+    {
+      "sha": "4cfaab6",
+      "date": "2026-10-23",
+      "subject": "Add Unreal 5.6 native project foundation and compiled gameplay rules"
+    },
+    {
+      "sha": "16108fe",
+      "date": "2026-10-23",
+      "subject": "Merge pull request #45 from Pierreg99/docs/readme-showcase"
+    },
+    {
+      "sha": "9952d13",
+      "date": "2026-10-23",
+      "subject": "docs: redesign README with visual galleries and local entry points"
+    },
+    {
+      "sha": "b3d2c7c",
+      "date": "2026-10-23",
+      "subject": "Merge pull request #44 from Pierreg99/feat/hyperreal-assets"
+    },
+    {
+      "sha": "c019c63",
+      "date": "2026-10-23",
+      "subject": "Add detailed PBR assets, seven new biomes and rendered README galleries"
+    },
+    {
+      "sha": "1138910",
+      "date": "2026-10-23",
+      "subject": "Merge pull request #43 from Pierreg99/feat/photoreal-rendering"
+    },
+    {
+      "sha": "cf7971e",
+      "date": "2026-10-23",
+      "subject": "Upgrade shared graphics pipeline, Auralis scenery and model surfaces"
+    },
+    {
+      "sha": "d46d432",
+      "date": "2026-10-23",
+      "subject": "Merge pull request #42 from Pierreg99/feat/auralis-cinematic-graphics"
+    },
+    {
+      "sha": "7973c0e",
+      "date": "2026-10-23",
+      "subject": "Refine Auralis graphics controls and solo gameplay rules"
+    },
+    {
+      "sha": "8133fcb",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/3d-models'"
+    },
+    {
+      "sha": "eef9a49",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/avatar-design-board-and-ci'"
+    },
+    {
+      "sha": "08844c1",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/skin-factory-100-pairs-handoff-20261022'"
+    },
+    {
+      "sha": "4852cef",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/design-all-concept-art'"
+    },
+    {
+      "sha": "fb8431b",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/auralis-solo-slice-logic'"
+    },
+    {
+      "sha": "92be756",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/fix/ci-yaml-and-pilot-binary-contract-20261022'"
+    },
+    {
+      "sha": "94af50b",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/playable-glb-auralis-readme-refresh'"
+    },
+    {
+      "sha": "7365ebb",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/nexus-scout-binary-audit-20261022'"
+    },
+    {
+      "sha": "3d8b3bb",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/nexo-world-asset-atlas-20261022'"
+    },
+    {
+      "sha": "374b47d",
+      "date": "2026-10-22",
+      "subject": "Merge remote-tracking branch 'origin/feat/integrate-all-3d-art-and-first-rigged-pair'"
+    },
+    {
+      "sha": "65faece",
+      "date": "2026-10-22",
+      "subject": "Deploy the static web game with GitHub Pages"
+    },
+    {
+      "sha": "f47682a",
+      "date": "2026-10-22",
+      "subject": "Add a root gate for the playable web clients"
+    },
+    {
+      "sha": "4461a03",
+      "date": "2026-10-22",
+      "subject": "Harden Auralis input and dragon targeting"
+    },
+    {
+      "sha": "c547028",
+      "date": "2026-10-22",
+      "subject": "Restore camera around saved player position"
+    },
+    {
+      "sha": "d18999e",
+      "date": "2026-10-22",
+      "subject": "Merge pull request #31 from Pierreg99/docs/readme-refinement-2026-10-22"
+    },
+    {
+      "sha": "7ed7cec",
+      "date": "2026-10-22",
+      "subject": "Update README for Auralis solo gameplay slice"
+    },
+    {
+      "sha": "560c9d7",
+      "date": "2026-10-22",
+      "subject": "Record Auralis gameplay slice implementation status"
+    },
+    {
+      "sha": "752691b",
+      "date": "2026-10-22",
+      "subject": "Add current Auralis implementation checkpoint"
+    }
+  ],
+  "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."
+}

@@ -5,7 +5,7 @@
 #include <cstdint>
 namespace NexoRules
 {
-    enum class Biome { Forest, Snow, Volcanic, Coast, Desert, Marsh, Astral, Hyper, Quantum, Haze };
+    enum class Biome { Forest, Snow, Volcanic, Coast, Desert, Marsh, Astral, Hyper, Quantum, Haze, Endworld };
     constexpr double WalkRadius = 24.;
     inline bool InWalkArea(double x, double y) { return std::isfinite(x) && std::isfinite(y) && std::hypot(x,y) <= WalkRadius; }
     inline double Hash(double x, double y)
@@ -34,6 +34,7 @@ namespace NexoRules
         case Biome::Hyper: return 1.3+n*.8+std::sin(x*.14)*std::cos(y*.14)*.45+std::max(0.,r-30)*.35;
         case Biome::Quantum: return 1+n*.65+std::sin(r*.19)*.3+std::max(0.,r-32)*.15;
         case Biome::Haze: return .8+n*1.7+f+std::max(0.,r-28)*.55;
+        case Biome::Endworld: return 1.8+n*.5+std::sin(r*.12)*.2+std::max(0.,r-30)*.7;
         default: return .3+n*2+std::max(0.,r-32)*.15+f;
         }
     }
@@ -50,4 +51,11 @@ namespace NexoRules
     }
     inline double CooldownRemaining(double now, double readyAt) { return std::max(0., readyAt - now); }
     inline bool CanCast(double now, double readyAt) { return std::isfinite(now) && std::isfinite(readyAt) && now >= readyAt; }
+    inline bool EndworldUnlocked(const Progress& hyper, const Progress& quantum, const Progress& haze)
+    { return hyper.Rewarded && quantum.Rewarded && haze.Rewarded; }
+    inline double DamagedHealth(double health, double damage, bool shield)
+    {
+        if(!std::isfinite(health) || !std::isfinite(damage)) return 0.;
+        return std::clamp(health - (shield ? 0. : std::max(0.,damage)),0.,100.);
+    }
 }

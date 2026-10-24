@@ -1,0 +1,164 @@
+#include "NexoPlayerController.h"
+#include "NexoHUDWidget.h"
+#include "NexoGameInstance.h"
+#include "NexoPlayerState.h"
+#include "NexoCharacter.h"
+#include "NexoWorldDirector.h"
+#include "NexoRules.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/InputComponent.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
+#include "Framework/Application/SlateApplication.h"
+
+void ANexoPlayerController::BeginPlay()
+{
+    Super::BeginPlay();
+    if(!IsLocalController())return;
+    UI=CreateWidget<UNexoHUDWidget>(this,UNexoHUDWidget::StaticClass());if(UI)UI->AddToViewport();
+    SetInputMode(FInputModeGameOnly());bShowMouseCursor=false;
+    if(FSlateApplication::IsInitialized())ActivationHandle=FSlateApplication::Get().OnApplicationActivationStateChanged().AddUObject(this,&ANexoPlayerController::OnApplicationActivation);
+    if(const auto* GI=GetCatalog())if(!GI->DataError.IsEmpty())NoticeText=GI->DataError;
+}
+void ANexoPlayerController::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(auto* State=GetNexoState())State->Persist();
+    TouchDirection=FVector2D::ZeroVector;
+    if(FSlateApplication::IsInitialized())FSlateApplication::Get().OnApplicationActivationStateChanged().Remove(ActivationHandle);
+    if(auto* Character=Cast<ANexoCharacter>(GetPawn()))Character->SetSprint(false);
+    if(UI)UI->RemoveFromParent();Super::EndPlay(Reason);
+}
+void ANexoPlayerController::OnApplicationActivation(bool bActive)
+{if(!bActive){if(UI)UI->ResetHeldInput();TouchDirection=FVector2D::ZeroVector;JumpReleased();SprintReleased();FlushPressedKeys();}}
+void ANexoPlayerController::SetupInputComponent()
+{
+    Super::SetupInputComponent();
+    InputComponent->BindAction(TEXT("Menu"),IE_Pressed,this,&ANexoPlayerController::ToggleMenu);
+    InputComponent->BindAction(TEXT("Photo"),IE_Pressed,this,&ANexoPlayerController::TogglePhoto);
+    InputComponent->BindAction(TEXT("Interact"),IE_Pressed,this,&ANexoPlayerController::Interact);
+    InputComponent->BindAction(TEXT("Cast"),IE_Pressed,this,&ANexoPlayerController::CastSelected);
+    InputComponent->BindAction(TEXT("Jump"),IE_Pressed,this,&ANexoPlayerController::JumpPressed);
+    InputComponent->BindAction(TEXT("Jump"),IE_Released,this,&ANexoPlayerController::JumpReleased);
+    InputComponent->BindAction(TEXT("Sprint"),IE_Pressed,this,&ANexoPlayerController::SprintPressed);
+    InputComponent->BindAction(TEXT("Sprint"),IE_Released,this,&ANexoPlayerController::SprintReleased);
+    InputComponent->BindAction(TEXT("Dash"),IE_Pressed,this,&ANexoPlayerController::Dash);
+    InputComponent->BindAction(TEXT("Shield"),IE_Pressed,this,&ANexoPlayerController::Shield);
+}
+void ANexoPlayerController::PlayerTick(float Delta)
+{
+    Super::PlayerTick(Delta);if(!IsLocalController())return;
+    if(auto* Character=Cast<ANexoCharacter>(GetPawn()))
+    {Character->MoveForward(TouchDirection.X);Character->MoveRight(TouchDirection.Y);}
+    if(UI)UI->Refresh();
+}
+ANexoPlayerState* ANexoPlayerController::GetNexoState() const{return GetPlayerState<ANexoPlayerState>();}
+ANexoWorldDirector* ANexoPlayerController::GetDirector() const
+{for(TActorIterator<ANexoWorldDirector> It(GetWorld());It;++It)return *It;return nullptr;}
+UNexoGameInstance* ANexoPlayerController::GetCatalog() const{return GetGameInstance<UNexoGameInstance>();}
+void ANexoPlayerController::ToggleMenu()
+{
+    bMenuOpen=!bMenuOpen;bPhoto=false;TouchDirection=FVector2D::ZeroVector;SprintReleased();FlushPressedKeys();
+    bShowMouseCursor=bMenuOpen;
+    if(bMenuOpen){FInputModeGameAndUI Mode;Mode.SetHideCursorDuringCapture(false);SetInputMode(Mode);}
+    else SetInputMode(FInputModeGameOnly());
+    if(UI)UI->SetMenuVisible(bMenuOpen);
+}
+void ANexoPlayerController::TogglePhoto()
+{
+    bPhoto=!bPhoto;bMenuOpen=false;TouchDirection=FVector2D::ZeroVector;SprintReleased();FlushPressedKeys();
+    bShowMouseCursor=false;SetInputMode(FInputModeGameOnly());if(UI)UI->SetMenuVisible(false);
+}
+void ANexoPlayerController::SelectWorld(int32 Index)
+{
+    const auto* GI=GetCatalog();const auto* PS=GetNexoState();if(!GI||!GI->Worlds.IsValidIndex(Index))return;
+    if(GI->Worlds[Index].Id==TEXT("endworld")&&(!PS||!PS->CanEnterEndworld()))
+    {NoticeText=TEXT("Endworld: zuerst Hyper Dimension, Quantum Realms und Devil Haze Sky abschließen.");return;}
+    if(!HasAuthority()){NoticeText=TEXT("Im Online-Spiel wechselt nur der Host die gemeinsame Welt.");return;}
+    if(PS)const_cast<ANexoPlayerState*>(PS)->Persist();
+    const FString URL=TEXT("/Game/Nexo/Maps/")+GI->Worlds[Index].Map;
+    if(GetNetMode()==NM_Standalone)UGameplayStatics::OpenLevel(this,FName(*URL));
+    else GetWorld()->ServerTravel(URL,false);
+}
+void ANexoPlayerController::SetAppearance(const FString& Avatar,const FString& Palette){ServerAppearance(Avatar,Palette);}
+void ANexoPlayerController::ServerAppearance_Implementation(const FString& Avatar,const FString& Palette)
+{if(auto* PS=GetNexoState())PS->SetAppearance(Avatar,Palette);}
+void ANexoPlayerController::SelectAbility(int32 Index)
+{if(const auto* GI=GetCatalog())if(GI->Abilities.IsValidIndex(Index))SelectedAbility=Index;}
+void ANexoPlayerController::CastSelected(){if(!bMenuOpen&&!bPhoto)ServerCast(SelectedAbility);}
+void ANexoPlayerController::ServerCast_Implementation(int32 Index)
+{
+    auto* GI=GetCatalog();auto* PS=GetNexoState();auto* Character=Cast<ANexoCharacter>(GetPawn());auto* Director=GetDirector();
+    if(!GI||!PS||!Character||!Director||Character->Health<=0||!GI->Abilities.IsValidIndex(Index))return;
+    if(PS->ReadyTimes.Num()!=GI->Abilities.Num())PS->ReadyTimes.Init(0.,GI->Abilities.Num());
+    const auto& Skill=GI->Abilities[Index];const double Now=GetWorld()->GetTimeSeconds();
+    if(!NexoRules::CanCast(Now,PS->ReadyTimes[Index])){ClientNotice(TEXT("Die Fähigkeit lädt noch auf."));return;}
+    PS->ReadyTimes[Index]=Now+Skill.Cooldown;
+    if(Skill.Mode==2)Character->ShieldUntil=Now+Skill.Duration;
+    if(Skill.Mode==4||Skill.Mode==6)Character->PhaseStep();
+    Director->ApplyAreaEffect(Character,Skill);Character->MulticastAbility(Index);PS->ForceNetUpdate();
+}
+void ANexoPlayerController::Interact(){if(!bMenuOpen&&!bPhoto)ServerInteract();}
+void ANexoPlayerController::ServerInteract_Implementation()
+{
+    auto* PS=GetNexoState();auto* D=GetDirector();const auto* C=Cast<ANexoCharacter>(GetPawn());
+    const auto* W=D?D->GetWorldInfo():nullptr;if(!PS||!D||!C||!W||C->Health<=0)return;
+    if(W->Id==TEXT("endworld")&&!PS->CanEnterEndworld()){ClientNotice(TEXT("Endworld-Kampagne ist noch gesperrt."));return;}
+    for(int32 I=0;I<3;++I)
+    {
+        const double Distance=FVector::Distance(C->GetActorLocation()-FVector(0,0,90),D->GetAnchorLocation(I))/100.;
+        if(Distance>2.5)continue;
+        if(!D->CanActivateAnchor(I)){ClientNotice(TEXT("Besiege zuerst den Wächter dieses Ankers."));return;}
+        ClientNotice(PS->Activate(W->Id,I,Distance)?TEXT("Resonanzanker aktiviert. Item aufgenommen."):TEXT("Diesen Anker hast du bereits aktiviert."));return;
+    }
+    const double Distance=FVector::Distance(C->GetActorLocation()-FVector(0,0,90),D->GetPortalLocation())/100.;
+    if(Distance<=3.)
+    {
+        if(D->HasLivingBoss()){ClientNotice(TEXT("Der Endworld-Wächter hält das Portal geschlossen."));return;}
+        ClientNotice(PS->Claim(W->Id,Distance)?TEXT("Gebiet abgeschlossen! +50 Nexus-Essenz."):TEXT("Aktiviere alle drei Anker. Belohnungen gibt es einmal pro Gebiet."));return;
+    }
+    ClientNotice(TEXT("E aktiviert nahe Resonanzanker oder das Portal nach drei Ankern."));
+}
+void ANexoPlayerController::Equip(const FString& Id){ServerEquip(Id);}
+void ANexoPlayerController::ServerEquip_Implementation(const FString& Id)
+{
+    auto* PS=GetNexoState();auto* C=Cast<ANexoCharacter>(GetPawn());
+    if(!PS||!C||PS->ItemCount(Id)<1){ClientNotice(TEXT("Dieses Item ist nicht in deinem Inventar."));return;}C->EquipItem(Id);
+}
+void ANexoPlayerController::UseItem(const FString& Id){ServerUseItem(Id);}
+void ANexoPlayerController::ServerUseItem_Implementation(const FString& Id)
+{
+    auto* PS=GetNexoState();auto* C=Cast<ANexoCharacter>(GetPawn());
+    if(!PS||!C||C->Health<=0||C->Health>=100||(Id!=TEXT("item-potion")&&Id!=TEXT("item-food")))
+    {ClientNotice(TEXT("Nahrung und Tränke heilen bei fehlender Gesundheit."));return;}
+    if(PS->ConsumeItem(Id)){C->Health=FMath::Min(100.f,C->Health+40.f);C->ForceNetUpdate();ClientNotice(TEXT("+40 Gesundheit."));}
+}
+void ANexoPlayerController::Host()
+{
+    if(GetNetMode()!=NM_Standalone){NoticeText=TEXT("Eine Online-Verbindung ist bereits aktiv.");return;}
+    if(auto* PS=GetNexoState())PS->Persist();
+    const auto* D=GetDirector();const auto* W=D?D->GetWorldInfo():nullptr;
+    UGameplayStatics::OpenLevel(this,FName(*(TEXT("/Game/Nexo/Maps/")+(W?W->Map:TEXT("Auralis")))),true,TEXT("listen"));
+}
+void ANexoPlayerController::Join(const FString& Address)
+{
+    FString Clean=Address.TrimStartAndEnd();
+    if(Clean.IsEmpty()||Clean.Len()>253||Clean.Contains(TEXT(".."))) {NoticeText=TEXT("Host/IP mit optionalem Port eingeben.");return;}
+    for(TCHAR Ch:Clean)if(!FChar::IsAlnum(Ch)&&Ch!=TEXT('.')&&Ch!=TEXT('-')&&Ch!=TEXT(':'))
+    {NoticeText=TEXT("Ungültige Host-Adresse. Keine URLs oder Reiseoptionen eingeben.");return;}
+    if(auto* PS=GetNexoState())PS->Persist();ClientTravel(Clean,TRAVEL_Absolute);
+}
+void ANexoPlayerController::SetQuality(int32 Value)
+{if(auto* GI=GetCatalog())GI->ApplyQuality(Value);if(auto* D=GetDirector())D->ApplyQuality();}
+void ANexoPlayerController::SetReducedMotion(bool Value)
+{if(auto* GI=GetCatalog()){GI->bReducedMotion=Value;GI->ApplyQuality(GI->Quality);}if(auto* D=GetDirector())D->ApplyQuality();}
+void ANexoPlayerController::SetTouchDirection(FVector2D Value){TouchDirection=Value.SizeSquared()>1.f?Value.GetSafeNormal():Value;}
+void ANexoPlayerController::LookDelta(FVector2D Value){if(!bMenuOpen){AddYawInput(Value.X*.12f);AddPitchInput(-Value.Y*.1f);}}
+void ANexoPlayerController::JumpPressed(){if(!bMenuOpen&&!bPhoto)if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->Jump();}
+void ANexoPlayerController::JumpReleased(){if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->StopJumping();}
+void ANexoPlayerController::SprintPressed(){if(!bMenuOpen&&!bPhoto){if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->SetSprint(true);ServerSprint(true);}}
+void ANexoPlayerController::SprintReleased(){if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->SetSprint(false);ServerSprint(false);}
+void ANexoPlayerController::ServerSprint_Implementation(bool bEnabled){if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->SetSprint(bEnabled);}
+void ANexoPlayerController::Dash(){if(!bMenuOpen&&!bPhoto)ServerCast(4);}
+void ANexoPlayerController::Shield(){if(!bMenuOpen&&!bPhoto)ServerCast(2);}
+void ANexoPlayerController::ClientNotice_Implementation(const FString& Message){NoticeText=Message;}
