@@ -136,6 +136,8 @@ def blocky_material(src_name):
         else:
             c = MAT_HEX[fam['accent_from']]
             m = make_material(key, c, rough=0.6, emissive=c if fam['emit'] else None, strength=fam['emit'])
+        from lifelike_details import blocky_surface
+        blocky_surface(m,'nexo-humanoid-v1' if fam['main_from']=='base' else 'nexo-dragon-v1')
     return m
 
 
@@ -596,8 +598,25 @@ def build_dragon(model, cfg, creature):
         wings.limb(root, elbow, 0.06, 0.045, mbody, u, seg=6)
         wings.limb(elbow, tip, 0.045, 0.0, mhorn, f, seg=6)
         trail_in, trail_mid, trail_out = (0.25 * sx, -0.15, 1.2), (1.0 * sx, -0.35, 1.25), (1.7 * sx, -0.15, 1.3)
-        wings.poly([root, elbow, trail_mid, trail_in], [{u: 1}, {u: 0.5, f: 0.5}, {u: 0.6, f: 0.4}, {u: 1}], mbelly)
-        wings.poly([elbow, tip, trail_out, trail_mid], [{u: 0.5, f: 0.5}, {f: 1}, {f: 1}, {u: 0.6, f: 0.4}], mbelly)
+        if BLOCKY:
+            wings.poly([root, elbow, trail_mid, trail_in], [{u: 1}, {u: 0.5, f: 0.5}, {u: 0.6, f: 0.4}, {u: 1}], mbelly)
+            wings.poly([elbow, tip, trail_out, trail_mid], [{u: 0.5, f: 0.5}, {f: 1}, {f: 1}, {u: 0.6, f: 0.4}], mbelly)
+        else:
+            # Cambered, scalloped membrane with continuous existing upper/fore-wing weights.
+            for panel,(a,b,c,d) in enumerate([(root,elbow,trail_mid,trail_in),(elbow,tip,trail_out,trail_mid)]):
+                for row in range(6):
+                    for col in range(8):
+                        points=[];weights=[]
+                        for rr,cc in [(row,col),(row,col+1),(row+1,col+1),(row+1,col)]:
+                            along,across=cc/8,rr/6
+                            leading=Vector(a).lerp(Vector(b),along)
+                            trailing=Vector(d).lerp(Vector(c),along)
+                            point=leading.lerp(trailing,across)
+                            point.z+=.045*math.sin(math.pi*along)*math.sin(math.pi*across)
+                            point.y+=.045*math.sin(along*math.pi*4)**2*across**6
+                            fw=.5*along*(1-.2*across) if panel==0 else .5+.5*along-.1*across*(1-along)
+                            points.append(tuple(point));weights.append({u:1-fw,f:fw})
+                        wings.poly(points,weights,mbelly,smooth=True)
         wings.limb(elbow, trail_mid, 0.02, 0.0, mhorn, f, seg=4)
         wings.limb(elbow, trail_out, 0.02, 0.0, mhorn, f, seg=4)
 
@@ -778,7 +797,7 @@ def build_phoenix(model, cfg, creature):
     mbody = make_material('plumage', cols[0], rough=0.7)
     mfeather = make_material('feather', cols[2], rough=0.5, double_sided=True)
     mbeak = make_material('beak', '#f2c46d', rough=0.4, metal=0.1)
-    mglow = make_material('soulfire', cols[1], rough=0.3, emissive=cols[1], strength=1.0, double_sided=True)
+    mglow = make_material('soulfire', cols[1], rough=0.3, emissive=cols[1], strength=.45, double_sided=True)
     arm = build_armature(model['id'], phoenix_bones(), s)
 
     body = Part('body', s)
@@ -826,6 +845,8 @@ def build_phoenix(model, cfg, creature):
 
     for p in (body, acc, wings):
         p.finish(arm)
+    from lifelike_details import phoenix_details
+    phoenix_details(Part,arm,s,(mbody,mfeather))
     arm['rigFamily'] = 'nexo-phoenix-v1'
     add_socket(arm, 'socket_head', 'head', (0, 0.45, 1.88), s)
     add_socket(arm, 'socket_saddle', 'chest', (0, 0.05, 1.33), s)
@@ -1250,6 +1271,9 @@ def main():
         if mid in ('enemy-shardling','enemy-bogwraith'):
             from physical_assets import guardian_details
             guardian_details(model, Part)
+        if model['category']=='fauna':
+            from lifelike_details import fauna_details
+            fauna_details(model,Part)
         path = os.path.join(out, mid + '.glb')
         export(path)
         if a.save_blend:

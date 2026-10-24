@@ -28,6 +28,8 @@ Die Godot-Kampagne hat inzwischen ein Journal mit zwölf Regionsständen und kon
 
 Der zusätzliche [Godot-Grafikpass](qa/GODOT_GRAPHICS_2026-10-24.md) stimmt Licht, Energieflächen, Himmel, Boden und Wasser/Lava ab. Tatsächliches OpenGL-Rendering deckt alle zwölf Regionen in drei Qualitätsstufen ab; die reduzierte Bewegung friert auch Wasser/Lava ein. Diese Godot-Nachweise ersetzen keine Unreal- oder Tablet-Abnahme.
 
+Der folgende [Charakter-/Tierpass](qa/CHARACTERS_ANIMALS_2026-10-24.md) aktualisiert alle 24 Figuren-/Kreaturen-/Reittier-/Tiermodelle mit Geometrie und Oberflächen. Die 129 betroffenen Animationsclips behalten ihre Zeit-/Bewegungsdaten. GLBs und die tatsächlichen FBX-Quellen sind neu exportiert; Godot und MJS sind erneut geprüft. Der Unreal-Import benötigt weiterhin den Editor.
+
 Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige manuelle Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
 
 ## Wochenziele und Abnahmen

@@ -71,25 +71,43 @@ def build_fox(model):
     fur = make_material('fur', c[0], rough=0.8)
     cream = make_material('cream', c[1], rough=0.8)
     dark = make_material('dark', c[2], rough=0.6)
-    eye = make_material('eye', _rgb(c, 3, '#ffd27a'), rough=0.3, emissive=_rgb(c, 3, '#ffd27a'), strength=0.6)
+    eye = make_material('eye', _rgb(c, 3, '#ffd27a'), rough=0.12)
     L, H = 0.32, 0.3
     arm = build_armature(model['id'], critter_bones(L, H), 1.0)
     p = Part('body')
-    p.sphere((0, -0.3 * L, H), (0.11, 0.2, 0.1), fur, 'pelvis', seg=12, rings=7)
-    p.sphere((0, 0.3 * L, H * 1.02), (0.12, 0.18, 0.11), fur, 'spine', seg=12, rings=7)
+    def loft(sections,material):
+        # One continuous anatomical surface, with blended weights across existing joints.
+        rings=[]
+        for y,z,rx,rz,weights in sections:
+            rings.append([(rx*math.cos(i*TAU/24),y,z+rz*math.sin(i*TAU/24)) for i in range(24)])
+        for row in range(len(rings)-1):
+            for i in range(24):
+                j=(i+1)%24
+                p.poly([rings[row][i],rings[row][j],rings[row+1][j],rings[row+1][i]],
+                    [sections[row][4]]*2+[sections[row+1][4]]*2,material,smooth=True)
+        p.poly(list(reversed(rings[0])),[sections[0][4]]*24,material,smooth=True)
+        p.poly(rings[-1],[sections[-1][4]]*24,material,smooth=True)
+    loft([(-.26,.3,.045,.055,{'pelvis':1}),(-.18,.3,.092,.095,{'pelvis':.8,'spine':.2}),
+          (-.06,.315,.108,.092,{'pelvis':.25,'spine':.75}),(.07,.315,.111,.099,{'spine':.75,'chest':.25}),
+          (.17,.315,.095,.105,{'spine':.2,'chest':.8}),(.235,.33,.058,.075,{'chest':1})],fur)
     p.sphere((0, 0.6 * L, H * 0.98), (0.09, 0.1, 0.09), cream, 'chest', seg=10, rings=6)
     p.sphere((0, 0.92 * L, H * 1.17), (0.08, 0.085, 0.075), fur, 'head', seg=12, rings=7)
-    p.limb((0, 0.98 * L, H * 1.13), (0, 1.38 * L, H * 1.08), 0.045, 0.012, cream, 'head', seg=8, flat=(1.0, 0.8))
+    p.sphere((0,.366,.33),(.035,.075,.024),cream,'head',seg=18,rings=10)
     p.sphere((0, 1.38 * L, H * 1.08), (0.014, 0.014, 0.014), dark, 'head', seg=6, rings=4)
     for sx in (-1, 1):
         p.limb((0.045 * sx, 0.9 * L, H * 1.3), (0.065 * sx, 0.86 * L, H * 1.6), 0.03, 0.0, fur, 'head', seg=4, flat=(1.0, 0.45))
         p.limb((0.045 * sx, 0.905 * L, H * 1.32), (0.06 * sx, 0.875 * L, H * 1.52), 0.017, 0.0, dark, 'head', seg=4, flat=(1.0, 0.4))
         p.sphere((0.035 * sx, 1.13 * L, H * 1.22), (0.012, 0.01, 0.012), eye, 'head', seg=6, rings=4)
-    p.limb((0, -0.6 * L, H), (0, -1.1 * L, H * 1.05), 0.04, 0.07, fur, 'tail_01', seg=8)
-    p.limb((0, -1.1 * L, H * 1.05), (0, -1.6 * L, H * 1.1), 0.07, 0.02, fur, 'tail_02', seg=8)
-    p.sphere((0, -1.55 * L, H * 1.1), (0.04, 0.05, 0.04), cream, 'tail_02', seg=8, rings=5)
+    loft([(-.19,.30,.035,.035,{'tail_01':1}),(-.27,.31,.055,.05,{'tail_01':1}),
+          (-.35,.325,.071,.062,{'tail_01':.5,'tail_02':.5}),(-.43,.333,.064,.056,{'tail_02':1}),
+          (-.50,.335,.035,.033,{'tail_02':1}),(-.54,.337,.008,.009,{'tail_02':1})],fur)
+    p.sphere((0,-.505,.337),(.034,.053,.03),cream,'tail_02',seg=12,rings=7)
     w = 0.32 * L
     for side, sx in (('l', -1), ('r', 1)):
+        p.sphere((w*sx,.58*L,H*.87),(.045,.052,.065),fur,'upperarm_'+side,seg=14,rings=8)
+        p.sphere((w*sx,.62*L,H*.45),(.025,.025,.028),fur,'forearm_'+side,seg=12,rings=7)
+        p.sphere((w*sx*.85,-.48*L,H*.82),(.056,.067,.076),fur,'thigh_'+side,seg=14,rings=8)
+        p.sphere((w*sx,-.35*L,H*.45),(.027,.03,.03),fur,'shin_'+side,seg=12,rings=7)
         p.limb((w * sx, 0.6 * L, H * 0.95), (w * sx, 0.62 * L, H * 0.45), 0.03, 0.022, fur, f'upperarm_{side}', seg=6)
         p.limb((w * sx, 0.62 * L, H * 0.45), (w * sx, 0.6 * L, 0.02), 0.02, 0.016, dark, f'forearm_{side}', seg=6)
         p.sphere((w * sx, 0.63 * L, 0.015), (0.02, 0.03, 0.015), dark, f'forearm_{side}', seg=6, rings=4)
@@ -134,7 +152,7 @@ def build_frog(model):
     skin = make_material('skin', c[0], rough=0.35)
     belly = make_material('belly', c[1], rough=0.5)
     spots = make_material('spots', c[2], rough=0.4)
-    eye = make_material('eye', _rgb(c, 3, '#f5e663'), rough=0.2, emissive=_rgb(c, 3, '#f5e663'), strength=0.5)
+    eye = make_material('eye', _rgb(c, 3, '#f5e663'), rough=0.12)
     L, H = 0.07, 0.06
     arm = build_armature(model['id'], critter_bones(L, H), 1.0)
     p = Part('body')

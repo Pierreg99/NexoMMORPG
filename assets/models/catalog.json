@@ -21,8 +21,8 @@
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
       "preview": "assets/models/previews/nexo-explorer-01.png",
-      "tris": 31616,
-      "bytes": 2804020,
+      "tris": 41044,
+      "bytes": 3304624,
       "clips": [
         "Idle",
         "Run",
@@ -42,8 +42,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
       "preview": "assets/models/previews/neralyth.png",
-      "tris": 16212,
-      "bytes": 1924604,
+      "tris": 23964,
+      "bytes": 2385256,
       "clips": [
         "Attack_A",
         "Death",
@@ -65,8 +65,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
       "preview": "assets/models/previews/pyrax.png",
-      "tris": 16212,
-      "bytes": 1923296,
+      "tris": 23964,
+      "bytes": 2383944,
       "clips": [
         "Attack_A",
         "Death",
@@ -88,8 +88,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
       "preview": "assets/models/previews/cryovar.png",
-      "tris": 16300,
-      "bytes": 1930524,
+      "tris": 24052,
+      "bytes": 2391172,
       "clips": [
         "Attack_A",
         "Death",
@@ -111,8 +111,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
       "preview": "assets/models/previews/sylvara.png",
-      "tris": 17366,
-      "bytes": 1985296,
+      "tris": 25118,
+      "bytes": 2445944,
       "clips": [
         "Attack_A",
         "Death",
@@ -134,8 +134,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
       "preview": "assets/models/previews/nocthyr.png",
-      "tris": 16300,
-      "bytes": 1930632,
+      "tris": 24052,
+      "bytes": 2391280,
       "clips": [
         "Attack_A",
         "Death",
@@ -157,8 +157,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
       "preview": "assets/models/previews/voltaryn.png",
-      "tris": 16300,
-      "bytes": 1932660,
+      "tris": 24052,
+      "bytes": 2393312,
       "clips": [
         "Attack_A",
         "Death",
@@ -180,8 +180,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
       "preview": "assets/models/previews/astraeon.png",
-      "tris": 17558,
-      "bytes": 1990736,
+      "tris": 25310,
+      "bytes": 2451388,
       "clips": [
         "Attack_A",
         "Death",
@@ -203,8 +203,8 @@
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
       "preview": "assets/models/previews/terragon.png",
-      "tris": 16522,
-      "bytes": 1976028,
+      "tris": 24274,
+      "bytes": 2436676,
       "clips": [
         "Attack_A",
         "Death",
@@ -226,8 +226,8 @@
       "rig": "nexo-phoenix-v1",
       "file": "assets/models/nyxflame.glb",
       "preview": "assets/models/previews/nyxflame.png",
-      "tris": 5900,
-      "bytes": 599264,
+      "tris": 6344,
+      "bytes": 711984,
       "clips": [
         "Attack_A",
         "Death",
@@ -250,8 +250,8 @@
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
       "preview": "assets/models/previews/mount-tidestrider.png",
-      "tris": 16130,
-      "bytes": 1908164,
+      "tris": 23506,
+      "bytes": 2348108,
       "clips": [
         "Attack_A",
         "Death",
@@ -273,8 +273,8 @@
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
       "preview": "assets/models/previews/mount-emberhound.png",
-      "tris": 16130,
-      "bytes": 1907008,
+      "tris": 23506,
+      "bytes": 2346956,
       "clips": [
         "Attack_A",
         "Death",
@@ -386,8 +386,8 @@
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-fox.glb",
       "preview": "assets/models/previews/fauna-fox.png",
-      "tris": 4382,
-      "bytes": 282824,
+      "tris": 12360,
+      "bytes": 1122208,
       "clips": [
         "Idle",
         "Walk"
@@ -403,8 +403,8 @@
       "rig": "nexo-bird-v1",
       "file": "assets/models/fauna-bird.glb",
       "preview": "assets/models/previews/fauna-bird.png",
-      "tris": 2706,
-      "bytes": 196800,
+      "tris": 3030,
+      "bytes": 296804,
       "clips": [
         "Fly",
         "Idle"
@@ -420,8 +420,8 @@
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-frog.glb",
       "preview": "assets/models/previews/fauna-frog.png",
-      "tris": 4840,
-      "bytes": 294576,
+      "tris": 11632,
+      "bytes": 1206348,
       "clips": [
         "Hop",
         "Idle"
@@ -437,8 +437,8 @@
       "rig": "nexo-insect-v1",
       "file": "assets/models/fauna-beetle.glb",
       "preview": "assets/models/previews/fauna-beetle.png",
-      "tris": 3322,
-      "bytes": 239056,
+      "tris": 6362,
+      "bytes": 928008,
       "clips": [
         "Idle",
         "Walk"
@@ -454,8 +454,8 @@
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-shardling.glb",
       "preview": "assets/models/previews/enemy-shardling.png",
-      "tris": 4874,
-      "bytes": 821144,
+      "tris": 5038,
+      "bytes": 838856,
       "clips": [
         "Attack_A",
         "Death",
@@ -475,8 +475,8 @@
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-bogwraith.glb",
       "preview": "assets/models/previews/enemy-bogwraith.png",
-      "tris": 7496,
-      "bytes": 1784120,
+      "tris": 8000,
+      "bytes": 1910444,
       "clips": [
         "Attack_A",
         "Death",
@@ -649,8 +649,8 @@
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/explorer-blocky.glb",
       "preview": "assets/models/previews/explorer-blocky.png",
-      "tris": 1848,
-      "bytes": 346364,
+      "tris": 2124,
+      "bytes": 635380,
       "clips": [
         "Idle",
         "Run",
@@ -672,7 +672,7 @@
       "file": "assets/models/pyrax-blocky.glb",
       "preview": "assets/models/previews/pyrax-blocky.png",
       "tris": 672,
-      "bytes": 322300,
+      "bytes": 371804,
       "clips": [
         "Attack_A",
         "Death",
@@ -696,7 +696,7 @@
       "file": "assets/models/sylvara-blocky.glb",
       "preview": "assets/models/previews/sylvara-blocky.png",
       "tris": 720,
-      "bytes": 329260,
+      "bytes": 378740,
       "clips": [
         "Attack_A",
         "Death",
@@ -720,7 +720,7 @@
       "file": "assets/models/mount-tidestrider-blocky.glb",
       "preview": "assets/models/previews/mount-tidestrider-blocky.png",
       "tris": 504,
-      "bytes": 271000,
+      "bytes": 320712,
       "clips": [
         "Attack_A",
         "Death",

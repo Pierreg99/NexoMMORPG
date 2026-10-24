@@ -26,6 +26,13 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
         for j in range(3):
             limb(head,(sign*.022,.13,1.63+j*.012),(sign*.061,.123,1.64+j*.012),.002,.002,gold,'head',seg=6)
     sphere(head,(0,.129,1.698),(.083*head_factor,.016,.027),mats.get('visor',cloth),'head',seg=16,rings=7)
+    # A closed visor surround, temple vents and a raised central helmet seam.
+    for sign in (-1,1):
+        limb(head,(sign*.084,.133,1.677),(sign*.075,.132,1.723),.004,.004,leather,'head',seg=8)
+        limb(head,(sign*.075,.132,1.723),(0,.146,1.73),.004,.004,gold,'head',seg=8)
+        for vent in range(3):
+            limb(head,(sign*.11,.05-vent*.014,1.69),(sign*.112,.05-vent*.014,1.714),.002,.002,leather,'head',seg=6)
+    limb(head,(0,.015,1.817),(0,.106,1.774),.004,.004,gold,'head',seg=8)
     limb(head,(0,0,1.47),(0,0,1.56),.057,.052,mats.get('skin',leather),'neck',seg=14)
     hood=parts['slot_hair']
     sphere(hood,(0,-.065,1.62),(.103,.072,.12),cloth,'head',seg=14,rings=8)
@@ -45,6 +52,9 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
     for j in range(4):
         torso.limb((-.145,.111,1.09+j*.035),(.145,.111,1.09+j*.035),.006,.006,gold,bone('spine'),seg=10)
         for sign in (-1,1): stud(torso,(sign*.13,.12,1.09+j*.035),'spine',.004)
+    for sign in (-1,1):
+        limb(torso,(sign*.025,.126,1.37),(sign*.166,.103,1.32),.006,.003,gold,'chest',seg=10)
+        limb(torso,(sign*.025,.127,1.365),(sign*.14,.12,1.25),.003,.002,gold,'chest',seg=8)
     for sign,side in [(-1,'l'),(1,'r')]:
         shoulder=(sign*.205,0,1.405); elbow=(sign*.36,0,1.18); wrist=(sign*.52,0,.97)
         sphere(torso,shoulder,(.105,.115,.076),steel,'shoulder_'+side,seg=16,rings=9)
@@ -52,6 +62,11 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
         limb(torso,(sign*.21,0,1.37),elbow,.061,.047,cloth,'upperarm_'+side)
         sphere(torso,elbow,(.058,.055,.06),gold,'lowerarm_'+side,seg=12,rings=7)
         limb(torso,elbow,wrist,.057,.039,steel,'lowerarm_'+side,seg=14)
+        for layer in range(3):
+            t=(layer+1)/5
+            at=tuple(elbow[i]*(1-t)+wrist[i]*t for i in range(3))
+            sphere(torso,(at[0],at[1]+.035,at[2]),(.047,.03,.043),steel,'lowerarm_'+side,seg=12,rings=7)
+            stud(torso,(at[0],at[1]+.064,at[2]),'lowerarm_'+side,.003)
         # A palm plus five independent fingers with bent phalanges.
         sphere(torso,(sign*.552,0,.935),(.038,.028,.055),leather,'hand_'+side,seg=12,rings=7)
         for finger in range(4):
@@ -68,6 +83,9 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
     for sign,side in [(-1,'l'),(1,'r')]:
         limb(legs,(sign*.10,0,.98),(sign*.10,0,.53),.087,.058,cloth,'thigh_'+side,seg=14)
         sphere(legs,(sign*.10,.046,.53),(.066,.046,.075),steel,'calf_'+side,seg=12,rings=8)
+        for level in range(2):
+            sphere(legs,(sign*.10,.045,.59+level*.095),(.075,.023,.043),steel,'thigh_'+side,seg=12,rings=7)
+            for offset in [-1,1]:stud(legs,(sign*.10+offset*.055,.067,.59+level*.095),'thigh_'+side,.004)
         limb(legs,(sign*.10,0,.49),(sign*.10,0,.14),.058,.042,leather,'calf_'+side,seg=14)
         for j in range(3):
             sphere(legs,(sign*.10,.036,.23+j*.068),(.051,.028,.045),steel,'calf_'+side,seg=10,rings=6)

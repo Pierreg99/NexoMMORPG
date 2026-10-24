@@ -35,7 +35,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
-Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **53,7 MB**, `full` alle 42 mit rund **67,4 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,3 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
+Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **60,6 MB**, `full` alle 42 mit rund **77,8 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,3 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
 ```bash
 node scripts/build-web.mjs --profile play
@@ -56,6 +56,15 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 **Kampagne:** Das Godot-Journal zeigt den Fortschritt aller zwölf Regionen und die Endworld-Freischaltung. Zielmarker, Kamerarichtung und Entfernung führen zum nächsten Wächter, Anker oder Portal. Ein vollständiger Engine-Test schließt alle zwölf Regionen mit genau **600 Essenz** ab und prüft echte Speicherfortsetzung sowie einmalige Belohnungen. Positionen und Abklingzeiten sind dabei geskriptet; die manuelle Tablet-Runde bleibt offen. [Prüfbericht und tatsächliche Menüaufnahme](docs/qa/GODOT_CAMPAIGN_2026-10-24.md)
 
 ### Verfeinerte Assets
+
+**Neuer Charakter- und Tierpass:** Alle **24 Figuren-/Tiermodelle** sind überarbeitet: vier Spieler-Modelle, 13 Kreaturen einschließlich Wächter, drei Reittiermodelle und vier Tierarten. Spieler erhalten zusätzliche Visier-, Brust-, Arm- und Beinplatten. Fell, Federn, Haut und Chitin verwenden kleine eingebettete Oberflächenkarten; Drachen bekommen gewölbte Flügelmembranen, Tiere zusätzliche Anatomie- und Silhouettendetails. Die vier Blocky-Varianten behalten ihre Rasterform mit verfeinerten Oberflächen.
+
+| Vorher | Nachher |
+|---|---|
+| ![Nexus Scout vor dem Charakterpass](docs/qa/characters-animals-2026-10-24/scout-before.png) | ![Nexus Scout mit zusätzlichen Visier- und Rüstungsdetails](docs/qa/characters-animals-2026-10-24/scout-after.png) |
+| ![Fuchs vor dem Tierpass](docs/qa/characters-animals-2026-10-24/fox-before.png) | ![Fuchs mit zusammenhängendem Rumpf, Fellbüscheln, Pupillen und Zehen](docs/qa/characters-animals-2026-10-24/fox-after.png) |
+
+Die Bilder rendern die tatsächlichen GLBs bei gleicher Kamera, Beleuchtung und Animationszeit. Alle 42 Modelle bestehen die glTF-Prüfung ohne Fehler oder Warnungen. Die 129 betroffenen Animationsclips behalten ihre tatsächlichen Bewegungs- und Zeitdaten; Godot lädt weiterhin alle 135 Clips. [Drachenvergleich, Prüfberichte und aktualisierte Pakete](docs/qa/CHARACTERS_ANIMALS_2026-10-24.md)
 
 **High Voltage · Godot-Grafikpass:** Farbige Energieflächen behalten ihre Konturen, Figuren erhalten ein kühles Fülllicht, und die zwölf Regionen verwenden abgestimmte Himmel-/Nebelpaletten. Fotografische Bodentexturen werden auf zwei Maßstäben gemischt. Wasser bekommt bewegte Normalen und Blickwinkelreflexionen; Lava eine felsige Kruste mit glühenden Rissen. Das mobile Profil deaktiviert Zusatzlichter und die zusätzliche Bodenprobe. [Echte Vorher/Nachher-Aufnahmen und Prüfstand](docs/qa/GODOT_GRAPHICS_2026-10-24.md)
 

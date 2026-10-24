@@ -109,7 +109,7 @@ try{
   }
   await page.close();
  }
- for(const model of ['nexus-scout-full-pilot','nexus-scout-mini-pilot','item-artifact']){
+ for(const model of ['nexus-scout-full-pilot','nexus-scout-mini-pilot','item-artifact','fauna-fox','fauna-bird','fauna-frog','fauna-beetle','nyxflame']){
   const page=await pageFor();
   await page.goto(origin+'/full/client/models-viewer.html?model='+model,{waitUntil:'load',timeout:180000});
   await page.waitForFunction(id=>document.body.dataset.loaded===id,{timeout:240000},model);
@@ -117,7 +117,7 @@ try{
   if(model==='item-artifact')assert.ok(await page.$$eval('#clipSelect option',options=>options.some(option=>option.value==='Spin')));
   await page.close();
  }
- report.checks.push('full distribution42-model viewer with Full/Mini and animated artifact loaded');
+ report.checks.push('full distribution42-model viewer with Full/Mini, animated artifact, all four refined fauna and phoenix loaded');
  }
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.requestsFailed,[]);assert.deepEqual(report.externalRequests,[]);
  report.status=launcherOnly?'built-web-launcher-pass':'built-web-browser-pass';
