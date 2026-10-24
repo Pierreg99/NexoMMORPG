@@ -94,7 +94,7 @@ python3 unreal/Tools/package_android.py --engine-root /path/to/UnrealEngine
 
 Unter Windows den Engine-Pfad entsprechend ersetzen, zum Beispiel `--engine-root "C:/Program Files/Epic Games/UE_5.6"`. `--dry-run` zeigt bei vorhandener Engine und importierten Maps nur den vorbereiteten UAT-Aufruf. Das Werkzeug baut und kocht alle zwölf Karten, verlangt eine neu erzeugte APK mit ARM64-Bibliotheken und schreibt deren SHA256 in `build/android/packaging-report.json`. Alte APK-Dateien werden nicht als Erfolg des neuen Laufs gewertet. Es erzeugt einen Entwicklungsbuild; Store-Signierung und Veröffentlichung sind eigene Schritte.
 
-**Hier wurde keine APK gebaut:** Unreal und die vollständige Android-Buildumgebung fehlen. Auf einem Xiaomi Pad 7 sind Installation, alle zwölf Gebiete, Avatar-/Itemdarstellung, Kampagnenabschluss, Host/Join und gleichzeitige Touch-Eingaben tatsächlich zu testen. Mindestens 20 Minuten Laufzeit mit Auflösung, Bildrate, Speicher und Temperatur dokumentieren; 30 FPS sind ein Zielwert, kein gemessener Nachweis. Ein iOS-Ziel ist noch nicht eingerichtet.
+**Für diesen Unreal-Client wurde keine APK gebaut:** Der Unreal Editor und die vollständige Unreal-/Android-Toolchain fehlen. Die zusätzliche [Godot-Android-Version](../docs/GODOT_ANDROID.md) hat einen eigenen Buildweg und bestätigt diesen Unreal-Export nicht. Auf einem Xiaomi Pad 7 sind Installation, alle zwölf Gebiete, Avatar-/Itemdarstellung, Kampagnenabschluss, Host/Join und gleichzeitige Touch-Eingaben tatsächlich zu testen. Mindestens 20 Minuten Laufzeit mit Auflösung, Bildrate, Speicher und Temperatur dokumentieren; 30 FPS sind ein Zielwert, kein gemessener Nachweis. Ein iOS-Ziel ist noch nicht eingerichtet.
 
 ## Netzwerk prüfen
 

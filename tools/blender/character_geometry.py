@@ -81,6 +81,12 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
         for j in range(4):
             limb(boots,(sign*.10-.032,.014+j*.023,.11),(sign*.10+.032,.014+j*.023,.11),.0025,.0025,gold,'foot_'+side,seg=6)
     acc=parts['slot_accessory']
+    # A shaped belt, forged buckle and edge stitching add silhouette-level detail.
+    for j in range(24):
+        a=j*math.tau/24; b=(j+1)*math.tau/24
+        limb(acc,(.158*math.cos(a),.104*math.sin(a),1.025),(.158*math.cos(b),.104*math.sin(b),1.025),.009,.009,leather,'pelvis',seg=8)
+    acc.box((0,.114,1.025),(.052,.016,.052),gold,bone('pelvis'))
+    acc.box((0,.126,1.025),(.029,.009,.03),steel,bone('pelvis'))
     for sign in (-1,1):
         acc.box((sign*.134,-.094,1.01),(.105,.07,.16),leather,bone('pelvis'),rot=(0,sign*.1,0))
         acc.box((sign*.134,-.132,1.045),(.035,.012,.033),gold,bone('pelvis'))
@@ -93,6 +99,11 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
                 t=r/12; u=c/12*2-1
                 pts.append((u*(.16+t*.12),-.13-t*.055-.018*math.cos(u*math.pi*4),1.43-t*.62))
             acc.poly(pts,[{cape_bone:1}]*4,mats.get('cape',cloth),smooth=True)
+    for sign in (-1,1):
+        for row in range(12):
+            def cape_edge(t):
+                return (sign*(.16+t*.12),-.13-t*.055-.018,1.43-t*.62)
+            acc.limb(cape_edge(row/12),cape_edge((row+1)/12),.0035,.0035,gold,cape_bone,seg=6)
     aura=parts['slot_aura']
     sphere(aura,(0,.135,1.32),(.031,.014,.043),gold,'chest',seg=14,rings=8)
     sphere(aura,(0,.148,1.32),(.019,.007,.029),glass,'chest',seg=12,rings=7)

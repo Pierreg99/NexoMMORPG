@@ -1247,6 +1247,9 @@ def main():
         if model['category'] == 'item':
             from physical_assets import item_details
             item_details(model, Part, list(bpy.data.materials))
+        if mid in ('enemy-shardling','enemy-bogwraith'):
+            from physical_assets import guardian_details
+            guardian_details(model, Part)
         path = os.path.join(out, mid + '.glb')
         export(path)
         if a.save_blend:

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "purpose": "First unique 3D pilot character pair, separate from the 100 final production skin catalog",
-  "generatedAt": "2026-10-23",
-  "assetStatus": "Khronos-E0-W0; Blender-import-and-Cycles-render; hardware-acceptance-open",
+  "generatedAt": "2026-10-24",
+  "assetStatus": "Khronos-E0-W0; refined-geometry-and-PBR; hardware-acceptance-open",
   "conceptId": "chr-nexus-scout-001",
   "rigFamily": "nexo-scout-pilot-rig-16",
   "animations": [

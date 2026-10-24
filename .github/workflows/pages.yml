@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Static web model distribution'
+        type: choice
+        default: play
+        options: [play, full]
 
 permissions:
   contents: read
@@ -23,12 +29,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the standalone MJS distribution
+        env:
+          NEXO_WEB_PROFILE: ${{ inputs.profile || 'play' }}
+        run: node scripts/build-web.mjs --profile "$NEXO_WEB_PROFILE"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: build/web
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

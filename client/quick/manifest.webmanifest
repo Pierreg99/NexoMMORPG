@@ -1,0 +1,14 @@
+{
+  "id": "../../",
+  "name": "NEXO · Expeditionen",
+  "short_name": "NEXO",
+  "description": "Acht Landschaften, vier Reisende und die lokale Auralis-Quest.",
+  "lang": "de",
+  "start_url": "./?source=pwa",
+  "scope": "../../",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111a18",
+  "theme_color": "#111a18",
+  "icons": [{"src": "./icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any maskable"}]
+}

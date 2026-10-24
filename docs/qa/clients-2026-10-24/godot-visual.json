@@ -1,0 +1,39 @@
+{
+  "display": "X11",
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "campHealth": 100.0,
+      "height": 800,
+      "hudHeight": 213.0,
+      "path": "/workspace/NexoMMORPG/godot/../build/godot/godot-auralis.png",
+      "playerOnFloor": true,
+      "terrainNormalY": 0.992025852203369,
+      "width": 1280,
+      "world": "auralis"
+    },
+    {
+      "campHealth": 100.0,
+      "height": 800,
+      "hudHeight": 213.0,
+      "path": "/workspace/NexoMMORPG/godot/../build/godot/godot-hyper-dimension.png",
+      "playerOnFloor": true,
+      "terrainNormalY": 0.931989252567291,
+      "width": 1280,
+      "world": "hyper-dimension"
+    },
+    {
+      "campHealth": 100.0,
+      "height": 800,
+      "hudHeight": 213.0,
+      "path": "/workspace/NexoMMORPG/godot/../build/godot/godot-quantum-realms.png",
+      "playerOnFloor": true,
+      "terrainNormalY": 0.994938790798187,
+      "width": 1280,
+      "world": "quantum-realms"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Actual desktop Godot X11/OpenGL viewport frames. Software renderer, not physical Android hardware or FPS acceptance.",
+  "status": "rendered"
+}

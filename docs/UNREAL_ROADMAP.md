@@ -18,6 +18,14 @@ Die Wochen sind **Arbeitsziele, keine Liefergarantie**. Ein funktionsfähiger Un
 
 Die vier neuen Regionen heißen **Hyper Dimension**, **Quantum Realms**, **Devil Haze Sky** und **Endworld**. Endworld ist ein zusätzliches Endgame-Gebiet. Die bisherigen acht Regionen bleiben Teil des Datenbestands.
 
+## Zusätzliche Clients vom 24.10.2026
+
+Die [Godot-Version](../godot/README.md) nutzt dieselben Modell- und Weltquellen und ergänzt einen nativen Android-ARM64-Client. Tatsächliche Godot-Engineprüfungen decken zwölf Szenen, 42 importierte Modelle, 135 Animationsclips, Fähigkeiten, Items, Touch-Routing und lokale Speicherfortsetzung ab. Die [Android-Anleitung](GODOT_ANDROID.md) beschreibt den getrennten APK-Export und die weiter offene physische Tablet-Abnahme. Diese Ergebnisse bestätigen keinen Unreal-Build und keinen Online-MMORPG-Betrieb.
+
+Die [MJS-Distribution](WEB_DEPLOY.md) verpackt den vorhandenen Browserclient in `play` mit 23 benötigten Modellen beziehungsweise `full` mit allen 42 Viewer-Modellen. Beide enthalten acht Browser-Regionen. Der Pages-Workflow lädt nur die gebaute Laufzeitdistribution hoch. Der gebaute Browserstand wurde einschließlich Touch, Quest, Save-Reload und Hosting-Unterpfad geprüft.
+
+Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
+
 ## Wochenziele und Abnahmen
 
 | Woche | Zeitraum | Konkretes Ergebnis | Abnahme und Abhängigkeiten |

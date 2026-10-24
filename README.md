@@ -6,10 +6,10 @@
 
 ### Vom Nexus bis zur Endworld.
 
-Ein Fantasy-MMORPG in Entwicklung. Der neue Spielclient entsteht in **Unreal Engine 5.6**.
-Der bisherige Browser-Prototyp mit acht Landschaften bleibt als spielbare Referenz erhalten.
+Ein Fantasy-MMORPG in Entwicklung mit **Godot für Android**, einer **MJS-Webversion** und der **Unreal-Engine-5.6-Migration**.
+Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüfstand ist unten getrennt beschrieben.
 
-**[Unreal einrichten](#unreal-engine-5) &nbsp; · &nbsp; [Roadmap](docs/UNREAL_ROADMAP.md) &nbsp; · &nbsp; [Browser spielen](#spielen) &nbsp; · &nbsp; [Wochenberichte](docs/status/README.md)**
+**[Android / Godot](docs/GODOT_ANDROID.md) &nbsp; · &nbsp; [MJS schnell deployen](docs/WEB_DEPLOY.md) &nbsp; · &nbsp; [Unreal](#unreal-engine-5) &nbsp; · &nbsp; [Roadmap](docs/UNREAL_ROADMAP.md) &nbsp; · &nbsp; [Wochenberichte](docs/status/README.md)**
 
 [![Auralis Basin – tatsächliche WebGL-Aufnahme des Startgebiets mit Nexus, Wald und Spielerfigur](assets/previews/world/auralis.png)](#spielen)
 
@@ -24,6 +24,48 @@ Der bisherige Browser-Prototyp mit acht Landschaften bleibt als spielbare Refere
 </table>
 
 </div>
+
+## Clients und schneller Deploy
+
+**[Downloads: Android-APK und MJS-Pakete](https://github.com/Pierreg99/NexoMMORPG/releases/tag/v0.3.0-godot-preview.1)** · Signierte ARM64-Entwicklungs-APK, zwei Webpakete und SHA256-Prüfsummen. Die APK wurde gebaut und auf Signatur, Paketinhalt und 16-KiB-Ausrichtung geprüft; der Lauf auf dem physischen Xiaomi Pad 7 ist noch offen.
+
+| Client | Umfang | Start / Distribution |
+|---|---|---|
+| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen, vier Spieler-Modelle, Fähigkeiten, Ankerkampagne, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
+| **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
+| **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
+
+Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **53,7 MB**, `full` alle 42 mit rund **67,4 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,3 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
+
+```bash
+node scripts/build-web.mjs --profile play
+python3 -m http.server 8080 --directory build/web
+```
+
+Öffne anschließend `http://localhost:8080/`. Für das vollständige Modellstudio: `node scripts/build-web.mjs --profile full --out build/web-full`. Der Pages-Workflow veröffentlicht die gebaute Webdistribution. Der Android-Homescreen-Start über das Webmanifest bleibt eine Browserfunktion; die MJS-Dateien sind keine APK und garantieren keinen Offlinebetrieb.
+
+Godot lässt sich unabhängig von Unreal öffnen:
+
+```bash
+python3 scripts/prepare-godot-assets.py
+godot --editor --path godot
+```
+
+Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen JSON-Katalogen erzeugt. Es werden keine zweiten Modellkopien in Git eingecheckt. Ein vollständiger öffentlicher MMORPG-Dienst ist auch mit diesen zusätzlichen Clients noch nicht vorhanden.
+
+### Verfeinerte Assets
+
+Die Überarbeitung verändert die tatsächlichen Modelle: Wächter erhalten geformte Rüstungsplatten und Finger, Drachen zusätzliche Schuppen-/Augendetails und eingebettete Normalen für ihre Haut. Fotografische Stein-, Rinden- und Stoffoberflächen ergänzen die Materialdetails. Godot verwendet außerdem acht gemeinsam genutzte unregelmäßige Felsformen, Himmelsreflexionen und die tatsächlichen Normal-/Rauheitskarten der Baumrinde.
+
+| Vorher | Nachher |
+|---|---|
+| ![Shardling vor der Geometrie- und Materialüberarbeitung](docs/qa/clients-2026-10-24/shardling-before.png) | ![Shardling mit modellierten Platten, Fingern und Steinoberfläche](docs/qa/clients-2026-10-24/shardling-after.png) |
+
+Die Vergleichsbilder sind echte Blender/Cycles-Renders der exportierten GLBs in derselben Studioszene. Sie sind keine Konzeptzeichnungen. [Prüfstand und weitere Vergleiche](docs/qa/CLIENTS_2026-10-24.md)
+
+![Quantum Realms im tatsächlichen Godot-Client mit überarbeiteten Assets](docs/qa/clients-2026-10-24/godot-quantum-realms.png)
+
+<sub>Godot 4.6.3 · echte Desktopaufnahme mit Mesa-Software-Rendering · keine Tablet-Aufnahme oder Bildratenzusage.</sub>
 
 ## Unreal Engine 5
 
@@ -238,7 +280,7 @@ Im vorhandenen 3D-Katalog gibt es **vier auswählbare Spieler-Modelle** und insg
 
 [Alle 42 Modelle im Viewer](http://localhost:8000/client/models-viewer.html?model=nexus-scout-full-pilot) · [Explorer ansehen](http://localhost:8000/client/models-viewer.html?model=nexo-explorer-01) · [Scout-Pipeline](docs/NEXUS_SCOUT_PILOT.md)
 
-<sub>Diese Studiobilder zeigen die exportierten GLBs nach dem Import in Blender. Die Modelle sind prozedurale Entwicklungsassets. Die 100 Full- und 100 Mini-Skinzeichnungen bleiben separate [2D-Konzepte](docs/SKIN_FACTORY.md).</sub>
+<sub>Diese älteren Studioaufnahmen vom 23.10.2026 zeigen den vorherigen GLB-Stand; aktuelle Asset-Vergleiche und eine Godot-Aufnahme stehen oben. Die Modelle bleiben prozedurale Entwicklungsassets. Die 100 Full- und 100 Mini-Skinzeichnungen bleiben separate [2D-Konzepte](docs/SKIN_FACTORY.md).</sub>
 
 ## Items
 

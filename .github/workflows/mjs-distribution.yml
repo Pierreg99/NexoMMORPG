@@ -1,0 +1,46 @@
+name: MJS distributions
+on:
+  pull_request:
+    paths:
+      - 'client/**'
+      - 'scripts/build-web.mjs'
+      - 'scripts/test-web-build.mjs'
+      - 'tools/validate/web-distribution-smoke.mjs'
+      - 'assets/**'
+      - 'data/character-pilot-models.json'
+      - '.github/workflows/mjs-distribution.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - 'scripts/build-web.mjs'
+      - 'scripts/test-web-build.mjs'
+      - 'tools/validate/web-distribution-smoke.mjs'
+      - 'assets/**'
+      - 'data/character-pilot-models.json'
+      - '.github/workflows/mjs-distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build both dependency-checked distributions
+        run: |
+          node scripts/test-web-build.mjs
+          node scripts/build-web.mjs --profile play
+          node scripts/build-web.mjs --profile full --out build/web-full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexo-mjs-play
+          path: build/web/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexo-mjs-full
+          path: build/web-full/
