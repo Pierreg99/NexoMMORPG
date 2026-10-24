@@ -24,7 +24,9 @@ Die [Godot-Version](../godot/README.md) nutzt dieselben Modell- und Weltquellen 
 
 Die [MJS-Distribution](WEB_DEPLOY.md) verpackt den vorhandenen Browserclient in `play` mit 23 benötigten Modellen beziehungsweise `full` mit allen 42 Viewer-Modellen. Beide enthalten acht Browser-Regionen. Der Pages-Workflow lädt nur die gebaute Laufzeitdistribution hoch. Der gebaute Browserstand wurde einschließlich Touch, Quest, Save-Reload und Hosting-Unterpfad geprüft.
 
-Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
+Die Godot-Kampagne hat inzwischen ein Journal mit zwölf Regionsständen und konkreter Zielhilfe. Ein vollständiger Engine-Test schließt über tatsächliche Kampf-/Interaktionsmethoden alle zwölf Regionen einschließlich Endworld mit 600 Essenz ab; Neustarts und doppelte Belohnungen sind geprüft. Positionen und Abklingzeiten werden im Test gezielt gesetzt. [Kampagnen-Prüfstand](qa/GODOT_CAMPAIGN_2026-10-24.md)
+
+Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige manuelle Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
 
 ## Wochenziele und Abnahmen
 

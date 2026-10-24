@@ -1,0 +1,22 @@
+{
+  "capturedAtUtc": "2026-10-24T20:38:40.453676+00:00",
+  "sourceCommit": "571cd33e54bee32fd2b3d14a273eaefe78f5ad24",
+  "pendingChanges": "Documentation and evidence only; gameplay, tests and workflow match sourceCommit.",
+  "sourceSha256": {
+    "godot/scripts/game.gd": "587b30e9a6f0a1be93c12dcf2a6c538f8233a1cc61c7c28669195d28991a5c2e",
+    "godot/tests/campaign_test.gd": "f719e66db633593bc438f4553a360959620b700358b27b89c73fc078bc20a7fd",
+    "godot/tests/smoke_test.gd": "5c8336b0236f6f187cbd0a8aa1b7a7ff6d56f5626f32ee9252888fba74f735da",
+    "godot/tests/visual_capture.gd": "878b1cb1973b81ecb0200d4c9117a6b1aa68d7b6cd68f5435f2224bfffacffe6",
+    ".github/workflows/godot-android.yml": "93d005fe6170fea79b528460c7330a8ee3259f4ead625103e8f96af3a425f1c2"
+  },
+  "evidenceSha256": {
+    "android.json": "91fe940b7a814125ce26bfc9f91c4e2c09bf5b9505ed1807ba3b6ad9a6bf1e05",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "journal.png": "f86653ce6ab5efe1e57c97c12f098395341490a29b1c813b2fd7d6db94db08b1",
+    "runtime.json": "652742483427148d8baa9741f401d23dde5bdebc10d3f8fd173b71fe4d42722a",
+    "visual.json": "d7b4f7fdbc06a588f6b57e9bbf6660d0d2ae4e8f3e42db6a691ec45324780308"
+  },
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run",
+  "githubReleaseAssetUpload": "previously-rejected-http-401"
+}

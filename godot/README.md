@@ -22,11 +22,11 @@ The GLBs, physical texture JPGs and shared catalogs are copied into generated `g
 | Four new regions | Hyper Dimension's rotating cube frames, Quantum Realms' orbitals, Devil Haze Sky's floating islands and an additional Endworld |
 | Player selection | Four existing avatar meshes with Idle/Walk/Run; 100 color presets on existing geometry |
 | Abilities | Nine selectable area abilities with individual cooldowns, shield, phase step, damage/root behavior and animated visual effects |
-| Campaign progression | Defeat three guardians, activate their anchors, then claim the portal's 50 essence once per region |
+| Campaign progression | Journal tracks all twelve regions; HUD and a world marker guide to the nearest guardian/anchor, final boss or portal; each region grants 50 essence once |
 | Endworld | Opens after Hyper Dimension, Quantum Realms and Devil Haze Sky are claimed; adds a stronger Nexus guardian |
 | Inventory | Eleven item types, carried-item display and healing through food/potions |
 | Settings | Performance/Balanced/Cinematic, reduced environmental motion and a HUD photo mode |
-| Persistence | Local JSON save for region, avatar/palette, inventory, equipment, settings and once-only progression |
+| Persistence | Local JSON save for region, avatar/palette, inventory, equipment, settings, defeated guardians/boss and once-only progression; earlier v1 saves remain readable |
 
 Mount models appear as animated camp fauna; riding is not implemented. Items are displayed as carried props, rather than a complete fitted armor system. The 100 palettes and the separate 2D Full/Mini concept sheets are not 200 unique finished outfits. The existing procedural models and this rendered prototype are not a completed photorealistic asset production.
 
@@ -49,8 +49,11 @@ On-screen controls provide movement, sprint, jump, interaction and skills. An ad
 ```bash
 godot --headless --path godot --script res://tests/rules_test.gd
 godot --headless --path godot --script res://tests/smoke_test.gd -- --smoke-report=/absolute/path/runtime-smoke.json
+godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report=/absolute/path/campaign-report.json
 ```
 
 The rule test exercises 2,167 terrain samples, distances, unique rewards, cooldowns and the Endworld gate. The actual Godot scene smoke imports all 42 models and checks all 135 nonempty animation clips; builds twelve native regions; requires real terrain floor contact after physics settles; instantiates four avatars; checks all nine skill cooldowns and eleven carried items; tests independent touch pointers/focus reset; and writes/reloads an isolated temporary save without duplicating essence. Failed checks produce a nonzero process exit. Test saves never overwrite the normal player save.
 
 These engine-level headless checks do not prove Android installation, physical multitouch, frame rate, battery life or public online functionality. Rendered desktop captures and actual APK/signature evidence are recorded separately by the repository's QA/build tooling. A produced APK still needs installation and a complete run on the Xiaomi Pad 7.
+
+The separate campaign test completes all twelve regions through production damage, cooldown, anchor and portal methods, including the Endworld boss. It checks 600 total essence, rejected duplicate rewards, persistence of defeated guardians before anchor activation, final-boss persistence before portal claim, and fresh-scene disk continuation. Positions and cooldown time are scripted; this checks gameplay integration rather than real-time difficulty or human navigation. Test saves are isolated from the normal player save. [Campaign evidence and actual journal capture](../docs/qa/GODOT_CAMPAIGN_2026-10-24.md)
