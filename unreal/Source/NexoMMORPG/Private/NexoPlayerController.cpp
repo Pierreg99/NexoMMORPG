@@ -151,7 +151,7 @@ void ANexoPlayerController::Join(const FString& Address)
 void ANexoPlayerController::SetQuality(int32 Value)
 {if(auto* GI=GetCatalog())GI->ApplyQuality(Value);if(auto* D=GetDirector())D->ApplyQuality();}
 void ANexoPlayerController::SetReducedMotion(bool Value)
-{if(auto* GI=GetCatalog()){GI->bReducedMotion=Value;GI->ApplyQuality(GI->Quality);}}
+{if(auto* GI=GetCatalog()){GI->bReducedMotion=Value;GI->ApplyQuality(GI->Quality);}if(auto* D=GetDirector())D->ApplyQuality();}
 void ANexoPlayerController::SetTouchDirection(FVector2D Value){TouchDirection=Value.SizeSquared()>1.f?Value.GetSafeNormal():Value;}
 void ANexoPlayerController::LookDelta(FVector2D Value){if(!bMenuOpen){AddYawInput(Value.X*.12f);AddPitchInput(-Value.Y*.1f);}}
 void ANexoPlayerController::JumpPressed(){if(!bMenuOpen&&!bPhoto)if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->Jump();}

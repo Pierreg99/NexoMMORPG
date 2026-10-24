@@ -1,0 +1,102 @@
+name: Weekly project status
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexo-weekly-status
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare the dated automation branch
+        id: branch
+        run: |
+          report_date="$(date -u +%F)"
+          report_branch="automation/weekly-$report_date"
+          echo "date=$report_date" >> "$GITHUB_OUTPUT"
+          echo "name=$report_branch" >> "$GITHUB_OUTPUT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin "$report_branch" >/dev/null; then
+            git fetch origin "$report_branch"
+            git switch -c "$report_branch" FETCH_HEAD
+            git merge --no-edit origin/main
+          else
+            git switch -c "$report_branch"
+          fi
+      - name: Update README from current project data
+        run: python3 scripts/update-project-status.py
+      - name: Run checks and write the weekly report
+        id: checks
+        continue-on-error: true
+        env:
+          REPORT_DATE: ${{ steps.branch.outputs.date }}
+        run: |
+          rm -f "docs/status/WEEKLY_$REPORT_DATE.md" "docs/status/WEEKLY_$REPORT_DATE.json"
+          python3 scripts/generate-weekly-status.py --run-checks --date "$REPORT_DATE"
+      - name: Publish report and merge it only when its checks passed
+        if: ${{ always() && steps.branch.outcome == 'success' && steps.checks.outcome != 'skipped' }}
+        env:
+          REPORT_DATE: ${{ steps.branch.outputs.date }}
+          REPORT_BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          test -f "docs/status/WEEKLY_$REPORT_DATE.md"
+          test -f "docs/status/WEEKLY_$REPORT_DATE.json"
+          git add README.md "docs/status/WEEKLY_$REPORT_DATE.md" "docs/status/WEEKLY_$REPORT_DATE.json"
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: weekly project status $REPORT_DATE"
+            git push -u origin "$REPORT_BRANCH"
+          fi
+          mkdir -p build
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          day = os.environ['REPORT_DATE']
+          report = json.loads(Path(f'docs/status/WEEKLY_{day}.json').read_text())
+          failed = [c['name'] for c in report['checks'] if c['status'] == 'fail']
+          text = f"Repository snapshot and executed portable checks for {day}.\n\n"
+          text += f"Report: docs/status/WEEKLY_{day}.md and .json. README project counts are updated from the data files.\n\n"
+          text += "Failed checks: " + (', '.join(failed) if failed else 'none recorded') + '.\n\n'
+          text += "This run does not compile Unreal, run the Editor, validate multiplayer, or certify physical devices. See docs/UNREAL_ROADMAP.md for the remaining gates.\n"
+          Path('build/weekly-pr-body.md').write_text(text)
+          PY
+          existing_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --head "$REPORT_BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing_pr" ]; then
+            gh pr edit "$existing_pr" --repo "$GITHUB_REPOSITORY" --body-file build/weekly-pr-body.md
+          elif [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$REPORT_BRANCH" --title "Weekly project status $REPORT_DATE" --body-file build/weekly-pr-body.md
+            existing_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --head "$REPORT_BRANCH" --state open --json number --jq '.[0].number // empty')"
+          fi
+          if [ -n "$existing_pr" ] && python3 - <<'PY'
+          import json, os, sys, subprocess
+          from pathlib import Path
+          report=json.loads(Path(f"docs/status/WEEKLY_{os.environ['REPORT_DATE']}.json").read_text())
+          allowed={'README.md',f"docs/status/WEEKLY_{os.environ['REPORT_DATE']}.md",f"docs/status/WEEKLY_{os.environ['REPORT_DATE']}.json"}
+          changed=set(subprocess.check_output(['git','diff','--name-only','-z','origin/main...HEAD']).decode().strip('\0').split('\0'))
+          safe=changed and changed.issubset(allowed)
+          sys.exit(0 if safe and report['checks'] and all(c['status']=='pass' for c in report['checks']) else 1)
+          PY
+          then
+            # Match the reviewed generated head; repository protections still apply.
+            gh pr merge "$existing_pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+          fi
+      - name: Keep actual verification failures visible
+        if: ${{ always() && steps.checks.outcome == 'failure' }}
+        run: exit 1

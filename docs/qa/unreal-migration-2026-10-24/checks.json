@@ -1,0 +1,19 @@
+{
+  "checkedAtUtc": "2026-10-24T00:04:10.024210+00:00",
+  "sourceCommit": "45a5ba6eac2ce70f61196be4dc7a4ec2a2904da4",
+  "workingChangesIncluded": true,
+  "checks": {
+    "portableCppRules": "pass",
+    "migrationDataAndPreparedFbx": "5 tests passed, 42 prepared model records",
+    "androidArtifactGates": "7 tests passed with mocked UAT/ZIP fixtures; no actual APK",
+    "pythonSyntax": "pass",
+    "workflowYamlAndBashSyntax": "pass",
+    "readmeLocalTargets": "77 checked",
+    "githubMarkdownRender": "29 images and 12 tables retained",
+    "assetIntegrity": "pass"
+  },
+  "unrealBuild": "not-run: Editor/SDK unavailable",
+  "androidBuild": "not-run: Unreal/Android SDK and adb unavailable",
+  "deviceAndNetworkTests": "not-run",
+  "githubActions": "Jobs did not start: recent account payments failed or spending limit must be increased"
+}

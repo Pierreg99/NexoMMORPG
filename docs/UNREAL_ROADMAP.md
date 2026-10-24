@@ -1,0 +1,54 @@
+# NEXO · Unreal-Roadmap
+
+Stand: 24.10.2026. Ziel ist ein natives **Unreal-Engine-5.6-Projekt** mit zwölf Regionen, animierten Schauplätzen, Charaktersteuerung, Menüs, Fähigkeiten, Items und einer Kampagnenfolge. Online beginnt mit einem autoritativen Listen-/Dedicated-Server-Prototyp über LAN oder direkte IP.
+
+Die Wochen sind **Arbeitsziele, keine Liefergarantie**. Ein funktionsfähiger Unreal-Editor samt C++-Toolchain und Geräte-/Mehrclient-Zugriff ist Voraussetzung für die Engine-Abnahmen. Ohne diese Umgebung können Quellcode, Daten und portable Regeln vorbereitet und geprüft werden; ein Unreal-Build oder spielbarer Online-Stand folgt daraus nicht.
+
+## Ausgangspunkt
+
+| Bereich | Vorhandener Stand | Noch zu belegen |
+|---|---|---|
+| Bestehender Browser-Prototyp | Acht Szenen, vier Avatar-Modelle und 42 Katalog-/Pilotmodelle; lokale Quest, Speicher und Touch wurden separat geprüft | Diese Browser-Ergebnisse gelten nicht als Unreal-Abnahme |
+| Unreal-Grundlage | Projekt-/Target-Konfiguration und native C++-Quellen für Charakter, Terrain, UMG, Touch, Wächter, Kampagne und Server-RPCs; portable Spielregeln geprüft | UHT, Unreal-C++-Build und Start im Editor |
+| Asset-Portierung | 42 Mesh-FBXs und 135 Animations-FBXs tatsächlich exportiert; Rückimportstichprobe mit vier Modellen und 13 Clips bestanden | Alle Modelle, Materialien und Clips im Unreal-Editor importieren und visuell prüfen |
+| Welt- und Fähigkeitsdaten | Zwölf Regionsdefinitionen und neun Fähigkeitsdefinitionen | Native Szenen, Effekte, Kollisionen und tatsächliche Spielinteraktionen |
+| Skins | 100 Full-/Mini-Konzeptpaare; 100 Farbpaletten für bestehende Scout-Meshes vorbereitet | Individuelle 3D-Outfits sind ein eigener Produktionsauftrag; Paletten ersetzen sie nicht |
+| Online | Quellen für Serverentscheidungen über Schaden, Questfortschritt, Inventar und Belohnungen; Listen-/Direkt-IP-Verbindung und Server-Target vorbereitet | Mehrclient-Läufe, Netzfehler, Dedicated Server und persistente Spieleridentitäten |
+| Xiaomi Pad 7 | Android-ARM64-Konfiguration, konservatives Grafikprofil und APK-Packaging-Befehl vorbereitet | Engine-/Android-Toolchain, tatsächliche APK, Installation und physischer Tablet-Test |
+
+Die vier neuen Regionen heißen **Hyper Dimension**, **Quantum Realms**, **Devil Haze Sky** und **Endworld**. Endworld ist ein zusätzliches Endgame-Gebiet. Die bisherigen acht Regionen bleiben Teil des Datenbestands.
+
+## Wochenziele und Abnahmen
+
+| Woche | Zeitraum | Konkretes Ergebnis | Abnahme und Abhängigkeiten |
+|---|---|---|---|
+| 1 | 26.10.–01.11.2026 | Reproduzierbarer Unreal-Projektstart; Asset-Vorbereitung, Materialien, Rigs und Clips importieren; zwölf Maps erzeugen | Unreal 5.6 samt C++-Toolchain verfügbar; Editor-Target kompiliert; Importbericht nennt alle 42 Modelle und erwarteten Clips; Start ohne Import-/Shaderfehler |
+| 2 | 02.11.–08.11.2026 | Hyper Dimension, Quantum Realms, Devil Haze Sky und Endworld als unterschiedliche native Szenen; Gelände, animierte Landmarken und Qualitätsprofile | Figur bewegt sich auf sichtbarem Terrain; Kollisionen und Gebietsgrenzen funktionieren; Effekte und reduzierte Bewegung im Editor prüfen; echte Engine-Aufnahmen erstellen |
+| 3 | 09.11.–15.11.2026 | Avatar-/Farbvariantenauswahl, Menüs, Tastatur, Gamepad und Touch; neun Fähigkeiten mit tatsächlichen Effekten und Abklingzeiten | Alle angebotenen Optionen funktionieren; Full/Mini korrekt skaliert; Cooldowns serverseitig geprüft; Touch nicht durch HUD verdeckt; 100 Paletten ausdrücklich als Farbvarianten beschriftet |
+| 4 | 16.11.–22.11.2026 | Items, Loot, Ausrüsten, Quests und Kampagnenfortschritt; Endworld-Freischaltung und Abschluss | Vollständiger Ablauf vom ersten Ziel bis zur Endworld; Belohnung einmalig; ungültige Distanz, doppelte Interaktion und unberechtigte Items werden abgelehnt; Reload-/Save-Prüfung |
+| 5 | 23.11.–29.11.2026 | LAN-/IP-Mehrspieler mit Listen Server und Dedicated-Server-Ziel; replizierte Spielfiguren, Quests, Schaden und Inventar | Mindestens zwei reale Clients; Serverautorität prüfen; Join/Leave/Reconnect und Mapwechsel; keine Belohnungsduplikate; Latenz/Paketverlust prüfen; Server-Build benötigt passende Engine-Distribution |
+| 6 | 30.11.–06.12.2026 | Windows-/Linux-Entwicklungsbuilds und Android-ARM64-APK für Xiaomi Pad 7; Integrationskorrekturen, Grafik- und Geräteabnahme | Start außerhalb des Editors; alle zwölf Regionen auf Zielhardware prüfen; Grafikprofile und thermisches Verhalten messen; gleichzeitige Touch-Eingaben auf dem Tablet; Abschlussbericht mit Fehlern und reproduzierbaren Testbefehlen |
+
+Wenn ein Gate blockiert ist, bleibt es offen. Unabhängige Arbeit kann vorgezogen werden; eine neue Kalenderwoche setzt keine Prüfung automatisch auf „bestanden“.
+
+## Jede Änderung prüfbar halten
+
+- Zusammenhängende, prüfbare Änderungen separat committen und pushen. Ein Grundlagen-Commit wird nicht als fertige Welt bezeichnet.
+- README-Status aus den vorhandenen Daten aktualisieren; echte Modellzahlen, Farbpaletten und Konzeptzeichnungen getrennt zählen.
+- Portable C++- und Datenprüfungen beim jeweiligen Zwischenstand ausführen. Sie ersetzen weder den Unreal-Compiler noch einen Editor-Lauf.
+- Unreal-Import-, Build-, Szenen-, Mehrclient- und Gerätebelege mit Versions-/Quellstand ablegen. Neue Szenenbilder müssen aus dem tatsächlichen Unreal-Lauf stammen.
+- Fehler und Blocker im Wochenbericht erfassen, statt fehlende Prüfungen als Erfolg zu behandeln.
+
+## Wöchentlicher Stand
+
+Der [Wochenlauf](../.github/workflows/weekly-status.yml) ist für **Montag, 08:00 UTC**, sowie manuelle Ausführung definiert. Er aktualisiert den erzeugten README-Status, prüft portable Regeln und Daten und veröffentlicht einen Bericht über einen Pull Request. Nach bestandenen Prüfungen versucht er ausschließlich diese erzeugten Berichts-/README-Änderungen automatisch zu mergen; fehlgeschlagene Berichte bleiben offen. Er veröffentlicht keinen Spielbuild und führt ohne Engine-Prüfstand keine Unreal- oder Mehrclient-Tests aus.
+
+Zeitpläne laufen erst, wenn der Workflow im Standardbranch liegt und GitHub Actions samt Konto-/Berechtigungseinstellungen verfügbar ist. Frühere Läufe des Projekts waren wegen Abrechnung/Ausgabenlimit blockiert; die Workflow-Datei allein ist kein Nachweis eines aktiven Zeitplans.
+
+[Berichte und Format](status/README.md) · [Unreal-Projekt](../unreal/README.md) · [Browser-Grafiknachweise](qa/PHYSICAL_ASSETS_2026-10-23.md)
+
+## Nach dem Mehrspieler-Prototyp
+
+Ein vollständiger öffentlicher MMORPG-Betrieb benötigt zusätzliche Arbeit: Authentifizierung, stabile Spieleridentitäten, Datenbank und Migrationen, autoritative Persistenz, Matchmaking bzw. Weltzuweisung, Last-/Stresstests, Betrieb und Monitoring sowie Missbrauchsschutz. Diese Dienste sind durch einen Listen Server oder eine direkte IP-Verbindung nicht automatisch vorhanden.
+
+Ebenso benötigen 200 individuell modellierte Full-/Mini-Outfits eigene Geometrie, Rig-/Gewichtsarbeit, LODs, Animationstests und Art-Abnahmen. Dafür wird nach der Asset-Portierung ein gesonderter Produktionsplan mit belastbaren Kapazitäten erstellt.
