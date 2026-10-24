@@ -89,6 +89,8 @@ def material(m, name):
     name = name.lower()
     bsdf = m.node_tree.nodes.get('Principled BSDF')
     m['nexoAuthoredPBR'] = True
+    from lifelike_details import surface_material
+    if surface_material(m,name): return
     if any(k in name for k in ('glass', 'liquid', 'crystal')):
         bsdf.inputs['Transmission Weight'].default_value = .88 if 'glass' in name else .22
         bsdf.inputs['IOR'].default_value = 1.46
@@ -102,6 +104,8 @@ def material(m, name):
         texture=nodes.new('ShaderNodeTexImage');texture.image=detail_tile('keratin','nor')
         normal=nodes.new('ShaderNodeNormalMap');normal.inputs['Strength'].default_value=.4
         links.new(texture.outputs['Color'],normal.inputs['Color']);links.new(normal.outputs['Normal'],bsdf.inputs['Normal'])
+        rough=nodes.new('ShaderNodeTexImage');rough.image=detail_tile('keratin','rough')
+        links.new(rough.outputs['Color'],bsdf.inputs['Roughness'])
         return
     if any(k in name for k in ('steel','metal','trim','gold','armor','rim','brass')):
         asset = 'metal_plate'
@@ -213,6 +217,16 @@ def dragon_details(Part, arm, scale, bulk, mats):
         # A bony eye socket/rim gives the emissive iris a recessed anatomical edge.
         p.sphere((sign*.111,1.48,1.88),(.047,.018,.035),hide,'head',seg=12,rings=7)
         p.limb((sign*.128,1.48,1.9),(sign*.18,1.31,1.95),.012,.005,horn,'head',seg=10)
+        # Nostril rims, cheek tendons and individually shaped jaw teeth use existing materials.
+        p.sphere((sign*.066,1.65,1.814),(.023,.029,.014),hide,'head',seg=14,rings=8)
+        p.limb((sign*.126,1.47,1.76),(sign*.065,1.64,1.724),.013,.006,hide,'jaw',seg=10)
+        for j in range(6):
+            y=1.44+j*.032
+            p.limb((sign*.063,y,1.755),(sign*.061,y+.007,1.718),.006,0,horn,'head',seg=6)
+        for side,joint,x,y in [('front','hand_',.36,.73),('rear','foot_',.38,-.17)]:
+            bone=joint+('l' if sign<0 else 'r')
+            for toe in range(3):
+                p.sphere((sign*x+(toe-1)*.045,y,.08),(.025,.045,.022),hide,bone,seg=10,rings=6)
     p.finish(arm)
 
 def guardian_details(model, Part):
@@ -247,6 +261,9 @@ def guardian_details(model, Part):
                 p.limb(a,b,.017,.009,core,'hand_'+side,seg=8)
             for j in range(3):
                 p.limb((sx*.14,.16,1.27-j*.04),(sx*.19,.13,1.28-j*.04),.006,.006,crystal,'chest',seg=6)
+            plate((sx*.063,.118,1.685),.071,.028,.025,'head')
+            for j in range(3):
+                p.limb((sx*(.25+j*.036),-.005,1.48),(sx*(.28+j*.04),-.01,1.56-j*.02),.013,0,crystal,'shoulder_'+side,seg=6)
     else:
         robe,bone=materials['robe'],materials['bone']
         # Sculpted ribcage and folded, frayed robe panels preserve the existing rig.
@@ -262,4 +279,7 @@ def guardian_details(model, Part):
         for sx,side in [(-1,'l'),(1,'r')]:
             for j in range(3):
                 p.sphere((sx*(.225+j*.026),.012,1.44-j*.024),(.026,.035,.015),bone,'shoulder_'+side,seg=8,rings=5)
+            p.limb((sx*.015,.095,1.73),(sx*.065,.11,1.71),.008,.012,bone,'head',seg=10)
+            for j in range(4):
+                p.limb((sx*(.51+j*.022),.018,.94),(sx*(.54+j*.024),.034,.85),.006,.003,bone,'hand_'+side,seg=6)
     p.finish(arm)
