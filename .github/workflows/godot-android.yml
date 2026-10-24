@@ -1,0 +1,103 @@
+name: Godot client and Android
+on:
+  pull_request:
+    paths:
+      - 'godot/**'
+      - 'scripts/*godot*'
+      - 'unreal/Content/Data/**'
+      - 'assets/**/*.glb'
+      - 'assets/textures/**'
+      - '.github/workflows/godot-android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'godot/**'
+      - 'scripts/*godot*'
+      - 'unreal/Content/Data/**'
+      - 'assets/**/*.glb'
+      - 'assets/textures/**'
+      - '.github/workflows/godot-android.yml'
+  workflow_dispatch:
+    inputs:
+      build_android:
+        description: 'Export a signed ARM64 development APK after the runtime checks'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: godot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GODOT_VERSION: '4.6.3'
+      GODOT_LINUX_SHA256: d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the pinned official Godot binary
+        run: |
+          mkdir -p build/tools/godot
+          curl --fail --location --retry 2 --silent --show-error "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip" -o build/tools/godot.zip
+          echo "$GODOT_LINUX_SHA256  build/tools/godot.zip" | sha256sum --check
+          unzip -q build/tools/godot.zip -d build/tools/godot
+          chmod +x "build/tools/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64"
+          ln -s "Godot_v$GODOT_VERSION-stable_linux.x86_64" build/tools/godot/godot
+          echo "$PWD/build/tools/godot" >> "$GITHUB_PATH"
+      - name: Stage shared sources and import real engine resources
+        run: |
+          python3 scripts/prepare-godot-assets.py
+          timeout 300s godot --headless --path godot --import
+      - name: Check terrain, progression and cooldown rules
+        run: timeout 60s godot --headless --path godot --script res://tests/rules_test.gd
+      - name: Exercise the actual Godot game and all twelve worlds
+        run: |
+          mkdir -p build/godot
+          rm -f build/godot/runtime-smoke.json
+          timeout 240s godot --headless --path godot -- --smoke-test --smoke-report="$PWD/build/godot/runtime-smoke.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('build/godot/runtime-smoke.json').read_text())
+          assert report['status']=='pass' and len(report['worlds'])==12
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-runtime-evidence
+          path: build/godot/
+          if-no-files-found: warn
+  android:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_android }}
+    needs: runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: barichello/godot-ci:4.6.3@sha256:d5af2e2b6e0c1e3c4232103578be316856e2215e4273cc17cebb72822eefa29b
+    env:
+      XDG_DATA_HOME: /root/.local/share
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure the wrapper and Android 36 tools are available
+        run: |
+          if ! command -v python3 >/dev/null; then
+            apt-get update
+            apt-get install --no-install-recommends -y python3
+          fi
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Export and inspect the signed ARM64 APK
+        run: python3 scripts/export-godot-android.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexo-godot-arm64-development
+          path: |
+            build/android-godot/*.apk
+            build/android-godot/*.json
+            build/android-godot/*.log
+          if-no-files-found: warn

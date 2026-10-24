@@ -1,0 +1,1161 @@
+extends Node3D
+## Offline, native Godot exploration client using the shared NEXO catalogs.
+
+const Rules = preload("res://scripts/world_rules.gd")
+const SAVE_PATH := "user://nexo_progress_v1.json"
+const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
+const PORTAL := Vector2(16, 0)
+
+var worlds: Array = []
+var models: Array = []
+var palettes: Array = []
+var skills: Array = []
+var avatars: Array = []
+var items: Array = []
+var model_cache: Dictionary = {}
+var progress: Dictionary = {}
+var inventory: Dictionary = {}
+var cooldowns: Dictionary = {}
+var selected_world := 0
+var selected_avatar := "nexus-scout-full-pilot"
+var selected_palette := -1
+var selected_skill := 0
+var equipped := ""
+var quality := 0 if OS.has_feature("android") else 1
+var reduced_motion := false
+var essence := 0
+var health := 100.0
+var shield_until := 0.0
+var dash_until := 0.0
+var clock := 0.0
+var photo := false
+var menu_open := false
+var notice := "WASD / Touch · E: Anker · Q: Fähigkeit · rechte Maustaste: Kamera"
+var test_mode := false
+var loading := false
+var test_failures := 0
+var save_path := SAVE_PATH
+var world_root: Node3D
+var player: CharacterBody3D
+var visual: Node3D
+var equipment: Node3D
+var camera_rig: Node3D
+var camera_pitch: Node3D
+var camera: Camera3D
+var env: WorldEnvironment
+var sunlight: DirectionalLight3D
+var enemies: Array = []
+var animated: Array = []
+var decorative: Array = []
+var anchor_nodes: Array = []
+var active_effects: Array = []
+var touch_points: Dictionary = {}
+var look_pointer := -1
+var touch_buttons: Dictionary = {}
+var ui: Control
+var hud: PanelContainer
+var hud_text: Label
+var message_text: Label
+var menu: PanelContainer
+var menu_button: Button
+var restore_button: Button
+var world_select: OptionButton
+var avatar_select: OptionButton
+var palette_select: OptionButton
+var skill_select: OptionButton
+var quality_select: OptionButton
+var inventory_select: OptionButton
+var movement_pad: GridContainer
+var action_pad: GridContainer
+var motion_check: CheckBox
+
+func _ready() -> void:
+	var smoke: bool = has_meta("run_smoke") or "--smoke-test" in OS.get_cmdline_user_args()
+	test_mode = test_mode or smoke or "--visual-test" in OS.get_cmdline_user_args()
+	worlds = _read_catalog("worlds", "worlds")
+	models = _read_catalog("models", "models")
+	palettes = _read_catalog("skins", "skins")
+	skills = _read_catalog("abilities", "abilities")
+	for model in models:
+		if model.category == "avatar": avatars.append(model)
+		if model.category == "item": items.append(model)
+	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9:
+		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
+		get_tree().quit(2)
+		return
+	_bind_inputs()
+	if not test_mode: _load_progress()
+	_create_player()
+	_build_ui()
+	_build_world()
+	get_viewport().size_changed.connect(_layout_ui)
+	_layout_ui()
+	if smoke: _smoke_test.call_deferred()
+
+func _read_catalog(file: String, key: String) -> Array:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/" + file + ".json"))
+	return data.get(key, []) if data is Dictionary else []
+
+func _bind_inputs() -> void:
+	var key_map := {
+		"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN],
+		"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT],
+		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "interact": [KEY_E],
+		"cast": [KEY_Q], "dash": [KEY_1], "shield": [KEY_2],
+		"menu": [KEY_ESCAPE], "photo": [KEY_H]
+	}
+	for action in key_map:
+		if not InputMap.has_action(action): InputMap.add_action(action, .18)
+		for key in key_map[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)
+	var axes := {"forward": [JOY_AXIS_LEFT_Y, -1.0], "back": [JOY_AXIS_LEFT_Y, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0]}
+	for action in axes:
+		var event := InputEventJoypadMotion.new()
+		event.axis = axes[action][0]
+		event.axis_value = axes[action][1]
+		InputMap.action_add_event(action, event)
+	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_B, "cast": JOY_BUTTON_X, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER}
+	for action in buttons:
+		var event := InputEventJoypadButton.new()
+		event.button_index = buttons[action]
+		InputMap.action_add_event(action, event)
+
+func _create_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "Player"
+	player.collision_layer = 2
+	player.collision_mask = 1 | 4
+	player.floor_snap_length = .4
+	var collider := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .34
+	capsule.height = 1.8
+	collider.shape = capsule
+	collider.position.y = .9
+	player.add_child(collider)
+	add_child(player)
+	camera_rig = Node3D.new()
+	add_child(camera_rig)
+	camera_pitch = Node3D.new()
+	camera_pitch.rotation.x = -.18
+	camera_rig.add_child(camera_pitch)
+	var arm := SpringArm3D.new()
+	arm.spring_length = 5.4
+	arm.collision_mask = 1
+	camera_pitch.add_child(arm)
+	camera = Camera3D.new()
+	camera.current = true
+	camera.fov = 62
+	arm.add_child(camera)
+	_apply_avatar()
+
+func _material(color: Color, glow: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = .72
+	if glow > 0:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = glow
+	return material
+
+func _texture_material(ground: String) -> StandardMaterial3D:
+	var material := _material(Color.WHITE)
+	var base := "res://Assets/Textures/" + ground
+	if ResourceLoader.exists(base + "-diff.jpg"): material.albedo_texture = load(base + "-diff.jpg")
+	if ResourceLoader.exists(base + "-nor_gl.jpg"):
+		material.normal_enabled = true
+		material.normal_texture = load(base + "-nor_gl.jpg")
+	if ResourceLoader.exists(base + "-rough.jpg"):
+		material.roughness_texture = load(base + "-rough.jpg")
+		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return material
+
+func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = size
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _box(parent: Node3D, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	return _mesh(parent, BoxMesh.new(), position, size, material)
+
+func _sphere(parent: Node3D, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 16
+	mesh.rings = 8
+	return _mesh(parent, mesh, position, size, material)
+
+func _ring(parent: Node3D, position: Vector3, radius: float, material: Material, vertical_angle: float = 0.0) -> MeshInstance3D:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius - .06
+	mesh.outer_radius = radius + .06
+	mesh.rings = 40
+	mesh.ring_segments = 6
+	var node := _mesh(parent, mesh, position, Vector3.ONE, material)
+	node.rotation.z = vertical_angle
+	return node
+
+func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
+	var path := "res://Assets/Models/" + id + ".glb"
+	var scene: PackedScene = model_cache.get(id)
+	if scene == null and ResourceLoader.exists(path):
+		scene = load(path)
+		model_cache[id] = scene
+	var node: Node3D
+	if scene != null:
+		node = scene.instantiate()
+	else:
+		node = Node3D.new()
+		_sphere(node, Vector3(0, .8, 0), Vector3(.7, 1.5, .7), _material(Color.MAGENTA))
+		notice = "Modelldatei fehlt: " + id
+	parent.add_child(node)
+	node.position = position
+	node.set_meta("model_id", id)
+	_play_animation(node, clip)
+	return node
+
+func _animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer: return node
+	for child in node.get_children():
+		var found := _animation_player(child)
+		if found != null: return found
+	return null
+
+func _play_animation(node: Node, clip: String) -> void:
+	var animator := _animation_player(node)
+	if animator == null or node.get_meta("clip", "") == clip: return
+	for name in animator.get_animation_list():
+		if name == clip or str(name).ends_with("/" + clip):
+			var animation := animator.get_animation(name)
+			animation.loop_mode = Animation.LOOP_LINEAR if clip in ["Idle", "Walk", "Run", "Fly", "Wave", "Loop", "Spin"] else Animation.LOOP_NONE
+			animator.play(name, .15)
+			node.set_meta("clip", clip)
+			return
+
+func _apply_avatar() -> void:
+	if is_instance_valid(visual): visual.queue_free()
+	visual = _model(selected_avatar, player, Vector3.ZERO)
+	_apply_palette(visual)
+	_apply_equipment()
+
+func _apply_palette(node: Node) -> void:
+	if node is MeshInstance3D:
+		for surface in range(node.mesh.get_surface_count()):
+			var original: Material = node.mesh.surface_get_material(surface)
+			if original is StandardMaterial3D and selected_palette >= 0 and selected_palette < palettes.size():
+				var material: StandardMaterial3D = original.duplicate()
+				var slot := material.resource_name.to_lower()
+				var palette: Dictionary = palettes[selected_palette].palette
+				if not ("skin" in slot or "leather" in slot or "boot" in slot):
+					material.albedo_color = Color(palette.secondary if "cloth" in slot or "fabric" in slot or "mantle" in slot else palette.trim if "gold" in slot or "trim" in slot else palette.primary)
+				node.set_surface_override_material(surface, material)
+	for child in node.get_children(): _apply_palette(child)
+
+func _apply_equipment() -> void:
+	if is_instance_valid(equipment): equipment.queue_free()
+	if equipped.is_empty(): return
+	equipment = _model(equipped, player, Vector3(.42, 1.0, -.15), "Spin")
+	# A carried-item display, not a fitted armor/retargeting system.
+	equipment.scale = Vector3.ONE * .75
+
+func _ground(x: float, z: float) -> float:
+	return Rules.height(int(worlds[selected_world].biome), x, z)
+
+func _build_world() -> void:
+	if is_instance_valid(world_root):
+		remove_child(world_root)
+		world_root.queue_free()
+	world_root = Node3D.new()
+	world_root.name = "World_" + str(worlds[selected_world].id)
+	add_child(world_root)
+	enemies.clear()
+	animated.clear()
+	decorative.clear()
+	active_effects.clear()
+	anchor_nodes.clear()
+	var world: Dictionary = worlds[selected_world]
+	var accent := Color(world.accent)
+	var glow := _material(accent, 1.8)
+	var rock := _texture_material("dark_rock_02")
+	_create_terrain(world_root, _texture_material(str(world.ground)))
+	_create_lighting(world)
+	var random := RandomNumberGenerator.new()
+	random.seed = 8171 + selected_world * 137
+	var rock_shapes: Array[ArrayMesh] = []
+	for variant in range(8): rock_shapes.append(_rock_mesh(8171 + variant * 137))
+	for i in range(66):
+		var angle := i * 2.399963
+		var radius := random.randf_range(34, 76)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		var size := random.randf_range(2, 6)
+		var stone := _mesh(world_root, rock_shapes[i % rock_shapes.size()], Vector3(x, _ground(x, z) + size * .12, z), Vector3(size, size * .7, size * .85), rock)
+		stone.rotation = Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
+		decorative.append(stone)
+	if int(world.biome) in [0, 1, 5]: _create_forest(random, int(world.biome))
+	if int(world.biome) in [2, 3, 5]: _create_water(int(world.biome) == 2)
+	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
+	_ring(world_root, portal_at, 1.9, glow, PI / 2)
+	_ring(world_root, portal_at, 2.2, glow, PI / 2)
+	_box(world_root, portal_at - Vector3(0, 1.5, 0), Vector3(3.8, .25, 1.6), rock)
+	var progress_here := _progress_for(str(world.id))
+	for i in range(3):
+		var a: Vector2 = ANCHORS[i]
+		var at := Vector3(a.x, _ground(a.x, a.y), a.y)
+		_box(world_root, at, Vector3(1.3, .25, 1.3), rock)
+		var crystal := _box(world_root, at + Vector3(0, 1.1, 0), Vector3(.48, 1.7, .48), glow)
+		crystal.rotation.z = .2
+		anchor_nodes.append(crystal)
+		_ring(world_root, at + Vector3(0, .15, 0), .8, glow)
+		_spawn_enemy(at + Vector3(0, .1, 2.3), false, i)
+		if int(progress_here.anchors) & (1 << i): enemies[i].health = 0.0
+	if str(world.id) == "endworld": _spawn_enemy(portal_at + Vector3(-3.5, -1.4, 0), true, 3)
+	_model(str(world.dragon), world_root, Vector3(6, _ground(6, -6), -6)).rotation.y = 2.8
+	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
+	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
+	if selected_world >= 8:
+		var visitors := ["terragon", "nyxflame", "pyrax-blocky", "sylvara-blocky"]
+		_model(visitors[selected_world - 8], world_root, Vector3(-17, _ground(-17, 6), 6))
+	var fauna := "fauna-frog" if int(world.biome) in [3, 5] else "fauna-beetle" if int(world.biome) == 4 else "fauna-fox"
+	_model(fauna, world_root, Vector3(-10, _ground(-10, -6.5), -6.5))
+	_model("fauna-bird", world_root, Vector3(3, _ground(3, 9.5) + 4.2, 9.5), "Fly")
+	var camp := ["prop-crate", "prop-barrel", "prop-signpost", "prop-lantern", "prop-banner", "prop-campfire", "prop-chest"]
+	var clips := ["", "", "", "", "Wave", "Loop", ""]
+	for i in range(camp.size()):
+		var x := -4.5 + (i % 3) * 1.5
+		var z := 2.0 + (i / 3) * 1.5
+		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
+	_create_landmarks(int(world.biome), glow, rock, random)
+	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
+	player.velocity = Vector3.ZERO
+	camera_rig.rotation.y = -PI / 2
+	_apply_quality()
+	_refresh_ui()
+
+func _create_terrain(parent: Node3D, material: Material) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 64
+	const SPAN := 160.0
+	for z in range(SEGMENTS):
+		for x in range(SEGMENTS):
+			for offset in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var px := (float(x + offset.x) / SEGMENTS - .5) * SPAN
+				var pz := (float(z + offset.y) / SEGMENTS - .5) * SPAN
+				surface.set_uv(Vector2(px, pz) / 6.0)
+				surface.add_vertex(Vector3(px, _ground(px, pz), pz))
+	surface.generate_normals()
+	surface.generate_tangents()
+	var terrain := MeshInstance3D.new()
+	terrain.mesh = surface.commit()
+	terrain.material_override = material
+	parent.add_child(terrain)
+	terrain.create_trimesh_collision()
+
+func _rock_mesh(seed_value: int) -> ArrayMesh:
+	# Reused, deformed geometry gives rocks actual broken silhouettes and a grounded base.
+	var sphere := SphereMesh.new()
+	sphere.radius = .5
+	sphere.height = 1
+	sphere.radial_segments = 24
+	sphere.rings = 14
+	var arrays := sphere.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 3.8
+	for index in range(vertices.size()):
+		var point := vertices[index]
+		var detail := noise.get_noise_3dv(point)
+		point *= .9 + detail * .38
+		point.x += point.y * .16
+		point.y = maxf(point.y, -.32)
+		vertices[index] = point
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var surface := SurfaceTool.new()
+	surface.create_from(mesh, 0)
+	surface.generate_normals()
+	surface.generate_tangents()
+	return surface.commit()
+
+func _create_lighting(world: Dictionary) -> void:
+	env = WorldEnvironment.new()
+	var environment := Environment.new()
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(world.fog).darkened(.35) if int(world.biome) >= 7 else Color("#5b8fa8")
+	sky_material.sky_horizon_color = Color(world.fog).lightened(.15)
+	sky_material.ground_bottom_color = Color("#19202b")
+	sky_material.ground_horizon_color = Color(world.fog)
+	sky_material.sky_curve = .22
+	sky.sky_material = sky_material
+	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	environment.ambient_light_color = Color(world.fog).lightened(.5)
+	environment.ambient_light_energy = .75
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(world.fog)
+	environment.fog_density = .007 if int(world.biome) in [5, 9] else .0025
+	environment.fog_sky_affect = .18
+	environment.fog_sun_scatter = .15
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = environment
+	world_root.add_child(env)
+	sunlight = DirectionalLight3D.new()
+	sunlight.rotation_degrees = Vector3(-38, -35, 0)
+	sunlight.light_energy = 1.1 if int(world.biome) >= 7 else 1.7
+	sunlight.light_color = Color("#ffb385") if int(world.biome) == 9 else Color("#fff0d3")
+	sunlight.directional_shadow_max_distance = 55
+	world_root.add_child(sunlight)
+
+func _create_forest(random: RandomNumberGenerator, biome: int) -> void:
+	var bark := _material(Color("#574536"))
+	if ResourceLoader.exists("res://Assets/Textures/bark-color.jpg"):
+		bark.albedo_texture = load("res://Assets/Textures/bark-color.jpg")
+	if ResourceLoader.exists("res://Assets/Textures/bark-normal.jpg"):
+		bark.normal_enabled = true
+		bark.normal_texture = load("res://Assets/Textures/bark-normal.jpg")
+	if ResourceLoader.exists("res://Assets/Textures/bark-roughness.jpg"):
+		bark.roughness_texture = load("res://Assets/Textures/bark-roughness.jpg")
+		bark.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	var needle_material: Material = _material(Color("#304b2b"))
+	if ResourceLoader.exists("res://Assets/Textures/fir-needles-color.jpg") and ResourceLoader.exists("res://Assets/Textures/fir-needles-alpha.jpg"):
+		var shader := Shader.new()
+		shader.code = "shader_type spatial; render_mode cull_disabled; uniform sampler2D needles:source_color; uniform sampler2D cutout; void fragment(){vec2 p=UV*vec2(.39,.38)+vec2(.27,.22); ALBEDO=texture(needles,p).rgb; ALPHA=texture(cutout,p).r; ALPHA_SCISSOR_THRESHOLD=.45; ROUGHNESS=.9;}"
+		var photo_material := ShaderMaterial.new()
+		photo_material.shader = shader
+		photo_material.set_shader_parameter("needles", load("res://Assets/Textures/fir-needles-color.jpg"))
+		photo_material.set_shader_parameter("cutout", load("res://Assets/Textures/fir-needles-alpha.jpg"))
+		needle_material = photo_material
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = .16
+	trunk_mesh.bottom_radius = .28
+	trunk_mesh.height = 1
+	trunk_mesh.radial_segments = 8
+	for i in range(32):
+		var angle := i * 2.399963
+		var radius := random.randf_range(32, 75)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		var h := random.randf_range(8, 14)
+		var group := Node3D.new()
+		group.position = Vector3(x, _ground(x, z), z)
+		world_root.add_child(group)
+		_mesh(group, trunk_mesh, Vector3(0, h / 2, 0), Vector3(1, h, 1), bark)
+		if biome != 5:
+			for level in range(5):
+				var width := h * (.5 - level * .07)
+				for cross in range(2):
+					var leaf := QuadMesh.new()
+					leaf.size = Vector2(width, width * .9)
+					var card := _mesh(group, leaf, Vector3(0, h * (.32 + level * .12), 0), Vector3.ONE, needle_material)
+					card.rotation.y = cross * PI / 2 + angle
+		decorative.append(group)
+
+func _create_water(lava: bool) -> void:
+	var shader := Shader.new()
+	shader.code = "shader_type spatial; render_mode blend_mix,cull_disabled; uniform vec4 tint:source_color; uniform bool lava=false; void vertex(){VERTEX.y+=sin(VERTEX.x*.45+TIME)*.06+cos(VERTEX.z*.32+TIME*.7)*.04;} void fragment(){ALBEDO=tint.rgb; ROUGHNESS=.23; METALLIC=.28; ALPHA=tint.a; if(lava){EMISSION=tint.rgb*1.5;}}"
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("tint", Color(1, .12, .015, .92) if lava else Color(.025, .24, .3, .76))
+	material.set_shader_parameter("lava", lava)
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(80, 140)
+	mesh.subdivide_width = 24
+	mesh.subdivide_depth = 24
+	_mesh(world_root, mesh, Vector3(55, 0, 0) if lava else Vector3(0, -.7, 0), Vector3.ONE, material)
+
+func _create_landmarks(biome: int, glow: Material, rock: Material, random: RandomNumberGenerator) -> void:
+	if biome == 7:
+		for layer in range(4):
+			var group := Node3D.new()
+			group.position = Vector3(30, 13 + layer * 1.9, 0)
+			group.rotation = Vector3(layer * .38, layer * .54, layer * .29)
+			world_root.add_child(group)
+			var radius := 4.6 - layer * .65
+			for axis in range(3):
+				for a in [-1, 1]:
+					for b in [-1, 1]:
+						var at := Vector3.ZERO
+						var scale_vector := Vector3.ONE * .07
+						at[(axis + 1) % 3] = a * radius
+						at[(axis + 2) % 3] = b * radius
+						scale_vector[axis] = radius * 2
+						_box(group, at, scale_vector, glow)
+			_animate(group, .12 + layer * .025)
+	elif biome == 8:
+		_sphere(world_root, Vector3(29, 15, 0), Vector3.ONE * 3, glow)
+		for i in range(5):
+			var orbit := Node3D.new()
+			world_root.add_child(orbit)
+			orbit.position = Vector3(29, 15, 0)
+			orbit.rotation = Vector3(i * .58, 0, i * .66)
+			_ring(orbit, Vector3.ZERO, 5.5, glow)
+			_sphere(orbit, Vector3(5.5, 0, 0), Vector3.ONE * .8, glow)
+			_animate(orbit, .2 + i * .025)
+	elif biome in [9, 10]:
+		var eclipse := Node3D.new()
+		world_root.add_child(eclipse)
+		eclipse.position = Vector3(38, 24, 0)
+		_ring(eclipse, Vector3.ZERO, 8.5 if biome == 10 else 6.2, glow, PI / 2)
+		_sphere(eclipse, Vector3.ZERO, Vector3.ONE * (14 if biome == 10 else 10), _material(Color("#191320")))
+		for i in range(14):
+			var angle := i * 2.399963
+			var radius := random.randf_range(30, 65)
+			var island := Node3D.new()
+			world_root.add_child(island)
+			island.position = Vector3(cos(angle) * radius, random.randf_range(8, 18), sin(angle) * radius)
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0
+			cone.bottom_radius = 2.5
+			cone.height = 5
+			var underside := _mesh(island, cone, Vector3.ZERO, Vector3.ONE, rock)
+			underside.rotation.z = PI
+			_box(island, Vector3(0, 2.5, 0), Vector3(5, .15, 5), glow)
+			_animate(island, .04)
+	if biome >= 7:
+		for i in range(24):
+			var mote := _sphere(world_root, Vector3(random.randf_range(-24, 36), random.randf_range(2, 16), random.randf_range(-28, 28)), Vector3.ONE * .12, glow)
+			_animate(mote, .3)
+			decorative.append(mote)
+
+func _animate(node: Node3D, speed: float) -> void:
+	animated.append({"node": node, "position": node.position, "rotation": node.rotation, "speed": speed})
+
+func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
+	var body := CharacterBody3D.new()
+	body.collision_layer = 4
+	body.collision_mask = 1 | 2 | 4
+	body.floor_snap_length = .4
+	var collider := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .55 if boss else .36
+	capsule.height = 2.5 if boss else 1.6
+	collider.shape = capsule
+	collider.position.y = capsule.height * .5
+	body.add_child(collider)
+	world_root.add_child(body)
+	body.position = position
+	var model := _model("enemy-bogwraith" if boss else "enemy-shardling", body, Vector3.ZERO)
+	if boss: model.scale = Vector3.ONE * 1.5
+	var label := Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position.y = 3.0 if boss else 2.0
+	label.font_size = 28
+	label.pixel_size = .006
+	body.add_child(label)
+	enemies.append({"body": body, "visual": model, "health": 300.0 if boss else 70.0, "max_health": 300.0 if boss else 70.0, "home": position, "attack_at": 0.0, "root_until": 0.0, "boss": boss, "anchor": anchor, "label": label, "dead": false})
+
+func _physics_process(delta: float) -> void:
+	if player == null or worlds.is_empty(): return
+	clock += delta
+	var direction := Input.get_vector("left", "right", "forward", "back")
+	for entry in touch_points.values():
+		match entry.action:
+			"forward": direction.y -= 1
+			"back": direction.y += 1
+			"left": direction.x -= 1
+			"right": direction.x += 1
+	direction = direction.limit_length()
+	if menu_open or photo or health <= 0: direction = Vector2.ZERO
+	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
+	moving.y = 0
+	moving = moving.normalized()
+	var sprint := Input.is_action_pressed("sprint") or _touch_held("sprint")
+	if clock >= dash_until:
+		player.velocity.x = moving.x * (7.0 if sprint else 4.2)
+		player.velocity.z = moving.z * (7.0 if sprint else 4.2)
+	if not player.is_on_floor(): player.velocity.y -= 18 * delta
+	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
+	player.move_and_slide()
+	var planar := Vector2(player.position.x, player.position.z)
+	if planar.length() > Rules.WALK_RADIUS:
+		planar = planar.limit_length(Rules.WALK_RADIUS)
+		player.position.x = planar.x
+		player.position.z = planar.y
+	if player.position.y < _ground(player.position.x, player.position.z) - 2:
+		player.position.y = _ground(player.position.x, player.position.z) + .2
+	if moving.length_squared() > .01:
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(moving.x, moving.z), minf(1, delta * 12))
+	_play_animation(visual, "Run" if direction.length_squared() > .01 and sprint else "Walk" if direction.length_squared() > .01 else "Idle")
+	camera_rig.position = player.position + Vector3(0, 1.5, 0)
+	if not menu_open:
+		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+		if right.length() > .18: _look(right * delta * 2.5)
+	if not photo and not menu_open: _update_enemies(delta)
+	_refresh_ui()
+
+func _process(delta: float) -> void:
+	for index in range(animated.size()):
+		var entry: Dictionary = animated[index]
+		if not is_instance_valid(entry.node): continue
+		entry.node.position = entry.position + Vector3(0, 0 if reduced_motion else sin(clock * .6 + index) * .65, 0)
+		entry.node.rotation = entry.rotation if reduced_motion else entry.rotation + Vector3(clock * entry.speed, clock * entry.speed * .7, 0)
+	for effect in active_effects.duplicate():
+		if not is_instance_valid(effect.node): active_effects.erase(effect); continue
+		effect.age += delta
+		var p: float = clampf(effect.age / effect.duration, 0, 1)
+		effect.node.scale = Vector3.ONE * (1.0 if reduced_motion else lerpf(.5, effect.radius, p))
+		effect.node.position.y = effect.position.y + sin(p * PI) * .4
+		if p >= 1:
+			effect.node.queue_free()
+			active_effects.erase(effect)
+
+func _update_enemies(delta: float) -> void:
+	for enemy in enemies:
+		var body: CharacterBody3D = enemy.body
+		if enemy.health <= 0:
+			enemy.label.text = ""
+			if not enemy.dead:
+				enemy.dead = true
+				body.collision_layer = 0
+				body.collision_mask = 1
+				_play_animation(enemy.visual, "Death")
+			continue
+		enemy.label.text = ("Nexus-Wächter" if enemy.boss else "Ankerwächter") + " · %d" % int(enemy.health)
+		var distance := body.position.distance_to(player.position)
+		var destination: Vector3 = player.position if distance < 7 and health > 0 else enemy.home
+		if body.position.distance_to(enemy.home) > 16: destination = enemy.home
+		var move := destination - body.position
+		move.y = 0
+		var chase := move.length() > 1.5 and clock >= float(enemy.root_until)
+		body.velocity.x = move.normalized().x * 2.2 if chase else 0.0
+		body.velocity.z = move.normalized().z * 2.2 if chase else 0.0
+		if not body.is_on_floor(): body.velocity.y -= delta * 18
+		body.move_and_slide()
+		if chase: enemy.visual.rotation.y = atan2(move.x, move.z)
+		if distance < 1.9 and clock >= float(enemy.attack_at) and health > 0:
+			enemy.attack_at = clock + (1.1 if enemy.boss else 1.6)
+			_play_animation(enemy.visual, "Attack_A")
+			if clock >= shield_until: health = maxf(0, health - (24 if enemy.boss else 12))
+			if health == 0: _respawn.call_deferred()
+		elif clock > float(enemy.attack_at) - 1:
+			_play_animation(enemy.visual, "Walk" if chase else "Idle")
+
+func _respawn() -> void:
+	if health > 0: return
+	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
+	health = 100
+	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
+	player.velocity = Vector3.ZERO
+
+func _progress_for(id: String) -> Dictionary:
+	if not progress.has(id): progress[id] = {"anchors": 0, "claimed": false}
+	return progress[id]
+
+func _interact() -> void:
+	if menu_open or photo: return
+	var state := _progress_for(str(worlds[selected_world].id))
+	for i in range(3):
+		var a: Vector2 = ANCHORS[i]
+		var at := Vector3(a.x, _ground(a.x, a.y), a.y)
+		var distance := player.position.distance_to(at)
+		if distance <= 2.5:
+			if enemies[i].health > 0:
+				notice = "Besiege zuerst den Wächter dieses Ankers mit Q."
+				return
+			if Rules.activate(state, i, distance):
+				var item: Dictionary = items[(i + selected_world * 3) % items.size()]
+				inventory[item.id] = mini(999, int(inventory.get(item.id, 0)) + 1)
+				notice = "Anker aktiviert · " + _item_label(str(item.id)) + " aufgenommen."
+				_save_progress()
+			else: notice = "Diesen Anker hast du bereits aktiviert."
+			return
+	var distance := player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y))
+	if distance <= 3:
+		for enemy in enemies:
+			if enemy.boss and enemy.health > 0:
+				notice = "Besiege zuerst den Nexus-Wächter."
+				return
+		if Rules.claim(state, distance):
+			essence += 50
+			notice = "Gebiet abgeschlossen · +50 Nexus-Essenz! Wähle dein nächstes Ziel im Menü."
+			_save_progress()
+		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
+		return
+	notice = "Gehe zu einem Resonanzanker oder zum leuchtenden Portal. E aktiviert das Ziel in deiner Nähe."
+
+func _cast(index: int) -> bool:
+	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size(): return false
+	var skill: Dictionary = skills[index]
+	if not Rules.can_cast(clock, float(cooldowns.get(skill.id, 0))):
+		notice = "Die Fähigkeit lädt noch auf."
+		return false
+	cooldowns[skill.id] = clock + float(skill.cooldown)
+	var mode := int(skill.mode)
+	if mode == 2: shield_until = clock + float(skill.duration)
+	if mode in [4, 6]:
+		var direction := visual.global_basis.z.normalized()
+		player.velocity = direction * 16 + Vector3(0, 1, 0)
+		dash_until = clock + .18
+	var damages := [40, 28, 0, 20, 0, 32, 30, 25, 55]
+	var radius := 7.5 if mode in [1, 5, 7] else 5.5
+	for enemy in enemies:
+		if enemy.health > 0 and enemy.body.position.distance_to(player.position) <= radius and damages[mode] > 0:
+			enemy.health = maxf(0, float(enemy.health) - damages[mode])
+			if mode in [3, 7]: enemy.root_until = clock + (4 if mode == 3 else 1)
+			_play_animation(enemy.visual, "Hit")
+			if enemy.health <= 0:
+				var item := "item-artifact" if enemy.boss else "item-crystal"
+				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
+				_save_progress()
+	var glow := _material(Color(skill.color), 1.5)
+	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)
+	active_effects.append({"node": effect, "age": 0.0, "duration": float(skill.duration), "radius": radius, "position": effect.position})
+	notice = str(skill.name)
+	return true
+
+func _switch_world(index: int) -> bool:
+	if index < 0 or index >= worlds.size(): return false
+	if worlds[index].id == "endworld" and not Rules.endworld_unlocked(progress):
+		notice = "Endworld: Schließe Hyper Dimension, Quantum Realms und Devil Haze Sky ab."
+		world_select.select(selected_world)
+		return false
+	selected_world = index
+	world_select.select(index)
+	_build_world()
+	_save_progress()
+	return true
+
+func _apply_quality() -> void:
+	Engine.max_fps = 30 if quality == 0 else 60
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == 0 else Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_4X
+	if sunlight != null: sunlight.shadow_enabled = quality > 0
+	if env != null and env.environment.sky != null:
+		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+	for i in range(decorative.size()):
+		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
+	if is_instance_valid(world_root): _set_ambient_animation(world_root)
+	_save_progress()
+
+func _set_ambient_animation(node: Node) -> void:
+	if node is AnimationPlayer: node.speed_scale = 0.0 if reduced_motion else 1.0
+	for child in node.get_children(): _set_ambient_animation(child)
+
+func _look(delta: Vector2) -> void:
+	camera_rig.rotation.y -= delta.x
+	camera_pitch.rotation.x = clampf(camera_pitch.rotation.x - delta.y, -.95, .35)
+
+func _touch_held(action: String) -> bool:
+	for point in touch_points.values():
+		if point.action == action: return true
+	return false
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if not event.pressed:
+			touch_points.erase(event.index)
+			if look_pointer == event.index: look_pointer = -1
+			return
+		if not menu_open and not photo:
+			for action in touch_buttons:
+				var button: Control = touch_buttons[action]
+				if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
+					touch_points[event.index] = {"action": action}
+					if action == "interact": _interact()
+					if action == "cast": _cast(selected_skill)
+					if action == "dash": _cast(4)
+					if action == "shield": _cast(2)
+					get_viewport().set_input_as_handled()
+					return
+		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
+			look_pointer = event.index
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and event.index == look_pointer:
+		_look(event.relative * .004)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not menu_open:
+		_look(event.relative * .004)
+	if event.is_action_pressed("menu"): _toggle_menu()
+	if event.is_action_pressed("photo"): _toggle_photo()
+	if event.is_action_pressed("interact"): _interact()
+	if event.is_action_pressed("cast"): _cast(selected_skill)
+	if event.is_action_pressed("dash"): _cast(4)
+	if event.is_action_pressed("shield"): _cast(2)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		touch_points.clear()
+		look_pointer = -1
+	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_progress()
+
+func _panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(.025, .055, .075, .94)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(14)
+	style.border_color = Color(.2, .5, .52, .65)
+	style.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+func _label(text: String, parent: Node, size: int = 16) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)
+	return label
+
+func _button(text: String, parent: Node, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size.y = 44
+	parent.add_child(button)
+	button.pressed.connect(callback)
+	return button
+
+func _selector(title: String, values: Array, parent: Node) -> OptionButton:
+	_label(title, parent, 14)
+	var option := OptionButton.new()
+	option.custom_minimum_size.y = 42
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for value in values: option.add_item(str(value))
+	parent.add_child(option)
+	return option
+
+func _build_ui() -> void:
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	ui = Control.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_theme_font_size_override("font_size", 16)
+	ui.add_theme_color_override("font_color", Color("#e3eeef"))
+	canvas.add_child(ui)
+	hud = _panel()
+	ui.add_child(hud)
+	var hud_column := VBoxContainer.new()
+	hud.add_child(hud_column)
+	hud_text = _label("", hud_column, 18)
+	message_text = _label(notice, hud_column, 13)
+	menu_button = _button("Menü · Esc", ui, _toggle_menu)
+	restore_button = _button("HUD zeigen", ui, _toggle_photo)
+	menu = _panel()
+	ui.add_child(menu)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu.add_child(scroll)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 8)
+	scroll.add_child(column)
+	_label("DEINE EXPEDITION", column, 22)
+	_label("Lokaler Spielstand · Regionen und Ausrüstung", column, 13)
+	var names: Array = []
+	for w in worlds: names.append(w.name)
+	world_select = _selector("Region", names, column)
+	world_select.select(selected_world)
+	world_select.item_selected.connect(_switch_world)
+	names.clear()
+	for avatar in avatars: names.append(_avatar_label(str(avatar.id)))
+	avatar_select = _selector("Charaktermodell", names, column)
+	for i in range(avatars.size()):
+		if avatars[i].id == selected_avatar: avatar_select.select(i)
+	avatar_select.item_selected.connect(func(i: int): selected_avatar = str(avatars[i].id); _apply_avatar(); _save_progress())
+	names = ["Originalfarben"]
+	for palette in palettes: names.append(str(palette.name))
+	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, column)
+	palette_select.select(selected_palette + 1)
+	palette_select.item_selected.connect(func(i: int): selected_palette = i - 1; _apply_avatar(); _save_progress())
+	names = []
+	for skill in skills: names.append(skill.name)
+	skill_select = _selector("Fähigkeit · Q", names, column)
+	skill_select.item_selected.connect(func(i: int): selected_skill = i)
+	quality_select = _selector("Grafikprofil", ["Performance · Mobil", "Ausgewogen", "Cinematic · PC"], column)
+	quality_select.select(quality)
+	quality_select.item_selected.connect(func(i: int): quality = i; _apply_quality())
+	motion_check = CheckBox.new()
+	motion_check.text = "Weniger Umgebungsbewegung"
+	motion_check.button_pressed = reduced_motion
+	column.add_child(motion_check)
+	motion_check.toggled.connect(func(value: bool): reduced_motion = value; _apply_quality())
+	inventory_select = _selector("Inventar", [""], column)
+	_button("Ausgewähltes Item tragen", column, _equip_selected)
+	_button("Nahrung / Trank benutzen", column, _use_selected)
+	_button("Fotomodus · H", column, _toggle_photo)
+	_label("Drei Wächter besiegen, Anker mit E aktivieren und das Portal abschließen. Hyper Dimension + Quantum Realms + Devil Haze Sky öffnen Endworld.", column, 13)
+	_label("WASD / linker Stick: bewegen · Shift: sprinten · Leertaste: springen · E: Anker · Q: Fähigkeit · 1: Phasenschritt · 2: Schild · rechte Maustaste / rechter Stick: Kamera", column, 12)
+	movement_pad = GridContainer.new()
+	movement_pad.columns = 3
+	ui.add_child(movement_pad)
+	for action in ["", "forward", "", "left", "back", "right", "sprint", "", "jump"]:
+		if str(action).is_empty():
+			var blank := Control.new()
+			blank.custom_minimum_size = Vector2(64, 48)
+			movement_pad.add_child(blank)
+		else: _touch_button(action, movement_pad)
+	action_pad = GridContainer.new()
+	action_pad.columns = 2
+	ui.add_child(action_pad)
+	for action in ["interact", "cast", "dash", "shield"]: _touch_button(action, action_pad)
+	_refresh_inventory()
+
+func _touch_button(action: String, parent: Node) -> void:
+	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Anker · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2"}
+	var button := _button(names[action], parent, func():
+		if action == "interact": _interact()
+		if action == "cast": _cast(selected_skill)
+		if action == "dash": _cast(4)
+		if action == "shield": _cast(2)
+	)
+	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
+	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action})
+	button.button_up.connect(func(): touch_points.erase(-int(button.get_instance_id())))
+	touch_buttons[action] = button
+
+func _layout_ui() -> void:
+	if ui == null: return
+	var size := get_viewport().get_visible_rect().size
+	hud.position = Vector2(16, 16)
+	hud.size.x = minf(400, size.x - 160)
+	hud.custom_minimum_size.x = hud.size.x
+	hud_text.custom_minimum_size.x = hud.size.x - 28
+	message_text.custom_minimum_size.x = hud.size.x - 28
+	menu_button.position = Vector2(size.x - 140, 16)
+	menu_button.size = Vector2(124, 44)
+	restore_button.position = menu_button.position
+	restore_button.size = menu_button.size
+	menu.position = Vector2(maxf(16, size.x - 410), 76)
+	menu.size = Vector2(minf(394, size.x - 32), maxf(140, size.y - 92))
+	movement_pad.position = Vector2(16, size.y - 170)
+	action_pad.position = Vector2(size.x - 208, size.y - 118)
+
+func _refresh_ui() -> void:
+	if hud_text == null or worlds.is_empty(): return
+	var world: Dictionary = worlds[selected_world]
+	var state := _progress_for(str(world.id))
+	var bits := int(state.anchors)
+	var count := int(bool(bits & 1)) + int(bool(bits & 2)) + int(bool(bits & 4))
+	var skill: Dictionary = skills[selected_skill]
+	var left := maxf(0, float(cooldowns.get(skill.id, 0)) - clock)
+	var status := "Abgeschlossen" if state.claimed else "Portal aktivieren · E" if count == 3 else "Anker %d / 3 · Wächter besiegen" % count
+	hud_text.text = "%s\n%s\n%s · Leben %d · Essenz %d\n%s · %s" % [world.name, world.objective, status, health, essence, skill.name, "%.1f s" % left if left > 0 else "bereit"]
+	message_text.text = notice
+	hud.reset_size()
+	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
+	hud.visible = not photo
+	menu_button.visible = not photo
+	restore_button.visible = photo
+	menu.visible = menu_open and not photo
+	movement_pad.visible = not menu_open and not photo
+	action_pad.visible = not menu_open and not photo
+	if menu_open: _refresh_inventory()
+
+func _toggle_menu() -> void:
+	menu_open = not menu_open
+	photo = false
+	touch_points.clear()
+	look_pointer = -1
+	_refresh_ui()
+
+func _toggle_photo() -> void:
+	photo = not photo
+	menu_open = false
+	touch_points.clear()
+	look_pointer = -1
+	_refresh_ui()
+
+func _avatar_label(id: String) -> String:
+	return {"nexus-scout-full-pilot": "Nexus Scout · Full", "nexus-scout-mini-pilot": "Nexus Scout · Mini", "nexo-explorer-01": "Nexo Explorer", "explorer-blocky": "Explorer · Blocky"}.get(id, id)
+
+func _item_label(id: String) -> String:
+	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt"}.get(id, id)
+
+func _refresh_inventory() -> void:
+	var signature := JSON.stringify(inventory)
+	if inventory_select.get_meta("signature", "") == signature: return
+	inventory_select.set_meta("signature", signature)
+	var previous := maxi(0, inventory_select.selected)
+	inventory_select.clear()
+	for item in items: inventory_select.add_item("%s · %d" % [_item_label(str(item.id)), int(inventory.get(item.id, 0))])
+	inventory_select.select(mini(previous, items.size() - 1))
+
+func _equip_selected() -> void:
+	var id := str(items[inventory_select.selected].id)
+	if int(inventory.get(id, 0)) < 1:
+		notice = "Dieses Item ist noch nicht in deinem Inventar."
+		return
+	equipped = id
+	_apply_equipment()
+	_save_progress()
+	notice = _item_label(id) + " wird getragen."
+
+func _use_selected() -> void:
+	var id := str(items[inventory_select.selected].id)
+	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= 100:
+		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt."
+		return
+	inventory[id] = int(inventory[id]) - 1
+	health = minf(100, health + 40)
+	notice = "+40 Leben"
+	_save_progress()
+
+func _save_progress() -> void:
+	if test_mode or loading: return
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "progress": progress, "inventory": inventory, "essence": essence, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
+
+func _load_progress() -> void:
+	if not FileAccess.file_exists(save_path): return
+	loading = true
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if data is Dictionary and data.get("version", 0) == 1:
+		progress.clear()
+		inventory.clear()
+		essence = 0
+		var avatar_ids: Array = []
+		for avatar in avatars: avatar_ids.append(avatar.id)
+		if data.get("avatar", "") in avatar_ids: selected_avatar = str(data.avatar)
+		selected_palette = clampi(int(data.get("palette", -1)), -1, palettes.size() - 1)
+		selected_world = clampi(int(data.get("world", 0)), 0, worlds.size() - 1)
+		quality = clampi(int(data.get("quality", quality)), 0, 2)
+		reduced_motion = bool(data.get("reduced_motion", false))
+		var saved_progress: Variant = data.get("progress", {})
+		if saved_progress is Dictionary:
+			for world in worlds:
+				var saved: Variant = saved_progress.get(world.id, {})
+				if saved is Dictionary:
+					var anchors := int(saved.get("anchors", 0)) & 7
+					var claimed := bool(saved.get("claimed", false)) and anchors == 7
+					progress[world.id] = {"anchors": anchors, "claimed": claimed}
+					if claimed: essence += 50
+		var saved_inventory: Variant = data.get("inventory", {})
+		if saved_inventory is Dictionary:
+			for item in items: inventory[item.id] = clampi(int(saved_inventory.get(item.id, 0)), 0, 999)
+		var saved_equipped := str(data.get("equipped", ""))
+		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
+		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
+	loading = false
+
+func _smoke_test() -> void:
+	await get_tree().process_frame
+	_check(worlds.size() == 12 and avatars.size() == 4 and palettes.size() == 100 and skills.size() == 9 and items.size() == 11, "catalog counts")
+	_check(not _switch_world(11), "Endworld rejects missing campaign requirements")
+	var imported_clips := 0
+	for model in models:
+		var scene: PackedScene = load("res://Assets/Models/" + str(model.id) + ".glb")
+		_check(scene != null, "imported GLB exists: " + str(model.id))
+		if scene == null: continue
+		var instance := scene.instantiate()
+		var animation_player := _animation_player(instance)
+		for clip in model.clips:
+			var found := false
+			if animation_player != null:
+				for animation_name in animation_player.get_animation_list():
+					if animation_name == clip or str(animation_name).ends_with("/" + str(clip)):
+						found = animation_player.get_animation(animation_name).length > 0
+			_check(found, "nonempty imported clip: %s/%s" % [model.id, clip])
+			if found: imported_clips += 1
+		instance.free()
+	var checked: Array = []
+	for index in range(worlds.size()):
+		if index == 11:
+			for id in ["hyper-dimension", "quantum-realms", "devil-haze-sky"]: progress[id] = {"anchors": 7, "claimed": true}
+		_check(_switch_world(index), "world selected: " + str(worlds[index].id))
+		for frame in range(24): await get_tree().physics_frame
+		_check(player.position.is_finite(), "finite player position")
+		_check(player.is_on_floor(), "player stands on actual terrain collision: " + str(worlds[index].id))
+		_check(enemies.size() == (4 if index == 11 else 3), "guardian count")
+		_check(anchor_nodes.size() == 3, "three native anchors")
+		checked.append(worlds[index].id)
+	_check(_switch_world(0), "return to Auralis")
+	for i in range(3):
+		enemies[i].health = 0.0
+		var point: Vector2 = ANCHORS[i]
+		player.position = Vector3(point.x, _ground(point.x, point.y), point.y)
+		_interact()
+		var state: Dictionary = progress.auralis
+		var item_count_before := inventory.duplicate()
+		_interact()
+		_check(inventory == item_count_before and (int(state.anchors) & (1 << i)), "anchor item reward is unique")
+	player.position = Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)
+	var before := essence
+	_interact()
+	_check(essence == before + 50, "first portal reward")
+	_interact()
+	_check(essence == before + 50, "portal reward does not repeat")
+	_check(_cast(0), "ready ability casts")
+	_check(not _cast(0), "cooldown rejects repeated cast")
+	for avatar in avatars:
+		selected_avatar = str(avatar.id)
+		_apply_avatar()
+		_check(visual.get_child_count() > 0, "avatar instantiated")
+		await get_tree().process_frame
+	# Exercise real input routing with simultaneous movement, sprint and camera fingers.
+	_touch_event(10, true, touch_buttons.forward.get_global_rect().get_center())
+	_touch_event(11, true, touch_buttons.sprint.get_global_rect().get_center())
+	_touch_event(12, true, Vector2(700, 350))
+	_check(_touch_held("forward") and _touch_held("sprint") and look_pointer == 12, "multitouch keeps independent movement/sprint/look pointers")
+	_touch_event(10, false, Vector2.ZERO)
+	_check(not _touch_held("forward") and _touch_held("sprint"), "releasing movement preserves the other held finger")
+	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check(touch_points.is_empty() and look_pointer == -1, "focus loss clears held input")
+	for index in range(skills.size()):
+		cooldowns.clear()
+		_check(_cast(index), "each offered ability casts")
+		_check(not _cast(index), "each offered ability has a cooldown")
+	for item in items:
+		inventory[item.id] = 1
+		equipped = str(item.id)
+		_apply_equipment()
+		_check(is_instance_valid(equipment) and equipment.get_meta("model_id") == item.id, "each item can be carried")
+		await get_tree().process_frame
+	# Use an isolated, per-process file and exercise the actual disk save/load paths.
+	var saved_progress := progress.duplicate(true)
+	var saved_inventory := inventory.duplicate(true)
+	var saved_avatar := selected_avatar
+	var expected_essence := 0
+	for state in progress.values():
+		if state.claimed: expected_essence += 50
+	essence = expected_essence
+	save_path = "user://nexo_smoke_%d.json" % OS.get_process_id()
+	test_mode = false
+	_save_progress()
+	test_mode = true
+	_check(FileAccess.file_exists(save_path), "isolated save file was written")
+	progress.clear()
+	inventory.clear()
+	essence = 0
+	selected_avatar = "nexo-explorer-01"
+	_load_progress()
+	_check(progress == saved_progress and inventory == saved_inventory and selected_avatar == saved_avatar, "disk reload restores progress, inventory and avatar")
+	_check(essence == expected_essence, "reload derives once-only essence from claimed regions")
+	_load_progress()
+	_check(essence == expected_essence, "repeated reload does not duplicate essence")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	save_path = SAVE_PATH
+	var report := {"status": "pass" if test_failures == 0 else "fail", "failures": test_failures, "engine": Engine.get_version_info().string, "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance", "worlds": checked, "avatars": 4, "models": models.size(), "importedAnimationClips": imported_clips, "palettes": palettes.size(), "abilities": skills.size(), "items": items.size(), "checks": ["42 imported models and animation clips", "12 native scene builds with actual terrain floor contact", "Endworld gate", "four imported avatars instantiated", "unique anchors and rewards", "all nine ability cooldowns", "all eleven carried items", "multitouch routing and focus reset", "actual isolated disk save/reload without duplicate essence", "headless physics frames"]}
+	var path := "user://smoke-report.json"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--smoke-report="): path = arg.trim_prefix("--smoke-report=")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null: file.store_string(JSON.stringify(report, "  "))
+	print(("PASS" if test_failures == 0 else "FAIL") + " NEXO Godot runtime: " + JSON.stringify(report))
+	get_tree().quit(0 if test_failures == 0 else 1)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		test_failures += 1
+		push_error("NEXO smoke failed: " + message)
+
+func _touch_event(index: int, pressed: bool, position: Vector2) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.pressed = pressed
+	event.position = position
+	_input(event)
