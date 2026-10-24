@@ -1,0 +1,264 @@
+{
+  "baseline": false,
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/precision-overdrive/visual/tideglass.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "tideglass"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/precision-overdrive/visual/emberforge.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "emberforge"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/precision-overdrive/visual/quantum-realms.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "quantum-realms"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/precision-overdrive/visual/devil-haze-sky.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "devil-haze-sky"
+    }
+  ],
+  "reducedMotionIdenticalFrames": true,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames. Four fixed camera/animation poses; baseline water used engine TIME. All twelve worlds and three profile configurations render in the after pass. Software rendering, not physical Android, FPS or thermal acceptance.",
+  "status": "rendered",
+  "worldProfiles": [
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "auralis"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "auralis"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "auralis"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "frostspire"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "frostspire"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "frostspire"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "emberforge"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "emberforge"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "emberforge"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "tideglass"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "tideglass"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "tideglass"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "verdant"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "verdant"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "verdant"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "umbral"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "umbral"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "umbral"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "sunscar"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "sunscar"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "sunscar"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "celestial"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "celestial"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "celestial"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "hyper-dimension"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "hyper-dimension"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "hyper-dimension"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "quantum-realms"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "quantum-realms"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "quantum-realms"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "devil-haze-sky"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "devil-haze-sky"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "devil-haze-sky"
+    },
+    {
+      "accentLights": 0,
+      "quality": 0,
+      "reducedMotion": true,
+      "world": "endworld"
+    },
+    {
+      "accentLights": 2,
+      "quality": 1,
+      "reducedMotion": false,
+      "world": "endworld"
+    },
+    {
+      "accentLights": 4,
+      "quality": 2,
+      "reducedMotion": false,
+      "world": "endworld"
+    }
+  ]
+}

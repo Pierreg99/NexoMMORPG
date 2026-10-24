@@ -1,0 +1,11 @@
+{
+  "status": "static-artifact-built",
+  "profile": "play",
+  "output": "build/web",
+  "models": 23,
+  "browserRegions": 8,
+  "files": 100,
+  "payloadBytes": 57383752,
+  "buildMilliseconds": 525,
+  "scope": "Static MJS/WebGL browser prototype; eight browser regions, local Auralis quest/save. No native Godot/Unreal build, online backend or physical-device acceptance."
+}

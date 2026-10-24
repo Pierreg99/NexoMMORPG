@@ -32,6 +32,8 @@ Mount models appear as animated camp fauna; riding is not implemented. Items are
 
 ## Graphics profiles
 
+The Precision Overdrive asset pass gives the three detailed avatars closed chamfered armor, a contoured helmet and inlaid emissive channels. Their mesh cost falls from 41,044 to 21,240 triangles each. Eight dragons and two mount models receive rigged resonance modules. Materials use ordinary glTF PBR, including small 256px engineering normal/roughness maps, without a new runtime shader or profile setting. [Actual comparisons and validation](../docs/qa/PRECISION_OVERDRIVE_2026-10-24.md)
+
 All 24 character/creature/mount/fauna GLBs now carry the shared model-refinement pass: layered armor, curved skinned wing membranes, modeled feather/fur/toe details and baked fur/feather/skin/chitin surfaces. The four blocky alternatives retain their grid silhouettes and two-color palettes. All existing animation key/time buffers and skeleton orders are preserved. The complete 42-model runtime import, campaign and rendered world/profile checks pass with these sources. [Actual model comparisons and package evidence](../docs/qa/CHARACTERS_ANIMALS_2026-10-24.md)
 
 The native graphics pass uses saturated, view-dependent energy shading, region-specific sky/fog, a cool fill light and local anchor/portal lights. Physical terrain keeps its normal and roughness maps, with a second broad albedo sample to reduce repetition. Water uses layered ripple normals and a Fresnel term; lava reuses the existing rock color/normal maps for its crust. The three shader sources total about 4.3 KB; no new texture pack is required.

@@ -2,7 +2,7 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
-Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält den Charakter-/Tierpass, das Kampagnenjournal und den Grafikpass und ist **127.052.581 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/characters-animals-2026-10-24/android.json) · [Modell-Prüfstand](qa/CHARACTERS_ANIMALS_2026-10-24.md) · [Grafik-Prüfstand](qa/GODOT_GRAPHICS_2026-10-24.md). Der GitHub-Release-Dateiupload wurde auch mit der aktuellen CLI-Anmeldung am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält Precision Overdrive, den Charakter-/Tierpass und das Kampagnenjournal und ist **126.204.141 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/precision-overdrive-2026-10-24/android.json) · [Precision-Overdrive-Prüfstand](qa/PRECISION_OVERDRIVE_2026-10-24.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
 
 ## Voraussetzungen
 

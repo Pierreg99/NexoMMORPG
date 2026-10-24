@@ -1,0 +1,12 @@
+[
+  {
+    "profile": "play",
+    "bytes": 38693853,
+    "sha256": "133041d1048403958263d8bb15d9a77fdf7ef4268daceae84e2cb9eaf447eb7a"
+  },
+  {
+    "profile": "full",
+    "bytes": 50104731,
+    "sha256": "e25e5d3f167eafa2cdb3aea7e89051066e0363c03a20be06c7494107f349d5b9"
+  }
+]

@@ -89,6 +89,8 @@ def material(m, name):
     name = name.lower()
     bsdf = m.node_tree.nodes.get('Principled BSDF')
     m['nexoAuthoredPBR'] = True
+    from overdrive_surfaces import apply
+    if apply(m,name):return
     from lifelike_details import surface_material
     if surface_material(m,name): return
     if any(k in name for k in ('glass', 'liquid', 'crystal')):
@@ -197,7 +199,7 @@ def item_details(model, Part, materials):
 
 def dragon_details(Part, arm, scale, bulk, mats):
     """Overlapping dorsal scutes, brow ridges and articulated knuckles."""
-    hide, horn = mats
+    hide, horn, glow = mats
     p = Part('anatomical_detail', scale)
     for row in range(7):
         y=.75-row*.16
@@ -228,6 +230,14 @@ def dragon_details(Part, arm, scale, bulk, mats):
             for toe in range(3):
                 p.sphere((sign*x+(toe-1)*.045,y,.08),(.025,.045,.022),hide,bone,seg=10,rings=6)
     p.finish(arm)
+    from precision_geometry import panel
+    modules=Part('overdrive_modules',scale)
+    for joint,y,z in [('chest',.62,1.49),('spine',.30,1.43),('pelvis',-.14,1.34)]:
+        for sign in [-1,1]:
+            at=(sign*.16*bulk,y,z*bulk)
+            panel(modules,at,(.12*bulk,.025,.18),horn,joint,rot=(math.pi/2,0,0))
+            panel(modules,(at[0],at[1],at[2]+.014),(.065*bulk,.004,.011),glow,joint,rot=(math.pi/2,0,0))
+    modules.finish(arm)
 
 def guardian_details(model, Part):
     """Actual rigged plates/ribs/claws, rather than a lighting-only guardian change."""

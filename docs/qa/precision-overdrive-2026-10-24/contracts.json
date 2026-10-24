@@ -1,0 +1,256 @@
+{
+  "status": "pass",
+  "scope": "Actual GLB byte-level baseline comparison: every animation key/time channel, skeleton order, existing node names, changed exports and legacy blocky grid/palette. Not Khronos, rendered-frame, engine or device acceptance.",
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "beforeBytes": 3304624,
+      "afterBytes": 1737888,
+      "beforeTriangles": 41044,
+      "afterTriangles": 21240,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "774a9340b4101b6c878a51cfc951bb3ad6498c7e846af6a16ba565eb099f6611",
+      "afterSha256": "5b90425526049bca31d4d6dd874f9936db539e42084a9bbd31b0d10b14d0304d",
+      "problems": []
+    },
+    {
+      "id": "neralyth",
+      "beforeBytes": 2385256,
+      "afterBytes": 2463272,
+      "beforeTriangles": 23964,
+      "afterTriangles": 24492,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "59ed8a395eb6406906e13e47d95c83acbcacf0aa81f3caabc8c8ffad5a6b5e20",
+      "afterSha256": "7b4f5b95a7fa6e177d14baa4cd9fd0a81bd3936ab6b5f06c233a1f7bbb2966f1",
+      "problems": []
+    },
+    {
+      "id": "pyrax",
+      "beforeBytes": 2383944,
+      "afterBytes": 2464684,
+      "beforeTriangles": 23964,
+      "afterTriangles": 24492,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "feb4f76cb26fdf23957d1eed0538055072c36fc11f7b1ceac02b656616b86d40",
+      "afterSha256": "20c3eb107febc20270dffc21915fb88c9abf8a50dcaeb09bff8086b0b3bccab4",
+      "problems": []
+    },
+    {
+      "id": "cryovar",
+      "beforeBytes": 2391172,
+      "afterBytes": 2472724,
+      "beforeTriangles": 24052,
+      "afterTriangles": 24580,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "b7e28a10c0daf5c097be9c7458a46ef9863aea414f73441245a11168b3c85e4f",
+      "afterSha256": "ddf32cc9896f3f512576b586f03314b1a25cb3290b7583fe73a97552e50a56dd",
+      "problems": []
+    },
+    {
+      "id": "sylvara",
+      "beforeBytes": 2445944,
+      "afterBytes": 2525868,
+      "beforeTriangles": 25118,
+      "afterTriangles": 25646,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "b3dbcb7fc8ebf9e2087edb7dd04ba8d7a6d8f790be2a07ea7efea6babfeddbea",
+      "afterSha256": "dafd5ce8ca95778c46d55bbc1c5e040d1e11d6738f437b2ee47ad64eb572c835",
+      "problems": []
+    },
+    {
+      "id": "nocthyr",
+      "beforeBytes": 2391280,
+      "afterBytes": 2470116,
+      "beforeTriangles": 24052,
+      "afterTriangles": 24580,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "2fcbceb86c54983f222149b4b1c86e419dde72bd91010f1d108cb3cca84257bc",
+      "afterSha256": "3141317170c1e9ee08b9533d22385c30c85271f0764d77843ed8e42c8bd2a783",
+      "problems": []
+    },
+    {
+      "id": "voltaryn",
+      "beforeBytes": 2393312,
+      "afterBytes": 2473236,
+      "beforeTriangles": 24052,
+      "afterTriangles": 24580,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "cbd63466d089a578dfc2d310c97a843710381d1a0bdaabd735d40c4e31299171",
+      "afterSha256": "c28c8cd8b27029e5eb5c948d490607ccb2c211913498b843b9860718360700b3",
+      "problems": []
+    },
+    {
+      "id": "astraeon",
+      "beforeBytes": 2451388,
+      "afterBytes": 2533096,
+      "beforeTriangles": 25310,
+      "afterTriangles": 25838,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "ef5a6f3df3cd731b03a917c7c7b85e1aa47aaaa18e5ffba9dc3e420e64595351",
+      "afterSha256": "3b5eda2e73ea7f9fa63f0f4a7990715fd331bf623c7f97a3de3c4a6d8d28e236",
+      "problems": []
+    },
+    {
+      "id": "terragon",
+      "beforeBytes": 2436676,
+      "afterBytes": 2515236,
+      "beforeTriangles": 24274,
+      "afterTriangles": 24802,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "41e48518c553535177ed98c8511fb64fcd1b622b31a7067f8de21c8003fc2c5a",
+      "afterSha256": "b2e251d1f234b3462dc7558c37977cbfc44f44f2553390679b8039add428c432",
+      "problems": []
+    },
+    {
+      "id": "mount-tidestrider",
+      "beforeBytes": 2348108,
+      "afterBytes": 2431160,
+      "beforeTriangles": 23506,
+      "afterTriangles": 24034,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "joints": 24,
+      "beforeSha256": "043d4214f04b75d9c687dd59419b62ba6d8bdc1475bfbf6c8b1a62071fd0ddfa",
+      "afterSha256": "4b6e07dc1750d0493da1ae14f38fc6d4775433df76d1c790b82d4030fb1cb607",
+      "problems": []
+    },
+    {
+      "id": "mount-emberhound",
+      "beforeBytes": 2346956,
+      "afterBytes": 2428664,
+      "beforeTriangles": 23506,
+      "afterTriangles": 24034,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "joints": 24,
+      "beforeSha256": "9d4674ab9a507d9aa7343681b774ee75de0aa8b444bca1c22c119cc28cb4f8b0",
+      "afterSha256": "627bbdc075eec034c4b0cec36437136247bb0fc8167ebce836fcdc86bf61ccc6",
+      "problems": []
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "beforeBytes": 4308940,
+      "afterBytes": 3160032,
+      "beforeTriangles": 41044,
+      "afterTriangles": 21240,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 16,
+      "beforeSha256": "fe3ca53f4dd62d37b0436670fa85ff212a52b3b2ee2c607e04387bca2a309d73",
+      "afterSha256": "7b9a0649acd504b77f265cc14f81f6919129d3621aad6ce691f9f9685b1e148f",
+      "problems": []
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "beforeBytes": 4312776,
+      "afterBytes": 3159408,
+      "beforeTriangles": 41044,
+      "afterTriangles": 21240,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 16,
+      "beforeSha256": "35ee080817fe6ec4f2e0fc73e1613456b6afcc1f2e86293c1757a228677fddb1",
+      "afterSha256": "96db3a4df863db2d1673f98cfc7f7052d6a7e196f5b10fdf898d74426513041f",
+      "problems": []
+    }
+  ],
+  "animationClips": 79,
+  "errors": []
+}
