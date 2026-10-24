@@ -2,6 +2,8 @@
 
 Dieser Pass verändert die tatsächliche native Darstellung: kühlere Aufhellung für Figuren, abgestimmte Himmels-/Nebelpaletten für alle zwölf Regionen, farbige Energieflächen mit erkennbarer Form und lokale Beleuchtung an Ankern und Portal. Zwei Maßstäbe derselben fotografischen Bodenaufnahme reduzieren die sichtbare Wiederholung; Normalen und Rauheit bleiben erhalten. Die vorhandenen Modelle und Texturen werden weiterverwendet.
 
+Der spätere [Charakter-/Tierpass](CHARACTERS_ANIMALS_2026-10-24.md) ergänzt neue Geometrie-/Oberflächendetails an allen 24 Figuren-/Tiermodellen und aktualisierte Pakete mit eigenen Prüfberichten. Die untenstehenden Vergleiche und die damalige APK dokumentieren diesen früheren Grafikstand.
+
 ## Tatsächliches Vorher und Nachher
 
 | Quantum Realms vorher | Quantum Realms nachher |

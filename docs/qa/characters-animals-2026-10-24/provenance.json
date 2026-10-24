@@ -1,0 +1,40 @@
+{
+  "capturedAtUtc": "2026-10-24T22:44:21.439099+00:00",
+  "baselineCommit": "096466a4462f1f9594a50edffe5becc06b96d62e",
+  "sourceCommit": "4c58bf2368811e184e8d5ebd972178ae0436ab44",
+  "pendingChanges": "Documentation/evidence only; models, generators, catalog and validation sources match sourceCommit.",
+  "sourceSha256": {
+    "tools/blender/lifelike_details.py": "1762018ac0a254bd388ed6637d02e506b14c07210600dab7dabb248c7085c269",
+    "tools/blender/build_models.py": "5303ed5db927bf65f9858e7ca6c331df1bca7c4d270817f2edc80441436b8326",
+    "tools/blender/nexo_batch2.py": "4977fde8fe081ef2a49054e6a04cd65bb1c35e9fefef3c55e64be337b6388d01",
+    "tools/blender/physical_assets.py": "94f633878fdee081b4ab13ef4d7b30ea3fecfc2d06a6e8e122275a70f19d3865",
+    "tools/blender/character_geometry.py": "4a108f025316b18ab86f74f20bfe7e64dbcb09611483a7ae601a4b859f973504",
+    "tools/blender/render_asset_comparisons.py": "6cc9f30c6018eb27373c7baa9ebefc21490f0e1eec6ccbfb23c365b7f72251a5",
+    "scripts/audit-model-refinement.py": "40ff584cf3b91ae25834761fd8bfbb9057cc11352973c93d93c93e9dc91d10fb",
+    "tools/validate/web-distribution-smoke.mjs": "01eb3bc0b1fe7d6acb338a8a5547e3446dfcc058fe53ca463d87b42ce246b2c2",
+    "unreal/Content/Data/models.json": "70ca39db5791ccfb5a2e77c25af80bac0bb21a491a7e551b41fc928662a1a7b2"
+  },
+  "evidenceSha256": {
+    "android.json": "2635897253a732d635cc0b8a9a7ed3226438aca617d6954ff33e48acef76745b",
+    "browser.json": "d3bd39fd4d1311b8522f4b6ebbd66d812e661c440225bfe61f00071ed28382b6",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "contracts.json": "9c24bd3fc34bb43f31a2eaed4e43aa4e0509e38dfb5dddd9e8415f6cfcdfb9de",
+    "dragon-after.png": "da9d390c6646148309bc69427e22d3c0efb2c5c6b88d1c8591061cdf692f26d4",
+    "dragon-before.png": "8c5182ab51a73ad68239f256baafb4a7310830f037511fb31cfab366ad2d0b7d",
+    "fox-after.png": "f660bb1680322006975a4a040de1cd41eb0c2b96ef5611332d8d4f9d68ef8ab5",
+    "fox-before.png": "86bf95d56526ad206af11d1190cb1678f66c90d22371f9d3fb35ddde506767d1",
+    "pilot-binary.json": "3adc5e5904f07d3ea193b853e01233cfa76008be6dfc07a6804fa3e2b6e273db",
+    "pilots.json": "91da035a47035ea414d773d1c37f4bd59b45853d6d06384b89118bac4eda24ec",
+    "portable.json": "b5ea21e5236bb08db1676b5c2b2419397ff22367a9ef66401b7fa2bd27c2fa8c",
+    "renders.json": "c8a04deacb706594d079302144a8a27776af56f5aa1c9f858b08a322a9e15cfb",
+    "runtime.json": "652742483427148d8baa9741f401d23dde5bdebc10d3f8fd173b71fe4d42722a",
+    "scout-after.png": "ecb387c94f1cd658507abe9cc0c36c9ed21087f6aa87d7320604241c3fd704c4",
+    "scout-before.png": "878ddf18476204d62bde8dffff05c6f4ca4a5d3b0232b018fc948431e592271a",
+    "visual.json": "ba56ab23d992136d195a60bf824f29ec072292228572c8dd9a6179411097059c",
+    "web-full.json": "c773f6e0d08e594ed3eb6534d56bd54fa34fefa079ac272f2c81fd4f75575416",
+    "web-packages.json": "3135c58a533330229d52b6a53d51e0c167835e732428034db63e4dc3a9865515",
+    "web-play.json": "dd15854d1a366b333593fbdc47d39b9fe547170b619fdfa6723e6e878613e6e8"
+  },
+  "physicalDeviceTests": "not-run",
+  "unrealEngineBuild": "not-run"
+}

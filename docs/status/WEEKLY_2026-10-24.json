@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-24",
-  "capturedAtUtc": "2026-10-24T22:13:12+00:00",
+  "capturedAtUtc": "2026-10-24T22:39:24+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "6d9f5c650a964b0aa0eef20cc7e0b393c0e29699",
-    "branch": "feat/godot-voltage-graphics",
+    "commit": "4c58bf2368811e184e8d5ebd972178ae0436ab44",
+    "branch": "feat/character-animal-detail",
     "workingTreeHasChanges": false,
     "changedEntries": 0,
     "commitHistoryAvailable": true
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-x0vd35zv/nexo-rules"
+        "/tmp/nexo-weekly-nfe0_j1s/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.099s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.189s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,21 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "4c58bf2",
+      "date": "2026-10-24",
+      "subject": "Refine all 24 character and animal models with rig-preserving geometry and PBR"
+    },
+    {
+      "sha": "096466a",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #50 from Pierreg99/feat/godot-voltage-graphics"
+    },
+    {
+      "sha": "f684206",
+      "date": "2026-10-24",
+      "subject": "Document verified graphics comparisons, quality budgets and Android build"
+    },
     {
       "sha": "6d9f5c6",
       "date": "2026-10-24",
@@ -280,21 +295,6 @@
       "sha": "7973c0e",
       "date": "2026-10-23",
       "subject": "Refine Auralis graphics controls and solo gameplay rules"
-    },
-    {
-      "sha": "8133fcb",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/3d-models'"
-    },
-    {
-      "sha": "eef9a49",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/feat/avatar-design-board-and-ci'"
-    },
-    {
-      "sha": "08844c1",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/feat/skin-factory-100-pairs-handoff-20261022'"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."
