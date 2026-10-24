@@ -2,6 +2,8 @@
 
 Das native Godot-Spiel ergänzt ein Kampagnenjournal mit allen zwölf Regionen, Abschlussständen und Endworld-Sperre. Das HUD zeigt das nächste lokale Ziel mit Entfernung und kamerabezogener Richtung; ein Ring und eine Beschriftung markieren es in der Welt. Nach einem Gebietsabschluss bietet das Journal die nächste offene Region an. Fotomodus blendet die Zielmarkierung aus.
 
+Dieser Bericht hält den Kampagnenstand und seine damalige APK fest. Der folgende [Grafikpass](GODOT_GRAPHICS_2026-10-24.md) enthält neuere Aufnahmen, erneut bestandene Kampagnentests und eine aktualisierte APK mit eigener Prüfsumme.
+
 Besiegte Ankerwächter und der Endworld-Boss bleiben jetzt auch nach Regionswechsel oder Neustart besiegt. Zuvor konnte ein Neustart zwischen Kampf und Anker-/Portalaktivierung einen bereits besiegten Gegner samt Beute erneut erzeugen. Das bestehende v1-Saveformat erhält zusätzliche Niederlagenflags. Ältere Spielstände leiten diese aus aktivierten Ankern und einer abgeschlossenen Endworld ab; bereits vorhandene Fortschritte gehen nicht verloren.
 
 ## Vollständiger Engine-Durchlauf

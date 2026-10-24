@@ -1,0 +1,46 @@
+{
+  "baseline": true,
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/godot-voltage/before/tideglass.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "tideglass"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/godot-voltage/before/emberforge.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "emberforge"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/godot-voltage/before/quantum-realms.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "quantum-realms"
+    },
+    {
+      "animationPoseSeconds": 4.0,
+      "campHealth": 100.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/build/godot-voltage/before/devil-haze-sky.png",
+      "quality": "Balanced",
+      "width": 1280,
+      "world": "devil-haze-sky"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames. Four fixed camera/animation poses; baseline water used engine TIME. All twelve worlds and three profile configurations render in the after pass. Software rendering, not physical Android, FPS or thermal acceptance.",
+  "status": "rendered",
+  "worldProfiles": []
+}

@@ -1,0 +1,29 @@
+{
+  "capturedAtUtc": "2026-10-24T22:15:03.245360+00:00",
+  "beforeGameplayCommit": "22c63e5246cae6a9bcec49b3930333c926932135",
+  "afterGameplayCommit": "6d9f5c650a964b0aa0eef20cc7e0b393c0e29699",
+  "pendingChanges": "Documentation/evidence only; gameplay, shaders, capture script and exporter match afterGameplayCommit.",
+  "sourceSha256": {
+    "godot/scripts/game.gd": "9a196b4811cbb558902e18a953f56f814a36a87625ed673d38c6bf4a874b60ce",
+    "godot/shaders/energy.gdshader": "85e37167004e7c3529e998ef3fbd3a1b484bc7e05c062a04e8c53c21023f9afd",
+    "godot/shaders/terrain.gdshader": "3d1c45f23f6f1e389931878fc8c956a10ee8cd25b453ee4769f2b3bd761cf538",
+    "godot/shaders/water.gdshader": "3816dd1cdeec66370f23da113b2828dd1caf8a59afbffce258bb6731ed7bd19f",
+    "godot/tests/graphics_capture.gd": "2992e6802aa360b87a4bf93971df109de4431c18a503fc878ae1ed5109d1fb38",
+    "scripts/export-godot-android.py": "92a4d14baf546ce5b76a3729dc45980ae47a3ac12c8250169dd0d41ab7e77aea"
+  },
+  "evidenceSha256": {
+    "after.json": "e3dbfb3b684295503be7572caceb2601227268d4080fe2b8bcbfd0db0dcc7c5d",
+    "android.json": "0c8eab1b3b9332dedc2379ced9b690216d0071b8a27afa1a0095cc4bd952c375",
+    "before.json": "bd99a008b61702bdd84c5e15f9921554d17a530ff3b312a38741857e9c6ab919",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "comparison.json": "9cd41f0f0e135ae6179562080c2a08d34a0a6d0dcc3c9c3d3fb96d2b792c2f84",
+    "lava-after.png": "162cb394049fe145aaf39612b0ee9786c0ab3f83a80f9482b64de2aac64f26a6",
+    "quantum-after.png": "d90af639116cdf3887c8eddae2d405e753391f70f16cb840cd865214ec4ad478",
+    "quantum-before.png": "a5d734d154a5f172a32ecdb7aae5ca9d8e60361ac72699cf63ad49a672e2ab92",
+    "runtime.json": "652742483427148d8baa9741f401d23dde5bdebc10d3f8fd173b71fe4d42722a",
+    "tideglass-after.png": "8663be60c6a682a4443efce82771182ee354fdb7fe1117e26bf662f1214a7f66",
+    "tideglass-before.png": "cbe6bed1469454228aa48deeb37a022e6d5e945e9591df1b5cf1aea2d58fe6f1"
+  },
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run"
+}

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-24",
-  "capturedAtUtc": "2026-10-24T20:37:51+00:00",
+  "capturedAtUtc": "2026-10-24T22:13:12+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "571cd33e54bee32fd2b3d14a273eaefe78f5ad24",
-    "branch": "feat/godot-campaign-journal",
-    "workingTreeHasChanges": true,
-    "changedEntries": 4,
+    "commit": "6d9f5c650a964b0aa0eef20cc7e0b393c0e29699",
+    "branch": "feat/godot-voltage-graphics",
+    "workingTreeHasChanges": false,
+    "changedEntries": 0,
     "commitHistoryAvailable": true
   },
   "counts": {
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-wqzvz09l/nexo-rules"
+        "/tmp/nexo-weekly-x0vd35zv/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.404s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.099s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,21 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "6d9f5c6",
+      "date": "2026-10-24",
+      "subject": "Tune native lighting, physical terrain, water and energy shaders"
+    },
+    {
+      "sha": "22c63e5",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #49 from Pierreg99/feat/godot-campaign-journal"
+    },
+    {
+      "sha": "dfb9c22",
+      "date": "2026-10-24",
+      "subject": "Record full Godot campaign evidence and refreshed signed Android build"
+    },
     {
       "sha": "571cd33",
       "date": "2026-10-24",
@@ -280,21 +295,6 @@
       "sha": "08844c1",
       "date": "2026-10-22",
       "subject": "Merge remote-tracking branch 'origin/feat/skin-factory-100-pairs-handoff-20261022'"
-    },
-    {
-      "sha": "4852cef",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/feat/design-all-concept-art'"
-    },
-    {
-      "sha": "fb8431b",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/feat/auralis-solo-slice-logic'"
-    },
-    {
-      "sha": "92be756",
-      "date": "2026-10-22",
-      "subject": "Merge remote-tracking branch 'origin/fix/ci-yaml-and-pilot-binary-contract-20261022'"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

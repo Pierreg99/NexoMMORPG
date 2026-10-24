@@ -2,7 +2,7 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
-Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält die verfeinerten Assets, das Kampagnenjournal und die gespeicherten Wächterzustände und ist **121.361.433 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/godot-campaign-2026-10-24/android.json) · [Kampagnen-Prüfstand](qa/GODOT_CAMPAIGN_2026-10-24.md) · [Vorheriger Asset-Prüfstand](qa/CLIENTS_2026-10-24.md). Der GitHub-Release-Dateiupload wurde am Upload-Endpunkt mit HTTP 401 abgewiesen; deshalb gibt es noch keinen veröffentlichten APK-Download. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält die verfeinerten Assets, das Kampagnenjournal und den neuen Grafikpass und ist **121.365.757 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/godot-graphics-2026-10-24/android.json) · [Grafik-Prüfstand](qa/GODOT_GRAPHICS_2026-10-24.md) · [Kampagnen-Prüfstand](qa/GODOT_CAMPAIGN_2026-10-24.md). Der GitHub-Release-Dateiupload wurde am Upload-Endpunkt mit HTTP 401 abgewiesen; deshalb gibt es noch keinen veröffentlichten APK-Download. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
 
 ## Voraussetzungen
 
@@ -43,6 +43,8 @@ Ausgaben:
 - `build/android-godot/godot-android-export.log`
 
 Das Werkzeug bereitet die Assets vor, importiert sie mit Godot und exportiert das Preset **Android ARM64**. Es verlangt eine tatsächlich neu erzeugte APK, prüft deren ARM64-Bibliotheken, die unveränderten vier JSON-Kataloge, die Android-Signatur und die Paketdaten mit `apksigner` und `aapt2`. `zipalign` prüft zusätzlich die 16-KiB-Ausrichtung der nativen Bibliotheken im APK-Archiv. Erst nach diesen Prüfungen ersetzt die neue APK die letzte erfolgreiche Ausgabe. Ein fehlgeschlagener Lauf schreibt einen Fehlerbericht und gibt einen Fehlerstatus zurück.
+
+Die Prüfung umfasst auch alle drei neuen Shaderressourcen. Direkt gepackte Shader müssen den Quellen entsprechen; bei konvertierten Ressourcen muss die Export-Zuordnung auf eine tatsächlich vorhandene Paketdatei zeigen.
 
 `--skip-import` ist nur für einen bereits erfolgreich importierten, unveränderten vorbereiteten Assetstand vorgesehen. Nach Änderungen an GLBs oder Projekteinstellungen ohne diesen Schalter bauen.
 

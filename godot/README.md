@@ -30,6 +30,19 @@ The GLBs, physical texture JPGs and shared catalogs are copied into generated `g
 
 Mount models appear as animated camp fauna; riding is not implemented. Items are displayed as carried props, rather than a complete fitted armor system. The 100 palettes and the separate 2D Full/Mini concept sheets are not 200 unique finished outfits. The existing procedural models and this rendered prototype are not a completed photorealistic asset production.
 
+## Graphics profiles
+
+The native graphics pass uses saturated, view-dependent energy shading, region-specific sky/fog, a cool fill light and local anchor/portal lights. Physical terrain keeps its normal and roughness maps, with a second broad albedo sample to reduce repetition. Water uses layered ripple normals and a Fresnel term; lava reuses the existing rock color/normal maps for its crust. The three shader sources total about 4.3 KB; no new texture pack is required.
+
+| Setting | Performance | Balanced | Cinematic |
+|---|---|---|---|
+| Shadowless anchor/portal lights | 0 | 2 | 4 |
+| Extra directional fill light | Off | On | On |
+| Additional broad terrain sample | Off | On | On |
+| MSAA | Off | 2× | 4× |
+
+Reduced environmental motion now also freezes water and lava. Actual coastal frames at different game times are pixel-identical with this setting. These are rendering budgets, not measured tablet performance. [Actual before/after graphics evidence and capture command](../docs/qa/GODOT_GRAPHICS_2026-10-24.md)
+
 ## Controls
 
 | Action | Keyboard / mouse | Gamepad |
