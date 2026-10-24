@@ -12,3 +12,10 @@ unreal/.vs/
 unreal/*.sln
 unreal/*.suo
 unreal/SourceAssets/
+# Godot imports and staged sources are reproduced from the existing catalog.
+godot/.godot/
+godot/Assets/
+godot/Data/
+godot/export_credentials.cfg
+*.keystore
+*.jks
