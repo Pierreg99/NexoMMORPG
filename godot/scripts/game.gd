@@ -2,6 +2,9 @@ extends Node3D
 ## Offline, native Godot exploration client using the shared NEXO catalogs.
 
 const Rules = preload("res://scripts/world_rules.gd")
+const TerrainShader = preload("res://shaders/terrain.gdshader")
+const WaterShader = preload("res://shaders/water.gdshader")
+const EnergyShader = preload("res://shaders/energy.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -44,6 +47,10 @@ var camera_pitch: Node3D
 var camera: Camera3D
 var env: WorldEnvironment
 var sunlight: DirectionalLight3D
+var fill_light: DirectionalLight3D
+var accent_lights: Array[OmniLight3D] = []
+var water_materials: Array[ShaderMaterial] = []
+var terrain_material: ShaderMaterial
 var enemies: Array = []
 var animated: Array = []
 var decorative: Array = []
@@ -157,14 +164,16 @@ func _create_player() -> void:
 	arm.add_child(camera)
 	_apply_avatar()
 
-func _material(color: Color, glow: float = 0.0) -> StandardMaterial3D:
+func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = .72
-	if glow > 0:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = glow
+	return material
+
+func _energy_material(color: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = EnergyShader
+	material.set_shader_parameter("tint", color)
 	return material
 
 func _texture_material(ground: String) -> StandardMaterial3D:
@@ -179,6 +188,16 @@ func _texture_material(ground: String) -> StandardMaterial3D:
 		material.roughness_texture = load(base + "-rough.jpg")
 		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return material
+
+func _terrain_material(world: Dictionary) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = TerrainShader
+	var base := "res://Assets/Textures/" + str(world.ground)
+	material.set_shader_parameter("albedo_map", load(base + "-diff.jpg"))
+	material.set_shader_parameter("normal_map", load(base + "-nor_gl.jpg"))
+	material.set_shader_parameter("roughness_map", load(base + "-rough.jpg"))
+	material.set_shader_parameter("roughness_bias", -.18 if int(world.biome) == 5 else .04)
 	return material
 
 func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
@@ -201,8 +220,8 @@ func _sphere(parent: Node3D, position: Vector3, size: Vector3, material: Materia
 
 func _ring(parent: Node3D, position: Vector3, radius: float, material: Material, vertical_angle: float = 0.0) -> MeshInstance3D:
 	var mesh := TorusMesh.new()
-	mesh.inner_radius = radius - .06
-	mesh.outer_radius = radius + .06
+	mesh.inner_radius = radius - .09
+	mesh.outer_radius = radius + .09
 	mesh.rings = 40
 	mesh.ring_segments = 6
 	var node := _mesh(parent, mesh, position, Vector3.ONE, material)
@@ -287,11 +306,14 @@ func _build_world() -> void:
 	decorative.clear()
 	active_effects.clear()
 	anchor_nodes.clear()
+	accent_lights.clear()
+	water_materials.clear()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
-	var glow := _material(accent, 1.8)
+	var glow := _energy_material(accent)
 	var rock := _texture_material("dark_rock_02")
-	_create_terrain(world_root, _texture_material(str(world.ground)))
+	terrain_material = _terrain_material(world)
+	_create_terrain(world_root, terrain_material)
 	_create_lighting(world)
 	var random := RandomNumberGenerator.new()
 	random.seed = 8171 + selected_world * 137
@@ -312,6 +334,7 @@ func _build_world() -> void:
 	_ring(world_root, portal_at, 1.9, glow, PI / 2)
 	_ring(world_root, portal_at, 2.2, glow, PI / 2)
 	_box(world_root, portal_at - Vector3(0, 1.5, 0), Vector3(3.8, .25, 1.6), rock)
+	_accent_light(portal_at, accent)
 	var progress_here := _progress_for(str(world.id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -321,12 +344,13 @@ func _build_world() -> void:
 		crystal.rotation.z = .2
 		anchor_nodes.append(crystal)
 		_ring(world_root, at + Vector3(0, .15, 0), .8, glow)
+		_accent_light(at + Vector3.UP * 1.7, accent)
 		_spawn_enemy(at + Vector3(0, .1, 2.3), false, i)
 		if (int(progress_here.get("defeated", 0)) | int(progress_here.anchors)) & (1 << i): enemies[i].health = 0.0
 	if str(world.id) == "endworld":
 		_spawn_enemy(portal_at + Vector3(-3.5, -1.4, 0), true, 3)
 		if progress_here.get("boss_defeated", false) or progress_here.claimed: enemies[3].health = 0.0
-	objective_marker = _ring(world_root, Vector3.ZERO, 1.15, _material(Color("#f5d38b"), .8))
+	objective_marker = _ring(world_root, Vector3.ZERO, 1.15, _energy_material(Color("#f5d38b")))
 	objective_caption = Label3D.new()
 	objective_caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	objective_caption.font_size = 32
@@ -408,33 +432,59 @@ func _create_lighting(world: Dictionary) -> void:
 	var environment := Environment.new()
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(world.fog).darkened(.35) if int(world.biome) >= 7 else Color("#5b8fa8")
-	sky_material.sky_horizon_color = Color(world.fog).lightened(.15)
+	var biome := int(world.biome)
+	var sky_colors := {
+		0: ["#305978", "#b6c9b7"], 1: ["#425e7a", "#dae4e5"],
+		2: ["#311f32", "#b37562"], 3: ["#285c83", "#b9d9d8"],
+		4: ["#496078", "#ddc59b"], 5: ["#263943", "#718986"],
+		6: ["#211e4a", "#a29ac3"], 7: ["#0c102d", "#605c86"],
+		8: ["#051a32", "#497e8c"], 9: ["#210e2c", "#b06b69"],
+		10: ["#100f25", "#756386"]}
+	sky_material.sky_top_color = Color(sky_colors[biome][0])
+	sky_material.sky_horizon_color = Color(sky_colors[biome][1])
 	sky_material.ground_bottom_color = Color("#19202b")
-	sky_material.ground_horizon_color = Color(world.fog)
-	sky_material.sky_curve = .22
+	sky_material.ground_horizon_color = sky_material.sky_horizon_color.darkened(.12)
+	sky_material.sky_curve = .28
 	sky.sky_material = sky_material
 	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	environment.ambient_light_color = Color(world.fog).lightened(.5)
-	environment.ambient_light_energy = .75
+	environment.ambient_light_color = Color("#b5c5dc") if biome >= 6 else Color("#c2d1ce")
+	environment.ambient_light_sky_contribution = .55
+	environment.ambient_light_energy = .8 if biome >= 6 else .65
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(world.fog)
-	environment.fog_density = .007 if int(world.biome) in [5, 9] else .0025
-	environment.fog_sky_affect = .18
+	environment.fog_density = .005 if biome in [5, 9] else .002
+	environment.fog_sky_affect = .10
 	environment.fog_sun_scatter = .15
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = environment
 	world_root.add_child(env)
 	sunlight = DirectionalLight3D.new()
-	sunlight.rotation_degrees = Vector3(-38, -35, 0)
-	sunlight.light_energy = 1.1 if int(world.biome) >= 7 else 1.7
-	sunlight.light_color = Color("#ffb385") if int(world.biome) == 9 else Color("#fff0d3")
-	sunlight.directional_shadow_max_distance = 55
+	sunlight.rotation_degrees = Vector3(-28 if biome >= 6 else -38, -35, 0)
+	sunlight.light_energy = 1.0 if biome >= 6 else 1.4
+	sunlight.light_color = Color("#ffad7a") if biome in [2, 9] else Color("#f5e7cf")
+	sunlight.directional_shadow_max_distance = 45
 	world_root.add_child(sunlight)
+	fill_light = DirectionalLight3D.new()
+	fill_light.rotation_degrees = Vector3(-24, 145, 0)
+	fill_light.light_color = Color("#8cb8e8") if biome != 9 else Color("#b5a2ed")
+	fill_light.light_energy = .32 if biome >= 6 else .22
+	fill_light.shadow_enabled = false
+	world_root.add_child(fill_light)
+
+func _accent_light(position: Vector3, color: Color) -> void:
+	var light := OmniLight3D.new()
+	light.position = position
+	light.light_color = color
+	light.light_energy = .7
+	light.omni_range = 6.5
+	light.omni_attenuation = 1.6
+	light.shadow_enabled = false
+	world_root.add_child(light)
+	accent_lights.append(light)
 
 func _create_forest(random: RandomNumberGenerator, biome: int) -> void:
 	var bark := _material(Color("#574536"))
@@ -482,17 +532,20 @@ func _create_forest(random: RandomNumberGenerator, biome: int) -> void:
 		decorative.append(group)
 
 func _create_water(lava: bool) -> void:
-	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode blend_mix,cull_disabled; uniform vec4 tint:source_color; uniform bool lava=false; void vertex(){VERTEX.y+=sin(VERTEX.x*.45+TIME)*.06+cos(VERTEX.z*.32+TIME*.7)*.04;} void fragment(){ALBEDO=tint.rgb; ROUGHNESS=.23; METALLIC=.28; ALPHA=tint.a; if(lava){EMISSION=tint.rgb*1.5;}}"
 	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("tint", Color(1, .12, .015, .92) if lava else Color(.025, .24, .3, .76))
+	material.shader = WaterShader
+	material.set_shader_parameter("tint", Color(1, .23, .025, 1) if lava else Color(.035, .24, .29, .82))
 	material.set_shader_parameter("lava", lava)
+	if lava:
+		material.set_shader_parameter("crust_albedo", load("res://Assets/Textures/dark_rock_02-diff.jpg"))
+		material.set_shader_parameter("crust_normal", load("res://Assets/Textures/dark_rock_02-nor_gl.jpg"))
+	water_materials.append(material)
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(80, 140)
+	mesh.size = Vector2(70, 140) if lava else Vector2(4000, 4000)
 	mesh.subdivide_width = 24
 	mesh.subdivide_depth = 24
-	_mesh(world_root, mesh, Vector3(55, 0, 0) if lava else Vector3(0, -.7, 0), Vector3.ONE, material)
+	# The lava basin begins outside the 24 m walking radius; the water extends to fogged distance.
+	_mesh(world_root, mesh, Vector3(61, .65, 0) if lava else Vector3(0, -.7, 0), Vector3.ONE, material)
 
 func _create_landmarks(biome: int, glow: Material, rock: Material, random: RandomNumberGenerator) -> void:
 	if biome == 7:
@@ -513,7 +566,10 @@ func _create_landmarks(biome: int, glow: Material, rock: Material, random: Rando
 						_box(group, at, scale_vector, glow)
 			_animate(group, .12 + layer * .025)
 	elif biome == 8:
-		_sphere(world_root, Vector3(29, 15, 0), Vector3.ONE * 3, glow)
+		var core := SphereMesh.new()
+		core.radial_segments = 48
+		core.rings = 24
+		_mesh(world_root, core, Vector3(29, 15, 0), Vector3.ONE * 3, glow)
 		for i in range(5):
 			var orbit := Node3D.new()
 			world_root.add_child(orbit)
@@ -615,6 +671,7 @@ func _physics_process(delta: float) -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -808,7 +865,7 @@ func _cast(index: int) -> bool:
 				var item := "item-artifact" if enemy.boss else "item-crystal"
 				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
 				_save_progress()
-	var glow := _material(Color(skill.color), 1.5)
+	var glow := _energy_material(Color(skill.color))
 	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)
 	active_effects.append({"node": effect, "age": 0.0, "duration": float(skill.duration), "radius": radius, "position": effect.position})
 	notice = str(skill.name)
@@ -830,6 +887,12 @@ func _apply_quality() -> void:
 	Engine.max_fps = 30 if quality == 0 else 60
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == 0 else Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_4X
 	if sunlight != null: sunlight.shadow_enabled = quality > 0
+	if fill_light != null: fill_light.visible = quality > 0
+	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
+	if terrain_material != null: terrain_material.set_shader_parameter("detail_enabled", quality > 0)
+	for material in water_materials:
+		material.set_shader_parameter("motion_enabled", not reduced_motion)
+		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
 	if env != null and env.environment.sky != null:
 		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 	for i in range(decorative.size()):

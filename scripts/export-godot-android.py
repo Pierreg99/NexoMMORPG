@@ -153,6 +153,19 @@ def main() -> int:
                     if not imported or "assets/" + imported.group(1) not in names:
                         raise RuntimeError("APK is missing an imported model resource: " + model["id"])
                 report["importedModelResourcesVerified"] = len(models)
+                report["bundledShaderResourcesVerified"] = []
+                for shader in sorted((project / "shaders").glob("*.gdshader")):
+                    relative = shader.relative_to(project).as_posix()
+                    direct = "assets/" + relative
+                    if direct in names:
+                        if archive.read(direct) != shader.read_bytes():
+                            raise RuntimeError("APK contains a stale shader: " + relative)
+                    else:
+                        remap = archive.read(direct + ".remap").decode("utf-8")
+                        resource = re.search(r'path="res://([^"]+)"', remap)
+                        if not resource or "assets/" + resource.group(1) not in names:
+                            raise RuntimeError("APK is missing a converted shader resource: " + relative)
+                    report["bundledShaderResourcesVerified"].append(relative)
                 report["licenseFiles"] = []
                 for name in ["LICENSE_GODOT.txt", "LICENSE_GODOT_THIRDPARTY.txt", "THIRD_PARTY_ASSETS.md"]:
                     source = project / name
