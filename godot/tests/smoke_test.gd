@@ -8,5 +8,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var game := scene.instantiate()
+	if game.get_script() == null:
+		push_error("NEXO main game script cannot be loaded")
+		game.free()
+		quit(1)
+		return
 	game.set_meta("run_smoke", true)
 	root.add_child.call_deferred(game)

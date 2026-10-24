@@ -31,7 +31,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 | Client | Umfang | Start / Distribution |
 |---|---|---|
-| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen, vier Spieler-Modelle, Fähigkeiten, Ankerkampagne, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
+| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen, vier Spieler-Modelle, Fähigkeiten, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
@@ -52,6 +52,8 @@ godot --editor --path godot
 ```
 
 Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen JSON-Katalogen erzeugt. Es werden keine zweiten Modellkopien in Git eingecheckt. Ein vollständiger öffentlicher MMORPG-Dienst ist auch mit diesen zusätzlichen Clients noch nicht vorhanden.
+
+**Kampagne:** Das Godot-Journal zeigt den Fortschritt aller zwölf Regionen und die Endworld-Freischaltung. Zielmarker, Kamerarichtung und Entfernung führen zum nächsten Wächter, Anker oder Portal. Ein vollständiger Engine-Test schließt alle zwölf Regionen mit genau **600 Essenz** ab und prüft echte Speicherfortsetzung sowie einmalige Belohnungen. Positionen und Abklingzeiten sind dabei geskriptet; die manuelle Tablet-Runde bleibt offen. [Prüfbericht und tatsächliche Menüaufnahme](docs/qa/GODOT_CAMPAIGN_2026-10-24.md)
 
 ### Verfeinerte Assets
 
@@ -112,7 +114,7 @@ Die Roadmap nennt konkrete Arbeitspakete, Abnahmekriterien und Abhängigkeiten. 
 
 Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktualisiert. `--check` erkennt veraltete README-Angaben. Dabei wird aus vorhandenen Quellen niemals ein bestandener Unreal- oder Online-Test abgeleitet.
 
-**Xiaomi Pad 7:** Android ARM64 mit ASTC-Texturen, Touch und einem sparsamen Grafikprofil ist als Ziel vorbereitet. [APK bauen und auf dem Tablet prüfen](unreal/README.md#android-arm64--xiaomi-pad-7). Eine installierbare APK und ein physischer Tablet-Test liegen noch nicht vor.
+**Xiaomi Pad 7 / Unreal:** Android ARM64 mit ASTC-Texturen, Touch und einem sparsamen Grafikprofil ist als Unreal-Ziel vorbereitet. [Unreal-APK bauen und auf dem Tablet prüfen](unreal/README.md#android-arm64--xiaomi-pad-7). Eine Unreal-APK und ein physischer Tablet-Test liegen noch nicht vor; die oben beschriebene Godot-APK ist ein separater Client.
 
 ## Spielen
 
