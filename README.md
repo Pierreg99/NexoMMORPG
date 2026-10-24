@@ -27,7 +27,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 ## Clients und schneller Deploy
 
-**[Downloads: Android-APK und MJS-Pakete](https://github.com/Pierreg99/NexoMMORPG/releases/tag/v0.3.0-godot-preview.1)** · Signierte ARM64-Entwicklungs-APK, zwei Webpakete und SHA256-Prüfsummen. Die APK wurde gebaut und auf Signatur, Paketinhalt und 16-KiB-Ausrichtung geprüft; der Lauf auf dem physischen Xiaomi Pad 7 ist noch offen.
+**Gebaut und geprüft:** signierte ARM64-Entwicklungs-APK, zwei MJS-Webpakete und SHA256-Prüfsummen im Arbeitsbereich unter `build/android-godot/` und `build/release/`. Der Release-Dateiupload zu GitHub wurde mit HTTP 401 abgewiesen; ein öffentlicher Paketdownload wird deshalb noch nicht angeboten. [Android selbst bauen](docs/GODOT_ANDROID.md) · [MJS selbst bauen](docs/WEB_DEPLOY.md). Der Lauf auf dem physischen Xiaomi Pad 7 ist noch offen.
 
 | Client | Umfang | Start / Distribution |
 |---|---|---|
