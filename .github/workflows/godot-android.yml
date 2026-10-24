@@ -66,6 +66,16 @@ jobs:
           report=json.loads(Path('build/godot/runtime-smoke.json').read_text())
           assert report['status']=='pass' and len(report['worlds'])==12
           PY
+      - name: Complete the twelve-region campaign through gameplay methods
+        run: |
+          rm -f build/godot/campaign-report.json
+          timeout 120s godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report="$PWD/build/godot/campaign-report.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('build/godot/campaign-report.json').read_text())
+          assert report['status']=='pass' and report['essence']==600
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

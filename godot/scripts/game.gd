@@ -56,6 +56,12 @@ var ui: Control
 var hud: PanelContainer
 var hud_text: Label
 var message_text: Label
+var objective_text: Label
+var journal_text: Label
+var campaign_button: Button
+var objective_marker: MeshInstance3D
+var objective_caption: Label3D
+var journal_signature := ""
 var menu: PanelContainer
 var menu_button: Button
 var restore_button: Button
@@ -316,8 +322,17 @@ func _build_world() -> void:
 		anchor_nodes.append(crystal)
 		_ring(world_root, at + Vector3(0, .15, 0), .8, glow)
 		_spawn_enemy(at + Vector3(0, .1, 2.3), false, i)
-		if int(progress_here.anchors) & (1 << i): enemies[i].health = 0.0
-	if str(world.id) == "endworld": _spawn_enemy(portal_at + Vector3(-3.5, -1.4, 0), true, 3)
+		if (int(progress_here.get("defeated", 0)) | int(progress_here.anchors)) & (1 << i): enemies[i].health = 0.0
+	if str(world.id) == "endworld":
+		_spawn_enemy(portal_at + Vector3(-3.5, -1.4, 0), true, 3)
+		if progress_here.get("boss_defeated", false) or progress_here.claimed: enemies[3].health = 0.0
+	objective_marker = _ring(world_root, Vector3.ZERO, 1.15, _material(Color("#f5d38b"), .8))
+	objective_caption = Label3D.new()
+	objective_caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	objective_caption.font_size = 32
+	objective_caption.pixel_size = .006
+	objective_caption.modulate = Color("#ffe3aa")
+	world_root.add_child(objective_caption)
 	_model(str(world.dragon), world_root, Vector3(6, _ground(6, -6), -6)).rotation.y = 2.8
 	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
 	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
@@ -654,8 +669,84 @@ func _respawn() -> void:
 	player.velocity = Vector3.ZERO
 
 func _progress_for(id: String) -> Dictionary:
-	if not progress.has(id): progress[id] = {"anchors": 0, "claimed": false}
+	if not progress.has(id): progress[id] = {"anchors": 0, "claimed": false, "defeated": 0, "boss_defeated": false}
 	return progress[id]
+
+func _next_campaign_world() -> int:
+	for index in range(worlds.size()):
+		var id := str(worlds[index].id)
+		if progress.get(id, {}).get("claimed", false): continue
+		if id == "endworld" and not Rules.endworld_unlocked(progress): continue
+		return index
+	return -1
+
+func _current_objective() -> Dictionary:
+	var state := _progress_for(str(worlds[selected_world].id))
+	if state.claimed:
+		return {"kind": "complete" if _next_campaign_world() < 0 else "travel"}
+	var nearest: Dictionary = {}
+	var nearest_distance := INF
+	for index in range(ANCHORS.size()):
+		if int(state.anchors) & (1 << index): continue
+		var point: Vector2 = ANCHORS[index]
+		var position := Vector3(point.x, _ground(point.x, point.y), point.y)
+		var guarded: bool = enemies[index].health > 0
+		if guarded: position = enemies[index].body.position
+		var distance := player.position.distance_squared_to(position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = {"kind": "guardian" if guarded else "anchor", "index": index, "position": position}
+	if not nearest.is_empty(): return nearest
+	for enemy in enemies:
+		if enemy.boss and enemy.health > 0: return {"kind": "boss", "position": enemy.body.position}
+	return {"kind": "portal", "position": Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)}
+
+func _objective_hint(objective: Dictionary) -> String:
+	if objective.kind == "complete": return "Kampagne abgeschlossen · alle zwölf Regionen gesichert!"
+	if objective.kind == "travel": return "Weiter nach %s · Kampagnenjournal im Menü" % worlds[_next_campaign_world()].name
+	var position: Vector3 = objective.position
+	var distance := player.position.distance_to(position)
+	var relative: Vector3 = camera_rig.global_basis.inverse() * (position - player.position)
+	var direction := "↑" if absf(relative.z) >= absf(relative.x) and relative.z <= 0 else "↓" if absf(relative.z) >= absf(relative.x) else "→" if relative.x > 0 else "←"
+	var action := ""
+	match objective.kind:
+		"boss": action = "Nexus-Wächter besiegen · Q"
+		"portal": action = "Portal abschließen · E"
+		"anchor": action = "Anker %d aktivieren · E" % (int(objective.index) + 1)
+		"guardian": action = "Wächter %d besiegen · Q" % (int(objective.index) + 1)
+	return "%s %s · %.0f m" % [direction, action, distance]
+
+func _refresh_journal() -> void:
+	var signature := "%d:%s" % [selected_world, JSON.stringify(progress)]
+	if signature == journal_signature: return
+	journal_signature = signature
+	var rows: PackedStringArray = []
+	var completed := 0
+	for index in range(worlds.size()):
+		var world: Dictionary = worlds[index]
+		var state: Dictionary = progress.get(world.id, {})
+		var locked: bool = world.id == "endworld" and not Rules.endworld_unlocked(progress)
+		var bits := int(state.get("anchors", 0))
+		var count := int(bool(bits & 1)) + int(bool(bits & 2)) + int(bool(bits & 4))
+		var claimed: bool = state.get("claimed", false)
+		if claimed: completed += 1
+		var status := "abgeschlossen" if claimed else "gesperrt · drei Dimensionen abschließen" if locked else "%d / 3 Anker" % count
+		rows.append(("● " if index == selected_world else "") + str(world.name) + " · " + status)
+		world_select.set_item_text(index, ("✓ " if claimed else "") + str(world.name))
+		world_select.set_item_disabled(index, locked)
+	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s" % [completed, worlds.size(), worlds[selected_world].objective, "\n".join(rows)]
+	var next := _next_campaign_world()
+	campaign_button.text = "Alle Regionen abgeschlossen" if next < 0 else "Nächstes Ziel: " + str(worlds[next].name)
+	campaign_button.disabled = next < 0 or next == selected_world
+
+func _travel_to_next_objective() -> void:
+	var next := _next_campaign_world()
+	if next >= 0 and _switch_world(next):
+		menu_open = false
+		touch_points.clear()
+		look_pointer = -1
+		notice = "Neue Expedition: " + str(worlds[next].name)
+		_refresh_ui()
 
 func _interact() -> void:
 	if menu_open or photo: return
@@ -669,6 +760,7 @@ func _interact() -> void:
 				notice = "Besiege zuerst den Wächter dieses Ankers mit Q."
 				return
 			if Rules.activate(state, i, distance):
+				state.defeated = int(state.get("defeated", 0)) | (1 << i)
 				var item: Dictionary = items[(i + selected_world * 3) % items.size()]
 				inventory[item.id] = mini(999, int(inventory.get(item.id, 0)) + 1)
 				notice = "Anker aktiviert · " + _item_label(str(item.id)) + " aufgenommen."
@@ -710,6 +802,9 @@ func _cast(index: int) -> bool:
 			if mode in [3, 7]: enemy.root_until = clock + (4 if mode == 3 else 1)
 			_play_animation(enemy.visual, "Hit")
 			if enemy.health <= 0:
+				var state := _progress_for(str(worlds[selected_world].id))
+				if enemy.boss: state.boss_defeated = true
+				else: state.defeated = int(state.get("defeated", 0)) | (1 << int(enemy.anchor))
 				var item := "item-artifact" if enemy.boss else "item-crystal"
 				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
 				_save_progress()
@@ -843,6 +938,8 @@ func _build_ui() -> void:
 	var hud_column := VBoxContainer.new()
 	hud.add_child(hud_column)
 	hud_text = _label("", hud_column, 18)
+	objective_text = _label("", hud_column, 15)
+	objective_text.add_theme_color_override("font_color", Color("#ffe3aa"))
 	message_text = _label(notice, hud_column, 13)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
 	restore_button = _button("HUD zeigen", ui, _toggle_photo)
@@ -862,6 +959,9 @@ func _build_ui() -> void:
 	world_select = _selector("Region", names, column)
 	world_select.select(selected_world)
 	world_select.item_selected.connect(_switch_world)
+	journal_text = _label("", column, 13)
+	campaign_button = _button("", column, _travel_to_next_objective)
+	_refresh_journal()
 	names.clear()
 	for avatar in avatars: names.append(_avatar_label(str(avatar.id)))
 	avatar_select = _selector("Charaktermodell", names, column)
@@ -926,6 +1026,7 @@ func _layout_ui() -> void:
 	hud.size.x = minf(400, size.x - 160)
 	hud.custom_minimum_size.x = hud.size.x
 	hud_text.custom_minimum_size.x = hud.size.x - 28
+	objective_text.custom_minimum_size.x = hud.size.x - 28
 	message_text.custom_minimum_size.x = hud.size.x - 28
 	menu_button.position = Vector2(size.x - 140, 16)
 	menu_button.size = Vector2(124, 44)
@@ -944,8 +1045,18 @@ func _refresh_ui() -> void:
 	var count := int(bool(bits & 1)) + int(bool(bits & 2)) + int(bool(bits & 4))
 	var skill: Dictionary = skills[selected_skill]
 	var left := maxf(0, float(cooldowns.get(skill.id, 0)) - clock)
-	var status := "Abgeschlossen" if state.claimed else "Portal aktivieren · E" if count == 3 else "Anker %d / 3 · Wächter besiegen" % count
-	hud_text.text = "%s\n%s\n%s · Leben %d · Essenz %d\n%s · %s" % [world.name, world.objective, status, health, essence, skill.name, "%.1f s" % left if left > 0 else "bereit"]
+	var status := "Abgeschlossen" if state.claimed else "Anker %d / 3" % count
+	hud_text.text = "%s\n%s · Leben %d · Essenz %d\n%s · %s" % [world.name, status, health, essence, skill.name, "%.1f s" % left if left > 0 else "bereit"]
+	var objective := _current_objective()
+	objective_text.text = _objective_hint(objective)
+	if is_instance_valid(objective_marker):
+		objective_marker.visible = objective.has("position") and not photo
+		objective_caption.visible = objective_marker.visible
+		if objective_marker.visible:
+			var target: Vector3 = objective.position
+			objective_marker.position = Vector3(target.x, _ground(target.x, target.z) + .12, target.z)
+			objective_caption.position = target + Vector3.UP * 3.5
+			objective_caption.text = "NEXUS-WÄCHTER" if objective.kind == "boss" else "PORTAL" if objective.kind == "portal" else "ANKER" if objective.kind == "anchor" else "WÄCHTER"
 	message_text.text = notice
 	hud.reset_size()
 	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
@@ -955,7 +1066,9 @@ func _refresh_ui() -> void:
 	menu.visible = menu_open and not photo
 	movement_pad.visible = not menu_open and not photo
 	action_pad.visible = not menu_open and not photo
-	if menu_open: _refresh_inventory()
+	if menu_open:
+		_refresh_inventory()
+		_refresh_journal()
 
 func _toggle_menu() -> void:
 	menu_open = not menu_open
@@ -1034,7 +1147,9 @@ func _load_progress() -> void:
 				if saved is Dictionary:
 					var anchors := int(saved.get("anchors", 0)) & 7
 					var claimed := bool(saved.get("claimed", false)) and anchors == 7
-					progress[world.id] = {"anchors": anchors, "claimed": claimed}
+					var defeated := (int(saved.get("defeated", 0)) | anchors) & 7
+					var boss_defeated: bool = bool(saved.get("boss_defeated", false)) or (world.id == "endworld" and claimed)
+					progress[world.id] = {"anchors": anchors, "claimed": claimed, "defeated": defeated, "boss_defeated": boss_defeated}
 					if claimed: essence += 50
 		var saved_inventory: Variant = data.get("inventory", {})
 		if saved_inventory is Dictionary:
@@ -1067,7 +1182,7 @@ func _smoke_test() -> void:
 	var checked: Array = []
 	for index in range(worlds.size()):
 		if index == 11:
-			for id in ["hyper-dimension", "quantum-realms", "devil-haze-sky"]: progress[id] = {"anchors": 7, "claimed": true}
+			for id in ["hyper-dimension", "quantum-realms", "devil-haze-sky"]: progress[id] = {"anchors": 7, "claimed": true, "defeated": 7, "boss_defeated": false}
 		_check(_switch_world(index), "world selected: " + str(worlds[index].id))
 		for frame in range(24): await get_tree().physics_frame
 		_check(player.position.is_finite(), "finite player position")
