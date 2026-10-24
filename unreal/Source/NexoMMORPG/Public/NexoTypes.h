@@ -6,7 +6,7 @@ struct FNexoWorldInfo
 {
     FString Id, Name, Map, Ground, Dragon, Objective;
     int32 Biome = 0;
-    FLinearColor Fog = FLinearColor(.2f,.25f,.3f), Accent = FLinearColor::Cyan;
+    FLinearColor Fog = FLinearColor(.2f,.25f,.3f), Accent = FLinearColor(0.f,1.f,1.f);
 };
 struct FNexoModelInfo
 {
@@ -22,7 +22,7 @@ struct FNexoAbilityInfo
 {
     FString Id, Name; int32 Mode = 0;
     float Duration = 1.f, Cooldown = 6.f;
-    FLinearColor Color = FLinearColor::Cyan;
+    FLinearColor Color = FLinearColor(0.f,1.f,1.f);
 };
 USTRUCT()
 struct FNexoProgress
