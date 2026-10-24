@@ -17,4 +17,6 @@ Der [GitHub-Workflow](../../.github/workflows/weekly-status.yml) ist montags um 
 
 Der Workflow benötigt aktive GitHub Actions, `contents: write`, `pull-requests: write` und die Erlaubnis, dass Actions Pull Requests erstellen darf. Eine Kontosperre oder ein Ausgabenlimit muss auf GitHub behoben werden; der Generator umgeht diese Sperren nicht. Ein ausgeführter automatischer Merge wurde hier noch nicht nachgewiesen.
 
+Der erste [manuell gestartete Wochenlauf am 24.10.2026](https://github.com/Pierreg99/NexoMMORPG/actions/runs/40043308310) wurde bereits vor dem ersten Arbeitsschritt blockiert. GitHub meldete fehlgeschlagene Kontozahlungen beziehungsweise ein zu erhöhendes Ausgabenlimit. Dieser Lauf hat deshalb keinen neuen Bericht und keinen automatischen Merge erzeugt. Die eingecheckten Berichte wurden lokal erstellt und geprüft.
+
 [Unreal-Roadmap](../UNREAL_ROADMAP.md) · [Unreal-Startanleitung](../../unreal/README.md)

@@ -15,5 +15,7 @@
   "unrealBuild": "not-run: Editor/SDK unavailable",
   "androidBuild": "not-run: Unreal/Android SDK and adb unavailable",
   "deviceAndNetworkTests": "not-run",
-  "githubActions": "Jobs did not start: recent account payments failed or spending limit must be increased"
+  "githubActions": "Jobs did not start: recent account payments failed or spending limit must be increased",
+  "weeklyWorkflowRun": "https://github.com/Pierreg99/NexoMMORPG/actions/runs/40043308310",
+  "weeklyWorkflowResult": "Blocked before any step: failed recent account payments or spending limit needs increase; no automatic report or merge performed"
 }
