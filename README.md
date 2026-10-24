@@ -57,6 +57,14 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 ### Verfeinerte Assets
 
+**High Voltage · Godot-Grafikpass:** Farbige Energieflächen behalten ihre Konturen, Figuren erhalten ein kühles Fülllicht, und die zwölf Regionen verwenden abgestimmte Himmel-/Nebelpaletten. Fotografische Bodentexturen werden auf zwei Maßstäben gemischt. Wasser bekommt bewegte Normalen und Blickwinkelreflexionen; Lava eine felsige Kruste mit glühenden Rissen. Das mobile Profil deaktiviert Zusatzlichter und die zusätzliche Bodenprobe. [Echte Vorher/Nachher-Aufnahmen und Prüfstand](docs/qa/GODOT_GRAPHICS_2026-10-24.md)
+
+| Godot vorher | Godot nachher |
+|---|---|
+| ![Quantum Realms vor dem nativen Grafikpass](docs/qa/godot-graphics-2026-10-24/quantum-before.png) | ![Quantum Realms mit farbigen Energiekonturen und neuem Licht](docs/qa/godot-graphics-2026-10-24/quantum-after.png) |
+
+<sub>Tatsächliches Godot/OpenGL-Rendering bei gleicher Kamera und gesetzter Landmarkenpose. Kein erzeugtes Werbebild und keine Tablet-Bildratenmessung.</sub>
+
 Die Überarbeitung verändert die tatsächlichen Modelle: Wächter erhalten geformte Rüstungsplatten und Finger, Drachen zusätzliche Schuppen-/Augendetails und eingebettete Normalen für ihre Haut. Fotografische Stein-, Rinden- und Stoffoberflächen ergänzen die Materialdetails. Godot verwendet außerdem acht gemeinsam genutzte unregelmäßige Felsformen, Himmelsreflexionen und die tatsächlichen Normal-/Rauheitskarten der Baumrinde.
 
 | Vorher | Nachher |
@@ -67,7 +75,7 @@ Die Vergleichsbilder sind echte Blender/Cycles-Renders der exportierten GLBs in 
 
 ![Quantum Realms im tatsächlichen Godot-Client mit überarbeiteten Assets](docs/qa/clients-2026-10-24/godot-quantum-realms.png)
 
-<sub>Godot 4.6.3 · echte Desktopaufnahme mit Mesa-Software-Rendering · keine Tablet-Aufnahme oder Bildratenzusage.</sub>
+<sub>Vorheriger Assetstand vor dem Grafikpass · Godot 4.6.3 · echte Desktopaufnahme mit Mesa-Software-Rendering · keine Tablet-Aufnahme oder Bildratenzusage.</sub>
 
 ## Unreal Engine 5
 
