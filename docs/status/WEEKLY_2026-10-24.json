@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-24",
-  "capturedAtUtc": "2026-10-24T22:39:24+00:00",
+  "capturedAtUtc": "2026-10-24T23:07:06+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "4c58bf2368811e184e8d5ebd972178ae0436ab44",
-    "branch": "feat/character-animal-detail",
-    "workingTreeHasChanges": false,
-    "changedEntries": 0,
+    "commit": "aeb1e081ce46b85e25111e5c3af2ebdea3fb4e3e",
+    "branch": "feat/precision-overdrive",
+    "workingTreeHasChanges": true,
+    "changedEntries": 4,
     "commitHistoryAvailable": true
   },
   "counts": {
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-nfe0_j1s/nexo-rules"
+        "/tmp/nexo-weekly-1in2nz23/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.189s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.144s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,21 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "aeb1e08",
+      "date": "2026-10-24",
+      "subject": "Add precision Overdrive armor and resonance modules with fewer avatar triangles"
+    },
+    {
+      "sha": "88200d1",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #51 from Pierreg99/feat/character-animal-detail"
+    },
+    {
+      "sha": "81e1858",
+      "date": "2026-10-24",
+      "subject": "Record character and fauna comparisons, preserved rigs and rebuilt client packages"
+    },
     {
       "sha": "4c58bf2",
       "date": "2026-10-24",
@@ -280,21 +295,6 @@
       "sha": "1138910",
       "date": "2026-10-23",
       "subject": "Merge pull request #43 from Pierreg99/feat/photoreal-rendering"
-    },
-    {
-      "sha": "cf7971e",
-      "date": "2026-10-23",
-      "subject": "Upgrade shared graphics pipeline, Auralis scenery and model surfaces"
-    },
-    {
-      "sha": "d46d432",
-      "date": "2026-10-23",
-      "subject": "Merge pull request #42 from Pierreg99/feat/auralis-cinematic-graphics"
-    },
-    {
-      "sha": "7973c0e",
-      "date": "2026-10-23",
-      "subject": "Refine Auralis graphics controls and solo gameplay rules"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

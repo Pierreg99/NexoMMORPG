@@ -2,6 +2,8 @@
 
 Der Modellpass aktualisiert **alle 24 vorhandenen Figuren-/Tiermodelle**: vier Spieler-Modelle, 13 Kreaturen einschließlich Wächter, drei Reittiermodelle und vier Tierarten. Die GLBs sind die gemeinsamen Modellquellen von Godot, MJS und der vorbereiteten Unreal-Pipeline.
 
+Dieser Bericht hält den damaligen Stand und seine Paketprüfsummen fest. Der folgende [Precision-Overdrive-Pass](PRECISION_OVERDRIVE_2026-10-24.md) verfeinert 13 dieser Modelle weiter und enthält neuere, kleinere Pakete mit eigenen Prüfnachweisen.
+
 Die Spielerfiguren erhalten geformte Visierrahmen, Helmnaht, Brustlinien und zusätzliche Arm-/Beinplatten. Drachen besitzen gewölbte, unterteilte Flügelmembranen mit weichen Knochengewichten sowie zusätzliche Kiefer-/Zehenformen. Phönix und Vogel bekommen geschlossene, gefaltete Federgeometrie. Beim Fuchs bilden Rumpf und Schwanz zusammenhängende gewichtete Flächen; Fellbüschel, Pupillen und Zehen ergänzen die Silhouette. Frosch und Käfer bekommen Zehen-/Haut- beziehungsweise Panzer-/Gliedmaßendetails. Die vier Blocky-Varianten behalten ihre Rasterformen und zwei Farbmaterialien; ihre Normalenoberflächen sind verfeinert.
 
 Fell, Federn, Haut und Chitin verwenden mathematisch erzeugte, eingebettete 512-Pixel-Farb-/Normal-/Rauheitskarten. Vorhandene fotografische Rüstungs-, Stoff- und Schuppenoberflächen bleiben erhalten. Diese Details benötigen keine Haarsimulation. Die 100 Farbpresets bleiben Varianten der vorhandenen Geometrie.

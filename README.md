@@ -35,7 +35,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
-Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **60,6 MB**, `full` alle 42 mit rund **77,8 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,3 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
+Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **57,4 MB**, `full` alle 42 mit rund **74,7 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
 ```bash
 node scripts/build-web.mjs --profile play
@@ -57,7 +57,15 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 ### Verfeinerte Assets
 
-**Neuer Charakter- und Tierpass:** Alle **24 Figuren-/Tiermodelle** sind überarbeitet: vier Spieler-Modelle, 13 Kreaturen einschließlich Wächter, drei Reittiermodelle und vier Tierarten. Spieler erhalten zusätzliche Visier-, Brust-, Arm- und Beinplatten. Fell, Federn, Haut und Chitin verwenden kleine eingebettete Oberflächenkarten; Drachen bekommen gewölbte Flügelmembranen, Tiere zusätzliche Anatomie- und Silhouettendetails. Die vier Blocky-Varianten behalten ihre Rasterform mit verfeinerten Oberflächen.
+**Precision Overdrive:** Die drei detaillierten Spieler-Avatare erhalten gefaste Sci-Fi-Paneele, einen konturierten Helm, Lichtkanäle und saubere Legierungs-/Gewebeoberflächen. Acht Drachen und zwei Reittiermodelle bekommen passende Resonanzmodule. Jeder dieser Avatare verwendet jetzt **21.240 statt 41.044 Dreiecke**, rund 48 % weniger; Knochen und Animationsdaten bleiben erhalten.
+
+| Vorher | Precision Overdrive |
+|---|---|
+| ![Scout vor dem Präzisionspass](docs/qa/precision-overdrive-2026-10-24/scout-before.png) | ![Scout mit gefasten Paneelen, konturiertem Helm und Lichtkanälen](docs/qa/precision-overdrive-2026-10-24/scout-after.png) |
+
+Die Bilder zeigen tatsächliche GLB-Importe in derselben Blender/Cycles-Szene. [Vergleiche, Modellbudgets und geprüfte Pakete](docs/qa/PRECISION_OVERDRIVE_2026-10-24.md)
+
+**Vorheriger Charakter- und Tierpass:** Alle **24 Figuren-/Tiermodelle** wurden überarbeitet: vier Spieler-Modelle, 13 Kreaturen einschließlich Wächter, drei Reittiermodelle und vier Tierarten. Spieler erhielten zusätzliche Visier-, Brust-, Arm- und Beinplatten. Fell, Federn, Haut und Chitin verwenden kleine eingebettete Oberflächenkarten; Drachen bekamen gewölbte Flügelmembranen, Tiere zusätzliche Anatomie- und Silhouettendetails. Die vier Blocky-Varianten behalten ihre Rasterform mit verfeinerten Oberflächen.
 
 | Vorher | Nachher |
 |---|---|

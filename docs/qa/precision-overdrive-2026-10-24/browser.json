@@ -1,0 +1,103 @@
+{
+  "status": "built-web-browser-pass",
+  "scope": "Built static MJS distributions with nested hosting, actual Chromium WebGL, no external runtime resources. Physical tablet/install/offline acceptance is separate.",
+  "checks": [
+    "all artifact hashes match; full42 catalog and smaller playable distribution",
+    "responsive launcher, four avatars, form launch and nested PWA manifest scope",
+    "built Auralis quest accepted, actual touch movement and local save reload",
+    "full distribution42-model viewer with Full/Mini, animated artifact, all four refined fauna and phoenix loaded"
+  ],
+  "regions": [
+    {
+      "id": "auralis",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "neralyth",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "frostspire",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "cryovar",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "emberforge",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "pyrax",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "tideglass",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "neralyth",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "verdant",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "sylvara",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "umbral",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "nocthyr",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "sunscar",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "voltaryn",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    },
+    {
+      "id": "celestial",
+      "hero": "nexus-scout-full-pilot",
+      "dragon": "astraeon",
+      "webgl2": true,
+      "gpu": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "textureFailures": []
+    }
+  ],
+  "errors": [],
+  "requestsFailed": [],
+  "externalRequests": []
+}

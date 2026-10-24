@@ -30,6 +30,8 @@ Der zusätzliche [Godot-Grafikpass](qa/GODOT_GRAPHICS_2026-10-24.md) stimmt Lich
 
 Der folgende [Charakter-/Tierpass](qa/CHARACTERS_ANIMALS_2026-10-24.md) aktualisiert alle 24 Figuren-/Kreaturen-/Reittier-/Tiermodelle mit Geometrie und Oberflächen. Die 129 betroffenen Animationsclips behalten ihre Zeit-/Bewegungsdaten. GLBs und die tatsächlichen FBX-Quellen sind neu exportiert; Godot und MJS sind erneut geprüft. Der Unreal-Import benötigt weiterhin den Editor.
 
+[Precision Overdrive](qa/PRECISION_OVERDRIVE_2026-10-24.md) verfeinert anschließend 13 Modellquellen mit technischer Rüstung und Resonanzmodulen. Die drei detaillierten Avatare benötigen je 21.240 statt 41.044 Dreiecke. Gemeinsame GLBs und vorbereitete FBXs werden aktualisiert; bestehende Unreal-/Geräte-Gates bleiben offen.
+
 Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige manuelle Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
 
 ## Wochenziele und Abnahmen

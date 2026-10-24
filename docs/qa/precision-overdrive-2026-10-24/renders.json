@@ -1,0 +1,45 @@
+{
+  "scope": "Actual imported GLBs rendered in Blender/Cycles CPU; each pair shares camera, lighting, framing bounds and clip time. No concept images or device/FPS acceptance.",
+  "images": [
+    {
+      "id": "nexus-scout-full-pilot",
+      "state": "before",
+      "model": "/workspace/NexoMMORPG/build/precision-overdrive/before/nexus-scout-full-pilot.glb",
+      "image": "/workspace/NexoMMORPG/build/precision-overdrive/renders/nexus-scout-full-pilot-before.png",
+      "clip": "Idle",
+      "frame": 1,
+      "width": 640,
+      "samples": 48
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "state": "after",
+      "model": "/workspace/NexoMMORPG/assets/characters/pilot/nexus-scout-full-v1.glb",
+      "image": "/workspace/NexoMMORPG/build/precision-overdrive/renders/nexus-scout-full-pilot-after.png",
+      "clip": "Idle",
+      "frame": 1,
+      "width": 640,
+      "samples": 48
+    },
+    {
+      "id": "neralyth",
+      "state": "before",
+      "model": "/workspace/NexoMMORPG/build/precision-overdrive/before/neralyth.glb",
+      "image": "/workspace/NexoMMORPG/build/precision-overdrive/renders/neralyth-before.png",
+      "clip": "Fly",
+      "frame": 7,
+      "width": 640,
+      "samples": 48
+    },
+    {
+      "id": "neralyth",
+      "state": "after",
+      "model": "/workspace/NexoMMORPG/assets/models/neralyth.glb",
+      "image": "/workspace/NexoMMORPG/build/precision-overdrive/renders/neralyth-after.png",
+      "clip": "Fly",
+      "frame": 7,
+      "width": 640,
+      "samples": 48
+    }
+  ]
+}
