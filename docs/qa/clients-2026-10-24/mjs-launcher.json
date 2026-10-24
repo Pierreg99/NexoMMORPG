@@ -1,0 +1,12 @@
+{
+  "status": "built-web-launcher-pass",
+  "scope": "Built static MJS distributions with nested hosting, actual Chromium WebGL, no external runtime resources. Physical tablet/install/offline acceptance is separate.",
+  "checks": [
+    "all artifact hashes match; full42 catalog and smaller playable distribution",
+    "responsive launcher, four avatars, form launch and nested PWA manifest scope"
+  ],
+  "regions": [],
+  "errors": [],
+  "requestsFailed": [],
+  "externalRequests": []
+}

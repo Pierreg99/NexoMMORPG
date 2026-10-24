@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Starte deine NEXO-Expedition: acht Landschaften, vier Reisende und lokal gespeicherter Fortschritt in Auralis.">
+  <title>NEXO · Deine Expedition</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./quick.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#111a18">
+  <script type="module" src="./launcher.mjs"></script>
+</head>
+<body>
+  <main>
+    <section class="vista" aria-label="Auralis Basin">
+      <img src="../../assets/previews/world/auralis.png" alt="Auralis: ein bewaldetes Tal mit türkisfarbenem Nexus und einem Reisenden." width="1280" height="800" fetchpriority="high">
+      <div class="vista-copy"><p class="eyebrow">NEXO / EXPEDITIONEN</p><h1>Ein neuer<br>Horizont.</h1><p>Acht Landschaften. Dein Weg durch den Nexus.</p></div>
+      <span class="caption">Auralis Basin · Aufnahme aus dem Browser</span>
+    </section>
+    <section class="departure" aria-labelledby="departure-title">
+      <p class="eyebrow">DEINE REISE BEGINNT HIER</p>
+      <h2 id="departure-title">Bereit für Auralis?</h2>
+      <p class="intro">Finde den Drachen, sammle drei Nexus-Splitter und kehre mit deiner ersten Belohnung zurück.</p>
+      <form id="expedition" action="../play-glb.html" method="get">
+        <label for="region">Ziel</label><select name="region" id="region"><option value="auralis">Auralis Basin</option></select>
+        <label for="avatar">Reisender</label><select name="avatar" id="avatar">
+          <option value="nexus-scout-full-pilot">Nexus Scout · Full</option>
+          <option value="nexus-scout-mini-pilot">Nexus Scout · Mini</option>
+          <option value="nexo-explorer-01">Nexo Explorer</option>
+          <option value="explorer-blocky">Explorer · Blocky</option>
+        </select>
+        <label for="quality">Grafik</label><select name="quality" id="quality">
+          <option value="performance">Performance · Mobil</option>
+          <option value="balanced" selected>Ausgewogen</option>
+          <option value="cinematic">Cinematic</option>
+        </select>
+        <p id="destination-note" class="note" aria-live="polite">Auralis bietet deine erste Quest. Dein Fortschritt bleibt lokal auf diesem Gerät.</p>
+        <button type="submit">Expedition starten <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+      </form>
+      <a class="studio" href="../models-viewer.html?model=nexus-scout-full-pilot">Figuren im Modellstudio ansehen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <p class="controls">WASD / Pfeile · Maus ziehen · E interagieren<br>Auf Touch-Geräten stehen Bildschirmtasten bereit.</p>
+      <noscript><p>Die Startauswahl funktioniert auch ohne JavaScript. Das 3D-Spiel benötigt JavaScript und WebGL 2.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>
