@@ -5,7 +5,7 @@
       "id": "nexo-explorer-01",
       "name": "nexo_explorer_01",
       "source": "assets/models/nexo-explorer-01.glb",
-      "sha256": "774a9340b4101b6c878a51cfc951bb3ad6498c7e846af6a16ba565eb099f6611",
+      "sha256": "5b90425526049bca31d4d6dd874f9936db539e42084a9bbd31b0d10b14d0304d",
       "category": "avatar",
       "skeletal": true,
       "package": "/Game/Nexo/Models/nexo_explorer_01",
@@ -18,12 +18,13 @@
       "materials": [
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
           "name": "steel armor",
           "normalTexture": {
             "index": 0,
-            "scale": 0.5
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -32,23 +33,21 @@
               0.7304607629776001,
               1
             ],
-            "baseColorTexture": {
-              "index": 1
-            },
-            "metallicFactor": 0.75,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 2
+              "index": 1
             }
           }
         },
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
-          "name": "trim",
+          "name": "gold trim",
           "normalTexture": {
-            "index": 3,
-            "scale": 0.5
+            "index": 2,
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -57,23 +56,21 @@
               0.8879231214523315,
               1
             ],
-            "baseColorTexture": {
-              "index": 4
-            },
-            "metallicFactor": 0.75,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 5
+              "index": 3
             }
           }
         },
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
-          "name": "secondary",
+          "name": "navy fabric",
           "normalTexture": {
-            "index": 6,
-            "scale": 0.5
+            "index": 4,
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -82,12 +79,9 @@
               0.20507873594760895,
               1
             ],
-            "baseColorTexture": {
-              "index": 7
-            },
             "metallicFactor": 0,
             "metallicRoughnessTexture": {
-              "index": 8
+              "index": 5
             }
           }
         },
@@ -118,7 +112,7 @@
       "id": "neralyth",
       "name": "neralyth",
       "source": "assets/models/neralyth.glb",
-      "sha256": "59ed8a395eb6406906e13e47d95c83acbcacf0aa81f3caabc8c8ffad5a6b5e20",
+      "sha256": "7b4f5b95a7fa6e177d14baa4cd9fd0a81bd3936ab6b5f06c233a1f7bbb2966f1",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/neralyth",
@@ -186,9 +180,9 @@
         },
         {
           "emissiveFactor": [
-            0.8069522380828857,
-            0.4793201684951782,
-            0.0802198201417923
+            0.44382374056520746,
+            0.2636260983862897,
+            0.04412090203428054
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -233,7 +227,7 @@
       "id": "pyrax",
       "name": "pyrax",
       "source": "assets/models/pyrax.glb",
-      "sha256": "feb4f76cb26fdf23957d1eed0538055072c36fc11f7b1ceac02b656616b86d40",
+      "sha256": "20c3eb107febc20270dffc21915fb88c9abf8a50dcaeb09bff8086b0b3bccab4",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/pyrax",
@@ -301,9 +295,9 @@
         },
         {
           "emissiveFactor": [
-            0.8796223998069763,
-            0.11953842639923096,
-            0.02955683507025242
+            0.4837923303797531,
+            0.06574613594458611,
+            0.01625625964098376
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -348,7 +342,7 @@
       "id": "cryovar",
       "name": "cryovar",
       "source": "assets/models/cryovar.glb",
-      "sha256": "b7e28a10c0daf5c097be9c7458a46ef9863aea414f73441245a11168b3c85e4f",
+      "sha256": "ddf32cc9896f3f512576b586f03314b1a25cb3290b7583fe73a97552e50a56dd",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/cryovar",
@@ -416,9 +410,9 @@
         },
         {
           "emissiveFactor": [
-            0.10461648553609848,
-            0.5028864741325378,
-            0.8148465752601624
+            0.057539068291979856,
+            0.27658756676776974,
+            0.4481656261068174
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -463,7 +457,7 @@
       "id": "sylvara",
       "name": "sylvara",
       "source": "assets/models/sylvara.glb",
-      "sha256": "b3dbcb7fc8ebf9e2087edb7dd04ba8d7a6d8f790be2a07ea7efea6babfeddbea",
+      "sha256": "dafd5ce8ca95778c46d55bbc1c5e040d1e11d6738f437b2ee47ad64eb572c835",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/sylvara",
@@ -531,9 +525,9 @@
         },
         {
           "emissiveFactor": [
-            0.423267662525177,
-            0.7379103899002075,
-            0.16826939582824707
+            0.23279721943459109,
+            0.40585072324169147,
+            0.0925481697114634
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -578,7 +572,7 @@
       "id": "nocthyr",
       "name": "nocthyr",
       "source": "assets/models/nocthyr.glb",
-      "sha256": "2fcbceb86c54983f222149b4b1c86e419dde72bd91010f1d108cb3cca84257bc",
+      "sha256": "3141317170c1e9ee08b9533d22385c30c85271f0764d77843ed8e42c8bd2a783",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/nocthyr",
@@ -646,9 +640,9 @@
         },
         {
           "emissiveFactor": [
-            0.14126329123973846,
-            0.05448027700185776,
-            0.31854677200317383
+            0.07769481186584581,
+            0.029964153000477278,
+            0.17520072839911904
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -693,7 +687,7 @@
       "id": "voltaryn",
       "name": "voltaryn",
       "source": "assets/models/voltaryn.glb",
-      "sha256": "cbd63466d089a578dfc2d310c97a843710381d1a0bdaabd735d40c4e31299171",
+      "sha256": "c28c8cd8b27029e5eb5c948d490607ccb2c211913498b843b9860718360700b3",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/voltaryn",
@@ -761,9 +755,9 @@
         },
         {
           "emissiveFactor": [
-            0.01599629409611225,
-            0.20507873594760895,
-            0.4564110338687897
+            0.008797961943552424,
+            0.11279330721591396,
+            0.25102607406867783
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -808,7 +802,7 @@
       "id": "astraeon",
       "name": "astraeon",
       "source": "assets/models/astraeon.glb",
-      "sha256": "ef5a6f3df3cd731b03a917c7c7b85e1aa47aaaa18e5ffba9dc3e420e64595351",
+      "sha256": "3b5eda2e73ea7f9fa63f0f4a7990715fd331bf623c7f97a3de3c4a6d8d28e236",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/astraeon",
@@ -876,9 +870,9 @@
         },
         {
           "emissiveFactor": [
-            0.5711248517036438,
-            0.3967552185058594,
-            1
+            0.31411867524534287,
+            0.21821537490791343,
+            0.550000011920929
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -923,7 +917,7 @@
       "id": "terragon",
       "name": "terragon",
       "source": "assets/models/terragon.glb",
-      "sha256": "41e48518c553535177ed98c8511fb64fcd1b622b31a7067f8de21c8003fc2c5a",
+      "sha256": "b2e251d1f234b3462dc7558c37977cbfc44f44f2553390679b8039add428c432",
       "category": "creature",
       "skeletal": true,
       "package": "/Game/Nexo/Models/terragon",
@@ -991,9 +985,9 @@
         },
         {
           "emissiveFactor": [
-            0.3277781009674072,
-            0.3762621283531189,
-            0.19806931912899017
+            0.18027795943949343,
+            0.2069441750796095,
+            0.10893812788211488
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -1151,7 +1145,7 @@
       "id": "mount-tidestrider",
       "name": "mount_tidestrider",
       "source": "assets/models/mount-tidestrider.glb",
-      "sha256": "043d4214f04b75d9c687dd59419b62ba6d8bdc1475bfbf6c8b1a62071fd0ddfa",
+      "sha256": "4b6e07dc1750d0493da1ae14f38fc6d4775433df76d1c790b82d4030fb1cb607",
       "category": "mount",
       "skeletal": true,
       "package": "/Game/Nexo/Models/mount_tidestrider",
@@ -1219,9 +1213,9 @@
         },
         {
           "emissiveFactor": [
-            0.10224173218011856,
-            0.8713670969009399,
-            0.9734452962875366
+            0.056232953917881634,
+            0.4792519136830222,
+            0.5353949245625174
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -1266,7 +1260,7 @@
       "id": "mount-emberhound",
       "name": "mount_emberhound",
       "source": "assets/models/mount-emberhound.glb",
-      "sha256": "9d4674ab9a507d9aa7343681b774ee75de0aa8b444bca1c22c119cc28cb4f8b0",
+      "sha256": "627bbdc075eec034c4b0cec36437136247bb0fc8167ebce836fcdc86bf61ccc6",
       "category": "mount",
       "skeletal": true,
       "package": "/Game/Nexo/Models/mount_emberhound",
@@ -1334,9 +1328,9 @@
         },
         {
           "emissiveFactor": [
-            1,
-            0.30946892499923706,
-            0.16202937066555023
+            0.550000011920929,
+            0.17020791243873745,
+            0.08911615579759324
           ],
           "extras": {
             "nexoAuthoredPBR": true
@@ -3830,7 +3824,7 @@
       "id": "nexus-scout-full-pilot",
       "name": "nexus_scout_full_pilot",
       "source": "assets/characters/pilot/nexus-scout-full-v1.glb",
-      "sha256": "fe3ca53f4dd62d37b0436670fa85ff212a52b3b2ee2c607e04387bca2a309d73",
+      "sha256": "7b9a0649acd504b77f265cc14f81f6919129d3621aad6ce691f9f9685b1e148f",
       "category": "avatar",
       "skeletal": true,
       "package": "/Game/Nexo/Models/nexus_scout_full_pilot",
@@ -3843,12 +3837,13 @@
       "materials": [
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
           "name": "steel armor",
           "normalTexture": {
             "index": 0,
-            "scale": 0.5
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -3857,23 +3852,21 @@
               0.18447498977184296,
               1
             ],
-            "baseColorTexture": {
-              "index": 1
-            },
-            "metallicFactor": 0.8500000238418579,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 2
+              "index": 1
             }
           }
         },
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
           "name": "gold trim",
           "normalTexture": {
-            "index": 3,
-            "scale": 0.5
+            "index": 2,
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -3882,12 +3875,9 @@
               0.12743768095970154,
               1
             ],
-            "baseColorTexture": {
-              "index": 4
-            },
-            "metallicFactor": 0.8500000238418579,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 5
+              "index": 3
             }
           }
         },
@@ -3908,161 +3898,14 @@
           }
         },
         {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "dark leather",
-          "normalTexture": {
-            "index": 6,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.03433980792760849,
-              0.023153366521000862,
-              0.016807375475764275,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 7
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 8
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true,
-            "nexoOrganicSurface": "skin"
-          },
-          "name": "warm skin",
-          "normalTexture": {
-            "index": 9,
-            "scale": 0.550000011920929
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.4910208582878113,
-              0.26635560393333435,
-              0.16202937066555023,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 10
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 11
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "navy fabric",
-          "normalTexture": {
-            "index": 12,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.019382361322641373,
-              0.03071344457566738,
-              0.0423114113509655,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 13
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 14
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "cloud shirt fabric",
-          "normalTexture": {
-            "index": 15,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.43965718150138855,
-              0.46207699179649353,
-              0.38642942905426025,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 16
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 17
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "graphite boots",
-          "normalTexture": {
-            "index": 18,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.01850022003054619,
-              0.023153366521000862,
-              0.024157632142305374,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 19
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 20
-            }
-          }
-        },
-        {
-          "doubleSided": true,
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "violet mantle fabric",
-          "normalTexture": {
-            "index": 21,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.05612849071621895,
-              0.04970656707882881,
-              0.08650045841932297,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 22
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 23
-            }
-          }
-        },
-        {
+          "emissiveFactor": [
+            0.06226094706125007,
+            0.19320399730198723,
+            0.216022297041377
+          ],
           "extensions": {
             "KHR_materials_transmission": {
-              "transmissionFactor": 0.8799999952316284
+              "transmissionFactor": 0.15000000596046448
             },
             "KHR_materials_ior": {
               "ior": 1.4600000381469727
@@ -4080,7 +3923,157 @@
               1
             ],
             "metallicFactor": 0.05000000074505806,
-            "roughnessFactor": 0.11999999731779099
+            "roughnessFactor": 0.18000000715255737
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 4,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.016807375475764275,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 5
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 6
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoOrganicSurface": "skin"
+          },
+          "name": "warm skin",
+          "normalTexture": {
+            "index": 7,
+            "scale": 0.550000011920929
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4910208582878113,
+              0.26635560393333435,
+              0.16202937066555023,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 8
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 9
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "navy fabric",
+          "normalTexture": {
+            "index": 10,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.019382361322641373,
+              0.03071344457566738,
+              0.0423114113509655,
+              1
+            ],
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 11
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cloud shirt fabric",
+          "normalTexture": {
+            "index": 12,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43965718150138855,
+              0.46207699179649353,
+              0.38642942905426025,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 13
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 14
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "graphite boots",
+          "normalTexture": {
+            "index": 15,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01850022003054619,
+              0.023153366521000862,
+              0.024157632142305374,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 16
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 17
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "violet mantle fabric",
+          "normalTexture": {
+            "index": 18,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05612849071621895,
+              0.04970656707882881,
+              0.08650045841932297,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 19
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 20
+            }
           }
         }
       ]
@@ -4089,7 +4082,7 @@
       "id": "nexus-scout-mini-pilot",
       "name": "nexus_scout_mini_pilot",
       "source": "assets/characters/pilot/nexus-scout-mini-v1.glb",
-      "sha256": "35ee080817fe6ec4f2e0fc73e1613456b6afcc1f2e86293c1757a228677fddb1",
+      "sha256": "96db3a4df863db2d1673f98cfc7f7052d6a7e196f5b10fdf898d74426513041f",
       "category": "avatar",
       "skeletal": true,
       "package": "/Game/Nexo/Models/nexus_scout_mini_pilot",
@@ -4102,12 +4095,13 @@
       "materials": [
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
           "name": "steel armor",
           "normalTexture": {
             "index": 0,
-            "scale": 0.5
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -4116,23 +4110,21 @@
               0.18447498977184296,
               1
             ],
-            "baseColorTexture": {
-              "index": 1
-            },
-            "metallicFactor": 0.8500000238418579,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 2
+              "index": 1
             }
           }
         },
         {
           "extras": {
-            "nexoAuthoredPBR": true
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
           },
           "name": "gold trim",
           "normalTexture": {
-            "index": 3,
-            "scale": 0.5
+            "index": 2,
+            "scale": 0.3499999940395355
           },
           "pbrMetallicRoughness": {
             "baseColorFactor": [
@@ -4141,12 +4133,9 @@
               0.12743768095970154,
               1
             ],
-            "baseColorTexture": {
-              "index": 4
-            },
-            "metallicFactor": 0.8500000238418579,
+            "metallicFactor": 0.8399999737739563,
             "metallicRoughnessTexture": {
-              "index": 5
+              "index": 3
             }
           }
         },
@@ -4167,161 +4156,14 @@
           }
         },
         {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "dark leather",
-          "normalTexture": {
-            "index": 6,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.03433980792760849,
-              0.023153366521000862,
-              0.016807375475764275,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 7
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 8
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true,
-            "nexoOrganicSurface": "skin"
-          },
-          "name": "warm skin",
-          "normalTexture": {
-            "index": 9,
-            "scale": 0.550000011920929
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.4910208582878113,
-              0.26635560393333435,
-              0.16202937066555023,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 10
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 11
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "navy fabric",
-          "normalTexture": {
-            "index": 12,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.019382361322641373,
-              0.03071344457566738,
-              0.0423114113509655,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 13
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 14
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "cloud shirt fabric",
-          "normalTexture": {
-            "index": 15,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.43965718150138855,
-              0.46207699179649353,
-              0.38642942905426025,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 16
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 17
-            }
-          }
-        },
-        {
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "graphite boots",
-          "normalTexture": {
-            "index": 18,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.01850022003054619,
-              0.023153366521000862,
-              0.024157632142305374,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 19
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 20
-            }
-          }
-        },
-        {
-          "doubleSided": true,
-          "extras": {
-            "nexoAuthoredPBR": true
-          },
-          "name": "violet mantle fabric",
-          "normalTexture": {
-            "index": 21,
-            "scale": 0.5
-          },
-          "pbrMetallicRoughness": {
-            "baseColorFactor": [
-              0.05612849071621895,
-              0.04970656707882881,
-              0.08650045841932297,
-              1
-            ],
-            "baseColorTexture": {
-              "index": 22
-            },
-            "metallicFactor": 0,
-            "metallicRoughnessTexture": {
-              "index": 23
-            }
-          }
-        },
-        {
+          "emissiveFactor": [
+            0.06226094706125007,
+            0.19320399730198723,
+            0.216022297041377
+          ],
           "extensions": {
             "KHR_materials_transmission": {
-              "transmissionFactor": 0.8799999952316284
+              "transmissionFactor": 0.15000000596046448
             },
             "KHR_materials_ior": {
               "ior": 1.4600000381469727
@@ -4339,7 +4181,157 @@
               1
             ],
             "metallicFactor": 0.05000000074505806,
-            "roughnessFactor": 0.11999999731779099
+            "roughnessFactor": 0.18000000715255737
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 4,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.016807375475764275,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 5
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 6
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoOrganicSurface": "skin"
+          },
+          "name": "warm skin",
+          "normalTexture": {
+            "index": 7,
+            "scale": 0.550000011920929
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4910208582878113,
+              0.26635560393333435,
+              0.16202937066555023,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 8
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 9
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "navy fabric",
+          "normalTexture": {
+            "index": 10,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.019382361322641373,
+              0.03071344457566738,
+              0.0423114113509655,
+              1
+            ],
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 11
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "cloud shirt fabric",
+          "normalTexture": {
+            "index": 12,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43965718150138855,
+              0.46207699179649353,
+              0.38642942905426025,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 13
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 14
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "graphite boots",
+          "normalTexture": {
+            "index": 15,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.01850022003054619,
+              0.023153366521000862,
+              0.024157632142305374,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 16
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 17
+            }
+          }
+        },
+        {
+          "doubleSided": true,
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "violet mantle fabric",
+          "normalTexture": {
+            "index": 18,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.05612849071621895,
+              0.04970656707882881,
+              0.08650045841932297,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 19
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 20
+            }
           }
         }
       ]

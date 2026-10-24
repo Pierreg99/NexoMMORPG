@@ -4,6 +4,7 @@ Anatomical proportions, shaped plate shells, articulated hands, boot treads,
 separate fasteners and a folded mantle replace the earlier box composition.
 """
 import math
+from precision_geometry import panel, sleeve
 
 def armored_parts(Part, mats, bones=None, scale=1, mini=False):
     bones = bones or {}
@@ -18,14 +19,32 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
     def stud(p,loc,joint,r=.0055):
         sphere(p,loc,(r,r,r),gold,joint,seg=6,rings=4)
     head=parts['slot_head']; head_factor=1.18 if mini else 1
-    sphere(head,(0,0,1.68),(.116*head_factor,.132*head_factor,.142*head_factor),steel,'head',seg=16,rings=9)
+    precision=head.blocky is None
+    def plate(p,at,size,mat,joint,rim=None,rot=(0,0,0)):
+        panel(p,at,size,mat,bone(joint),rim,rot)
+    if precision:
+        # A tapered, closed twelve-sided crown follows the skull and narrows at the jaw.
+        rings=[]
+        for z,rx,ry in [(1.55,.075,.083),(1.60,.11,.107),(1.70,.116,.125),(1.775,.10,.105),(1.81,.065,.073)]:
+            rings.append([(rx*head_factor*math.cos(i*math.tau/12),ry*head_factor*math.sin(i*math.tau/12),1.68+(z-1.68)*head_factor) for i in range(12)])
+        for row in range(len(rings)-1):
+            for i in range(12):
+                j=(i+1)%12
+                head.poly([rings[row][i],rings[row][j],rings[row+1][j],rings[row+1][i]],[{bone('head'):1}]*4,steel)
+        head.poly(list(reversed(rings[0])),[{bone('head'):1}]*12,steel)
+        head.poly(rings[-1],[{bone('head'):1}]*12,steel)
+    else:sphere(head,(0,0,1.68),(.116*head_factor,.132*head_factor,.142*head_factor),steel,'head',seg=16,rings=9)
     # Separate brow, recessed smoked visor and cheek plates; no oversized cartoon eyes.
     for sign in (-1,1):
-        sphere(head,(sign*.081,.105,1.635),(.039,.028,.064),steel,'head',seg=12,rings=7,rot=(0,sign*.2,0))
+        if precision:plate(head,(sign*.081,.116,1.635),(.058,.05,.105),steel,'head',rot=(0,sign*.2,0))
+        else:sphere(head,(sign*.081,.105,1.635),(.039,.028,.064),steel,'head',seg=12,rings=7,rot=(0,sign*.2,0))
         limb(head,(sign*.093,.101,1.73),(sign*.018,.137,1.725),.009,.006,gold,'head')
         for j in range(3):
             limb(head,(sign*.022,.13,1.63+j*.012),(sign*.061,.123,1.64+j*.012),.002,.002,gold,'head',seg=6)
-    sphere(head,(0,.129,1.698),(.083*head_factor,.016,.027),mats.get('visor',cloth),'head',seg=16,rings=7)
+    if precision:
+        plate(head,(0,.13,1.698),(.172*head_factor,.025,.05),mats.get('visor',cloth),'head')
+        plate(head,(0,.145,1.707),(.123,.003,.004),glass,'head')
+    else:sphere(head,(0,.129,1.698),(.083*head_factor,.016,.027),mats.get('visor',cloth),'head',seg=16,rings=7)
     # A closed visor surround, temple vents and a raised central helmet seam.
     for sign in (-1,1):
         limb(head,(sign*.084,.133,1.677),(sign*.075,.132,1.723),.004,.004,leather,'head',seg=8)
@@ -50,19 +69,33 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
                 weights.append({bone('spine' if row<2 else 'chest'):1})
             torso.poly(points,weights,steel,smooth=True)
     for j in range(4):
-        torso.limb((-.145,.111,1.09+j*.035),(.145,.111,1.09+j*.035),.006,.006,gold,bone('spine'),seg=10)
+        if precision:
+            plate(torso,(0,.12,1.09+j*.035),(.27,.013,.018),steel,'spine',rim=gold)
+        else:torso.limb((-.145,.111,1.09+j*.035),(.145,.111,1.09+j*.035),.006,.006,gold,bone('spine'),seg=10)
         for sign in (-1,1): stud(torso,(sign*.13,.12,1.09+j*.035),'spine',.004)
     for sign in (-1,1):
         limb(torso,(sign*.025,.126,1.37),(sign*.166,.103,1.32),.006,.003,gold,'chest',seg=10)
         limb(torso,(sign*.025,.127,1.365),(sign*.14,.12,1.25),.003,.002,gold,'chest',seg=8)
+        if precision:
+            plate(torso,(sign*.092,.126,1.32),(.125,.028,.145),steel,'chest')
+            plate(torso,(sign*.092,.142,1.342),(.065,.004,.006),glass,'chest')
     for sign,side in [(-1,'l'),(1,'r')]:
         shoulder=(sign*.205,0,1.405); elbow=(sign*.36,0,1.18); wrist=(sign*.52,0,.97)
-        sphere(torso,shoulder,(.105,.115,.076),steel,'shoulder_'+side,seg=16,rings=9)
-        sphere(torso,(sign*.218,0,1.385),(.107,.12,.029),gold,'shoulder_'+side,seg=14,rings=7)
+        if precision:
+            plate(torso,shoulder,(.19,.19,.135),steel,'shoulder_'+side,rim=gold,rot=(0,-sign*.16,0))
+            plate(torso,(sign*.205,.098,1.405),(.09,.005,.009),glass,'shoulder_'+side)
+        else:
+            sphere(torso,shoulder,(.105,.115,.076),steel,'shoulder_'+side,seg=16,rings=9)
+            sphere(torso,(sign*.218,0,1.385),(.107,.12,.029),gold,'shoulder_'+side,seg=14,rings=7)
         limb(torso,(sign*.21,0,1.37),elbow,.061,.047,cloth,'upperarm_'+side)
         sphere(torso,elbow,(.058,.055,.06),gold,'lowerarm_'+side,seg=12,rings=7)
-        limb(torso,elbow,wrist,.057,.039,steel,'lowerarm_'+side,seg=14)
-        for layer in range(3):
+        if precision:
+            sleeve(torso,elbow,wrist,.061,steel,bone('lowerarm_'+side))
+            at=tuple(elbow[i]*.4+wrist[i]*.6 for i in range(3))
+            plate(torso,(at[0],.055,at[2]),(.078,.015,.15),steel,'lowerarm_'+side,rim=gold,rot=(0,-sign*.6,0))
+            plate(torso,(at[0],.064,at[2]),(.007,.003,.105),glass,'lowerarm_'+side,rot=(0,-sign*.6,0))
+        else:limb(torso,elbow,wrist,.057,.039,steel,'lowerarm_'+side,seg=14)
+        for layer in range(0 if precision else 3):
             t=(layer+1)/5
             at=tuple(elbow[i]*(1-t)+wrist[i]*t for i in range(3))
             sphere(torso,(at[0],at[1]+.035,at[2]),(.047,.03,.043),steel,'lowerarm_'+side,seg=12,rings=7)
@@ -82,18 +115,24 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
     sphere(legs,(0,0,.975),(.16,.103,.1),cloth,'pelvis',seg=14,rings=8)
     for sign,side in [(-1,'l'),(1,'r')]:
         limb(legs,(sign*.10,0,.98),(sign*.10,0,.53),.087,.058,cloth,'thigh_'+side,seg=14)
-        sphere(legs,(sign*.10,.046,.53),(.066,.046,.075),steel,'calf_'+side,seg=12,rings=8)
+        if precision:plate(legs,(sign*.10,.047,.53),(.115,.075,.135),steel,'calf_'+side,rim=gold)
+        else:sphere(legs,(sign*.10,.046,.53),(.066,.046,.075),steel,'calf_'+side,seg=12,rings=8)
         for level in range(2):
-            sphere(legs,(sign*.10,.045,.59+level*.095),(.075,.023,.043),steel,'thigh_'+side,seg=12,rings=7)
+            if precision:plate(legs,(sign*.10,.045,.59+level*.095),(.13,.04,.065),steel,'thigh_'+side)
+            else:sphere(legs,(sign*.10,.045,.59+level*.095),(.075,.023,.043),steel,'thigh_'+side,seg=12,rings=7)
             for offset in [-1,1]:stud(legs,(sign*.10+offset*.055,.067,.59+level*.095),'thigh_'+side,.004)
         limb(legs,(sign*.10,0,.49),(sign*.10,0,.14),.058,.042,leather,'calf_'+side,seg=14)
-        for j in range(3):
+        if precision:
+            plate(legs,(sign*.10,.052,.32),(.095,.032,.29),steel,'calf_'+side)
+            plate(legs,(sign*.10,.07,.33),(.006,.003,.18),glass,'calf_'+side)
+        for j in range(0 if precision else 3):
             sphere(legs,(sign*.10,.036,.23+j*.068),(.051,.028,.045),steel,'calf_'+side,seg=10,rings=6)
     boots=parts['slot_boots']
     for sign,side in [(-1,'l'),(1,'r')]:
         limb(boots,(sign*.10,0,.24),(sign*.10,0,.08),.054,.055,mats.get('boots',leather),'calf_'+side)
         sphere(boots,(sign*.10,.055,.062),(.058,.133,.053),mats.get('boots',leather),'foot_'+side,seg=16,rings=8)
-        sphere(boots,(sign*.10,.139,.064),(.059,.055,.033),steel,'foot_'+side,seg=14,rings=7)
+        if precision:plate(boots,(sign*.10,.151,.064),(.105,.034,.05),steel,'foot_'+side)
+        else:sphere(boots,(sign*.10,.139,.064),(.059,.055,.033),steel,'foot_'+side,seg=14,rings=7)
         for j in range(8):
             boots.box((sign*.10,-.055+j*.028,.014),(.109,.017,.018),leather,bone('foot_'+side))
         for j in range(4):
@@ -123,6 +162,10 @@ def armored_parts(Part, mats, bones=None, scale=1, mini=False):
                 return (sign*(.16+t*.12),-.13-t*.055-.018,1.43-t*.62)
             acc.limb(cape_edge(row/12),cape_edge((row+1)/12),.0035,.0035,gold,cape_bone,seg=6)
     aura=parts['slot_aura']
-    sphere(aura,(0,.135,1.32),(.031,.014,.043),gold,'chest',seg=14,rings=8)
-    sphere(aura,(0,.148,1.32),(.019,.007,.029),glass,'chest',seg=12,rings=7)
+    if precision:
+        plate(aura,(0,.137,1.32),(.052,.024,.072),gold,'chest')
+        plate(aura,(0,.151,1.32),(.031,.005,.047),glass,'chest')
+    else:
+        sphere(aura,(0,.135,1.32),(.031,.014,.043),gold,'chest',seg=14,rings=8)
+        sphere(aura,(0,.148,1.32),(.019,.007,.029),glass,'chest',seg=12,rings=7)
     return list(parts.values())

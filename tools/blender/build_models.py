@@ -414,8 +414,8 @@ def build_humanoid(model, cfg, repo):
     skin = next(sk for sk in skins if sk['id'] == model.get('skin', 'nexus'))
     c = skin['colors']
     base = make_material('base' if BLOCKY else 'steel armor', c['base'], rough=0.55)
-    sec = make_material('secondary', c['secondary'], rough=0.7)
-    trim = make_material('trim', c['trim'], rough=0.45, metal=0.1)
+    sec = make_material('secondary' if BLOCKY else 'navy fabric', c['secondary'], rough=0.7)
+    trim = make_material('trim' if BLOCKY else 'gold trim', c['trim'], rough=0.45, metal=0.1)
     glow = make_material('glow', c['glow'], rough=0.3, emissive=c['glow'], strength=1.0 if BLOCKY else .2)
     s = model.get('heightMeters', 1.8) / 1.8
     arm = build_armature(model['id'], HUMANOID_BONES, s)
@@ -510,7 +510,7 @@ def build_dragon(model, cfg, creature):
     mbody = make_material('hide', body_c, rough=0.65)
     mbelly = make_material('membrane', belly_c, rough=0.6, double_sided=True)
     mhorn = make_material('horn', horn_c, rough=0.35, metal=0.15)
-    mglow = make_material('glow', glow_c, rough=0.3, emissive=glow_c, strength=1.0)
+    mglow = make_material('glow', glow_c, rough=0.3, emissive=glow_c, strength=1.0 if BLOCKY else .55)
     winged = model['rig'] == 'nexo-dragon-v1'
     arm = build_armature(model['id'], dragon_bones(winged), s)
     B = bulk
@@ -635,7 +635,7 @@ def build_dragon(model, cfg, creature):
         p.finish(arm)
     if not BLOCKY:
         from physical_assets import dragon_details
-        dragon_details(Part, arm, s, B, (mbody, mhorn))
+        dragon_details(Part, arm, s, B, (mbody, mhorn, mglow))
     arm['rigFamily'] = model['rig']
     arm['facing'] = '-Z'
     arm['element'] = creature['element']
