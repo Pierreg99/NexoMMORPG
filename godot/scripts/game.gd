@@ -5,6 +5,7 @@ const Rules = preload("res://scripts/world_rules.gd")
 const TerrainShader = preload("res://shaders/terrain.gdshader")
 const WaterShader = preload("res://shaders/water.gdshader")
 const EnergyShader = preload("res://shaders/energy.gdshader")
+const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -60,6 +61,8 @@ var sunlight: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var accent_lights: Array[OmniLight3D] = []
 var water_materials: Array[ShaderMaterial] = []
+var quantum_fields: Array[ShaderMaterial] = []
+var quantum_panels: Array[MeshInstance3D] = []
 var terrain_material: ShaderMaterial
 var enemies: Array = []
 var animated: Array = []
@@ -319,6 +322,8 @@ func _build_world() -> void:
 	anchor_nodes.clear()
 	accent_lights.clear()
 	water_materials.clear()
+	quantum_fields.clear()
+	quantum_panels.clear()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -577,6 +582,7 @@ func _create_landmarks(biome: int, glow: Material, rock: Material, random: Rando
 						_box(group, at, scale_vector, glow)
 			_animate(group, .12 + layer * .025)
 	elif biome == 8:
+		_create_quantum_architecture(glow, rock)
 		var core := SphereMesh.new()
 		core.radial_segments = 48
 		core.rings = 24
@@ -617,6 +623,57 @@ func _create_landmarks(biome: int, glow: Material, rock: Material, random: Rando
 
 func _animate(node: Node3D, speed: float) -> void:
 	animated.append({"node": node, "position": node.position, "rotation": node.rotation, "speed": speed})
+
+func _create_quantum_architecture(glow: Material, rock: Material) -> void:
+	var alloy := _material(Color("#243b51"))
+	alloy.metallic = .65
+	alloy.roughness = .34
+	var violet := _energy_material(Color("#b195ff"))
+	# A landmark district outside the walking radius: six floating research terraces.
+	var terrace := CylinderMesh.new()
+	terrace.top_radius = 4.2
+	terrace.bottom_radius = 3.2
+	terrace.height = .9
+	terrace.radial_segments = 6
+	for i in range(6):
+		var group := Node3D.new()
+		world_root.add_child(group)
+		var angle := (i-2.5)*.42
+		group.position = Vector3(34+cos(angle)*9, 5+(i%3)*2.0, sin(angle)*25)
+		_mesh(group, terrace, Vector3.ZERO, Vector3.ONE, alloy)
+		_ring(group, Vector3(0,.5,0), 3.4, violet if i%2 else glow)
+		_box(group, Vector3(0,-1.4,0), Vector3(.5,2,.5), glow)
+		for side in [-1,1]:
+			_box(group, Vector3(side*2.2,2.1,0), Vector3(.3,4,.3), alloy)
+			_box(group, Vector3(side*2.2,2.1,.18), Vector3(.07,3.6,.07), glow)
+		_animate(group,.012 if i%2 else -.012)
+	# Twin pylons frame the central orbital core without occupying the playable camp.
+	for side in [-1,1]:
+		var x := 29.0
+		var z: float = side*13.0
+		var floor_y := _ground(x,z)
+		_box(world_root, Vector3(x,floor_y+6,z), Vector3(1.6,12,1.6), alloy)
+		_box(world_root, Vector3(x-0.86,floor_y+6,z), Vector3(.09,10,.22), violet)
+		_ring(world_root, Vector3(x,floor_y+12,z), 2.3, glow)
+		var material := ShaderMaterial.new()
+		material.shader = QuantumFieldShader
+		material.set_shader_parameter("tint", Color("#8acfff") if side<0 else Color("#b195ff"))
+		quantum_fields.append(material)
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2(12,9)
+		var field := _mesh(world_root,mesh,Vector3(33,floor_y+7,side*7),Vector3.ONE,material)
+		field.rotation.y = PI/2
+		quantum_panels.append(field)
+	# Grounded hexagonal bases make the three existing objectives readable.
+	var base := CylinderMesh.new()
+	base.top_radius = 1.5
+	base.bottom_radius = 1.8
+	base.height = .22
+	base.radial_segments = 6
+	for point in ANCHORS:
+		var at := Vector3(point.x,_ground(point.x,point.y)-.12,point.y)
+		_mesh(world_root,base,at,Vector3.ONE,rock)
+		_ring(world_root,at+Vector3.UP*.15,1.65,violet)
 
 func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	var body := CharacterBody3D.new()
@@ -689,6 +746,7 @@ func _physics_process(delta: float) -> void:
 	_refresh_ui()
 
 func _process(delta: float) -> void:
+	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
@@ -911,6 +969,8 @@ func _apply_quality() -> void:
 	for material in water_materials:
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
+	for material in quantum_fields: material.set_shader_parameter("motion_enabled", not reduced_motion)
+	for panel in quantum_panels: panel.visible = quality > 0
 	if env != null and env.environment.sky != null:
 		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 	for i in range(decorative.size()):
