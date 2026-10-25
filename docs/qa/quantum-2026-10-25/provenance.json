@@ -1,0 +1,28 @@
+{
+  "capturedAtUtc": "2026-10-25T02:04:50.160755+00:00",
+  "sourceCommit": "56860e11806eea82f7aa70b1933c7f435c4ac056",
+  "sourceSha256": {
+    "godot/scripts/game.gd": "5bb26db984d652c24cf03bcca5dc9703e3369be8f6ba399c55190ec3640ffdaf",
+    "godot/scripts/architecture.gd": "babc35fa9c2cbdd4c95e8341a3b5cfdbeb5dce5bf57caa4e868f19c54ae53559",
+    "godot/shaders/quantum_field.gdshader": "a7f0f614a81abbbd19e2fdb28cf70b1d95cb6c87693eef73b8dcca5db1eb8f2a",
+    "godot/tests/quantum_capture.gd": "a161b7720c62463fc4fab675526516f592b8f2f0f1639adffa7a20ec034f9917",
+    "scripts/prepare-godot-assets.py": "e79dd4f4630973213e9ac6be2ad687ba48dea46fa6dbb7d19924efb225aa0705",
+    "scripts/export-godot-android.py": "12f12f13269179a8f102f72b940358eeac00ed19e0692dbffc42f30a0b348119",
+    "assets/textures/architecture/alloy-normal.png": "8a6e0382433f926d061f29bcb2507da824b70265b201852f34fae49e1b86e6f8",
+    "assets/textures/architecture/alloy-roughness.png": "07d8a63970c1250ea517717128ae9b8e8ad66718d7562a0a3d505534962e0caa"
+  },
+  "evidenceSha256": {
+    "android.json": "35f6bb8dd4643733ad341a1ede7e4c3e25a5862da0b69b0ffaee35ad16ee3211",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "devil-haze-sky.png": "8600a8ae99d35f8ada28a1cf7dc3261c2238afc219d27136c4cdfcea9c01c1c2",
+    "hyper-dimension.png": "7c65b42c1ad39c986d2c5003abc793bd74c47746248d0bca975cc3992e35424f",
+    "quantum-cinematic.png": "98098a0849aa8492cf640d3f527fa0cb0fc78d2b229835294867bd7d9b4c4544",
+    "quantum-closeup.png": "f7dba823b3a990993b0dafbe36df6b652ed81d1786169e9602e8aaf8b1fef256",
+    "quantum-performance.png": "c8401ff9b922c2230c5bde75bceced3cfdfb5b8c48a89ec29073efc348096703",
+    "runtime.json": "652742483427148d8baa9741f401d23dde5bdebc10d3f8fd173b71fe4d42722a",
+    "visual.json": "367cddf4dcd2e0c977a632e78e58648e879c8267f6288302759e956a84ef54f0"
+  },
+  "otherRealmImageSource": "Prior cinematic camera captures from ad72fc8; Hyper Dimension and Devil Haze Sky geometry unchanged by Quantum pass.",
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run"
+}

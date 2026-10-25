@@ -153,6 +153,14 @@ def main() -> int:
                     if not imported or "assets/" + imported.group(1) not in names:
                         raise RuntimeError("APK is missing an imported model resource: " + model["id"])
                 report["importedModelResourcesVerified"] = len(models)
+                report["architectureTexturesVerified"] = []
+                for texture in sorted((ROOT / "assets/textures/architecture").glob("*.png")):
+                    relative = "Assets/Textures/" + texture.name
+                    metadata = archive.read("assets/" + relative + ".import").decode("utf-8")
+                    imported = re.search(r'path="res://([^"]+)"', metadata)
+                    if not imported or archive.read("assets/" + imported.group(1)) != (project / imported.group(1)).read_bytes():
+                        raise RuntimeError("APK is missing or contains a stale architecture texture: " + relative)
+                    report["architectureTexturesVerified"].append(relative)
                 report["bundledShaderResourcesVerified"] = []
                 for shader in sorted((project / "shaders").glob("*.gdshader")):
                     relative = shader.relative_to(project).as_posix()

@@ -42,6 +42,8 @@ def main():
         files.append((source, target / 'Assets/Models' / (model['id'] + '.glb')))
     files.extend((p, target / 'Assets/Textures' / p.name)
                  for p in sorted((ROOT / 'assets/textures/physical').glob('*.jpg')))
+    files.extend((p, target / 'Assets/Textures' / p.name)
+                 for p in sorted((ROOT / 'assets/textures/architecture').glob('*.png')))
     files.extend((ROOT / 'assets/textures/auralis' / name, target / 'Assets/Textures' / name)
                  for name in ['bark-color.jpg', 'bark-normal.jpg', 'bark-roughness.jpg',
                               'fir-needles-color.jpg', 'fir-needles-alpha.jpg'])
