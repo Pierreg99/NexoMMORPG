@@ -8,6 +8,7 @@ const EnergyShader = preload("res://shaders/energy.gdshader")
 const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
+const ClassArt = preload("res://scripts/class_art.gd")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -25,6 +26,8 @@ var cooldowns: Dictionary = {}
 var selected_world := 0
 var selected_avatar := "nexus-scout-full-pilot"
 var selected_palette := -1
+var selected_class := "Scout"
+var class_styles: Array = []
 var selected_skill := 0
 var equipped := ""
 var quality := 0 if OS.has_feature("android") else 1
@@ -91,6 +94,7 @@ var restore_button: Button
 var world_select: OptionButton
 var avatar_select: OptionButton
 var palette_select: OptionButton
+var class_select: OptionButton
 var skill_select: OptionButton
 var quality_select: OptionButton
 var inventory_select: OptionButton
@@ -105,10 +109,11 @@ func _ready() -> void:
 	models = _read_catalog("models", "models")
 	palettes = _read_catalog("skins", "skins")
 	skills = _read_catalog("abilities", "abilities")
+	class_styles = _read_catalog("overdrive", "classes")
 	for model in models:
 		if model.category == "avatar": avatars.append(model)
 		if model.category == "item": items.append(model)
-	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9:
+	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10:
 		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
 		get_tree().quit(2)
 		return
@@ -286,6 +291,8 @@ func _apply_avatar() -> void:
 	if is_instance_valid(visual): visual.queue_free()
 	visual = _model(selected_avatar, player, Vector3.ZERO)
 	_apply_palette(visual)
+	for style in class_styles:
+		if style.id==selected_class:ClassArt.build(self,visual,style)
 	_apply_equipment()
 
 func _apply_palette(node: Node) -> void:
@@ -1201,6 +1208,12 @@ func _build_ui() -> void:
 	for i in range(avatars.size()):
 		if avatars[i].id == selected_avatar: avatar_select.select(i)
 	avatar_select.item_selected.connect(func(i: int): selected_avatar = str(avatars[i].id); _apply_avatar(); _save_progress())
+	names.clear()
+	for style in class_styles:names.append(str(style.name))
+	class_select=_selector("Klassenstil · kosmetisch",names,column)
+	for index in range(class_styles.size()):
+		if class_styles[index].id==selected_class:class_select.select(index)
+	class_select.item_selected.connect(func(i: int): selected_class=str(class_styles[i].id); _apply_avatar(); _save_progress())
 	names = ["Originalfarben"]
 	for palette in palettes: names.append(str(palette.name))
 	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, column)
@@ -1403,7 +1416,7 @@ func _save_progress() -> void:
 	if test_mode or loading: return
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "progress": progress, "inventory": inventory, "essence": essence, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
+		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -1417,6 +1430,9 @@ func _load_progress() -> void:
 		for avatar in avatars: avatar_ids.append(avatar.id)
 		if data.get("avatar", "") in avatar_ids: selected_avatar = str(data.avatar)
 		selected_palette = clampi(int(data.get("palette", -1)), -1, palettes.size() - 1)
+		selected_class="Scout"
+		for style in class_styles:
+			if style.id==str(data.get("class_style","Scout")):selected_class=style.id
 		selected_world = clampi(int(data.get("world", 0)), 0, worlds.size() - 1)
 		quality = clampi(int(data.get("quality", quality)), 0, 2)
 		reduced_motion = bool(data.get("reduced_motion", false))

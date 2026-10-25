@@ -5,14 +5,14 @@
       "id": "nexo-explorer-01",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/nexo-explorer-01.glb",
-      "bytes": 1737888,
+      "bytes": 1788276,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 12,
         "hints": 0
       },
-      "triangles": 21240,
+      "triangles": 21636,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -27,7 +27,8 @@
         "slot_legs",
         "slot_boots",
         "slot_accessory",
-        "slot_aura"
+        "slot_aura",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -53,14 +54,14 @@
       "id": "neralyth",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/neralyth.glb",
-      "bytes": 2463272,
+      "bytes": 2528912,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24492,
+      "triangles": 24932,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -77,7 +78,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -101,14 +103,14 @@
       "id": "pyrax",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax.glb",
-      "bytes": 2464684,
+      "bytes": 2530300,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24492,
+      "triangles": 24932,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -125,7 +127,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -149,14 +152,14 @@
       "id": "cryovar",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/cryovar.glb",
-      "bytes": 2472724,
+      "bytes": 2537792,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24580,
+      "triangles": 25020,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -173,7 +176,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -197,14 +201,14 @@
       "id": "sylvara",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara.glb",
-      "bytes": 2525868,
+      "bytes": 2591220,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 25646,
+      "triangles": 26086,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -221,7 +225,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -245,14 +250,14 @@
       "id": "nocthyr",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/nocthyr.glb",
-      "bytes": 2470116,
+      "bytes": 2535192,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24580,
+      "triangles": 25020,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -269,7 +274,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -293,14 +299,14 @@
       "id": "voltaryn",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/voltaryn.glb",
-      "bytes": 2473236,
+      "bytes": 2538860,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24580,
+      "triangles": 25020,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -317,7 +323,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -341,14 +348,14 @@
       "id": "astraeon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/astraeon.glb",
-      "bytes": 2533096,
+      "bytes": 2598168,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 25838,
+      "triangles": 26278,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -365,7 +372,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -389,14 +397,14 @@
       "id": "terragon",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/terragon.glb",
-      "bytes": 2515236,
+      "bytes": 2580316,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 6,
+        "infos": 8,
         "hints": 0
       },
-      "triangles": 24802,
+      "triangles": 25242,
       "materials": 4,
       "joints": 28,
       "clips": [
@@ -413,7 +421,8 @@
         "accents",
         "wings",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -437,14 +446,14 @@
       "id": "nyxflame",
       "rig": "nexo-phoenix-v1",
       "file": "assets/models/nyxflame.glb",
-      "bytes": 711984,
+      "bytes": 770804,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 10,
+        "infos": 12,
         "hints": 0
       },
-      "triangles": 6344,
+      "triangles": 6740,
       "materials": 4,
       "joints": 21,
       "clips": [
@@ -461,7 +470,8 @@
         "body",
         "accents",
         "wings",
-        "layered_plumage"
+        "layered_plumage",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -485,14 +495,14 @@
       "id": "mount-tidestrider",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider.glb",
-      "bytes": 2431160,
+      "bytes": 2496276,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 8,
+        "infos": 10,
         "hints": 0
       },
-      "triangles": 24034,
+      "triangles": 24474,
       "materials": 4,
       "joints": 24,
       "clips": [
@@ -509,7 +519,8 @@
         "accents",
         "saddle",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -533,14 +544,14 @@
       "id": "mount-emberhound",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-emberhound.glb",
-      "bytes": 2428664,
+      "bytes": 2493752,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 8,
+        "infos": 10,
         "hints": 0
       },
-      "triangles": 24034,
+      "triangles": 24474,
       "materials": 4,
       "joints": 24,
       "clips": [
@@ -557,7 +568,8 @@
         "accents",
         "saddle",
         "anatomical_detail",
-        "overdrive_modules"
+        "overdrive_modules",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -822,14 +834,14 @@
       "id": "fauna-fox",
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-fox.glb",
-      "bytes": 1122208,
+      "bytes": 1150916,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 7,
+        "infos": 11,
         "hints": 0
       },
-      "triangles": 12360,
+      "triangles": 12580,
       "materials": 4,
       "joints": 15,
       "clips": [
@@ -838,7 +850,8 @@
       ],
       "meshes": [
         "body",
-        "organic_detail"
+        "organic_detail",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head"
@@ -861,14 +874,14 @@
       "id": "fauna-bird",
       "rig": "nexo-bird-v1",
       "file": "assets/models/fauna-bird.glb",
-      "bytes": 296804,
+      "bytes": 323868,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 5,
+        "infos": 9,
         "hints": 0
       },
-      "triangles": 3030,
+      "triangles": 3206,
       "materials": 4,
       "joints": 11,
       "clips": [
@@ -878,7 +891,8 @@
       "meshes": [
         "body",
         "wings",
-        "organic_detail"
+        "organic_detail",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head"
@@ -901,14 +915,14 @@
       "id": "fauna-frog",
       "rig": "nexo-critter-v1",
       "file": "assets/models/fauna-frog.glb",
-      "bytes": 1206348,
+      "bytes": 1245288,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 3,
         "hints": 0
       },
-      "triangles": 11632,
+      "triangles": 11896,
       "materials": 4,
       "joints": 15,
       "clips": [
@@ -917,7 +931,8 @@
       ],
       "meshes": [
         "body",
-        "organic_detail"
+        "organic_detail",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head"
@@ -930,7 +945,7 @@
         ],
         "max": [
           0.081,
-          0.112,
+          0.124,
           0.079
         ]
       },
@@ -940,14 +955,14 @@
       "id": "fauna-beetle",
       "rig": "nexo-insect-v1",
       "file": "assets/models/fauna-beetle.glb",
-      "bytes": 928008,
+      "bytes": 974344,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 7,
+        "infos": 9,
         "hints": 0
       },
-      "triangles": 6362,
+      "triangles": 6670,
       "materials": 3,
       "joints": 14,
       "clips": [
@@ -956,7 +971,8 @@
       ],
       "meshes": [
         "body",
-        "organic_detail"
+        "organic_detail",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head"
@@ -969,7 +985,7 @@
         ],
         "max": [
           0.076,
-          0.1,
+          0.136,
           0.105
         ]
       },
@@ -979,14 +995,14 @@
       "id": "enemy-shardling",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-shardling.glb",
-      "bytes": 838856,
+      "bytes": 880568,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 12,
+        "infos": 14,
         "hints": 0
       },
-      "triangles": 5038,
+      "triangles": 5346,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -998,7 +1014,8 @@
       ],
       "meshes": [
         "body",
-        "crafted_guardian"
+        "crafted_guardian",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1022,14 +1039,14 @@
       "id": "enemy-bogwraith",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-bogwraith.glb",
-      "bytes": 1910444,
+      "bytes": 1964664,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 4,
+        "infos": 6,
         "hints": 0
       },
-      "triangles": 8000,
+      "triangles": 8396,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -1041,7 +1058,8 @@
       ],
       "meshes": [
         "body",
-        "crafted_guardian"
+        "crafted_guardian",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1466,14 +1484,14 @@
       "id": "explorer-blocky",
       "rig": "nexo-humanoid-v1",
       "file": "assets/models/explorer-blocky.glb",
-      "bytes": 635380,
+      "bytes": 645872,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 4,
         "hints": 0
       },
-      "triangles": 2124,
+      "triangles": 2184,
       "materials": 2,
       "joints": 20,
       "clips": [
@@ -1488,7 +1506,8 @@
         "slot_legs",
         "slot_boots",
         "slot_accessory",
-        "slot_aura"
+        "slot_aura",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1514,14 +1533,14 @@
       "id": "pyrax-blocky",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/pyrax-blocky.glb",
-      "bytes": 371804,
+      "bytes": 390924,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 2,
         "hints": 0
       },
-      "triangles": 672,
+      "triangles": 792,
       "materials": 2,
       "joints": 28,
       "clips": [
@@ -1536,7 +1555,8 @@
       "meshes": [
         "body",
         "accents",
-        "wings"
+        "wings",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1560,14 +1580,14 @@
       "id": "sylvara-blocky",
       "rig": "nexo-dragon-v1",
       "file": "assets/models/sylvara-blocky.glb",
-      "bytes": 378740,
+      "bytes": 397856,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 2,
         "hints": 0
       },
-      "triangles": 720,
+      "triangles": 840,
       "materials": 2,
       "joints": 28,
       "clips": [
@@ -1582,7 +1602,8 @@
       "meshes": [
         "body",
         "accents",
-        "wings"
+        "wings",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1606,14 +1627,14 @@
       "id": "mount-tidestrider-blocky",
       "rig": "nexo-quadruped-v1",
       "file": "assets/models/mount-tidestrider-blocky.glb",
-      "bytes": 320712,
+      "bytes": 339888,
       "validator": {
         "errors": 0,
         "warnings": 0,
         "infos": 2,
         "hints": 0
       },
-      "triangles": 504,
+      "triangles": 624,
       "materials": 2,
       "joints": 24,
       "clips": [
@@ -1628,7 +1649,8 @@
       "meshes": [
         "body",
         "accents",
-        "saddle"
+        "saddle",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1652,14 +1674,14 @@
       "id": "enemy-infernal-sentinel",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-infernal-sentinel.glb",
-      "bytes": 1749768,
+      "bytes": 1792104,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 4,
+        "infos": 6,
         "hints": 0
       },
-      "triangles": 12712,
+      "triangles": 13020,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -1670,7 +1692,8 @@
         "Walk"
       ],
       "meshes": [
-        "body"
+        "body",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1680,7 +1703,7 @@
         "min": [
           -0.611,
           0.001,
-          -0.169
+          -0.204
         ],
         "max": [
           0.611,
@@ -1694,14 +1717,14 @@
       "id": "enemy-abyssal-archon",
       "rig": "nexo-brute-v1",
       "file": "assets/models/enemy-abyssal-archon.glb",
-      "bytes": 1772144,
+      "bytes": 1813384,
       "validator": {
         "errors": 0,
         "warnings": 0,
-        "infos": 4,
+        "infos": 6,
         "hints": 0
       },
-      "triangles": 12888,
+      "triangles": 13196,
       "materials": 4,
       "joints": 20,
       "clips": [
@@ -1712,7 +1735,8 @@
         "Walk"
       ],
       "meshes": [
-        "body"
+        "body",
+        "species_overdrive"
       ],
       "sockets": [
         "socket_head",
@@ -1722,7 +1746,7 @@
         "min": [
           -0.783,
           0.001,
-          -0.217
+          -0.262
         ],
         "max": [
           0.783,

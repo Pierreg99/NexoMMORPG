@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "scope": "Cosmetic species refinement and ten class styles on existing avatar rigs; no additional playable combat classes or individual modeled skin outfits.",
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "family": "nexo-humanoid-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "neralyth",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "pyrax",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "cryovar",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "sylvara",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "nocthyr",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "voltaryn",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "astraeon",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "terragon",
+      "family": "nexo-dragon-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "nyxflame",
+      "family": "nexo-phoenix-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "mount-tidestrider",
+      "family": "nexo-quadruped-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "mount-emberhound",
+      "family": "nexo-quadruped-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "fauna-fox",
+      "family": "nexo-critter-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "fauna-bird",
+      "family": "nexo-bird-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "fauna-frog",
+      "family": "nexo-critter-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "fauna-beetle",
+      "family": "nexo-insect-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "enemy-shardling",
+      "family": "nexo-brute-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "enemy-bogwraith",
+      "family": "nexo-brute-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "explorer-blocky",
+      "family": "nexo-humanoid-v1",
+      "style": "blocky",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "pyrax-blocky",
+      "family": "nexo-dragon-v1",
+      "style": "blocky",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "sylvara-blocky",
+      "family": "nexo-dragon-v1",
+      "style": "blocky",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "family": "nexo-quadruped-v1",
+      "style": "blocky",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "family": "nexo-brute-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "family": "nexo-brute-v1",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "family": "scout",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "family": "scout",
+      "style": "physical-procedural",
+      "surfacePolicy": "retain-biological-surfaces",
+      "meshNode": "species_overdrive"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Guardian",
+      "name": "Wächter",
+      "motif": "pauldrons"
+    },
+    {
+      "id": "Mage",
+      "name": "Magier",
+      "motif": "focus"
+    },
+    {
+      "id": "Support",
+      "name": "Unterstützer",
+      "motif": "relay"
+    },
+    {
+      "id": "Artisan",
+      "name": "Handwerker",
+      "motif": "tools"
+    },
+    {
+      "id": "Duelist",
+      "name": "Duellant",
+      "motif": "blades"
+    },
+    {
+      "id": "Healer",
+      "name": "Heiler",
+      "motif": "vials"
+    },
+    {
+      "id": "Tracker",
+      "name": "Fährtenleser",
+      "motif": "optics"
+    },
+    {
+      "id": "Summoner",
+      "name": "Beschwörer",
+      "motif": "sigil"
+    },
+    {
+      "id": "Collector",
+      "name": "Sammler",
+      "motif": "pouches"
+    },
+    {
+      "id": "Scout",
+      "name": "Kundschafter",
+      "motif": "scanner"
+    }
+  ]
+}

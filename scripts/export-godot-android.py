@@ -141,7 +141,7 @@ def main() -> int:
                 abis = sorted({name.split("/")[1] for name in names if name.startswith("lib/") and name.endswith(".so")})
                 if abis != ["arm64-v8a"]:
                     raise RuntimeError("APK must contain only ARM64 native libraries, found: " + repr(abis))
-                for name in ["worlds", "models", "skins", "abilities"]:
+                for name in ["worlds", "models", "skins", "abilities", "overdrive"]:
                     relative = f"Data/{name}.json"
                     exported = archive.read("assets/" + relative)
                     if exported != (project / relative).read_bytes():

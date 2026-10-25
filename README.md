@@ -35,7 +35,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
-Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 25 Modellquellen mit rund **60,9 MB**, `full` alle 46 mit rund **79,5 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
+Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 25 Modellquellen mit rund **61,9 MB**, `full` alle 46 mit rund **80,7 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
 ```bash
 node scripts/build-web.mjs --profile play
@@ -57,6 +57,8 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 ### Verfeinerte Assets
 
+**Precision Overdrive · alle Spezies und Klassenstile:** Alle 26 vorhandenen Figuren-/Kreaturen-/Reittier-/Tiermodelle erhalten passende riggebundene Details. Die 139 betroffenen Animationsclips behalten ihre tatsächlichen Bewegungs-/Zeitdaten; die vier Blocky-Stile behalten Raster und Zweifarbpalette. Im Godot-Menü ergänzen zehn kosmetische Klassenstile die vier Avatare: Guardian, Mage, Support, Artisan, Duelist, Healer, Tracker, Summoner, Collector und Scout. 40 Stil-/Avatar-Kombinationen, Menüauswahl, drei Grafikprofile und Speicherfortsetzung sind geprüft. [Bilder, Abdeckung und Prüfstand](docs/qa/OVERDRIVE_SPECIES_CLASSES_2026-10-25.md)
+
 **Infernalische Ebenen und Waffen:** Devil Haze Sky und Emberforge erhalten gemauerte Torbögen, Fallgitter und Lava außerhalb des Laufbereichs; Celestial, Hyper Dimension und Endworld bekommen steinerne Bögen und Kolonnaden. Zwei neue Dämonenmodelle verwenden fünf Kampfclips. Rissklinge und Höllengleve kommen als Loot ins Inventar und folgen beim Tragen dem animierten Handknochen aller vier Avatare. Die Waffen ergänzen die Darstellung; ein neues Nahkampfsystem ist noch offen. [Tatsächliche Ebenen, Dämonen und Waffen](docs/qa/INFERNAL_REALMS_2026-10-25.md)
 
 ![Neue Waffen im tatsächlichen Godot-Renderer](docs/qa/infernal-2026-10-25/weapons-closeup.png)
@@ -67,7 +69,7 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 **Filmische Aufnahmen im Godot-Spiel:** Der Fotomodus bietet Porträt, Ganzkörper und Panorama, eine langsame Kamerafahrt und die Vorschau der vorhandenen Idle-/Walk-/Run-Animationen. Figurenanimationen lassen sich anhalten; PNGs werden ohne Bedienoberfläche und Gegneranzeigen gespeichert. Weniger Bewegung deaktiviert die automatische Kamerafahrt. [Tatsächliche Spielaufnahmen und Prüfstand](docs/qa/CINEMATIC_CAMERA_2026-10-25.md)
 
-**Precision Overdrive:** Die drei detaillierten Spieler-Avatare erhalten gefaste Sci-Fi-Paneele, einen konturierten Helm, Lichtkanäle und saubere Legierungs-/Gewebeoberflächen. Acht Drachen und zwei Reittiermodelle bekommen passende Resonanzmodule. Jeder dieser Avatare verwendet jetzt **21.240 statt 41.044 Dreiecke**, rund 48 % weniger; Knochen und Animationsdaten bleiben erhalten.
+**Precision Overdrive:** Die drei detaillierten Spieler-Avatare erhalten gefaste Sci-Fi-Paneele, einen konturierten Helm, Lichtkanäle und saubere Legierungs-/Gewebeoberflächen. Acht Drachen und zwei Reittiermodelle bekommen passende Resonanzmodule. Der erste Pass reduzierte diese Avatare von 41.044 auf 21.240 Dreiecke. Mit den zusätzlichen Speziesdetails liegen sie jetzt bei **21.636 Dreiecken** je detailliertem Avatar, zuzüglich des gewählten nativen Klassenmoduls; Knochen und Animationsdaten bleiben erhalten.
 
 | Vorher | Precision Overdrive |
 |---|---|

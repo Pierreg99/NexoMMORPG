@@ -17,6 +17,12 @@ const catalog=json('assets/models/catalog.json'),pilot=json('data/character-pilo
 const authored=json('tools/blender/models.json').models.map(model=>model.id).sort();
 test(JSON.stringify(catalog.assets?.map(model=>model.id).sort())===JSON.stringify(authored),'Main model catalog differs from authored model definitions');
 const ids=new Set(),modelFiles=new Set();
+const overdrive=json('data/precision-overdrive.json');
+const species=[...catalog.assets,...pilot.assets].filter(m=>['avatar','creature','mount','fauna'].includes(m.category)).map(m=>m.id).sort();
+test(JSON.stringify(overdrive.models.map(m=>m.id).sort())===JSON.stringify(species),'Overdrive profiles must cover every character and species exactly once');
+const roles=[...new Set(skins.skins.map(s=>s.role))].sort();
+test(JSON.stringify(overdrive.classes.map(c=>c.id).sort())===JSON.stringify(roles),'Overdrive class styles differ from the ten authored cosmetic roles');
+test(new Set(overdrive.classes.map(c=>c.motif)).size===roles.length,'Class styles need distinct equipment motifs');
 for(const m of catalog.assets||[]){
  test(typeof m.id==='string'&&/^[a-z0-9-]+$/.test(m.id)&&!ids.has(m.id),'invalid/duplicate model ID '+m.id);ids.add(m.id);
  if(file(m.file,'GLB','.glb'))modelFiles.add(m.file);

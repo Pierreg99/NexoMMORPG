@@ -12,6 +12,8 @@ Die beiden Legierungskarten in `assets/textures/architecture/` sind unverändert
 
 `tools/blender/infernal_assets.py` erzeugt die beiden Dämonen und die Rissklinge/Höllengleve als eigene Repository-Geometrie. Haut und Legierung nutzen dieselben selbst erzeugten Oberflächenkarten wie die vorherigen Modellpässe. Die Dämonen verwenden den vorhandenen Brute-Knochenvertrag und dessen fünf Animationsabläufe. Die gemauerten Bögen und Waffenständer entstehen in `godot/scripts/realm_art.gd`.
 
+`tools/blender/species_overdrive.py` ergänzt riggebundene Details für die 26 Figuren-/Kreaturen-/Reittier-/Tiermodelle mit vorhandenen Materialien. `godot/scripts/class_art.gd` erzeugt die zehn kosmetischen Klassenstile aus `data/precision-overdrive.json` mit eigener Geometrie und denselben vorhandenen Oberflächenkarten. Es werden keine zusätzlichen externen Assets heruntergeladen.
+
 Fotografische PBR-Texturen: [Poly Haven](https://polyhaven.com/), [CC0 1.0](https://polyhaven.com/license). Verwendet werden `metal_plate`, `denim_fabric`, `brown_leather`, `snow_02`, `coast_sand_01`, `dark_rock_02`, `brown_mud_02`, Rinde aus `bark_brown_02` sowie die Nadelkarten aus `fir_tree_01`. Die vollständigen Download-URLs und SHA256-Prüfsummen liegen im Quellrepository unter `assets/textures/physical/manifest.json` und `assets/textures/auralis/manifest.json`.
 
 Repository: https://github.com/Pierreg99/NexoMMORPG

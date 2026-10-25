@@ -1,0 +1,485 @@
+{
+  "status": "pass",
+  "scope": "Actual GLB byte-level baseline comparison: every animation key/time channel, skeleton order, existing node names, changed exports and legacy blocky grid/palette. Not Khronos, rendered-frame, engine or device acceptance.",
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "beforeBytes": 1737888,
+      "afterBytes": 1788276,
+      "beforeTriangles": 21240,
+      "afterTriangles": 21636,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "5b90425526049bca31d4d6dd874f9936db539e42084a9bbd31b0d10b14d0304d",
+      "afterSha256": "026dbf6159ee56c5becbe28cc0d86fa16b2f4892f436d861e13394d9c062c0f4",
+      "problems": []
+    },
+    {
+      "id": "neralyth",
+      "beforeBytes": 2463272,
+      "afterBytes": 2528912,
+      "beforeTriangles": 24492,
+      "afterTriangles": 24932,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "7b4f5b95a7fa6e177d14baa4cd9fd0a81bd3936ab6b5f06c233a1f7bbb2966f1",
+      "afterSha256": "46eb9cde398508bb9057ebc6f0e19ad2e0d9423fb107ed0b11b52fbaa3221b94",
+      "problems": []
+    },
+    {
+      "id": "pyrax",
+      "beforeBytes": 2464684,
+      "afterBytes": 2530300,
+      "beforeTriangles": 24492,
+      "afterTriangles": 24932,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "20c3eb107febc20270dffc21915fb88c9abf8a50dcaeb09bff8086b0b3bccab4",
+      "afterSha256": "d192980c265be96f83abeb0627f3ddd538d07be1e1ae89f0a1090f7efbaa4dcd",
+      "problems": []
+    },
+    {
+      "id": "cryovar",
+      "beforeBytes": 2472724,
+      "afterBytes": 2537792,
+      "beforeTriangles": 24580,
+      "afterTriangles": 25020,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "ddf32cc9896f3f512576b586f03314b1a25cb3290b7583fe73a97552e50a56dd",
+      "afterSha256": "c8bdaeb2b3eec5224892009f312085fb0a94a4f3aadcbc4aaf1382de5ca84dfd",
+      "problems": []
+    },
+    {
+      "id": "sylvara",
+      "beforeBytes": 2525868,
+      "afterBytes": 2591220,
+      "beforeTriangles": 25646,
+      "afterTriangles": 26086,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "dafd5ce8ca95778c46d55bbc1c5e040d1e11d6738f437b2ee47ad64eb572c835",
+      "afterSha256": "2b465305d0f3809e7094f917563a54b555033577049437fa83b19d06e68071eb",
+      "problems": []
+    },
+    {
+      "id": "nocthyr",
+      "beforeBytes": 2470116,
+      "afterBytes": 2535192,
+      "beforeTriangles": 24580,
+      "afterTriangles": 25020,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "3141317170c1e9ee08b9533d22385c30c85271f0764d77843ed8e42c8bd2a783",
+      "afterSha256": "c63601cc0bc91b8fa138e8a081145435f63fda8c1c3b483a0d534770242d24f5",
+      "problems": []
+    },
+    {
+      "id": "voltaryn",
+      "beforeBytes": 2473236,
+      "afterBytes": 2538860,
+      "beforeTriangles": 24580,
+      "afterTriangles": 25020,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "c28c8cd8b27029e5eb5c948d490607ccb2c211913498b843b9860718360700b3",
+      "afterSha256": "34a4e62e24935c3e3e8e7a89fcd1b028795fc9dfb2132616d39caf3cb25de56b",
+      "problems": []
+    },
+    {
+      "id": "astraeon",
+      "beforeBytes": 2533096,
+      "afterBytes": 2598168,
+      "beforeTriangles": 25838,
+      "afterTriangles": 26278,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "3b5eda2e73ea7f9fa63f0f4a7990715fd331bf623c7f97a3de3c4a6d8d28e236",
+      "afterSha256": "27b2c7344b13fa9ba879ef9e1a305f8e4a8ddbdfb8e0a4e42822daf10972d5d5",
+      "problems": []
+    },
+    {
+      "id": "terragon",
+      "beforeBytes": 2515236,
+      "afterBytes": 2580316,
+      "beforeTriangles": 24802,
+      "afterTriangles": 25242,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "b2e251d1f234b3462dc7558c37977cbfc44f44f2553390679b8039add428c432",
+      "afterSha256": "8dd4ac6a2bf6a2207badec41a21ebf77c15414efe7b437b80e82ae7552055c4c",
+      "problems": []
+    },
+    {
+      "id": "nyxflame",
+      "beforeBytes": 711984,
+      "afterBytes": 770804,
+      "beforeTriangles": 6344,
+      "afterTriangles": 6740,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk",
+        "WingFlap"
+      ],
+      "joints": 21,
+      "beforeSha256": "d1a56b2703f2cee5c5b98cb08e6710892b05fc1c63a2bc79e8fe297f81a69d03",
+      "afterSha256": "44e4857f031c2c9776f96c0a8f98fcfc54da5b5403931ad23ae40c4f88e0dd70",
+      "problems": []
+    },
+    {
+      "id": "mount-tidestrider",
+      "beforeBytes": 2431160,
+      "afterBytes": 2496276,
+      "beforeTriangles": 24034,
+      "afterTriangles": 24474,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "joints": 24,
+      "beforeSha256": "4b6e07dc1750d0493da1ae14f38fc6d4775433df76d1c790b82d4030fb1cb607",
+      "afterSha256": "0ebf3176ee518af9026465cb728204dcf069ed23146b6850bcb83cf13a8ed359",
+      "problems": []
+    },
+    {
+      "id": "mount-emberhound",
+      "beforeBytes": 2428664,
+      "afterBytes": 2493752,
+      "beforeTriangles": 24034,
+      "afterTriangles": 24474,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "joints": 24,
+      "beforeSha256": "627bbdc075eec034c4b0cec36437136247bb0fc8167ebce836fcdc86bf61ccc6",
+      "afterSha256": "bcc0a3ffe59f738c8746f1f83c95e21af5ce16c4b91ba2dac4ccf041ab76be2a",
+      "problems": []
+    },
+    {
+      "id": "fauna-fox",
+      "beforeBytes": 1122208,
+      "afterBytes": 1150916,
+      "beforeTriangles": 12360,
+      "afterTriangles": 12580,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "joints": 15,
+      "beforeSha256": "ad7c0d567526e25b7d020ad743ddbabd086811182fadb222f1ef3dfc1ba1ec6e",
+      "afterSha256": "3f8cac12149a5c3fc2ef549b0dfacfb9f43957dc194de277e7a171dbd2c824bf",
+      "problems": []
+    },
+    {
+      "id": "fauna-bird",
+      "beforeBytes": 296804,
+      "afterBytes": 323868,
+      "beforeTriangles": 3030,
+      "afterTriangles": 3206,
+      "clips": [
+        "Fly",
+        "Idle"
+      ],
+      "joints": 11,
+      "beforeSha256": "e451e987068a4d72b71237c445819a3b33b5e7d13b260b4f3860ac77ce2259ed",
+      "afterSha256": "21de314fb4606f6589eba111cc1e9fe335148bc33a965199d908cae1cd72fd0c",
+      "problems": []
+    },
+    {
+      "id": "fauna-frog",
+      "beforeBytes": 1206348,
+      "afterBytes": 1245288,
+      "beforeTriangles": 11632,
+      "afterTriangles": 11896,
+      "clips": [
+        "Hop",
+        "Idle"
+      ],
+      "joints": 15,
+      "beforeSha256": "b9de447553af42d69e947a4b7a1700198e8a565ea80c5681c1f5e904c67f1678",
+      "afterSha256": "11fbb5cbd0c57cb328230551493854ccf16e6aa7ddc57bcd5002b43bd280634f",
+      "problems": []
+    },
+    {
+      "id": "fauna-beetle",
+      "beforeBytes": 928008,
+      "afterBytes": 974344,
+      "beforeTriangles": 6362,
+      "afterTriangles": 6670,
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "joints": 14,
+      "beforeSha256": "469dd9e78b4cacb47cc8d7790ed33874e282cb38d4593b97243b86031e882b28",
+      "afterSha256": "b0d0208a3320a05747f656c192e27ea092c306a6820fe667139d3aed0073f48b",
+      "problems": []
+    },
+    {
+      "id": "enemy-shardling",
+      "beforeBytes": 838856,
+      "afterBytes": 880568,
+      "beforeTriangles": 5038,
+      "afterTriangles": 5346,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "6c47d45dba2c556301aab5162e04631fc1bd87c28c606835690cfcbd284f4597",
+      "afterSha256": "9cf6bf743699d53069844f9102f3f20461fcb9f44336b586732a5d9e53cae154",
+      "problems": []
+    },
+    {
+      "id": "enemy-bogwraith",
+      "beforeBytes": 1910444,
+      "afterBytes": 1964664,
+      "beforeTriangles": 8000,
+      "afterTriangles": 8396,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "e62e4c972340b29d839a8d1af112587efec1dfdc41e8237cddbe48dce846c8d5",
+      "afterSha256": "defbe6c9629085f5a31bd189aeb319cc0e3904dbe354f7bd2f606e74aca9a802",
+      "problems": []
+    },
+    {
+      "id": "explorer-blocky",
+      "beforeBytes": 635380,
+      "afterBytes": 645872,
+      "beforeTriangles": 2124,
+      "afterTriangles": 2184,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "d8bf9e0ff9bd4d2f883feabc01a542dbbdb0e8ef0032ebe27cfb4acf396ba7c2",
+      "afterSha256": "daa37bc593b980076955fa0aed36db9efa63b9fc7b00331ec093ba4b94e4548f",
+      "problems": []
+    },
+    {
+      "id": "pyrax-blocky",
+      "beforeBytes": 371804,
+      "afterBytes": 390924,
+      "beforeTriangles": 672,
+      "afterTriangles": 792,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "4efea71185ca3004b8b6a6bdd3ecba22355fc12d1b52390f842a912ba72315af",
+      "afterSha256": "1ee2b36d89464c98bc4e25afc2cfdb441da22fd710c969a49fedf906f3d7cca2",
+      "problems": []
+    },
+    {
+      "id": "sylvara-blocky",
+      "beforeBytes": 378740,
+      "afterBytes": 397856,
+      "beforeTriangles": 720,
+      "afterTriangles": 840,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Fly",
+        "Hit",
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 28,
+      "beforeSha256": "8ab7d930e0c5197e7e9f6c48f479fec7ba1350cc9477aa034f53ad77a74aac1c",
+      "afterSha256": "da3376b335162c8930890372871fbd0b05371854767a9b297667b32756c55884",
+      "problems": []
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "beforeBytes": 320712,
+      "afterBytes": 339888,
+      "beforeTriangles": 504,
+      "afterTriangles": 624,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Jump",
+        "Run",
+        "Walk"
+      ],
+      "joints": 24,
+      "beforeSha256": "3028c42ccaa48e93395313a58eee2051b89010ef08a112d750d377f1b9523f71",
+      "afterSha256": "007c8cc40a4b39638025f72030a88f3592ed37c59552f6ff53a79f5c094abb76",
+      "problems": []
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "beforeBytes": 1749768,
+      "afterBytes": 1792104,
+      "beforeTriangles": 12712,
+      "afterTriangles": 13020,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "0f0a9744b8680449469a14c8ade9ee66db2fa7fad4654cf3e398a210839b1ae6",
+      "afterSha256": "8840306f4d686511dcaa5f4625f00321cb11482c80f7030048790b17a9473de7",
+      "problems": []
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "beforeBytes": 1772144,
+      "afterBytes": 1813384,
+      "beforeTriangles": 12888,
+      "afterTriangles": 13196,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "joints": 20,
+      "beforeSha256": "931b2d2ed56abaa6547cc76b33b058b327c64e77962b223344ea6ff5747ffe20",
+      "afterSha256": "9fbfd09573250c3199649a876028d1bc2194361ccda88bcd1912b113072edbd2",
+      "problems": []
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "beforeBytes": 3160032,
+      "afterBytes": 3210456,
+      "beforeTriangles": 21240,
+      "afterTriangles": 21636,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 16,
+      "beforeSha256": "7b9a0649acd504b77f265cc14f81f6919129d3621aad6ce691f9f9685b1e148f",
+      "afterSha256": "91910fb035aac88d1bc391f463c1e82e1a63d53133e250915b326bf18f69de38",
+      "problems": []
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "beforeBytes": 3159408,
+      "afterBytes": 3209832,
+      "beforeTriangles": 21240,
+      "afterTriangles": 21636,
+      "clips": [
+        "Idle",
+        "Run",
+        "Walk"
+      ],
+      "joints": 16,
+      "beforeSha256": "96db3a4df863db2d1673f98cfc7f7052d6a7e196f5b10fdf898d74426513041f",
+      "afterSha256": "12651800366bdb38c6207e897adc0de315916f1d410ff602ca5f2c1f7e06115b",
+      "problems": []
+    }
+  ],
+  "animationClips": 139,
+  "errors": []
+}

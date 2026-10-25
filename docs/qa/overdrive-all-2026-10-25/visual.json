@@ -1,0 +1,275 @@
+{
+  "animatedClassRigCombinations": 40,
+  "classMenuSignalChecks": 40,
+  "classStyles": 10,
+  "engine": "4.6.3-stable (official)",
+  "freshSceneClassResume": true,
+  "images": [
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-nexo-explorer-01.png",
+      "view": "species-nexo-explorer-01",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-neralyth.png",
+      "view": "species-neralyth",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-pyrax.png",
+      "view": "species-pyrax",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-cryovar.png",
+      "view": "species-cryovar",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-sylvara.png",
+      "view": "species-sylvara",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-nocthyr.png",
+      "view": "species-nocthyr",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-voltaryn.png",
+      "view": "species-voltaryn",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-astraeon.png",
+      "view": "species-astraeon",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-terragon.png",
+      "view": "species-terragon",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-nyxflame.png",
+      "view": "species-nyxflame",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-mount-tidestrider.png",
+      "view": "species-mount-tidestrider",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-mount-emberhound.png",
+      "view": "species-mount-emberhound",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-fauna-fox.png",
+      "view": "species-fauna-fox",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-fauna-bird.png",
+      "view": "species-fauna-bird",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-fauna-frog.png",
+      "view": "species-fauna-frog",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-fauna-beetle.png",
+      "view": "species-fauna-beetle",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-enemy-shardling.png",
+      "view": "species-enemy-shardling",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-enemy-bogwraith.png",
+      "view": "species-enemy-bogwraith",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-explorer-blocky.png",
+      "view": "species-explorer-blocky",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-pyrax-blocky.png",
+      "view": "species-pyrax-blocky",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-sylvara-blocky.png",
+      "view": "species-sylvara-blocky",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-mount-tidestrider-blocky.png",
+      "view": "species-mount-tidestrider-blocky",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-enemy-infernal-sentinel.png",
+      "view": "species-enemy-infernal-sentinel",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-enemy-abyssal-archon.png",
+      "view": "species-enemy-abyssal-archon",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-nexus-scout-full-pilot.png",
+      "view": "species-nexus-scout-full-pilot",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/species-nexus-scout-mini-pilot.png",
+      "view": "species-nexus-scout-mini-pilot",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Guardian.png",
+      "view": "class-Guardian",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Mage.png",
+      "view": "class-Mage",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Support.png",
+      "view": "class-Support",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Artisan.png",
+      "view": "class-Artisan",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Duelist.png",
+      "view": "class-Duelist",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Healer.png",
+      "view": "class-Healer",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Tracker.png",
+      "view": "class-Tracker",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Summoner.png",
+      "view": "class-Summoner",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Collector.png",
+      "view": "class-Collector",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/class-Scout.png",
+      "view": "class-Scout",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/profile-0.png",
+      "view": "profile-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/profile-1.png",
+      "view": "profile-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/overdrive-all/profile-2.png",
+      "view": "profile-2",
+      "width": 1280
+    }
+  ],
+  "renderedProfiles": 3,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Actual imported GLB geometry for all species, real X11/OpenGL frames on an isolated lit inspection stage, 40 cosmetic class/rig animation checks and isolated fresh-scene class persistence. Not new combat classes, individual skin outfits, physical Android/FPS or Unreal acceptance.",
+  "speciesModels": [
+    "nexo-explorer-01",
+    "neralyth",
+    "pyrax",
+    "cryovar",
+    "sylvara",
+    "nocthyr",
+    "voltaryn",
+    "astraeon",
+    "terragon",
+    "nyxflame",
+    "mount-tidestrider",
+    "mount-emberhound",
+    "fauna-fox",
+    "fauna-bird",
+    "fauna-frog",
+    "fauna-beetle",
+    "enemy-shardling",
+    "enemy-bogwraith",
+    "explorer-blocky",
+    "pyrax-blocky",
+    "sylvara-blocky",
+    "mount-tidestrider-blocky",
+    "enemy-infernal-sentinel",
+    "enemy-abyssal-archon",
+    "nexus-scout-full-pilot",
+    "nexus-scout-mini-pilot"
+  ],
+  "status": "pass"
+}

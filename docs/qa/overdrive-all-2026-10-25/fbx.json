@@ -1,0 +1,961 @@
+{
+  "status": "sources-exported",
+  "models": [
+    {
+      "id": "nexo-explorer-01",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/nexo_explorer_01/A_nexo_explorer_01_Idle.fbx",
+          "bytes": 247724,
+          "sha256": "376e8eb31a2d78a3ec93ffa2cc0fde13b8094bc9026cb744abdb4f9788cd5932"
+        },
+        {
+          "path": "unreal/SourceAssets/nexo_explorer_01/A_nexo_explorer_01_Run.fbx",
+          "bytes": 168876,
+          "sha256": "693d7444b8bfc4c8423551132fe310f69bea3656880743ee024d7e322b795d43"
+        },
+        {
+          "path": "unreal/SourceAssets/nexo_explorer_01/A_nexo_explorer_01_Walk.fbx",
+          "bytes": 179932,
+          "sha256": "64ae8db99e7cacf587307c785f03fc56f9586b2dd9729c1995b4be38d8322a6a"
+        },
+        {
+          "path": "unreal/SourceAssets/nexo_explorer_01/Mesh.fbx",
+          "bytes": 1773548,
+          "sha256": "da9be725bc577021e15b5df9a019068d8e45a437e43d47404c4dc251c18ae4a9"
+        }
+      ]
+    },
+    {
+      "id": "neralyth",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "1825668527c7372439c3c84f0dd57fe0d61ae59f0ec3ffaee4971f1ea93f79bd"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Death.fbx",
+          "bytes": 273388,
+          "sha256": "f87690f5d56caab60cce00f2de85d28e26f644bd3c8b3e59e2e3938e1d69cf97"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "4c4775c1297ca603f633757e56cf47e876552aa128a2e227cfa28debd661bf60"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "7b7f4e34b8fb6a1f7a304561e3eae6d7eee8ec2780ea4a6a596664977375c2ec"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Idle.fbx",
+          "bytes": 339340,
+          "sha256": "f4ad5a668bf102c7ed98ffe4804e6777d6459b76f3841a6086dafdd4bc34604f"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Run.fbx",
+          "bytes": 228892,
+          "sha256": "3435433e03bc72a8e1b007a61d250e361cd832d2c12299a866083bdb66c132fe"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/A_neralyth_Walk.fbx",
+          "bytes": 253244,
+          "sha256": "f6c39fd5fa3845f6a236afab6e803d50f0d1d3b3ab8a586308c49034755fc91d"
+        },
+        {
+          "path": "unreal/SourceAssets/neralyth/Mesh.fbx",
+          "bytes": 1885356,
+          "sha256": "f5b040e95642ea7c3769714fef9417c75703d16f938b084c3af8d7d023d3d327"
+        }
+      ]
+    },
+    {
+      "id": "pyrax",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "7c1ff4890fd509a805e71ff1341905be0505ce9adfe29268afdf75c289ea88b1"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Death.fbx",
+          "bytes": 273564,
+          "sha256": "c45c70a5f15047f20370b3b88291e53f8f02ba7653965b0af1e820ec28c77635"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "55b05efeafa14f6ffab912166b0de33daeae5eb5eb5791c74fa2aecb62fc8180"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Hit.fbx",
+          "bytes": 221836,
+          "sha256": "75d74d41c41ae25bb50ea5443d0bbcbc6bd552576a05c19a20b8e8bcad56ab67"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Idle.fbx",
+          "bytes": 339180,
+          "sha256": "3cc7b85e56730c77408839725971b11ea13474b2d0364b62a2abb8927e4f828e"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Run.fbx",
+          "bytes": 228892,
+          "sha256": "076dca7145c7aaf793713ec8a3f08cb035f11a3514ef19bfe0ccbc929b5246d3"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/A_pyrax_Walk.fbx",
+          "bytes": 253244,
+          "sha256": "b3b88fa5ec5856fce8d249f970cebd31aa66254b63ccee4001462d9508d8b098"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax/Mesh.fbx",
+          "bytes": 1889948,
+          "sha256": "30033ee5d51081859267bac0b749963981cd2ec08410af5e890b0ac1af7e3442"
+        }
+      ]
+    },
+    {
+      "id": "cryovar",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "b5d42597d799a96f704d26b8920f228dc3fcc21ec11c2ca37e71b46b9de917b9"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Death.fbx",
+          "bytes": 273580,
+          "sha256": "4577ebfc6e8618c437209e0bd19a7ae9ea8ac9f03049d615e759c92200aebc5d"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "e71519f225bd05e7a0f829ecad0d8560e0c3aaad3a31b089bf5cf6a912968f82"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "52eede83a087723cf23a0e823e010185b4d8093d420079dc4efd3ae923473210"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Idle.fbx",
+          "bytes": 338332,
+          "sha256": "8d5a282a31540783d7e45764b9c31e7304f8c75e2948142e0cef32b377aedd56"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Run.fbx",
+          "bytes": 228892,
+          "sha256": "5c986bd77ae857a531308719b4a60cc5ae211363c7228f4280b14adbeb851161"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/A_cryovar_Walk.fbx",
+          "bytes": 253404,
+          "sha256": "260b304553725a255110843f903f5a81ec23eed54483cc398d52c117d2467e69"
+        },
+        {
+          "path": "unreal/SourceAssets/cryovar/Mesh.fbx",
+          "bytes": 1904556,
+          "sha256": "e0f1c83efffa54cf6cdb91c549f92f78292bc320569b7459e1626c98b0ca992e"
+        }
+      ]
+    },
+    {
+      "id": "sylvara",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "030fb27e557138a9f1239add75fba8e2baee301b357d7102b1d995e259bf6810"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Death.fbx",
+          "bytes": 273388,
+          "sha256": "5d3b5d34520189b5d5880b8a66ac3f011ca631180d0718d784445093f362f5d2"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "a0065b93504bc0e4410efa160ae0267e482a746219b07ad17a2a117dcb155be5"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "cf1fa5fac03befd11e6acd7f568688c7bc124b8657675647923af778953cb5e9"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Idle.fbx",
+          "bytes": 339324,
+          "sha256": "a1a65e00eedc52eee86ce1f5897a598524c576595853bc0b82ccb5103d4fa519"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Run.fbx",
+          "bytes": 228892,
+          "sha256": "6534fcec2aac648d48d39b2a1ca58860ce7939ce0dfe0ff92223f37cb9b0fce9"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/A_sylvara_Walk.fbx",
+          "bytes": 253244,
+          "sha256": "5390d84e73f38f5af7a2d0feadbfac89dd53198e346e582b96b81c0e81d0eaf3"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara/Mesh.fbx",
+          "bytes": 1973740,
+          "sha256": "8231419c6c874bed04924c9834df5857b07d28152030caf1273ac92f2c4f2ee0"
+        }
+      ]
+    },
+    {
+      "id": "nocthyr",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "0a64cc8ea452f10984a6fb548d8a7b3ee5fc2d78aaa82dea0873d5c201bcf848"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Death.fbx",
+          "bytes": 273564,
+          "sha256": "c5ec8d2f60a187a24310b94a7b0cd98950cf82b77f2c7a03671a356f4b365ec1"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "75465d40022f1fa17b4e827e1e0b1995363de07e17e9ad5831a31e187dcc4427"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "06679673342867054ac8c9c7cb4ad7404be04eb6fe1842692518b7429c9174af"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Idle.fbx",
+          "bytes": 339180,
+          "sha256": "23eef9cb775aef62553a64bcfa4c8eeedd63d0c87dba9382d98777362396cc0e"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Run.fbx",
+          "bytes": 228892,
+          "sha256": "910208fbd75e0c5dc3a052706e5f7bebcf5e5cd89b13482c0d02207bdb87b0f7"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/A_nocthyr_Walk.fbx",
+          "bytes": 253260,
+          "sha256": "734a904188eaa0587bd67b1cffbeae54cc622f4fea3d9377ee4133381162bec6"
+        },
+        {
+          "path": "unreal/SourceAssets/nocthyr/Mesh.fbx",
+          "bytes": 1898204,
+          "sha256": "86bb7e401e193c247c21d2ed4742a54d349efc4765733ec230549de806029e15"
+        }
+      ]
+    },
+    {
+      "id": "voltaryn",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "d2a3d1ed2a29d4269d0e8c099306f235728501c622966d4d611d43d88096410b"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Death.fbx",
+          "bytes": 273388,
+          "sha256": "256538f0dc9a45d376b1947db3c6221ca393b8466ccbff964780796c5963bead"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "c7ccf09a6718d075a26ae53b277d03a7f34f023d883f3d26a586ca138a17e501"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "12a21c1f9ee81087437261a9699a12d0889b5305ab20cfeea5fe981d84130b7d"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Idle.fbx",
+          "bytes": 339340,
+          "sha256": "4c2490b4a02ffcb8e83377b07a8b3c5cfcdc8ecf4b9f904b9ea342e92dad22a6"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Run.fbx",
+          "bytes": 228892,
+          "sha256": "482bc623ced22d4836e7479ecc36ba8f9445315ab0ce36881f8e2de22fe731bb"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/A_voltaryn_Walk.fbx",
+          "bytes": 253244,
+          "sha256": "9831a4b8dec5b57e5f86374b871d2f40453559b8f2f6e6811e0cf4f3939c4083"
+        },
+        {
+          "path": "unreal/SourceAssets/voltaryn/Mesh.fbx",
+          "bytes": 1896604,
+          "sha256": "4e56e5a755bd683065af5f91a33cc8088895df07d92eeb5c638b130787401b9c"
+        }
+      ]
+    },
+    {
+      "id": "astraeon",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "a68b7b44c5714b5ff3b9a856cba93e44aa6ea15e4cf4e0573e1380a38315805d"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Death.fbx",
+          "bytes": 273756,
+          "sha256": "dd9f7ebb0ab3795271f3086a4a7ab7b1c6cd18bd2157111bf677a07498fcd4dc"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "ea857e19600e100fcf72d160c8db40b972abcb25b98811e7146b50b8045cb77c"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "62272682cba98bd5157434dc1f40dcc9d4b17012dd3eae39555492ded4d42492"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Idle.fbx",
+          "bytes": 338604,
+          "sha256": "d92d9b890bb19831daa45d04d184ea311ce2067bee4857d77797dede63462db3"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Run.fbx",
+          "bytes": 228892,
+          "sha256": "928d569a1256ad7e967f0b904b979796d341cc9dc0099c533b48888b8f7c2c40"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/A_astraeon_Walk.fbx",
+          "bytes": 253404,
+          "sha256": "2079a9988d8c92006d217ef3c13737af3737083504902a93a9c0d6cd447f1db9"
+        },
+        {
+          "path": "unreal/SourceAssets/astraeon/Mesh.fbx",
+          "bytes": 1982924,
+          "sha256": "9ec7c40452a1ecaadb60ca2065558fd20917fb58945efb75fa994c69b5193e20"
+        }
+      ]
+    },
+    {
+      "id": "terragon",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Attack_A.fbx",
+          "bytes": 255516,
+          "sha256": "dad5fbfcc17f8f7a909641ac62de45a18418c7b3fd6a4a9971fe1cdbf7c64f32"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Death.fbx",
+          "bytes": 273228,
+          "sha256": "e423d0811d2fec22d36090bce8f6a7dca96c1bc098a74010d314092af9da106d"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "ad994137a0971656ab0f625bafc886bc5df4cdeac85ba0727663fcd5a2622399"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "ea20212a2ef4dbdd3733c94d01db7b44eb91abeec0eef2b95e0f942076594eca"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Idle.fbx",
+          "bytes": 338892,
+          "sha256": "09c6d0c798907034d0ea9878bef9900a44d08c1b7772bfbb51c349103b83457f"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Run.fbx",
+          "bytes": 228892,
+          "sha256": "600a7aaaeb95ffc0b44005fa182aedc2d1780a247ccf2a7c50c97b1bf1d26202"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/A_terragon_Walk.fbx",
+          "bytes": 253340,
+          "sha256": "12a9230a9be018af4a356b59d4cbe83a24e0ecf6b7bb5644f4cf6b3c9a47b960"
+        },
+        {
+          "path": "unreal/SourceAssets/terragon/Mesh.fbx",
+          "bytes": 1919036,
+          "sha256": "e00b5c2770ccf42122264c68c2059d1a1bc5edd88b355c9adc04f6c63fc6bb3c"
+        }
+      ]
+    },
+    {
+      "id": "nyxflame",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Attack_A.fbx",
+          "bytes": 196556,
+          "sha256": "050dc39fc8ada7bf9f1476827d3462852f4750abd6318f95a7270a4733450cf0"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Death.fbx",
+          "bytes": 210268,
+          "sha256": "9c64dc19c17a6449df450144a805ac6eefe7221599bcdf595f14aef5fd502b65"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Fly.fbx",
+          "bytes": 184476,
+          "sha256": "dbd412e9ce986aaee5d8baa0139fba65bcba20273c50b0c9feae86ce2e2bd1a0"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Hit.fbx",
+          "bytes": 171020,
+          "sha256": "8aa7a93bc1370ceab26960eeec6c2177822fd5d33aa6e2d4794865480b853288"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Idle.fbx",
+          "bytes": 254492,
+          "sha256": "cf17115a856411f59aa9a36ebb8bd9a459ee9045715759d67c86a84db6e97099"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Run.fbx",
+          "bytes": 172412,
+          "sha256": "8959f74b88c5c8f60e8da09afe487f09c931b6540d93163b4ed6a94aff6bc77e"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_Walk.fbx",
+          "bytes": 196556,
+          "sha256": "8e53fc8079eb52d5a6e5001f7bf53b5dceb8c3c4653071ecb553ad2a55727874"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/A_nyxflame_WingFlap.fbx",
+          "bytes": 184476,
+          "sha256": "ae7ee3b812789a7f6dafb1fb56137b72fbae1aa1ad8651f38e7779c7ddb53fbb"
+        },
+        {
+          "path": "unreal/SourceAssets/nyxflame/Mesh.fbx",
+          "bytes": 687596,
+          "sha256": "1b663edce00b2a4b2d32a02bec91d34e436b815bc92f720f6b5bd0e94e95c753"
+        }
+      ]
+    },
+    {
+      "id": "mount-tidestrider",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Attack_A.fbx",
+          "bytes": 221820,
+          "sha256": "d5591d108964b6da7f4523916a2737efc638ac723bf691c7dca71f0d6a2ddee3"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Death.fbx",
+          "bytes": 237100,
+          "sha256": "cdf65e652be181759c9d2d3713883471aab8cf94ec8e1ce083cf40022848f201"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Hit.fbx",
+          "bytes": 192796,
+          "sha256": "3e243088965cdefa2a4fed61261978c798b1f8db1c4b14b2759b4424f6e1f58c"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Idle.fbx",
+          "bytes": 292524,
+          "sha256": "43d4cde2da592a5b1f18acb4e1d1b8dc5ee29b95bdb0de5a8fa681b7c9816bf7"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Jump.fbx",
+          "bytes": 221820,
+          "sha256": "ec52acaeaf96416e39d7a5fe5763ef947705580ae7674ab6dbd0b397471de8e6"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Run.fbx",
+          "bytes": 198860,
+          "sha256": "fa54dfc0e8c9204258b05b1f174d63d7ccc7de5cf8e7a6a67ebaf7ef1eb97416"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/A_mount_tidestrider_Walk.fbx",
+          "bytes": 220748,
+          "sha256": "f1a8974fa52c49b2e6dafef4ce88d9979c5201e230b91b4da813f8752eb20a0b"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider/Mesh.fbx",
+          "bytes": 1819724,
+          "sha256": "d4d698a208fce57a53bdd1a6731b0a66e39b6b0b467a157a78f4307095b2f0d3"
+        }
+      ]
+    },
+    {
+      "id": "mount-emberhound",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Attack_A.fbx",
+          "bytes": 221820,
+          "sha256": "efc35443ad4e51e26ac4fce6e61d8e4c7aa86141a43c6c92d269dcea63e4d5db"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Death.fbx",
+          "bytes": 237196,
+          "sha256": "6fc1a631a2eb18d529680c38668a2725c6e2c083b7148116907b73a442aad22d"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Hit.fbx",
+          "bytes": 192780,
+          "sha256": "e7ae6d8c8c3994aee9771e4e9f1da7ab51a6237c947ffebc306aaba86799b63c"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Idle.fbx",
+          "bytes": 292588,
+          "sha256": "aba3ba15a7db735eaf77a24a92043e1730c40ff0caacd7db2476b580e3793a66"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Jump.fbx",
+          "bytes": 221820,
+          "sha256": "f4d507b399af53ed9d6a244d23941d1d409012ee560e6495efb6d8be866f5934"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Run.fbx",
+          "bytes": 198860,
+          "sha256": "c3958cab43f8376b6b3a96c02aa9ece0dfcc7a721eb455e4debe0da6da078d20"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/A_mount_emberhound_Walk.fbx",
+          "bytes": 220828,
+          "sha256": "b68b6b1d116b131c728274b3fdb396fbd970a83f127dbe611ca35cbefaaa62a9"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_emberhound/Mesh.fbx",
+          "bytes": 1824364,
+          "sha256": "d0c6906675d6a9ee48752e4f119c69e94270aad69355531dd41d1fdece87a3ec"
+        }
+      ]
+    },
+    {
+      "id": "fauna-fox",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/fauna_fox/A_fauna_fox_Idle.fbx",
+          "bytes": 187052,
+          "sha256": "e8f36baed12a7729f43ceb46dc357b00254cfe0aac7d11c0c76cb65b150d27a9"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_fox/A_fauna_fox_Walk.fbx",
+          "bytes": 137244,
+          "sha256": "f140af4877719bb536e8a08d29394c401cfca49ba4e42d7a4ec4229e0576f0a7"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_fox/Mesh.fbx",
+          "bytes": 943164,
+          "sha256": "c45f396c728793c5a04bff5e3beec8602b84423b1b4368e25cd28a3beeb6684f"
+        }
+      ]
+    },
+    {
+      "id": "fauna-bird",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/fauna_bird/A_fauna_bird_Fly.fbx",
+          "bytes": 94492,
+          "sha256": "913e3ec143f96b8423806bcf19ae43b75c3151d76fb6b379899cd6605404eb84"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_bird/A_fauna_bird_Idle.fbx",
+          "bytes": 120716,
+          "sha256": "e375ea52aff0367310748cdb619d94c6f01378683888bb725f576201b08bc3e6"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_bird/Mesh.fbx",
+          "bytes": 323628,
+          "sha256": "19dac85b01d4b08927da788d02c5b6507b459e54d10d48f9bbdda766331cfa04"
+        }
+      ]
+    },
+    {
+      "id": "fauna-frog",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/fauna_frog/A_fauna_frog_Hop.fbx",
+          "bytes": 137244,
+          "sha256": "a6fed30b09c99285224630d9060697a06f25ac5678e2790446e63e001c85ec03"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_frog/A_fauna_frog_Idle.fbx",
+          "bytes": 157660,
+          "sha256": "ee662f8215be40d70e33038a5fbc8fdc3f8edb8ea8255e8771166f28b6d0e4c3"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_frog/Mesh.fbx",
+          "bytes": 876892,
+          "sha256": "0d056571aca40fa426029736957769ab0569156ba8df92dfa07759a17102ba22"
+        }
+      ]
+    },
+    {
+      "id": "fauna-beetle",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/fauna_beetle/A_fauna_beetle_Idle.fbx",
+          "bytes": 149836,
+          "sha256": "2caa6011fc2715132106845b581525cc95ad5f0f9cc36db66ef88997df7fff7f"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_beetle/A_fauna_beetle_Walk.fbx",
+          "bytes": 118316,
+          "sha256": "33be8bf38364d2310aa7ce493f4db6219ba8c44f66d14ccfe0d3dff7ec7545dd"
+        },
+        {
+          "path": "unreal/SourceAssets/fauna_beetle/Mesh.fbx",
+          "bytes": 635292,
+          "sha256": "4dbdbf34c85c706eca3fc6f7c40837deb2df9a3addf49b5b8e4722415250a68d"
+        }
+      ]
+    },
+    {
+      "id": "enemy-shardling",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/A_enemy_shardling_Attack_A.fbx",
+          "bytes": 183660,
+          "sha256": "27ae5d67e52564177511740d43caf60fd523136132a8ae3494e6d071665e5b49"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/A_enemy_shardling_Death.fbx",
+          "bytes": 197644,
+          "sha256": "dffd9d2dfa40ad70dfde0a7fb56cba03ac398267e9a205e1fcbb3ca1e23cf129"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/A_enemy_shardling_Hit.fbx",
+          "bytes": 163756,
+          "sha256": "b0224501e1880e18ef9e68caa5fae95c1a9ae93e38134008ce237e10842498ac"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/A_enemy_shardling_Idle.fbx",
+          "bytes": 244812,
+          "sha256": "8efd155a93195ce6096a39cb2f4cc03047c38d4adc928eb649c675f37238333e"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/A_enemy_shardling_Walk.fbx",
+          "bytes": 184652,
+          "sha256": "043c40c76886aee4f15092658b986607f220832c8c4085d164ed24927419b452"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_shardling/Mesh.fbx",
+          "bytes": 508220,
+          "sha256": "199866f8e64b3df224ad736577fc8aa0b064ff6da624b832149962f15a8f7e10"
+        }
+      ]
+    },
+    {
+      "id": "enemy-bogwraith",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/A_enemy_bogwraith_Attack_A.fbx",
+          "bytes": 184188,
+          "sha256": "8d5aa2f60824a7a1d500e7d25a2cf76d68833da13aa6b10fedde753b9c714fdd"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/A_enemy_bogwraith_Death.fbx",
+          "bytes": 196364,
+          "sha256": "2bb97beae9daf698a36bcc73e49e67a120aefec84ee25163446e6550098ad955"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/A_enemy_bogwraith_Hit.fbx",
+          "bytes": 163756,
+          "sha256": "d91ab92e90cd05ff2ee14dd86fab1dba5c294a1859f4dcc5d89c6162f05a29a8"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/A_enemy_bogwraith_Idle.fbx",
+          "bytes": 251820,
+          "sha256": "1bcaaf00e556c917f040ccaf06eaf281aae0eede9008ef14164d548736a1553e"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/A_enemy_bogwraith_Walk.fbx",
+          "bytes": 179740,
+          "sha256": "db8e656bb304722cd27ee481979c16a3cc7a1f97ae6cb8db7f8373442152ba2e"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_bogwraith/Mesh.fbx",
+          "bytes": 759820,
+          "sha256": "ddedb5dc5980fe0cc34c7e7e3388cbaede4e51296b06f5fba54bd368f8b97695"
+        }
+      ]
+    },
+    {
+      "id": "explorer-blocky",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/explorer_blocky/A_explorer_blocky_Idle.fbx",
+          "bytes": 247708,
+          "sha256": "158251bd4166db5003f4205484c1144577cbd99f2a6fbe70131840a7d55870dc"
+        },
+        {
+          "path": "unreal/SourceAssets/explorer_blocky/A_explorer_blocky_Run.fbx",
+          "bytes": 168860,
+          "sha256": "fccad2417ea65f96a1632e5a70fef43d0e2b4dadceb1389cd478eb5d44afded2"
+        },
+        {
+          "path": "unreal/SourceAssets/explorer_blocky/A_explorer_blocky_Walk.fbx",
+          "bytes": 179932,
+          "sha256": "a1a45be825a861955b6d911c1f60f422b0092a1652b13343305193ccac329799"
+        },
+        {
+          "path": "unreal/SourceAssets/explorer_blocky/Mesh.fbx",
+          "bytes": 294668,
+          "sha256": "0b129124e09277ef0ffedae0d3d32711774c10135ffe8a327476c6fc6c2336ca"
+        }
+      ]
+    },
+    {
+      "id": "pyrax-blocky",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Attack_A.fbx",
+          "bytes": 255532,
+          "sha256": "2b696b9513a64931c1a15d3c526d7a0ad0fcfa81f5b8debade512a9706c51091"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Death.fbx",
+          "bytes": 273580,
+          "sha256": "67a69d1859478562bc230f79acb7d0cc01f50935857779a13bfc58f067914898"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Fly.fbx",
+          "bytes": 239596,
+          "sha256": "7630c7457e36823120ced381f168fbc7a45d4a216add3c633f061e5e3cbd9c0b"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "93834541e047d54807a535203c4000cdb5aed898ea30ac00dc7d2b50b22eb65b"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Idle.fbx",
+          "bytes": 339196,
+          "sha256": "48466fc29eda6e6505d4b667f59e479b4562d27fd290afd6dca7bc468fa99a9b"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Run.fbx",
+          "bytes": 228908,
+          "sha256": "570c719d3a88bb588ca22da2b4c5bf2cd507aa1c9ada67cbcba6c08f7076ae8c"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/A_pyrax_blocky_Walk.fbx",
+          "bytes": 253260,
+          "sha256": "d0ea7d92cadaa81cb02b0ae3bf4fe4f718eb2842a8d45b0282c054dc81b65132"
+        },
+        {
+          "path": "unreal/SourceAssets/pyrax_blocky/Mesh.fbx",
+          "bytes": 208716,
+          "sha256": "5c508afea800ac5da18fcb93501faf2979a609b538c9862116b0f8909cca703e"
+        }
+      ]
+    },
+    {
+      "id": "sylvara-blocky",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Attack_A.fbx",
+          "bytes": 255532,
+          "sha256": "cd51bbfca64fc7461660980d4ffcf00237c8a4a9098bf29781fb3859d921bf9e"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Death.fbx",
+          "bytes": 273404,
+          "sha256": "52b1dc8ae462648221057abf1b521193f0edd0958eebf281ba78900143d8c876"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Fly.fbx",
+          "bytes": 239612,
+          "sha256": "0b6e91d90300c94b682ef348a619d4cbf812a5d0eb46c56ccf6784d17b88dbfc"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Hit.fbx",
+          "bytes": 221852,
+          "sha256": "0244bbf162d53d47050f5847c18a2da482b5f42cc84238253a0819cc37182e64"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Idle.fbx",
+          "bytes": 339340,
+          "sha256": "2c81a06d957e501cd951d99676113eeb5c8b8e961d8b4538333b8ee9f6966b93"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Run.fbx",
+          "bytes": 228908,
+          "sha256": "53e792c67a4eaa295f2e2dcb8834af30f0b3a2bce5597588feefb06808fc626a"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/A_sylvara_blocky_Walk.fbx",
+          "bytes": 253260,
+          "sha256": "7bef6003d327ae7aeb7a236416af1ca52c0d42debf226945527e043c270d76d1"
+        },
+        {
+          "path": "unreal/SourceAssets/sylvara_blocky/Mesh.fbx",
+          "bytes": 210236,
+          "sha256": "697200856fc32b14bea79f5187a48b14b14cf7634971080d4796a58b7486a971"
+        }
+      ]
+    },
+    {
+      "id": "mount-tidestrider-blocky",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Attack_A.fbx",
+          "bytes": 221836,
+          "sha256": "2644912d034c94225719b48a183ed40427026e6f8e91a4e090cc99545113e7cd"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Death.fbx",
+          "bytes": 237116,
+          "sha256": "2eb9030fda068c1f61382100fe047a15bdc82aeabe6d844df394ccd5c7fb3755"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Hit.fbx",
+          "bytes": 192796,
+          "sha256": "748c5a46cef51b2345a7b5cd12b1484c05a63672c12f3cfdb7258194eb1a63d1"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Idle.fbx",
+          "bytes": 292540,
+          "sha256": "1ecec60a106380222cf19452b5db0ce25201008dd0b6a6d68108d4f3fdaf4d51"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Jump.fbx",
+          "bytes": 221836,
+          "sha256": "b9a7770675fdbb4ee63a0ae115024a90a77aee9f75de90a1eb3c8552154ea903"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Run.fbx",
+          "bytes": 198876,
+          "sha256": "a6e79c9b1e5c1a2ecbe309fd12960eed94075eb952daa864aadaf192c4916771"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/A_mount_tidestrider_blocky_Walk.fbx",
+          "bytes": 220764,
+          "sha256": "029bab844d203a6bea7675731606e628cea1148986d180203eb1fc4bdaadafda"
+        },
+        {
+          "path": "unreal/SourceAssets/mount_tidestrider_blocky/Mesh.fbx",
+          "bytes": 181948,
+          "sha256": "90d17ab594a668e405079101453e16c4e70fa9de513ce012fd39ca54779889d9"
+        }
+      ]
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Attack_A.fbx",
+          "bytes": 183692,
+          "sha256": "2f2f63993b5d4b8cbec2dcd25f3ac9e19e39ab224ce1116dedb6f7e79614c995"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Death.fbx",
+          "bytes": 197836,
+          "sha256": "335fd3114e76d28da3af0ccd33a190ce71c0b275fb047eee140819c099d2978f"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Hit.fbx",
+          "bytes": 163772,
+          "sha256": "c51da1844e833cb758b86fa32e3d6859ebb38b1da5a6927d2705cb34ef495298"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Idle.fbx",
+          "bytes": 244460,
+          "sha256": "63647bfd3fe30829e28b6fc2d66c4be2cd8c14cbd9dc1e9d6f800ab0e45b41a1"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Walk.fbx",
+          "bytes": 184812,
+          "sha256": "a36615d5d3b4802bd3b76d1d5057275df877a5960963fbff7fa622596350a206"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/Mesh.fbx",
+          "bytes": 995100,
+          "sha256": "8340cea3077bf3b81ef8833b9eb07fec743973fae27900195d856f4efd8f190a"
+        }
+      ]
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Attack_A.fbx",
+          "bytes": 183676,
+          "sha256": "e8a1b8bad763ab207ff33cb1d62c59a29f53dc20ef0e5ff6696c36a8ccfd0819"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Death.fbx",
+          "bytes": 197900,
+          "sha256": "7e46a63710ee4d8e2eff1820aa02e0c70112bf3ac85815d51cd2288958d0f8f0"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Hit.fbx",
+          "bytes": 163772,
+          "sha256": "cd678b7357e65c638631e319efa0017bdb781c4634f6db4053473be591972bd5"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Idle.fbx",
+          "bytes": 244668,
+          "sha256": "d055d457d83539ce72b9cea695b23d902c56996cbb58d957aa4e6027fa817454"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Walk.fbx",
+          "bytes": 184764,
+          "sha256": "aef1ec569e7921579e236a7d79c403c0bbd23abf6cbb6377813ae617792ae81b"
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/Mesh.fbx",
+          "bytes": 1020924,
+          "sha256": "e1b7ec77b846d8182fb6eb7d948cc00095cb9b066d4d61f2c591e1899dcf2040"
+        }
+      ]
+    },
+    {
+      "id": "nexus-scout-full-pilot",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/nexus_scout_full_pilot/A_nexus_scout_full_pilot_Idle.fbx",
+          "bytes": 188940,
+          "sha256": "8fe9f361301345b3614451be9925c7e703242fc8bdef9d5b8b38191c6f5dc82f"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_full_pilot/A_nexus_scout_full_pilot_Run.fbx",
+          "bytes": 135756,
+          "sha256": "9a520e8bc0b1f78808516eb6f177e73fae15e210fc7e428ff07e0027cc8aaa44"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_full_pilot/A_nexus_scout_full_pilot_Walk.fbx",
+          "bytes": 154428,
+          "sha256": "b3416076f34a19aa941b6b49ac0d04bda1fe9217dc73b99911990b330ada2613"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_full_pilot/Mesh.fbx",
+          "bytes": 1713276,
+          "sha256": "d46801bc4605d7074002dba6e4d2132ec581d84e00d53d09d7a2f5e9bcbc7bae"
+        }
+      ]
+    },
+    {
+      "id": "nexus-scout-mini-pilot",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/nexus_scout_mini_pilot/A_nexus_scout_mini_pilot_Idle.fbx",
+          "bytes": 188988,
+          "sha256": "94ec4b1d76dfb0bd3e72d2c21551718807b0026131496df8ce7263cfcebd0a8e"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_mini_pilot/A_nexus_scout_mini_pilot_Run.fbx",
+          "bytes": 135756,
+          "sha256": "7f8fa6d82e0a0e72b99d0e25cda466cc40a0dae2f32eaa8a073b75980a9a4675"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_mini_pilot/A_nexus_scout_mini_pilot_Walk.fbx",
+          "bytes": 154428,
+          "sha256": "63954d92e4635ba1c00386ee165e28bb838767fc31f3ebaff390460d9376a020"
+        },
+        {
+          "path": "unreal/SourceAssets/nexus_scout_mini_pilot/Mesh.fbx",
+          "bytes": 1730844,
+          "sha256": "7d089b0d3ba376b9b393c68712a3ca13439321f329232735b366ba5a1af0c663"
+        }
+      ]
+    }
+  ],
+  "scope": "26 locally updated mesh FBXs and 139 animation FBXs; no Unreal Editor import, new-source round-trip or engine build inferred."
+}
