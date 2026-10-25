@@ -36,6 +36,8 @@ Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf d
 
 ## Wochenziele und Abnahmen
 
+Zusätzlicher Godot-Stand vom 25.10.: [Filmischer Fotomodus](qa/CINEMATIC_CAMERA_2026-10-25.md) mit drei Bildaufbauten, Kamerafahrt, Animationsvorschau und tatsächlichem PNG-Export. Als weitere filmische Arbeit folgen Übergänge zwischen Bewegungs-/Kampfanimationen, detaillierteres Set-Dressing der Regionen und geplante Szenenabläufe. Diese Punkte bleiben offen; die vorhandenen Kamerafunktionen belegen noch keinen vollständig filmisch produzierten Asset- und Animationsbestand.
+
 | Woche | Zeitraum | Konkretes Ergebnis | Abnahme und Abhängigkeiten |
 |---|---|---|---|
 | 1 | 26.10.–01.11.2026 | Reproduzierbarer Unreal-Projektstart; Asset-Vorbereitung, Materialien, Rigs und Clips importieren; zwölf Maps erzeugen | Unreal 5.6 samt C++-Toolchain verfügbar; Editor-Target kompiliert; Importbericht nennt alle 42 Modelle und erwarteten Clips; Start ohne Import-/Shaderfehler |

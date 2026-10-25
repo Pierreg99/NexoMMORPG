@@ -49,6 +49,8 @@ Reduced environmental motion now also freezes water and lava. Actual coastal fra
 
 ## Controls
 
+Photo mode (`H` or the menu button) now offers Portrait, Full body and Panorama lenses, a slow orbit and in-place Idle/Walk/Run playback with pause. Drag to frame the shot. Reduced motion suppresses automatic orbit. Saving a PNG briefly hides all controls and enemy labels, then restores the interface. Files go to `user://Screenshots`; the status shows the resolved path. On Android this is app-private storage, not automatic Gallery sharing. Returning to gameplay restores the previous camera and resumes normal animation. [Actual captures and integration checks](../docs/qa/CINEMATIC_CAMERA_2026-10-25.md)
+
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
 | Move / sprint | WASD or arrows / Shift | Left stick / left-stick click |
