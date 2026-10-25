@@ -1,0 +1,39 @@
+{
+  "scope": "Unity core and runtime type checks without a Unity Editor; editor import, shaders, rendering and devices are separate.",
+  "checks": [
+    {
+      "check": "unity-core",
+      "status": "pass",
+      "checks": 3438,
+      "parity": {
+        "heights": 2772,
+        "models": 138,
+        "vertices": 143466,
+        "scatterInstances": 900
+      },
+      "campaign": {
+        "essence": 600,
+        "experience": 2472,
+        "level": 10
+      },
+      "worldscaleInstances": 38110
+    },
+    {
+      "check": "unity-runtime-typecheck",
+      "inputSystem": true,
+      "status": "pass",
+      "scope": "UnityEngine.Modules 2021.3.33 reference assemblies plus glTFast/Input System signature stubs"
+    },
+    {
+      "check": "unity-runtime-typecheck",
+      "inputSystem": false,
+      "status": "pass",
+      "scope": "UnityEngine.Modules 2021.3.33 reference assemblies plus glTFast/Input System signature stubs"
+    }
+  ],
+  "unityEditor": {
+    "status": "not-run",
+    "reason": "No Unity Editor in this environment"
+  },
+  "status": "available-checks-pass"
+}

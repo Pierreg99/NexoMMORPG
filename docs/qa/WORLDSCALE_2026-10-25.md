@@ -1,6 +1,6 @@
 # Worldscale · Vegetation, Set-Dressing, Gelände und Progression · 25.10.2026
 
-Der Worldscale-Pass baut alle zwölf nativen Regionen grundlegend aus. Bisher standen auf kahlem Boden einige Felsen und in drei Biomen dünne Kreuzkarten-Bäume. Jetzt erhält jede Region ein eigenes Vegetations- und Set-Dressing-Kit aus **18 prozedural modellierten Geometriearten**. Insgesamt sind es **38.110 platzierte Objekte**. Lager, Anker, Portal und die Wege dorthin bleiben frei. Spielerisch kommen wilde Patrouillen, Erfahrungspunkte und 30 Stufen hinzu. Die Daten liegen in einer gemeinsamen Quelle für Godot und Unreal.
+Der Worldscale-Pass baut alle zwölf nativen Regionen grundlegend aus. Bisher standen auf kahlem Boden einige Felsen und in drei Biomen dünne Kreuzkarten-Bäume. Jetzt erhält jede Region ein eigenes Vegetations- und Set-Dressing-Kit aus **18 prozedural modellierten Geometriearten**. Insgesamt sind es **38.110 platzierte Objekte**. Lager, Anker, Portal und die Wege dorthin bleiben frei. Spielerisch kommen wilde Patrouillen, Erfahrungspunkte und 30 Stufen hinzu. Die Daten liegen in einer gemeinsamen Quelle für Godot, Unreal und einen neuen Unity-Client.
 
 Dieser Pass ist eine weitere Entwicklungsstufe. Die Modelle sind stilisierte Low-Poly-Geometrie mit Vertexfarben. Das Produktionsniveau großer kommerzieller Titel ist damit nicht erreicht.
 
@@ -80,7 +80,9 @@ P / B / C = Performance / Balanced / Cinematic. Die Dreieckszahlen sind eine **O
 
 Der Worldscale-Test baut jede Region tatsächlich auf. Er prüft die Mindestmenge und Artenvielfalt sowie Kollision im spielbaren Bereich. Für jedes der 38.110 Objekte werden die Freiflächen und Pfade nachgerechnet. Die Dichte muss mit dem Profil steigen, Hindernisse müssen in jedem Profil sichtbar sein, und der Wind folgt der reduzierten Bewegung. Pro Region gilt außerdem ein Dreiecksbudget. **Eine echte `CharacterBody3D` läuft physikalisch vom Lager zu allen drei Ankern und zum Portal, in allen zwölf Regionen.** Geprüft werden außerdem Patrouillenschaden, die genaue EP-Belohnung und das Ausbleiben von Items und Essenz. Weitere Fälle sind der Respawn, der Stufenaufstieg mit vollem Leben, Speichern und Laden der EP sowie ein alter Spielstand ohne EP. Die Godot-Kurve wird zudem mit der gemeinsamen Datei verglichen.
 
-Grenzen: Mesa/llvmpipe ist Software-Rendering. Beim Beenden bleiben die bekannten zwei Texturfreigabe-Warnungen zu je 87.380 Bytes. Echte Tablet-Bildraten, Temperatur und eine manuelle Spielrunde sind nicht bestätigt. **Die Android-APK wurde für diesen Pass nicht neu gebaut;** die zuletzt gebaute APK enthält ihn nicht. Die Exportprüfung kontrolliert jetzt zusätzlich `Data/worldscale.json`.
+Grenzen: Mesa/llvmpipe ist Software-Rendering. Beim Beenden bleiben die bekannten zwei Texturfreigabe-Warnungen zu je 87.380 Bytes. Echte Tablet-Bildraten, Temperatur und eine manuelle Spielrunde sind nicht bestätigt.
+
+**Android:** Die [neue signierte ARM64-Entwicklungs-APK](worldscale-2026-10-25/android.json) enthält diesen Pass (Quellstand `57924ab`). Sie umfasst **126.902.282 Bytes**; SHA256 `935cce38192dbc5cc2c23a885f227ff4040105b12f658cd5848f0cc7c69974c0`. Der Export prüft die Signatur, die 16-KiB-Ausrichtung, alle 46 Modellressourcen, sechs Shader einschließlich `foliage.gdshader` und die Katalogdateien einschließlich `Data/worldscale.json`. Datei: `build/android-godot/Nexo-arm64-debug.apk`. Die bekannte Vorlagenwarnung zum Themed-Icon bleibt. Installation und Spielbetrieb auf dem Xiaomi Pad 7 sind nicht bestätigt; ein öffentlicher Download wird weiterhin nicht angeboten.
 
 ## Gemeinsame Daten und Unreal
 
@@ -92,8 +94,20 @@ Der Unreal-Adapter (`NexoWorldscale.cpp`) baut zur Laufzeit `UStaticMesh`es aus 
 
 **Dieser Unreal-Code wurde nicht kompiliert und nicht im Editor ausgeführt.** In der Arbeitsumgebung gibt es keine Unreal Engine. UHT, der Modul-Build, der Laufzeit-Meshbau und das Materialskript sind deshalb offen. Ob die Windungskonvention in Unreal korrekt ist, muss eine Editor-Aufnahme zeigen. Die Konvention folgt dem vorhandenen Gelände- und Ringcode des Projekts.
 
+**Weitere Unreal-Erweiterung:** `NexoRules::Layers` berechnet Felsanteil, nasse Uferzonen und eine Fleckenmaske, dieselben Bodenschichten wie die Godot- und Unity-Shader. Das prozedurale Gelände speichert sie als Vertexfarben für das neue `M_NexoTerrain`. Infernalische Regionen verwenden Sentinel-Wächter und den Abyssal Archon wie in Godot. Fünf Tiere und drei Vögel ziehen pro Region umher. Die Gewichte sind portabel getestet; auch dieser Teil ist nicht kompiliert.
+
 ## Unity
 
-Im Repository existiert keine Unity-Variante; Unity wird nur in Architektur-/ADR-Notizen als Evaluationsoption genannt. Dieser Pass erweitert deshalb Godot und Unreal. Ein Unity-Client wäre ein neues Projekt.
+Bisher gab es keine Unity-Variante. Neu ist [`unity/`](../../unity/README.md), ein Unity-6-Client auf denselben Daten: zwölf Regionen, Worldscale-Flora, Kampagne, Fähigkeiten, Patrouillen, Stufen, Grafikprofile, Touch und das Godot-v1-Speicherformat. Die 46 GLBs werden zur Laufzeit mit glTFast geladen.
+
+Ein Unity-Editor stand nicht zur Verfügung. Geprüft wurde deshalb, was ohne Editor geht ([Bericht](worldscale-2026-10-25/unity-verification.json), [Kern](worldscale-2026-10-25/unity-core.json)):
+
+- Der engine-unabhängige C#-Kern läuft mit .NET 8 (C# 9 wie Unity 6). Er bildet **alle 143.466 Vertices** von 138 Flora-Modellvarianten, 2.772 Geländehöhen und 900 Streuinstanzen exakt wie das native C++ ab (Toleranz 1e-9).
+- Alle zwölf Worldscale-Layouts entstehen mit 38.110 Objekten, freien Zielbereichen und Hindernissen. Eine komplette 12-Regionen-Kampagne ergibt genau 600 Essenz. Einmalige Belohnungen, Speichern und Laden sowie die Migration alter Spielstände sind geprüft; insgesamt sind es 3.438 Prüfungen.
+- Die gesamte Unity-Laufzeitschicht kompiliert gegen die UnityEngine-Referenzassemblies, mit und ohne Input System. glTFast und Input System sind dabei durch Signatur-Stubs ersetzt. Eine absichtlich falsche API-Nutzung wurde als Gegenprobe abgelehnt.
+
+Beim Portieren fiel ein echter Fehler im C++-Kern auf. `Grass()` und `DeadTree()` riefen mehrere Zufallswerte innerhalb einer Argumentliste ab. C++ legt deren Auswertungsreihenfolge nicht fest, sodass verschiedene Compiler, etwa für Server und Client, andere Pflanzen hätten erzeugen können. Jeder Zufallswert wird jetzt in einer eigenen Anweisung gezogen.
+
+**Nicht abgedeckt:** Unity-Import, Shaderkompilierung, Editor-Skript, Spielbetrieb, Rendering und eine Unity-APK.
 
 [Quellstand und Prüfsummen](worldscale-2026-10-25/provenance.json) · [Godot](../../godot/README.md) · [Unreal](../../unreal/README.md) · [Roadmap](../UNREAL_ROADMAP.md)
