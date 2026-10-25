@@ -1,0 +1,38 @@
+{
+  "abilities": 9,
+  "avatars": 4,
+  "checks": [
+    "all 46 imported models and animation clips",
+    "12 native scene builds with actual terrain floor contact",
+    "Endworld gate",
+    "four imported avatars instantiated",
+    "unique anchors and rewards",
+    "all nine ability cooldowns",
+    "all 13 carried items",
+    "multitouch routing and focus reset",
+    "actual isolated disk save/reload without duplicate essence",
+    "headless physics frames"
+  ],
+  "engine": "4.6.3-stable (official)",
+  "failures": 0,
+  "importedAnimationClips": 145,
+  "items": 13,
+  "models": 46,
+  "palettes": 100,
+  "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance",
+  "status": "pass",
+  "worlds": [
+    "auralis",
+    "frostspire",
+    "emberforge",
+    "tideglass",
+    "verdant",
+    "umbral",
+    "sunscar",
+    "celestial",
+    "hyper-dimension",
+    "quantum-realms",
+    "devil-haze-sky",
+    "endworld"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "bd67d0d16f61d6643211fcd22a9e4d1fbf5beb8f",
+  "capturedAtUtc": "2026-10-25T03:00:22.073477+00:00",
+  "sourceSha256": {
+    "godot/scripts/game.gd": "bc6f735f5a1b0bb92f0d002d65787ac89a75232131cf1d4221259fa8f81e3ea5",
+    "godot/shaders/atmosphere.gdshader": "dcaea9437c20c4ee040b70a944d812de919e394d56ab903b8b4bf2ca747058ba",
+    "godot/shaders/terrain.gdshader": "8a5c83d66d0fbcd429852b12e5cf05395444f25af814f9970c9cd9283e4e2d95",
+    "godot/shaders/water.gdshader": "74597b04b5fbd1652b9acb353080075b799a888494194b35ce91007a4a49fd29",
+    "godot/tests/graphics_capture.gd": "5611655db0f49c22b92061d8becf2cb7dce9a8deb0a4d87591afe85438e1c8c6"
+  },
+  "evidenceSha256": {
+    "after.json": "f1b34d9b64657f432c359a5507409c33f6e86d9a8c2dec40c6ada02acf463f56",
+    "android.json": "77f06c2b884618b5ab96e1d112e10f7ca8719d8922835392c3901b854645dd76",
+    "before.json": "dc5c79afca39bd6a28c82f9b213ebe89b007b2376d1088058cad8ce908161af2",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "devil-haze-sky-after.png": "602dced14809270b2c86b0addb53e07972c266afae8e5fee3856b7dc1f45d2ba",
+    "devil-haze-sky-before.png": "a7f6b607c111870e3cabb7d1de5d8dd1b4e5c75ac1f6370f4adfcce4a1511d1c",
+    "emberforge-after.png": "a28eeb7e64a1e31589f4c8b094c498f143c5ecbe8a6c0f652025bfece627ee5b",
+    "emberforge-before.png": "38070debe78e14fb0057ffb513ba3b569511706c6a51656c0f7e02cfd6032368",
+    "quantum-realms-after.png": "c2d6ebbcc1b227c51aaa04efd008f6a2a6f79adf5fe93c64f18cbf91fedac11f",
+    "quantum-realms-before.png": "89c3de9e241b29e21e7df848e3a87a877debd29ba8eafa55bd23e19198f1fc56",
+    "runtime.json": "23186e9cd8fa7868a3292f6953d1abccb2759281b67fc5f32514780540c03755",
+    "tideglass-after.png": "4e735189f852562f97a739fa8be8bd833ccc0f269b1e92dadcc942ccf7327fe1",
+    "tideglass-before.png": "6e7f988e60814064ab3c8f6d02195ea7d177efde338f45cbeb09ee2be0827e59"
+  },
+  "baselineCommit": "bb08515b177d7af9ff110f524afcf52e1af7afd3",
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run"
+}

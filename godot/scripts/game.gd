@@ -9,6 +9,7 @@ const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
+const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -20,6 +21,7 @@ var skills: Array = []
 var avatars: Array = []
 var items: Array = []
 var model_cache: Dictionary = {}
+var polished_materials: Dictionary = {}
 var progress: Dictionary = {}
 var inventory: Dictionary = {}
 var cooldowns: Dictionary = {}
@@ -266,8 +268,36 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	parent.add_child(node)
 	node.position = position
 	node.set_meta("model_id", id)
+	_polish_surfaces(node)
 	_play_animation(node, clip)
 	return node
+
+func _polish_surfaces(node: Node) -> void:
+	if node is MeshInstance3D:
+		for surface in range(node.mesh.get_surface_count()):
+			var original: Material = node.mesh.surface_get_material(surface)
+			if not original is StandardMaterial3D:continue
+			var key := original.get_instance_id()
+			if not polished_materials.has(key):
+				var material: StandardMaterial3D = original.duplicate()
+				material.set_meta("nexo_surface_polish",true)
+				material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+				material.rim_enabled=quality>0
+				material.rim=.035 if material.metallic>.5 else .09
+				material.rim_tint=.15
+				if material.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED:
+					material.roughness=maxf(material.roughness,.38)
+				material.normal_scale=minf(material.normal_scale,.7)
+				polished_materials[key]=material
+			node.set_surface_override_material(surface,polished_materials[key])
+	for child in node.get_children():_polish_surfaces(child)
+
+func _rim_quality(node: Node) -> void:
+	if node is MeshInstance3D:
+		for surface in range(node.mesh.get_surface_count()):
+			var material: Material = node.get_surface_override_material(surface)
+			if material is StandardMaterial3D and material.get_meta("nexo_surface_polish",false):material.rim_enabled=quality>0
+	for child in node.get_children():_rim_quality(child)
 
 func _animation_player(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer: return node
@@ -299,6 +329,7 @@ func _apply_palette(node: Node) -> void:
 	if node is MeshInstance3D:
 		for surface in range(node.mesh.get_surface_count()):
 			var original: Material = node.mesh.surface_get_material(surface)
+			if node.get_surface_override_material(surface)!=null:original=node.get_surface_override_material(surface)
 			if original is StandardMaterial3D and selected_palette >= 0 and selected_palette < palettes.size():
 				var material: StandardMaterial3D = original.duplicate()
 				var slot := material.resource_name.to_lower()
@@ -481,7 +512,8 @@ func _create_lighting(world: Dictionary) -> void:
 	env = WorldEnvironment.new()
 	var environment := Environment.new()
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader=AtmosphereShader
 	var biome := int(world.biome)
 	var sky_colors := {
 		0: ["#305978", "#b6c9b7"], 1: ["#425e7a", "#dae4e5"],
@@ -490,11 +522,10 @@ func _create_lighting(world: Dictionary) -> void:
 		6: ["#211e4a", "#a29ac3"], 7: ["#0c102d", "#605c86"],
 		8: ["#051a32", "#497e8c"], 9: ["#210e2c", "#b06b69"],
 		10: ["#100f25", "#756386"]}
-	sky_material.sky_top_color = Color(sky_colors[biome][0])
-	sky_material.sky_horizon_color = Color(sky_colors[biome][1])
-	sky_material.ground_bottom_color = Color("#19202b")
-	sky_material.ground_horizon_color = sky_material.sky_horizon_color.darkened(.12)
-	sky_material.sky_curve = .28
+	sky_material.set_shader_parameter("zenith",Color(sky_colors[biome][0]))
+	sky_material.set_shader_parameter("horizon",Color(sky_colors[biome][1]))
+	sky_material.set_shader_parameter("cloud_tint",Color("#d9e1ea") if biome<7 else Color(sky_colors[biome][1]).lightened(.25))
+	sky_material.set_shader_parameter("cloud_detail",quality>0)
 	sky.sky_material = sky_material
 	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 	environment.background_mode = Environment.BG_SKY
@@ -503,7 +534,7 @@ func _create_lighting(world: Dictionary) -> void:
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.ambient_light_color = Color("#b5c5dc") if biome >= 6 else Color("#c2d1ce")
 	environment.ambient_light_sky_contribution = .55
-	environment.ambient_light_energy = .8 if biome >= 6 else .65
+	environment.ambient_light_energy = .62 if biome >= 6 else .58
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(world.fog)
 	environment.fog_density = .005 if biome in [5, 9] else .002
@@ -518,10 +549,11 @@ func _create_lighting(world: Dictionary) -> void:
 	sunlight.light_color = Color("#ffad7a") if biome in [2, 9] else Color("#f5e7cf")
 	sunlight.directional_shadow_max_distance = 45
 	world_root.add_child(sunlight)
+	sky_material.set_shader_parameter("sun_direction",sunlight.transform.basis.z)
 	fill_light = DirectionalLight3D.new()
 	fill_light.rotation_degrees = Vector3(-24, 145, 0)
 	fill_light.light_color = Color("#8cb8e8") if biome != 9 else Color("#b5a2ed")
-	fill_light.light_energy = .32 if biome >= 6 else .22
+	fill_light.light_energy = .36 if biome >= 6 else .30
 	fill_light.shadow_enabled = false
 	world_root.add_child(fill_light)
 
@@ -1033,6 +1065,8 @@ func _switch_world(index: int) -> bool:
 	return true
 
 func _apply_quality() -> void:
+	for material in polished_materials.values():material.rim_enabled=quality>0
+	if is_instance_valid(visual):_rim_quality(visual)
 	Engine.max_fps = 30 if quality == 0 else 60
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == 0 else Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_4X
 	if sunlight != null: sunlight.shadow_enabled = quality > 0
@@ -1047,6 +1081,7 @@ func _apply_quality() -> void:
 	for detail in quantum_detail: detail.visible = quality > 0
 	if env != null and env.environment.sky != null:
 		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+		if env.environment.sky.sky_material is ShaderMaterial:env.environment.sky.sky_material.set_shader_parameter("cloud_detail",quality>0)
 	for i in range(decorative.size()):
 		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
 	if is_instance_valid(world_root): _set_ambient_animation(world_root)

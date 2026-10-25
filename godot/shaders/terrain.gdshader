@@ -15,16 +15,23 @@ void vertex() {
 
 void fragment() {
 	vec3 surface_color = texture(albedo_map, UV).rgb;
+	vec3 surface_normal = texture(normal_map, UV).rgb * 2.0 - 1.0;
+	float surface_roughness = texture(roughness_map, UV).r;
 	if (detail_enabled) {
-		// A second, broad photographic sample breaks the six-metre tile repetition.
-		vec2 broad_uv = ground_position * 0.047 + vec2(0.31, 0.57);
-		surface_color = mix(surface_color, texture(albedo_map, broad_uv).rgb, 0.24);
+		// Blend complete PBR samples, including the rotated tangent-space normal.
+		vec2 rotated_uv = vec2(-UV.y, UV.x) + vec2(0.37, 0.19);
+		float blend = smoothstep(-0.65, 0.65, sin(ground_position.x * 0.11) * cos(ground_position.y * 0.09));
+		surface_color = mix(surface_color, texture(albedo_map, rotated_uv).rgb, blend * 0.7);
+		vec3 second_normal = texture(normal_map, rotated_uv).rgb * 2.0 - 1.0;
+		second_normal.xy = vec2(second_normal.y, -second_normal.x);
+		surface_normal = normalize(mix(surface_normal, second_normal, blend * 0.7));
+		surface_roughness = mix(surface_roughness, texture(roughness_map, rotated_uv).r, blend * 0.7);
 	}
 	float variation = sin(ground_position.x * 0.19 + sin(ground_position.y * 0.13));
 	ALBEDO = surface_color * (0.94 + variation * 0.10);
-	ROUGHNESS = clamp(texture(roughness_map, UV).r + roughness_bias, 0.3, 1.0);
-	NORMAL_MAP = texture(normal_map, UV).rgb;
-	NORMAL_MAP_DEPTH = normal_strength;
+	ROUGHNESS = clamp(surface_roughness + roughness_bias, roughness_bias < 0.0 ? 0.38 : 0.52, 1.0);
+	NORMAL_MAP = surface_normal * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = normal_strength * 0.72;
 	METALLIC = 0.0;
-	SPECULAR = 0.35;
+	SPECULAR = 0.25;
 }

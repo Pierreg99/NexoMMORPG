@@ -44,9 +44,9 @@ void fragment() {
 		NORMAL_MAP_DEPTH = 1.0;
 		float fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 4.0);
 		ALBEDO = mix(tint.rgb * (0.82 + ripples * 0.09), vec3(0.25, 0.47, 0.51), fresnel * 0.42);
-		ROUGHNESS = 0.24 + (1.0 - distance_fade) * 0.15 + ripples * 0.025;
+		ROUGHNESS = 0.34 + (1.0 - distance_fade) * 0.15 + ripples * 0.025;
 		ALPHA = clamp(tint.a + fresnel * 0.12, 0.0, 1.0);
 	}
 	METALLIC = 0.0;
-	SPECULAR = 0.5;
+	SPECULAR = lava ? 0.35 : 0.22;
 }
