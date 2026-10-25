@@ -32,6 +32,16 @@ var shield_until := 0.0
 var dash_until := 0.0
 var clock := 0.0
 var photo := false
+var photo_snapshot: Dictionary = {}
+var photo_shot := 1
+var photo_clip := "Idle"
+var photo_orbit := false
+var photo_paused := false
+var photo_target_height := 1.0
+var photo_panel: PanelContainer
+var photo_status: Label
+var camera_arm: SpringArm3D
+var capture_busy := false
 var menu_open := false
 var notice := "WASD / Touch · E: Anker · Q: Fähigkeit · rechte Maustaste: Kamera"
 var test_mode := false
@@ -155,6 +165,7 @@ func _create_player() -> void:
 	camera_pitch.rotation.x = -.18
 	camera_rig.add_child(camera_pitch)
 	var arm := SpringArm3D.new()
+	camera_arm = arm
 	arm.spring_length = 5.4
 	arm.collision_mask = 1
 	camera_pitch.add_child(arm)
@@ -662,8 +673,15 @@ func _physics_process(delta: float) -> void:
 		player.position.y = _ground(player.position.x, player.position.z) + .2
 	if moving.length_squared() > .01:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(moving.x, moving.z), minf(1, delta * 12))
-	_play_animation(visual, "Run" if direction.length_squared() > .01 and sprint else "Walk" if direction.length_squared() > .01 else "Idle")
-	camera_rig.position = player.position + Vector3(0, 1.5, 0)
+	if photo:
+		_play_animation(visual, photo_clip)
+		var animator := _animation_player(visual)
+		if animator != null: animator.speed_scale = 0.0 if photo_paused else 1.0
+		camera_rig.position = player.position + Vector3(0, photo_target_height, 0)
+		if photo_orbit and not reduced_motion: camera_rig.rotation.y += delta * .14
+	else:
+		_play_animation(visual, "Run" if direction.length_squared() > .01 and sprint else "Walk" if direction.length_squared() > .01 else "Idle")
+		camera_rig.position = player.position + Vector3(0, 1.5, 0)
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if right.length() > .18: _look(right * delta * 2.5)
@@ -919,6 +937,7 @@ func _input(event: InputEvent) -> void:
 			touch_points.erase(event.index)
 			if look_pointer == event.index: look_pointer = -1
 			return
+		if photo and photo_panel.get_global_rect().has_point(event.position): return
 		if not menu_open and not photo:
 			for action in touch_buttons:
 				var button: Control = touch_buttons[action]
@@ -1006,6 +1025,30 @@ func _build_ui() -> void:
 	message_text = _label(notice, hud_column, 13)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
 	restore_button = _button("HUD zeigen", ui, _toggle_photo)
+	photo_panel = _panel()
+	ui.add_child(photo_panel)
+	var photo_scroll := ScrollContainer.new()
+	photo_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	photo_panel.add_child(photo_scroll)
+	var photo_column := VBoxContainer.new()
+	photo_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	photo_scroll.add_child(photo_column)
+	_label("FILMISCHE AUFNAHME", photo_column, 20)
+	var shots := _selector("Bildaufbau", ["Porträt", "Ganzkörper", "Panorama"], photo_column)
+	shots.select(photo_shot)
+	shots.item_selected.connect(_set_photo_shot)
+	var clips := _selector("Animation im Stand", ["Idle", "Walk", "Run"], photo_column)
+	clips.item_selected.connect(func(i: int): photo_clip = ["Idle", "Walk", "Run"][i])
+	var pause := CheckBox.new()
+	pause.text = "Figurenanimation anhalten"
+	photo_column.add_child(pause)
+	pause.toggled.connect(func(value: bool): photo_paused = value)
+	var orbit := CheckBox.new()
+	orbit.text = "Langsame Kamerafahrt"
+	photo_column.add_child(orbit)
+	orbit.toggled.connect(func(value: bool): photo_orbit = value)
+	_button("PNG ohne Bedienelemente speichern", photo_column, _capture_photo)
+	photo_status = _label("Ziehen: Kamera · H / Zurück: Spiel\nWeniger Bewegung deaktiviert die Kamerafahrt.", photo_column, 12)
 	menu = _panel()
 	ui.add_child(menu)
 	var scroll := ScrollContainer.new()
@@ -1099,6 +1142,8 @@ func _layout_ui() -> void:
 	menu.size = Vector2(minf(394, size.x - 32), maxf(140, size.y - 92))
 	movement_pad.position = Vector2(16, size.y - 170)
 	action_pad.position = Vector2(size.x - 208, size.y - 118)
+	photo_panel.position = Vector2(maxf(16, size.x - 370), 76)
+	photo_panel.size = Vector2(minf(354, size.x - 32), maxf(140, size.y - 92))
 
 func _refresh_ui() -> void:
 	if hud_text == null or worlds.is_empty(): return
@@ -1126,6 +1171,9 @@ func _refresh_ui() -> void:
 	hud.visible = not photo
 	menu_button.visible = not photo
 	restore_button.visible = photo
+	restore_button.text = "Zurück zum Spiel"
+	photo_panel.visible = photo
+	for enemy in enemies: enemy.label.visible = not photo
 	menu.visible = menu_open and not photo
 	movement_pad.visible = not menu_open and not photo
 	action_pad.visible = not menu_open and not photo
@@ -1134,6 +1182,7 @@ func _refresh_ui() -> void:
 		_refresh_journal()
 
 func _toggle_menu() -> void:
+	if photo: _toggle_photo()
 	menu_open = not menu_open
 	photo = false
 	touch_points.clear()
@@ -1142,10 +1191,51 @@ func _toggle_menu() -> void:
 
 func _toggle_photo() -> void:
 	photo = not photo
+	if photo:
+		photo_snapshot = {"yaw": camera_rig.rotation.y, "pitch": camera_pitch.rotation.x, "fov": camera.fov, "distance": camera_arm.spring_length}
+		player.velocity.x = 0
+		player.velocity.z = 0
+		dash_until = 0
+		_set_photo_shot(photo_shot)
+	else:
+		camera_rig.rotation.y = float(photo_snapshot.get("yaw", camera_rig.rotation.y))
+		camera_pitch.rotation.x = float(photo_snapshot.get("pitch", -.18))
+		camera.fov = float(photo_snapshot.get("fov", 62))
+		camera_arm.spring_length = float(photo_snapshot.get("distance", 5.4))
+		var animator := _animation_player(visual)
+		if animator != null: animator.speed_scale = 1.0
 	menu_open = false
 	touch_points.clear()
 	look_pointer = -1
 	_refresh_ui()
+
+func _set_photo_shot(index: int) -> void:
+	photo_shot = clampi(index, 0, 2)
+	if not photo: return
+	var factor := .62 if selected_avatar == "nexus-scout-mini-pilot" else 1.0
+	camera.fov = [36.0, 48.0, 72.0][photo_shot]
+	camera_arm.spring_length = [2.0, 4.0, 9.0][photo_shot] * (1.0 if photo_shot == 2 else factor)
+	photo_target_height = [1.4, .95, 1.8][photo_shot] * factor
+	if photo_shot != 2: camera_rig.rotation.y = visual.rotation.y + PI + .3
+	camera_pitch.rotation.x = -.08 if photo_shot == 0 else -.12 if photo_shot == 1 else -.22
+
+func _capture_photo() -> void:
+	if not photo or capture_busy: return
+	if DisplayServer.get_name() == "headless":
+		photo_status.text = "PNG-Aufnahme benötigt einen aktiven Grafiktreiber."
+		return
+	capture_busy = true
+	var was_visible := ui.visible
+	ui.visible = false
+	await RenderingServer.frame_post_draw
+	var captured := get_viewport().get_texture().get_image()
+	var folder := "user://Screenshots"
+	var error := DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join("NEXO_%d_%d.png" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()])
+	if error == OK: error = captured.save_png(path)
+	ui.visible = was_visible
+	photo_status.text = "Gespeichert: " + ProjectSettings.globalize_path(path) if error == OK else "Aufnahme konnte nicht gespeichert werden."
+	capture_busy = false
 
 func _avatar_label(id: String) -> String:
 	return {"nexus-scout-full-pilot": "Nexus Scout · Full", "nexus-scout-mini-pilot": "Nexus Scout · Mini", "nexo-explorer-01": "Nexo Explorer", "explorer-blocky": "Explorer · Blocky"}.get(id, id)
