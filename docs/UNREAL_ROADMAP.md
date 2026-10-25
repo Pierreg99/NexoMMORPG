@@ -48,6 +48,8 @@ Der anschließende Detailpass ergänzt gefaste Gehäuse, durchgehende Träger, W
 
 Zusätzlicher Godot-Stand vom 25.10.: [Filmischer Fotomodus](qa/CINEMATIC_CAMERA_2026-10-25.md) mit drei Bildaufbauten, Kamerafahrt, Animationsvorschau und tatsächlichem PNG-Export. Als weitere filmische Arbeit folgen Übergänge zwischen Bewegungs-/Kampfanimationen, detaillierteres Set-Dressing der Regionen und geplante Szenenabläufe. Diese Punkte bleiben offen; die vorhandenen Kamerafunktionen belegen noch keinen vollständig filmisch produzierten Asset- und Animationsbestand.
 
+Der [Worldscale-Pass vom 25.10.](qa/WORLDSCALE_2026-10-25.md) füllt alle zwölf Godot-Regionen mit 18 prozedural modellierten Vegetations- und Set-Dressing-Arten, insgesamt 38.110 Objekte. Dazu kommen ein viermal feineres Gelände mit Felshängen, wilde Patrouillen und 30 Stufen. Eine echte Spielfigur erreicht im Test in allen Regionen alle Ziele zu Fuß. Die Daten liegen gemeinsam in `unreal/Content/Data/worldscale.json`. Die Unreal-Seite ist vorbereitet: portable Geometrie und Streuung sind getestet, die Engine-Anbindung über Laufzeit-Meshes, HISM, Patrouillen und Erfahrung ist geschrieben. **Sie ist nicht kompiliert und gehört in die Abnahme von Woche 1–2.** Eine Unity-Variante existiert im Repository nicht.
+
 | Woche | Zeitraum | Konkretes Ergebnis | Abnahme und Abhängigkeiten |
 |---|---|---|---|
 | 1 | 26.10.–01.11.2026 | Reproduzierbarer Unreal-Projektstart; Asset-Vorbereitung, Materialien, Rigs und Clips importieren; zwölf Maps erzeugen | Unreal 5.6 samt C++-Toolchain verfügbar; Editor-Target kompiliert; Importbericht nennt alle 42 Modelle und erwarteten Clips; Start ohne Import-/Shaderfehler |

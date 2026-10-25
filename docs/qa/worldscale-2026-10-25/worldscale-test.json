@@ -1,0 +1,329 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "failures": [],
+  "scope": "Actual Godot scene builds for all twelve regions: authored flora counts, profile budgets, clearings/trails, collider presence, physical CharacterBody3D walks from camp to every anchor and portal, wild patrol experience/respawn rules and isolated save continuation. Headless: no rendered-frame, FPS, thermal or Android acceptance.",
+  "status": "pass",
+  "worlds": [
+    {
+      "buildMilliseconds": 449.4,
+      "colliders": 6,
+      "instances": 6782,
+      "kinds": {
+        "boulder": 14,
+        "broadleaf": 46,
+        "conifer": 22,
+        "flower": 900,
+        "grass": 5200,
+        "log": 10,
+        "pebble": 420,
+        "shrub": 170
+      },
+      "patrols": 3,
+      "trianglesByProfile": [
+        249813,
+        495790,
+        762774
+      ],
+      "visibleByProfile": [
+        1830,
+        4182,
+        6782
+      ],
+      "walkedTargets": 4,
+      "world": "auralis"
+    },
+    {
+      "buildMilliseconds": 435.7,
+      "colliders": 10,
+      "instances": 2194,
+      "kinds": {
+        "boulder": 18,
+        "conifer": 96,
+        "crystal": 40,
+        "grass": 1600,
+        "pebble": 360,
+        "shrub": 80
+      },
+      "patrols": 3,
+      "trianglesByProfile": [
+        87588,
+        155272,
+        228072
+      ],
+      "visibleByProfile": [
+        701,
+        1419,
+        2194
+      ],
+      "walkedTargets": 4,
+      "world": "frostspire"
+    },
+    {
+      "buildMilliseconds": 384.1,
+      "colliders": 12,
+      "instances": 1758,
+      "kinds": {
+        "boulder": 16,
+        "columns": 30,
+        "crystal": 60,
+        "dead": 26,
+        "grass": 1100,
+        "pebble": 480,
+        "spike": 46
+      },
+      "patrols": 3,
+      "trianglesByProfile": [
+        68564,
+        115886,
+        166022
+      ],
+      "visibleByProfile": [
+        566,
+        1142,
+        1758
+      ],
+      "walkedTargets": 4,
+      "world": "emberforge"
+    },
+    {
+      "buildMilliseconds": 471.5,
+      "colliders": 22,
+      "instances": 3334,
+      "kinds": {
+        "boulder": 10,
+        "coral": 600,
+        "grass": 2200,
+        "log": 10,
+        "palm": 44,
+        "pebble": 380,
+        "shrub": 90
+      },
+      "patrols": 3,
+      "trianglesByProfile": [
+        203546,
+        388268,
+        572768
+      ],
+      "visibleByProfile": [
+        943,
+        2092,
+        3334
+      ],
+      "walkedTargets": 4,
+      "world": "tideglass"
+    },
+    {
+      "buildMilliseconds": 457.0,
+      "colliders": 14,
+      "instances": 5488,
+      "kinds": {
+        "boulder": 16,
+        "broadleaf": 34,
+        "conifer": 120,
+        "fern": 900,
+        "grass": 3800,
+        "log": 18,
+        "mushroom": 160,
+        "pebble": 300,
+        "shrub": 140
+      },
+      "patrols": 4,
+      "trianglesByProfile": [
+        193970,
+        355120,
+        529052
+      ],
+      "visibleByProfile": [
+        1576,
+        3439,
+        5488
+      ],
+      "walkedTargets": 4,
+      "world": "verdant"
+    },
+    {
+      "buildMilliseconds": 348.4,
+      "colliders": 8,
+      "instances": 3992,
+      "kinds": {
+        "boulder": 10,
+        "dead": 70,
+        "grass": 2600,
+        "log": 22,
+        "mushroom": 240,
+        "pebble": 240,
+        "reeds": 700,
+        "shrub": 110
+      },
+      "patrols": 4,
+      "trianglesByProfile": [
+        157490,
+        315246,
+        485480
+      ],
+      "visibleByProfile": [
+        1123,
+        2491,
+        3992
+      ],
+      "walkedTargets": 4,
+      "world": "umbral"
+    },
+    {
+      "buildMilliseconds": 363.5,
+      "colliders": 9,
+      "instances": 2224,
+      "kinds": {
+        "boulder": 18,
+        "cactus": 60,
+        "columns": 16,
+        "dead": 20,
+        "grass": 1500,
+        "pebble": 460,
+        "shrub": 150
+      },
+      "patrols": 4,
+      "trianglesByProfile": [
+        111462,
+        194104,
+        284416
+      ],
+      "visibleByProfile": [
+        677,
+        1420,
+        2224
+      ],
+      "walkedTargets": 4,
+      "world": "sunscar"
+    },
+    {
+      "buildMilliseconds": 345.5,
+      "colliders": 7,
+      "instances": 4064,
+      "kinds": {
+        "boulder": 14,
+        "broadleaf": 30,
+        "crystal": 70,
+        "flower": 520,
+        "grass": 3000,
+        "pebble": 360,
+        "shrub": 70
+      },
+      "patrols": 4,
+      "trianglesByProfile": [
+        156927,
+        291451,
+        438918
+      ],
+      "visibleByProfile": [
+        1160,
+        2541,
+        4064
+      ],
+      "walkedTargets": 4,
+      "world": "celestial"
+    },
+    {
+      "buildMilliseconds": 368.0,
+      "colliders": 13,
+      "instances": 2014,
+      "kinds": {
+        "crystal": 64,
+        "grass": 1200,
+        "pebble": 380,
+        "reeds": 340,
+        "spike": 30
+      },
+      "patrols": 5,
+      "trianglesByProfile": [
+        64946,
+        129160,
+        195790
+      ],
+      "visibleByProfile": [
+        629,
+        1302,
+        2014
+      ],
+      "walkedTargets": 4,
+      "world": "hyper-dimension"
+    },
+    {
+      "buildMilliseconds": 394.5,
+      "colliders": 7,
+      "instances": 2056,
+      "kinds": {
+        "boulder": 10,
+        "crystal": 46,
+        "grass": 1300,
+        "pebble": 400,
+        "reeds": 300
+      },
+      "patrols": 5,
+      "trianglesByProfile": [
+        66772,
+        132088,
+        199206
+      ],
+      "visibleByProfile": [
+        611,
+        1315,
+        2056
+      ],
+      "walkedTargets": 4,
+      "world": "quantum-realms"
+    },
+    {
+      "buildMilliseconds": 314.8,
+      "colliders": 7,
+      "instances": 1930,
+      "kinds": {
+        "boulder": 14,
+        "crystal": 80,
+        "dead": 36,
+        "grass": 1300,
+        "pebble": 440,
+        "spike": 60
+      },
+      "patrols": 5,
+      "trianglesByProfile": [
+        69888,
+        120780,
+        174600
+      ],
+      "visibleByProfile": [
+        604,
+        1245,
+        1930
+      ],
+      "walkedTargets": 4,
+      "world": "devil-haze-sky"
+    },
+    {
+      "buildMilliseconds": 335.7,
+      "colliders": 14,
+      "instances": 2274,
+      "kinds": {
+        "crystal": 70,
+        "dead": 24,
+        "flower": 260,
+        "grass": 1500,
+        "pebble": 380,
+        "spike": 40
+      },
+      "patrols": 5,
+      "trianglesByProfile": [
+        78395,
+        144932,
+        214667
+      ],
+      "visibleByProfile": [
+        725,
+        1473,
+        2274
+      ],
+      "walkedTargets": 4,
+      "world": "endworld"
+    }
+  ]
+}

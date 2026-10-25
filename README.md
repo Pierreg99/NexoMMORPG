@@ -17,9 +17,10 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 <table>
   <tr>
-    <td align="center" width="33%"><strong>8</strong><br>begehbare Regionen</td>
-    <td align="center" width="34%"><strong>46</strong><br>Modelle im Viewer</td>
-    <td align="center" width="33%"><strong>3</strong><br>Grafikprofile</td>
+    <td align="center" width="25%"><strong>12</strong><br>native Regionen · 8 im Browser</td>
+    <td align="center" width="25%"><strong>38.110</strong><br>Flora- und Set-Dressing-Objekte</td>
+    <td align="center" width="25%"><strong>46</strong><br>Modelle im Viewer</td>
+    <td align="center" width="25%"><strong>30</strong><br>Spielerstufen</td>
   </tr>
 </table>
 
@@ -31,9 +32,9 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 | Client | Umfang | Start / Distribution |
 |---|---|---|
-| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen, vier Spieler-Modelle, Fähigkeiten, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
+| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen mit Worldscale-Vegetation, vier Spieler-Modelle, Fähigkeiten, wilde Patrouillen mit 30 Stufen, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
-| **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
+| **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme, jetzt mit Worldscale-Flora, Patrouillen und Stufen aus derselben Datenquelle; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
 Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 25 Modellquellen mit rund **61,9 MB**, `full` alle 46 mit rund **80,7 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
@@ -56,6 +57,17 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 **Kampagne:** Das Godot-Journal zeigt den Fortschritt aller zwölf Regionen und die Endworld-Freischaltung. Zielmarker, Kamerarichtung und Entfernung führen zum nächsten Wächter, Anker oder Portal. Ein vollständiger Engine-Test schließt alle zwölf Regionen mit genau **600 Essenz** ab und prüft echte Speicherfortsetzung sowie einmalige Belohnungen. Positionen und Abklingzeiten sind dabei geskriptet; die manuelle Tablet-Runde bleibt offen. [Prüfbericht und tatsächliche Menüaufnahme](docs/qa/GODOT_CAMPAIGN_2026-10-24.md)
 
 ### Verfeinerte Assets
+
+**Worldscale · Vegetation, Gelände und Progression:** Alle zwölf nativen Regionen erhalten eigene Vegetations- und Set-Dressing-Kits aus **18 prozedural modellierten Geometriearten** mit zusammen **38.110 Objekten**. Dazu gehören Blumenwiesen, Nadel- und Laubwald, Palmenküste mit Korallen, verschneite Tannen, Kakteenwüste, Sumpf mit Schilf und leuchtenden Pilzen, Basalt und Kristallfelder. Lager, Anker, Portal und die Pfade dorthin bleiben frei. Stämme und Felsen im spielbaren Bereich kollidieren. Der Wind folgt der reduzierten Bewegung, die Dichte den drei Profilen. Das Gelände hat jetzt viermal so viele Dreiecke, Fels an Steilhängen und nasse Uferstreifen. Wilde Patrouillen geben Erfahrung für 30 Stufen, aber keine Items oder Essenz. Eine echte Spielfigur läuft im Test in allen zwölf Regionen physikalisch zu allen Zielen. Die Daten teilen sich Godot und Unreal; der Unreal-Port ist noch nicht kompiliert. [Vergleiche, Budgets und Prüfstand](docs/qa/WORLDSCALE_2026-10-25.md)
+
+| Vorher | Worldscale |
+|---|---|
+| ![Verdant Canopy vor dem Worldscale-Pass: kahler Boden mit dünnen Kartenbäumen](docs/qa/worldscale-2026-10-25/verdant-vista-before.jpg) | ![Verdant Canopy nach dem Worldscale-Pass: Nadel- und Laubwald, Farne, Pilze, Stämme und Wiesenflecken](docs/qa/worldscale-2026-10-25/verdant-vista-after.jpg) |
+| ![Tideglass Isles vor dem Worldscale-Pass: leerer Sandstrand](docs/qa/worldscale-2026-10-25/tideglass-vista-before.jpg) | ![Tideglass Isles nach dem Worldscale-Pass: Palmen, Dünengras und Büsche am Strand](docs/qa/worldscale-2026-10-25/tideglass-vista-after.jpg) |
+
+![Alle zwölf Regionen nach dem Worldscale-Pass](docs/qa/worldscale-2026-10-25/overview-after.jpg)
+
+<sub>Tatsächliche Godot-4.6.3-Aufnahmen (X11/OpenGL, Mesa-Software-Rendering, Balanced) mit identischer Kamera vorher und nachher. Keine Tablet-Bildratenmessung; die zuletzt gebaute APK enthält diesen Pass noch nicht.</sub>
 
 **Stilisierter Realismus · Licht und Oberflächen:** Geschichtete Wolkenhimmel, kohärent gemischte Boden-PBR-Kanäle, kontrollierter Wasser-/Bodenglanz und dezente Modell-Lichtkanten verbessern die native Darstellung. Alle zwölf Regionen sind in drei Profilen gerendert und geprüft. Das ist ein weiterer Art-Pass; ein Produktionsniveau wie Genshin Impact ist noch nicht erreicht. [Tatsächliche Vergleiche und Prüfstand](docs/qa/STYLIZED_REALISM_2026-10-25.md)
 

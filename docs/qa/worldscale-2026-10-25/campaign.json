@@ -1,0 +1,37 @@
+{
+  "casts": 91,
+  "checks": [
+    "no seeded claimed progress or direct health defeat",
+    "living guardian and missing-anchor gates",
+    "Endworld prerequisites and living boss gate",
+    "production combat and cooldown rejection",
+    "unique anchor/portal/guardian loot",
+    "unactivated guardian and unclaimed boss defeat persistence",
+    "twelve actual region claims and 600 essence",
+    "mid-campaign and completed fresh-scene disk continuation",
+    "old v1 save migration",
+    "campaign journal and final guidance"
+  ],
+  "engine": "4.6.3-stable (official)",
+  "essence": 600,
+  "failures": [],
+  "freshSceneDiskResumes": 4,
+  "legacyV1SaveMigration": true,
+  "scope": "Actual Godot scene, production spell damage/cooldown, guarded interactions and isolated disk-save continuation across all twelve regions. Player/enemy proximity and cooldown time are scripted; physics chasing, rendered frames, real-time difficulty, Android hardware and networking are not accepted by this test.",
+  "status": "pass",
+  "worldCount": 12,
+  "worlds": [
+    "auralis",
+    "frostspire",
+    "emberforge",
+    "tideglass",
+    "verdant",
+    "umbral",
+    "sunscar",
+    "celestial",
+    "hyper-dimension",
+    "quantum-realms",
+    "devil-haze-sky",
+    "endworld"
+  ]
+}
