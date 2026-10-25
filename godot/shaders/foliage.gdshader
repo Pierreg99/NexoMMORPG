@@ -1,0 +1,40 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+// Vertex colors carry the authored albedo and baked ambient occlusion of each flora mesh.
+// MultiMesh custom data: rgb = per-instance tint, a = wind phase.
+uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool use_texture = false;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float sway = 0.12;
+uniform float sway_height = 3.0;
+uniform float roughness = 0.82;
+uniform float translucency = 0.25;
+uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float emission_strength = 0.0;
+uniform bool motion_enabled = true;
+uniform float wind_seconds = 0.0;
+varying float tip;
+
+void vertex() {
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	float phase = INSTANCE_CUSTOM.a * 6.2831 + origin.x * 0.13 + origin.z * 0.11;
+	tip = clamp(VERTEX.y / sway_height, 0.0, 1.0);
+	float bend = pow(tip, 1.6) * sway;
+	float t = motion_enabled ? wind_seconds : 0.0;
+	float gust = sin(t * 1.3 + phase) * 0.7 + sin(t * 2.9 + phase * 1.7) * 0.3;
+	VERTEX.x += bend * gust;
+	VERTEX.z += bend * gust * 0.45 * cos(phase);
+	COLOR.rgb *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb * 2.0, step(0.001, INSTANCE_CUSTOM.r + INSTANCE_CUSTOM.g + INSTANCE_CUSTOM.b));
+}
+
+void fragment() {
+	// Authored vertex colors are sRGB; light them in linear space like texture albedo.
+	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)) * tint.rgb;
+	if (use_texture) base *= texture(albedo_map, UV).rgb * 2.2;
+	ALBEDO = base;
+	ROUGHNESS = roughness;
+	SPECULAR = 0.3;
+	BACKLIGHT = base * translucency;
+	EMISSION = emission_color.rgb * emission_strength * (0.4 + tip * 0.6);
+}

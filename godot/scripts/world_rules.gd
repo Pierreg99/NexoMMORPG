@@ -55,3 +55,25 @@ static func endworld_unlocked(progress: Dictionary) -> bool:
 
 static func can_cast(now: float, ready_at: float) -> bool:
 	return is_finite(now) and is_finite(ready_at) and now >= ready_at
+
+const MAX_LEVEL := 30
+
+static func xp_for_level(level: int) -> int:
+	# Cumulative experience needed to reach a level; each step costs 40 more than the last.
+	var steps := clampi(level, 1, MAX_LEVEL) - 1
+	return 80 * steps + 20 * steps * (steps - 1)
+
+static func level_for_xp(xp: int) -> int:
+	var level := 1
+	while level < MAX_LEVEL and xp >= xp_for_level(level + 1):
+		level += 1
+	return level
+
+static func max_health(level: int) -> float:
+	return 100.0 + 8.0 * (clampi(level, 1, MAX_LEVEL) - 1)
+
+static func damage_scale(level: int) -> float:
+	return 1.0 + .04 * (clampi(level, 1, MAX_LEVEL) - 1)
+
+static func patrol_reward(world_index: int) -> int:
+	return 20 + 6 * clampi(world_index, 0, 11)
