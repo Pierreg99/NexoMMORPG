@@ -1,0 +1,37 @@
+{
+  "closeup": {
+    "height": 800,
+    "path": "/workspace/NexoMMORPG/godot/../build/quantum/quantum-closeup.png",
+    "width": 1280
+  },
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "fieldsVisible": false,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/quantum/quantum-0.png",
+      "quality": 0,
+      "width": 1280
+    },
+    {
+      "fieldsVisible": true,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/quantum/quantum-1.png",
+      "quality": 1,
+      "width": 1280
+    },
+    {
+      "fieldsVisible": true,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/quantum/quantum-2.png",
+      "quality": 2,
+      "width": 1280
+    }
+  ],
+  "qualityGatedDetailGroups": 18,
+  "reducedMotionPixelIdentical": true,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "safeCampHealth": 100.0,
+  "scope": "Actual Quantum Realms X11/OpenGL Compatibility frames in all three profiles, field visibility, grounded camp and reduced-motion pixel comparison. Software rendering; no physical tablet or FPS acceptance. Floating structures are decorative landmarks outside the walking radius.",
+  "status": "pass"
+}

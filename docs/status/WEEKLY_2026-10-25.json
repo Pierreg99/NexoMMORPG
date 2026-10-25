@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-25",
-  "capturedAtUtc": "2026-10-25T01:34:15+00:00",
+  "capturedAtUtc": "2026-10-25T02:04:04+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "ad72fc828c703b87f32b2659effd0317900ce674",
-    "branch": "feat/cinematic-camera",
-    "workingTreeHasChanges": false,
-    "changedEntries": 0,
+    "commit": "56860e11806eea82f7aa70b1933c7f435c4ac056",
+    "branch": "feat/quantum-realm-visuals",
+    "workingTreeHasChanges": true,
+    "changedEntries": 8,
     "commitHistoryAvailable": true
   },
   "counts": {
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-96a1g06q/nexo-rules"
+        "/tmp/nexo-weekly-pvv9faqk/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.127s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.108s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,26 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "56860e1",
+      "date": "2026-10-25",
+      "subject": "Refine Quantum structures with beveled cladding, service panels and physical alloy surfaces"
+    },
+    {
+      "sha": "b8dc2d6",
+      "date": "2026-10-25",
+      "subject": "Shape Quantum Realms with floating terraces, pylons and animated energy fields"
+    },
+    {
+      "sha": "4f48c41",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #53 from Pierreg99/feat/cinematic-camera"
+    },
+    {
+      "sha": "5f71959",
+      "date": "2026-10-25",
+      "subject": "Record cinematic camera evidence, Android export and next art milestones"
+    },
     {
       "sha": "ad72fc8",
       "date": "2026-10-25",
@@ -275,26 +295,6 @@
       "sha": "f1d6b2d",
       "date": "2026-10-24",
       "subject": "Merge pull request #46 from Pierreg99/feat/unreal-dimensional-worlds"
-    },
-    {
-      "sha": "f684097",
-      "date": "2026-10-23",
-      "subject": "Add reproducible Unreal asset pipeline and twelve world catalogs"
-    },
-    {
-      "sha": "4cfaab6",
-      "date": "2026-10-23",
-      "subject": "Add Unreal 5.6 native project foundation and compiled gameplay rules"
-    },
-    {
-      "sha": "16108fe",
-      "date": "2026-10-23",
-      "subject": "Merge pull request #45 from Pierreg99/docs/readme-showcase"
-    },
-    {
-      "sha": "9952d13",
-      "date": "2026-10-23",
-      "subject": "docs: redesign README with visual galleries and local entry points"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

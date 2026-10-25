@@ -36,6 +36,10 @@ Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf d
 
 ## Wochenziele und Abnahmen
 
+Godot Quantum Realms erhält am 25.10. eine [neue visuelle Raumstruktur](qa/QUANTUM_REALMS_2026-10-25.md) mit schwebenden Terrassen, Pylonen und Energiefeldern. Tatsächliche Renderer-Aufnahmen decken alle drei Profile und reduzierte Bewegung ab. Die schwebende Architektur bleibt Kulisse; begehbare Erweiterungen und neue Quests sind weitere Arbeitspakete. Diese native Godot-Gestaltung ist noch keine Unreal-Map.
+
+Der anschließende Detailpass ergänzt gefaste Gehäuse, durchgehende Träger, Wartungspaneele, Lüftungsleisten, Sechskantschrauben und getrennte Deckplatten. Die Nahaufnahme dokumentiert diese Geometrie und ihre Legierungsmaterialien. Weitere Regionen und Figuren brauchen eigene Material-, Proportions- und Nahaufnahmeprüfungen; sie sind durch diesen Quantum-Pass nicht pauschal abgenommen.
+
 Zusätzlicher Godot-Stand vom 25.10.: [Filmischer Fotomodus](qa/CINEMATIC_CAMERA_2026-10-25.md) mit drei Bildaufbauten, Kamerafahrt, Animationsvorschau und tatsächlichem PNG-Export. Als weitere filmische Arbeit folgen Übergänge zwischen Bewegungs-/Kampfanimationen, detaillierteres Set-Dressing der Regionen und geplante Szenenabläufe. Diese Punkte bleiben offen; die vorhandenen Kamerafunktionen belegen noch keinen vollständig filmisch produzierten Asset- und Animationsbestand.
 
 | Woche | Zeitraum | Konkretes Ergebnis | Abnahme und Abhängigkeiten |

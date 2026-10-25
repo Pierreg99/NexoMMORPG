@@ -57,6 +57,10 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 ### Verfeinerte Assets
 
+**Quantum Realms · detailliertere Architektur:** Sechs schwebende Forschungsterrassen und zwei Pylonen erhalten gefaste Gehäuse, gebürstete Legierung, Wartungspaneele, Schraubenköpfe und Deckplatten mit Fugen. Energiegitter rahmen den Orbitalkern. Performance blendet transparente Felder und feine Anbauteile aus; weniger Bewegung friert die Umgebung ein. Die schwebenden Bauten sind Kulisse außerhalb des begehbaren Gebiets. [Galerie und Prüfstand](docs/qa/QUANTUM_REALMS_2026-10-25.md) · [Tatsächliche Nahaufnahme](docs/qa/quantum-2026-10-25/quantum-closeup.png)
+
+![Quantum Realms im tatsächlichen Godot-Renderer](docs/qa/quantum-2026-10-25/quantum-cinematic.png)
+
 **Filmische Aufnahmen im Godot-Spiel:** Der Fotomodus bietet Porträt, Ganzkörper und Panorama, eine langsame Kamerafahrt und die Vorschau der vorhandenen Idle-/Walk-/Run-Animationen. Figurenanimationen lassen sich anhalten; PNGs werden ohne Bedienoberfläche und Gegneranzeigen gespeichert. Weniger Bewegung deaktiviert die automatische Kamerafahrt. [Tatsächliche Spielaufnahmen und Prüfstand](docs/qa/CINEMATIC_CAMERA_2026-10-25.md)
 
 **Precision Overdrive:** Die drei detaillierten Spieler-Avatare erhalten gefaste Sci-Fi-Paneele, einen konturierten Helm, Lichtkanäle und saubere Legierungs-/Gewebeoberflächen. Acht Drachen und zwei Reittiermodelle bekommen passende Resonanzmodule. Jeder dieser Avatare verwendet jetzt **21.240 statt 41.044 Dreiecke**, rund 48 % weniger; Knochen und Animationsdaten bleiben erhalten.
