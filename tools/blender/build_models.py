@@ -1251,7 +1251,10 @@ def main():
                 BLOCKY = BLOCKY_FAMILIES[model['rig']]
         else:
             mid_src = mid
-        if model.get('builder') == 'batch2':  # fauna / enemies / items, see nexo_batch2.py
+        if model.get('builder') == 'infernal':
+            import infernal_assets
+            infernal_assets.build(model)
+        elif model.get('builder') == 'batch2':  # fauna / enemies / items, see nexo_batch2.py
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import nexo_batch2
             nexo_batch2.build(model, cfg, repo)

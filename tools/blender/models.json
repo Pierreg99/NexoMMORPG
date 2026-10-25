@@ -993,6 +993,82 @@
         "tris": 16000,
         "bytes": 2400000
       }
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "category": "creature",
+      "style": "physical-procedural",
+      "builder": "infernal",
+      "rig": "nexo-brute-v1",
+      "budget": {
+        "tris": 16000,
+        "bytes": 2400000
+      },
+      "colors": [
+        "#722f2b",
+        "#b8a17c",
+        "#e39338"
+      ],
+      "clips": [
+        "Attack_A"
+      ],
+      "heightMeters": 1.95
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "category": "creature",
+      "style": "physical-procedural",
+      "builder": "infernal",
+      "rig": "nexo-brute-v1",
+      "budget": {
+        "tris": 16000,
+        "bytes": 2400000
+      },
+      "colors": [
+        "#393547",
+        "#847e99",
+        "#b0a0f0"
+      ],
+      "clips": [
+        "Attack_A"
+      ],
+      "heightMeters": 2.5
+    },
+    {
+      "id": "item-riftblade",
+      "category": "item",
+      "style": "physical-procedural",
+      "builder": "infernal",
+      "budget": {
+        "tris": 8000,
+        "bytes": 1600000
+      },
+      "colors": [
+        "#7bbad1"
+      ],
+      "slot": "mainhand",
+      "attachSocket": "socket_hand_r",
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-hellglaive",
+      "category": "item",
+      "style": "physical-procedural",
+      "builder": "infernal",
+      "budget": {
+        "tris": 8000,
+        "bytes": 1600000
+      },
+      "colors": [
+        "#d76c3c"
+      ],
+      "slot": "mainhand",
+      "attachSocket": "socket_hand_r",
+      "sockets": [
+        "socket_attach"
+      ]
     }
   ]
 }

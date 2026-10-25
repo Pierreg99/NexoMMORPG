@@ -194,6 +194,8 @@ func _run() -> void:
 		game._refresh_ui()
 		if not _require(not game.journal_text.text.is_empty(), "The real campaign journal has progress text."): return
 	if not _require(game.essence == 600 and visited.size() == 12, "All twelve genuine region claims yield exactly six hundred essence."): return
+	for weapon in ["item-riftblade","item-hellglaive"]:
+		if not _require(int(game.inventory.get(weapon,0))>0,"The campaign awards the new weapon through production anchor loot."):return
 	if not _require(game._next_campaign_world() == -1 and game._current_objective().kind == "complete", "Guidance reports campaign completion after the final claim."): return
 	if not await _resume(): return
 	if not _require(game.essence == 600 and game._next_campaign_world() == -1, "Final campaign completion persists without duplicated rewards."): return

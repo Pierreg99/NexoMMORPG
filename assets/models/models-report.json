@@ -1647,6 +1647,160 @@
         ]
       },
       "problems": []
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-infernal-sentinel.glb",
+      "bytes": 1749768,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 4,
+        "hints": 0
+      },
+      "triangles": 12712,
+      "materials": 4,
+      "joints": 20,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_r"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.611,
+          0.001,
+          -0.169
+        ],
+        "max": [
+          0.611,
+          1.951,
+          0.153
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-abyssal-archon.glb",
+      "bytes": 1772144,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 4,
+        "hints": 0
+      },
+      "triangles": 12888,
+      "materials": 4,
+      "joints": 20,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "meshes": [
+        "body"
+      ],
+      "sockets": [
+        "socket_head",
+        "socket_hand_r"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.783,
+          0.001,
+          -0.217
+        ],
+        "max": [
+          0.783,
+          2.501,
+          0.196
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "item-riftblade",
+      "rig": null,
+      "file": "assets/models/item-riftblade.glb",
+      "bytes": 606640,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 5,
+        "hints": 0
+      },
+      "triangles": 2456,
+      "materials": 4,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "forged_weapon"
+      ],
+      "sockets": [
+        "socket_attach"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.24,
+          0.008,
+          -0.04
+        ],
+        "max": [
+          0.24,
+          1.49,
+          0.04
+        ]
+      },
+      "problems": []
+    },
+    {
+      "id": "item-hellglaive",
+      "rig": null,
+      "file": "assets/models/item-hellglaive.glb",
+      "bytes": 610012,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 5,
+        "hints": 0
+      },
+      "triangles": 2540,
+      "materials": 4,
+      "joints": 0,
+      "clips": [],
+      "meshes": [
+        "forged_weapon"
+      ],
+      "sockets": [
+        "socket_attach"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.032,
+          0.01,
+          -0.032
+        ],
+        "max": [
+          0.33,
+          1.94,
+          0.032
+        ]
+      },
+      "problems": []
     }
   ]
 }

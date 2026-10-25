@@ -7,6 +7,7 @@ const WaterShader = preload("res://shaders/water.gdshader")
 const EnergyShader = preload("res://shaders/energy.gdshader")
 const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
+const RealmArt = preload("res://scripts/realm_art.gd")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -300,9 +301,32 @@ func _apply_palette(node: Node) -> void:
 				node.set_surface_override_material(surface, material)
 	for child in node.get_children(): _apply_palette(child)
 
+func _weapon_socket() -> Node3D:
+	var sockets := visual.find_children("socket_hand_r","Node3D",true,false)
+	if not sockets.is_empty():return sockets[0]
+	# The Scout pilots expose hand bones rather than imported socket nodes.
+	for skeleton in visual.find_children("*","Skeleton3D",true,false):
+		for bone in ["Hand_R","hand_r"]:
+			if skeleton.find_bone(bone)<0:continue
+			var attachment := BoneAttachment3D.new()
+			attachment.bone_name=bone
+			skeleton.add_child(attachment)
+			var grip := Node3D.new()
+			grip.name="socket_hand_r"
+			attachment.add_child(grip)
+			return grip
+	return null
+
 func _apply_equipment() -> void:
 	if is_instance_valid(equipment): equipment.queue_free()
 	if equipped.is_empty(): return
+	if equipped in ["item-riftblade","item-hellglaive"]:
+		var socket := _weapon_socket()
+		if socket!=null:
+			equipment=_model(equipped,socket,Vector3.ZERO,"")
+			var grip := equipment.find_child("socket_attach",true,false) as Node3D
+			if grip!=null:equipment.position=-equipment.to_local(grip.global_position)
+			return
 	equipment = _model(equipped, player, Vector3(.42, 1.0, -.15), "Spin")
 	# A carried-item display, not a fitted armor/retargeting system.
 	equipment.scale = Vector3.ONE * .75
@@ -348,7 +372,7 @@ func _build_world() -> void:
 		stone.rotation = Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
 		decorative.append(stone)
 	if int(world.biome) in [0, 1, 5]: _create_forest(random, int(world.biome))
-	if int(world.biome) in [2, 3, 5]: _create_water(int(world.biome) == 2)
+	if int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
 	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
 	_ring(world_root, portal_at, 1.9, glow, PI / 2)
 	_ring(world_root, portal_at, 2.2, glow, PI / 2)
@@ -567,6 +591,7 @@ func _create_water(lava: bool) -> void:
 	_mesh(world_root, mesh, Vector3(61, .65, 0) if lava else Vector3(0, -.7, 0), Vector3.ONE, material)
 
 func _create_landmarks(biome: int, glow: Material, rock: Material, random: RandomNumberGenerator) -> void:
+	RealmArt.build(self,biome,rock,glow)
 	if biome == 7:
 		for layer in range(4):
 			var group := Node3D.new()
@@ -610,13 +635,9 @@ func _create_landmarks(biome: int, glow: Material, rock: Material, random: Rando
 			var island := Node3D.new()
 			world_root.add_child(island)
 			island.position = Vector3(cos(angle) * radius, random.randf_range(8, 18), sin(angle) * radius)
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0
-			cone.bottom_radius = 2.5
-			cone.height = 5
-			var underside := _mesh(island, cone, Vector3.ZERO, Vector3.ONE, rock)
+			var underside := _mesh(island,_rock_mesh(301+i),Vector3.ZERO,Vector3(5,3,5),rock)
 			underside.rotation.z = PI
-			_box(island, Vector3(0, 2.5, 0), Vector3(5, .15, 5), glow)
+			_mesh(island,Architecture.beveled_box(Vector3(4.5,.35,4.5),.07),Vector3(0,1.4,0),Vector3.ONE,rock)
 			_animate(island, .04)
 	if biome >= 7:
 		for i in range(24):
@@ -732,8 +753,10 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	body.add_child(collider)
 	world_root.add_child(body)
 	body.position = position
-	var model := _model("enemy-bogwraith" if boss else "enemy-shardling", body, Vector3.ZERO)
-	if boss: model.scale = Vector3.ONE * 1.5
+	var infernal: bool = int(worlds[selected_world].biome) in [2,9,10]
+	var model_id := ("enemy-abyssal-archon" if boss else "enemy-infernal-sentinel") if infernal else ("enemy-bogwraith" if boss else "enemy-shardling")
+	var model := _model(model_id, body, Vector3.ZERO)
+	if boss and not infernal: model.scale = Vector3.ONE * 1.5
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 3.0 if boss else 2.0
@@ -1345,7 +1368,7 @@ func _avatar_label(id: String) -> String:
 	return {"nexus-scout-full-pilot": "Nexus Scout · Full", "nexus-scout-mini-pilot": "Nexus Scout · Mini", "nexo-explorer-01": "Nexo Explorer", "explorer-blocky": "Explorer · Blocky"}.get(id, id)
 
 func _item_label(id: String) -> String:
-	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt"}.get(id, id)
+	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve"}.get(id, id)
 
 func _refresh_inventory() -> void:
 	var signature := JSON.stringify(inventory)
@@ -1418,7 +1441,7 @@ func _load_progress() -> void:
 
 func _smoke_test() -> void:
 	await get_tree().process_frame
-	_check(worlds.size() == 12 and avatars.size() == 4 and palettes.size() == 100 and skills.size() == 9 and items.size() == 11, "catalog counts")
+	_check(worlds.size() == 12 and avatars.size() == 4 and palettes.size() == 100 and skills.size() == 9 and items.size() == 13, "catalog counts")
 	_check(not _switch_world(11), "Endworld rejects missing campaign requirements")
 	var imported_clips := 0
 	for model in models:
@@ -1513,7 +1536,7 @@ func _smoke_test() -> void:
 	_check(essence == expected_essence, "repeated reload does not duplicate essence")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	save_path = SAVE_PATH
-	var report := {"status": "pass" if test_failures == 0 else "fail", "failures": test_failures, "engine": Engine.get_version_info().string, "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance", "worlds": checked, "avatars": 4, "models": models.size(), "importedAnimationClips": imported_clips, "palettes": palettes.size(), "abilities": skills.size(), "items": items.size(), "checks": ["42 imported models and animation clips", "12 native scene builds with actual terrain floor contact", "Endworld gate", "four imported avatars instantiated", "unique anchors and rewards", "all nine ability cooldowns", "all eleven carried items", "multitouch routing and focus reset", "actual isolated disk save/reload without duplicate essence", "headless physics frames"]}
+	var report := {"status": "pass" if test_failures == 0 else "fail", "failures": test_failures, "engine": Engine.get_version_info().string, "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance", "worlds": checked, "avatars": 4, "models": models.size(), "importedAnimationClips": imported_clips, "palettes": palettes.size(), "abilities": skills.size(), "items": items.size(), "checks": ["all %d imported models and animation clips" % models.size(), "12 native scene builds with actual terrain floor contact", "Endworld gate", "four imported avatars instantiated", "unique anchors and rewards", "all nine ability cooldowns", "all %d carried items" % items.size(), "multitouch routing and focus reset", "actual isolated disk save/reload without duplicate essence", "headless physics frames"]}
 	var path := "user://smoke-report.json"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--smoke-report="): path = arg.trim_prefix("--smoke-report=")
