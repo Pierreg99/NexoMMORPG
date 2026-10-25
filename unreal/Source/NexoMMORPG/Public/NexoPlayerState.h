@@ -14,6 +14,7 @@ public:
     UPROPERTY(Replicated) TArray<FNexoProgress> Progress;
     UPROPERTY(Replicated) TArray<FNexoItemStack> Inventory;
     UPROPERTY(Replicated) int32 Essence = 0;
+    UPROPERTY(Replicated) int32 Experience = 0;
     UPROPERTY(ReplicatedUsing=OnRep_Appearance) FString AvatarId = TEXT("nexus-scout-full-pilot");
     UPROPERTY(ReplicatedUsing=OnRep_Appearance) FString PaletteId;
     UPROPERTY(Replicated) TArray<double> ReadyTimes;
@@ -25,6 +26,10 @@ public:
     void GiveItem(const FString& Id, int32 Count = 1);
     bool ConsumeItem(const FString& Id);
     void SetAppearance(const FString& Avatar, const FString& Palette);
+    int32 GetLevel() const;
+    float GetMaxHealth() const;
+    // Server-only: adds experience; a level-up refills the pawn to its new maximum health.
+    void GrantExperience(int32 Amount);
     void Persist();
 private:
     UFUNCTION() void OnRep_Appearance();

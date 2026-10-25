@@ -1,5 +1,6 @@
 #include "NexoGameInstance.h"
 #include "NexoPlayerState.h"
+#include "NexoRules.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -60,6 +61,13 @@ void UNexoGameInstance::Init()
         A.Duration=Row->GetNumberField(TEXT("duration"));A.Cooldown=Row->GetNumberField(TEXT("cooldown"));A.Color=ReadColor(Row,TEXT("color"));
         if(A.Mode>=0 && A.Mode<=8 && A.Duration>0 && A.Cooldown>A.Duration)Abilities.Add(A);
     }
+    {
+        FString Text;TSharedPtr<FJsonObject> Object;const TSharedPtr<FJsonObject>* Kits=nullptr;
+        if(FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("Data/worldscale.json"))) &&
+            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Object) && Object.IsValid() &&
+            Object->TryGetObjectField(TEXT("kits"),Kits) && (*Kits)->Values.Num()==12) Worldscale=Object;
+        else DataError+=TEXT("Daten fehlen/ungültig: worldscale.json. ");
+    }
     SaveData=Cast<UNexoSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("NexoStandaloneV1"),0));
     if(!SaveData || SaveData->Version!=1)
     {
@@ -89,7 +97,7 @@ void UNexoGameInstance::ApplyQuality(int32 Value)
 void UNexoGameInstance::SaveOffline(const ANexoPlayerState* State)
 {
     if(!State || !SaveData || !GetWorld() || GetWorld()->GetNetMode()!=NM_Standalone)return;
-    SaveData->Progress=State->Progress;SaveData->Inventory=State->Inventory;SaveData->Essence=State->Essence;
+    SaveData->Progress=State->Progress;SaveData->Inventory=State->Inventory;SaveData->Essence=State->Essence;SaveData->Experience=State->Experience;
     SaveData->AvatarId=State->AvatarId;SaveData->PaletteId=State->PaletteId;
     UGameplayStatics::SaveGameToSlot(SaveData,TEXT("NexoStandaloneV1"),0);
 }
@@ -105,5 +113,7 @@ void UNexoGameInstance::RestoreOffline(ANexoPlayerState* State)
     }
     for(const auto& I:SaveData->Inventory)if(const auto* M=Model(I.Id))
         if(M->Category==TEXT("item") && I.Count>0)State->GiveItem(I.Id,FMath::Min(I.Count,999));
+    // Older v1 saves have no experience field and load at level 1.
+    State->Experience=FMath::Clamp(SaveData->Experience,0,NexoRules::XpForLevel(NexoRules::MaxLevel));
     State->SetAppearance(SaveData->AvatarId,SaveData->PaletteId);
 }

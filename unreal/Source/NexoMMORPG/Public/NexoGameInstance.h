@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/SaveGame.h"
+#include "Dom/JsonObject.h"
 #include "NexoTypes.h"
 #include "NexoGameInstance.generated.h"
 class ANexoPlayerState;
@@ -15,6 +16,7 @@ public:
     UPROPERTY(SaveGame) TArray<FNexoProgress> Progress;
     UPROPERTY(SaveGame) TArray<FNexoItemStack> Inventory;
     UPROPERTY(SaveGame) int32 Essence = 0;
+    UPROPERTY(SaveGame) int32 Experience = 0;
     UPROPERTY(SaveGame) FString AvatarId = TEXT("nexus-scout-full-pilot");
     UPROPERTY(SaveGame) FString PaletteId;
     UPROPERTY(SaveGame) int32 Quality = 2;
@@ -30,6 +32,8 @@ public:
     TArray<FNexoModelInfo> Models;
     TArray<FNexoSkinInfo> Skins;
     TArray<FNexoAbilityInfo> Abilities;
+    // Shared Worldscale catalog: region flora kits, clearings, budgets and patrol layout.
+    TSharedPtr<FJsonObject> Worldscale;
     int32 Quality = 2;
     bool bReducedMotion = false;
     FString DataError;

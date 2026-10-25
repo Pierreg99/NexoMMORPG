@@ -219,11 +219,65 @@ def landscapes():
             if kind=='color':MAT.connect_material_property(sample,'RGB',unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
         MAT.recompile_material(foliage);save(foliage)
 
+def flora_material():
+    """Vertex-colored flora master for the runtime Worldscale meshes (NexoFlora.h).
+
+    Parameters set per role by ANexoWorldDirector: Tint, EmissiveColor, Roughness, Sway and SwayHeight
+    (centimetres) and MotionEnabled (0 freezes the wind for reduced motion)."""
+    if load('/Game/Nexo/Materials/M_NexoFlora'):return
+    m=asset('M_NexoFlora','/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided',True)
+    m.set_editor_property('used_with_instanced_static_meshes',True)
+    color=expression(m,unreal.MaterialExpressionVertexColor,x=-900,y=0)
+    tint=expression(m,unreal.MaterialExpressionVectorParameter,'Tint',-900,150)
+    tint.set_editor_property('default_value',unreal.LinearColor(1,1,1,1))
+    base=expression(m,unreal.MaterialExpressionMultiply,x=-600,y=0)
+    link(color,'',base,'A');link(tint,'',base,'B')
+    MAT.connect_material_property(base,'',unreal.MaterialProperty.MP_BASE_COLOR)
+    rough=expression(m,unreal.MaterialExpressionScalarParameter,'Roughness',-600,200)
+    rough.set_editor_property('default_value',.82)
+    MAT.connect_material_property(rough,'',unreal.MaterialProperty.MP_ROUGHNESS)
+    emission=expression(m,unreal.MaterialExpressionVectorParameter,'EmissiveColor',-600,300)
+    emission.set_editor_property('default_value',unreal.LinearColor(0,0,0,1))
+    MAT.connect_material_property(emission,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    # Wind: offset grows with (height above the instance pivot / SwayHeight)^2, phased by pivot position.
+    world=expression(m,unreal.MaterialExpressionWorldPosition,x=-1800,y=600)
+    pivot=expression(m,unreal.MaterialExpressionObjectPositionWS,x=-1800,y=760)
+    relative=expression(m,unreal.MaterialExpressionSubtract,x=-1550,y=650)
+    link(world,'',relative,'A');link(pivot,'',relative,'B')
+    height=expression(m,unreal.MaterialExpressionComponentMask,x=-1350,y=650)
+    for channel,value in [('r',False),('g',False),('b',True),('a',False)]:height.set_editor_property(channel,value)
+    link(relative,'',height,'')
+    sway_height=expression(m,unreal.MaterialExpressionScalarParameter,'SwayHeight',-1350,800)
+    sway_height.set_editor_property('default_value',300.)
+    ratio=expression(m,unreal.MaterialExpressionDivide,x=-1150,y=650);link(height,'',ratio,'A');link(sway_height,'',ratio,'B')
+    clamp=expression(m,unreal.MaterialExpressionSaturate,x=-1000,y=650);link(ratio,'',clamp,'')
+    weight=expression(m,unreal.MaterialExpressionMultiply,x=-850,y=650);link(clamp,'',weight,'A');link(clamp,'',weight,'B')
+    time=expression(m,unreal.MaterialExpressionTime,x=-1550,y=950)
+    speed=expression(m,unreal.MaterialExpressionMultiply,x=-1350,y=950);speed.set_editor_property('const_b',1.3);link(time,'',speed,'A')
+    phase_x=expression(m,unreal.MaterialExpressionComponentMask,x=-1550,y=1100)
+    for channel,value in [('r',True),('g',False),('b',False),('a',False)]:phase_x.set_editor_property(channel,value)
+    link(pivot,'',phase_x,'')
+    phase=expression(m,unreal.MaterialExpressionMultiply,x=-1350,y=1100);phase.set_editor_property('const_b',.0013);link(phase_x,'',phase,'A')
+    angle=expression(m,unreal.MaterialExpressionAdd,x=-1150,y=1000);link(speed,'',angle,'A');link(phase,'',angle,'B')
+    sine=expression(m,unreal.MaterialExpressionSine,x=-1000,y=1000);sine.set_editor_property('period',6.283185);link(angle,'',sine,'')
+    sway=expression(m,unreal.MaterialExpressionScalarParameter,'Sway',-1000,1150);sway.set_editor_property('default_value',12.)
+    motion=expression(m,unreal.MaterialExpressionScalarParameter,'MotionEnabled',-1000,1250);motion.set_editor_property('default_value',1.)
+    wave=expression(m,unreal.MaterialExpressionMultiply,x=-800,y=1000);link(sine,'',wave,'A');link(sway,'',wave,'B')
+    gated=expression(m,unreal.MaterialExpressionMultiply,x=-650,y=1000);link(wave,'',gated,'A');link(motion,'',gated,'B')
+    amount=expression(m,unreal.MaterialExpressionMultiply,x=-500,y=800);link(weight,'',amount,'A');link(gated,'',amount,'B')
+    direction=expression(m,unreal.MaterialExpressionConstant3Vector,x=-500,y=1000)
+    direction.set_editor_property('constant',unreal.LinearColor(1,.45,0,1))
+    offset=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=900);link(direction,'',offset,'A');link(amount,'',offset,'B')
+    MAT.connect_material_property(offset,'',unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+    MAT.recompile_material(m);save(m)
+
 try:
     for folder in ['Materials','Models','Textures','Maps']:mkdir('/Game/Nexo/'+folder)
     PBR=master_material('M_NexoPBR');GLOW=master_material('M_NexoGlow',glow=True);GLASS=master_material('M_NexoGlass',glass=True)
     for model in json.loads((DATA/'models.json').read_text())['models']:import_model(model)
     landscapes()
+    flora_material()
     subsystem=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     for world in json.loads((DATA/'worlds.json').read_text())['worlds']:
         path='/Game/Nexo/Maps/'+world['map']

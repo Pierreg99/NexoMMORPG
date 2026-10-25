@@ -3,6 +3,7 @@
 #include "NexoGameInstance.h"
 #include "NexoPlayerController.h"
 #include "NexoPlayerState.h"
+#include "NexoRules.h"
 #include "NexoWorldDirector.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
@@ -325,7 +326,9 @@ void UNexoHUDWidget::Refresh()
         else if (Count == 3) Objective += (World->Id==TEXT("endworld") && Director->HasLivingBoss()) ? TEXT("Besiege den Nexus-Wächter.") : TEXT("Kehre zum Portal zurück · E");
         else Objective += FString::Printf(TEXT("Anker %d / 3 · Wächter besiegen und E drücken"),Count);
         SetTextIfChanged(ObjectiveText,Objective);
-        SetTextIfChanged(VitalsText,FString::Printf(TEXT("Leben %d · Essenz %d · Anker %d/3"),Character ? FMath::RoundToInt(Character->Health) : 0,State->Essence,Count));
+        const int32 Level=State->GetLevel();
+        const FString Experience=Level>=NexoRules::MaxLevel ? FString(TEXT("max.")) : FString::Printf(TEXT("%d / %d EP"),State->Experience,NexoRules::XpForLevel(Level+1));
+        SetTextIfChanged(VitalsText,FString::Printf(TEXT("Stufe %d · %s\nLeben %d / %d · Essenz %d · Anker %d/3"),Level,*Experience,Character ? FMath::RoundToInt(Character->Health) : 0,FMath::RoundToInt(State->GetMaxHealth()),State->Essence,Count));
     }
     if (Catalog && Catalog->Abilities.IsValidIndex(PC->SelectedAbility))
     {

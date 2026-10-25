@@ -37,7 +37,8 @@ void ANexoEnemy::BeginPlay()
     Super::BeginPlay();
     if(Home.IsNearlyZero()) Home=GetActorLocation();
     const UNexoGameInstance* Catalog=Cast<UNexoGameInstance>(GetGameInstance());
-    const FNexoModelInfo* Model=Catalog ? Catalog->Model(bBoss ? TEXT("enemy-bogwraith") : TEXT("enemy-shardling")) : nullptr;
+    const FString Id=!ModelId.IsEmpty() ? ModelId : FString(bBoss ? TEXT("enemy-bogwraith") : TEXT("enemy-shardling"));
+    const FNexoModelInfo* Model=Catalog ? Catalog->Model(Id) : nullptr;
     if(Model)
     {
         if(USkeletalMesh* Mesh=LoadObject<USkeletalMesh>(nullptr,*Model->ObjectPath()))
@@ -54,6 +55,11 @@ void ANexoEnemy::BeginPlay()
         FallbackBody->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")));
         UE_LOG(LogTemp,Warning,TEXT("NEXO enemy model missing; run Tools/import_assets.py in Unreal Editor."));
     }
+    if(bPatrol)
+    {
+        GetMesh()->SetRelativeScale3D(FVector(ModelScale));
+        WanderTarget=Home;
+    }
     if(bBoss)
     {
         GetCapsuleComponent()->SetCapsuleSize(65.f,130.f);
@@ -68,6 +74,9 @@ void ANexoEnemy::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ANexoEnemy,Health);
     DOREPLIFETIME(ANexoEnemy,bBoss);
+    DOREPLIFETIME(ANexoEnemy,bPatrol);
+    DOREPLIFETIME(ANexoEnemy,ModelId);
+    DOREPLIFETIME(ANexoEnemy,ModelScale);
 }
 void ANexoEnemy::Tick(float Delta)
 {
@@ -87,23 +96,32 @@ void ANexoEnemy::Tick(float Delta)
     const double Now=GetWorld()->GetTimeSeconds();
     if(Now<RootUntil){GetCharacterMovement()->StopMovementImmediately();return;}
     ANexoCharacter* Target=nullptr;
-    float Best=1200.f*1200.f;
+    float Best=AggroRange*AggroRange;
     for(TActorIterator<ANexoCharacter> It(GetWorld());It;++It)
     {
         if(It->Health<=0.f) continue;
         const float D=FVector::DistSquared(It->GetActorLocation(),GetActorLocation());
         if(D<Best){Best=D;Target=*It;}
     }
-    FVector Destination=Target ? Target->GetActorLocation() : Home;
-    if(FVector::DistSquared2D(GetActorLocation(),Home)>1600.f*1600.f) Destination=Home;
+    if(bPatrol && Target && FVector::DistSquared2D(GetActorLocation(),Home)>LeashRange*LeashRange) Target=nullptr;
+    if(bPatrol && !Target && Now>=WanderAt)
+    {
+        // Patrols idle-wander around their territory between short pauses.
+        const float Angle=FMath::FRandRange(0.f,2.f*PI),Radius=FMath::FRandRange(0.f,WanderRange);
+        WanderTarget=Home+FVector(FMath::Cos(Angle)*Radius,FMath::Sin(Angle)*Radius,0);
+        WanderAt=Now+FMath::FRandRange(3.f,6.f);
+    }
+    GetCharacterMovement()->MaxWalkSpeed=bPatrol ? (Target ? 260.f : 110.f) : 220.f;
+    FVector Destination=Target ? Target->GetActorLocation() : (bPatrol ? WanderTarget : Home);
+    if(FVector::DistSquared2D(GetActorLocation(),Home)>LeashRange*LeashRange) Destination=Home;
     FVector Direction=Destination-GetActorLocation();Direction.Z=0;
-    if(Direction.SizeSquared()>140.f*140.f) AddMovementInput(Direction.GetSafeNormal(),1.f,true);
+    if(Direction.SizeSquared()>(Target ? 140.f*140.f : 40.f*40.f)) AddMovementInput(Direction.GetSafeNormal(),1.f,true);
     else GetCharacterMovement()->StopMovementImmediately();
     if(Target && Best<190.f*190.f && Now>=AttackReady)
     {
-        AttackReady=Now+(bBoss ? 1.1 : 1.6);
+        AttackReady=Now+(bBoss ? 1.1 : bPatrol ? 1.4 : 1.6);
         MulticastAction(2);
-        UGameplayStatics::ApplyDamage(Target,bBoss ? 24.f : 12.f,GetController(),this,UDamageType::StaticClass());
+        UGameplayStatics::ApplyDamage(Target,bBoss ? 24.f : AttackDamage,GetController(),this,UDamageType::StaticClass());
     }
     const FVector P=GetActorLocation();
     if(FVector2D(P.X,P.Y).Size()>2350.f)
@@ -115,7 +133,7 @@ void ANexoEnemy::Tick(float Delta)
 void ANexoEnemy::ReceiveAbility(AController* InstigatorController,float Damage,float RootSeconds,FVector Impulse)
 {
     if(!HasAuthority() || !IsAlive() || !FMath::IsFinite(Damage) || Damage<0.f) return;
-    Health=FMath::Max(0.f,Health-FMath::Min(Damage,100.f));
+    Health=FMath::Max(0.f,Health-FMath::Min(Damage,150.f));
     RootUntil=GetWorld()->GetTimeSeconds()+FMath::Clamp(RootSeconds,0.f,5.f);
     if(!Impulse.ContainsNaN() && Health>0.f) LaunchCharacter(Impulse.GetClampedToMaxSize(650.f),true,true);
     OnRep_Health();ForceNetUpdate();
@@ -126,11 +144,18 @@ void ANexoEnemy::ReceiveAbility(AController* InstigatorController,float Damage,f
         {
             if(ANexoPlayerState* State=InstigatorController->GetPlayerState<ANexoPlayerState>())
             {
-                State->GiveItem(bBoss ? TEXT("item-artifact") : TEXT("item-crystal"));
+                // Patrols grant experience only; inventory and essence stay campaign rewards.
+                if(!bPatrol) State->GiveItem(bBoss ? TEXT("item-artifact") : TEXT("item-crystal"));
+                State->GrantExperience(RewardExperience);
                 State->Persist();
             }
         }
-        SetLifeSpan(30.f);
+        if(bPatrol)
+        {
+            FTimerHandle Handle;TWeakObjectPtr<ANexoEnemy> WeakThis(this);
+            GetWorldTimerManager().SetTimer(Handle,[WeakThis](){if(WeakThis.IsValid())WeakThis->Revive();},RespawnSeconds,false);
+        }
+        else SetLifeSpan(30.f);
     }
 }
 void ANexoEnemy::MulticastAction_Implementation(int32 Action)
@@ -144,9 +169,28 @@ void ANexoEnemy::PlayMotion(int32 Action)
     if(CurrentMotion==Action || !MotionClips.IsValidIndex(Action) || !MotionClips[Action]) return;
     GetMesh()->PlayAnimation(MotionClips[Action],Action<2);CurrentMotion=Action;
 }
+void ANexoEnemy::Revive()
+{
+    if(!HasAuthority() || IsAlive()) return;
+    SetActorLocation(Home,false,nullptr,ETeleportType::TeleportPhysics);
+    Health=MaxHealth;WanderTarget=Home;WanderAt=0.;
+    OnRep_Health();ForceNetUpdate();
+}
 void ANexoEnemy::OnRep_Health()
 {
-    if(Health>0.f) return;
+    if(Health>0.f)
+    {
+        if(!bShownDead) return;
+        // A respawned patrol regains movement, collision and its idle loop on every machine.
+        bShownDead=false;
+        GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+        GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+        GetMesh()->SetRelativeRotation(FRotator::ZeroRotator);
+        FallbackBody->SetRelativeScale3D(FVector(.7f,.7f,1.2f));
+        CurrentMotion=INDEX_NONE;PlayMotion(0);
+        return;
+    }
+    bShownDead=true;
     GetCharacterMovement()->DisableMovement();
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if(MotionClips.IsValidIndex(4) && MotionClips[4]) PlayMotion(4);

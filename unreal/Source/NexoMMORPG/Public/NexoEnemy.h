@@ -13,6 +13,12 @@ public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     UPROPERTY(ReplicatedUsing=OnRep_Health) float Health = 70.f;
     UPROPERTY(Replicated) bool bBoss = false;
+    // Worldscale wild patrols: own model, wander/aggro/leash behaviour, respawn and experience only.
+    UPROPERTY(Replicated) bool bPatrol = false;
+    UPROPERTY(Replicated) FString ModelId;
+    UPROPERTY(Replicated) float ModelScale = 1.f;
+    float MaxHealth = 70.f, AttackDamage = 12.f, AggroRange = 1200.f, LeashRange = 1600.f, WanderRange = 350.f, RespawnSeconds = 45.f;
+    int32 RewardExperience = 0;
     FVector Home;
     bool IsAlive() const { return Health > 0.f; }
     void ReceiveAbility(AController* InstigatorController, float Damage, float RootSeconds, FVector Impulse);
@@ -24,5 +30,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<class UAnimSequence>> MotionClips;
     int32 CurrentMotion = INDEX_NONE;
     double MotionUntil = 0.;
-    double RootUntil = 0., AttackReady = 0.;
+    double RootUntil = 0., AttackReady = 0., WanderAt = 0.;
+    FVector WanderTarget = FVector::ZeroVector;
+    bool bShownDead = false;
+    void Revive();
 };
