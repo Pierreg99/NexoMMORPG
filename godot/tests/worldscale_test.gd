@@ -83,7 +83,9 @@ func _run() -> void:
 		_require(triangles[0] <= 300000 and triangles[2] <= 900000, "%s flora triangle budget: %s" % [id, str(triangles)])
 		# Patrol layout and separation from the campaign objectives.
 		var expected_patrols := int(game.worldscale.patrol.countByRegion[index])
-		_require(game.patrols.size() == expected_patrols, "%s spawns %d wild patrols" % [id, expected_patrols])
+		var wild: Array = game.patrols.filter(func(patrol: Dictionary) -> bool: return not patrol.has("camp"))
+		_require(wild.size() == expected_patrols, "%s spawns %d wild patrols" % [id, expected_patrols])
+		_require(game.patrols.size() > wild.size(), "%s has guarded enemy camps in the wider region" % id)
 		for patrol in game.patrols:
 			var home := Vector2(patrol.home.x, patrol.home.z)
 			_require(home.distance_to(game.CAMP) >= 11.0, "%s patrol home stays away from camp" % id)

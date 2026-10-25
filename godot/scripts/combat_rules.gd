@@ -26,9 +26,30 @@ const PARRY_WINDOW := .25
 const MAX_STAMINA := 100.0
 const STAMINA_REGEN := 26.0
 const STAMINA_DELAY := .6
+# Ability tuning per catalog mode: damage at level 1, radius, root seconds, push (negative pulls toward the
+# caster), burn damage per tick, slow seconds, phase (untouchable) seconds, arrival or echo pulses.
+const ABILITIES := [
+	{"damage": 40.0, "radius": 5.5, "burn": 4.0, "text": "Glutstoß um dich herum; setzt Gegner 3 s in Brand."},
+	{"damage": 28.0, "radius": 7.5, "push": 3.0, "text": "Flutwelle; stößt alle Gegner im Umkreis zurück."},
+	{"damage": 0.0, "radius": 6.0, "slow": 3.0, "text": "Eisschild: 2 s ohne Schaden; verlangsamt nahe Gegner 3 s."},
+	{"damage": 20.0, "radius": 5.5, "root": 4.0, "text": "Wurzeln halten Gegner 4 s fest."},
+	{"damage": 0.0, "radius": 0.0, "phase": .35, "text": "Schattenschritt nach vorn; kurz unberührbar."},
+	{"damage": 32.0, "radius": 7.5, "push": -2.0, "text": "Sternenriss; zieht Gegner zu dir heran."},
+	{"damage": 30.0, "radius": 4.0, "phase": .45, "arrive": true, "text": "Faltsprung nach vorn; Schaden am Zielpunkt, kurz unberührbar."},
+	{"damage": 25.0, "radius": 7.5, "root": 1.0, "echo": true, "text": "Quantenimpuls; wiederholt sich nach 0,6 s mit halber Kraft."},
+	{"damage": 55.0, "radius": 5.5, "push": 3.0, "text": "Höllennova mit Rückstoß; die stärkste Fähigkeit."}]
+const BURN_TICK := .5
+const BURN_SECONDS := 3.0
 
 static func weapon(id: String) -> Dictionary:
 	return WEAPONS.get(id, WEAPONS[UNARMED])
+
+static func ability(mode: int) -> Dictionary:
+	return ABILITIES[clampi(mode, 0, ABILITIES.size() - 1)]
+
+## Cooldowns shorten by 1 % per level above the first, at most 25 %.
+static func cooldown_scale(level: int) -> float:
+	return 1.0 - minf(.25, (level - 1) * .01)
 
 static func is_weapon(id: String) -> bool:
 	return id != UNARMED and WEAPONS.has(id)

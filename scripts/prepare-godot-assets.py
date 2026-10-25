@@ -48,6 +48,8 @@ def main():
     files.extend((ROOT / 'assets/textures/auralis' / name, target / 'Assets/Textures' / name)
                  for name in ['bark-color.jpg', 'bark-normal.jpg', 'bark-roughness.jpg',
                               'fir-needles-color.jpg', 'fir-needles-alpha.jpg'])
+    files.extend((p, target / 'Assets/Fonts' / p.name)
+                 for p in sorted((ROOT / 'assets/fonts').glob('*.ttf')))
     stale = []
     for source, destination in files:
         matches = destination.is_file() and digest(source) == digest(destination)

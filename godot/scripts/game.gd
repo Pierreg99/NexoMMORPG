@@ -13,11 +13,18 @@ const BiomeFlora = preload("res://scripts/biome_flora.gd")
 const CombatRules = preload("res://scripts/combat_rules.gd")
 const CombatPose = preload("res://scripts/combat_pose.gd")
 const Combat = preload("res://scripts/combat.gd")
+const OW = preload("res://scripts/open_world_rules.gd")
+const OpenWorld = preload("res://scripts/open_world.gd")
+const Holo = preload("res://scripts/holo_theme.gd")
+const PowerFX = preload("res://scripts/power_fx.gd")
+const HoloWidgets = preload("res://scripts/holo_widgets.gd")
+const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · E: interagieren · Tab: Ziel erfassen\nT: Waffe wechseln · R: heilen · M: Kartenmaßstab · H: Fotomodus\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -45,14 +52,54 @@ var worldscale: Dictionary = {}
 var flora: Dictionary = {}
 var patrols: Array = []
 var wildlife: Array = []
+var dragon: Node3D
+var dragon_perch := Vector3.ZERO
 var patrol_random := RandomNumberGenerator.new()
 var combat: RefCounted
 var pose: SkeletonModifier3D
 # Skill slots for keys 3 and 4 (Q uses the selected skill, 1 Shade Step, 2 Rime Barrier).
 var hotbar := [1, 8]
 var combat_text: Label
-var stamina_bar: ProgressBar
+var stamina_bar: Control
+var health_bar: Control
+var xp_bar: Control
+var hud_title: Label
+var hotbar_view: Control
+var compass: Control
+var vignette: ColorRect
+var title_card: VBoxContainer
+var title_main: Label
+var title_sub: Label
+# Region title cards play in normal sessions; tests and captures switch them on explicitly.
+var title_cards := true
+var title_at := -100.0
+# Touch controls appear on touch screens, or once a touch arrives (emulators, tests).
+var touch_seen := false
 var hotbar_select: Array = []
+var open_world: RefCounted
+var fx: RefCounted
+var gold := 0
+# Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
+var world_state: Dictionary = {}
+# Camera sensitivity (mouse/touch, right stick), camera distance, inverted vertical look, sprint toggle.
+var settings := {"look": 1.0, "stick": 1.0, "distance": 5.4, "invert_y": false, "sprint_toggle": false}
+var settings_widgets: Dictionary = {}
+var sprint_latched := false
+var phase_until := 0.0
+var edge_notice_at := -100.0
+var map_wide := false
+var shop_open := false
+var shop: PanelContainer
+var shop_list: VBoxContainer
+var shop_gold: Label
+var minimap: Control
+var prompt_text: Label
+var menu_tabs: TabContainer
+var menu_status: Label
+var region_text: Label
+var gear_text: Label
+var item_text: Label
+var ability_text: Label
 var health := 100.0
 var shield_until := 0.0
 var dash_until := 0.0
@@ -140,7 +187,10 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_bind_inputs()
+	title_cards = not test_mode
 	combat = Combat.new(self)
+	open_world = OpenWorld.new(self)
+	fx = PowerFX.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
 	_build_ui()
@@ -161,7 +211,7 @@ func _bind_inputs() -> void:
 		"cast": [KEY_Q], "dash": [KEY_1], "shield": [KEY_2],
 		"menu": [KEY_ESCAPE], "photo": [KEY_H],
 		"attack": [KEY_F], "dodge": [KEY_C, KEY_ALT], "block": [KEY_CTRL, KEY_V], "lock": [KEY_TAB],
-		"heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4]
+		"heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4], "map": [KEY_M]
 	}
 	for action in key_map:
 		if not InputMap.has_action(action): InputMap.add_action(action, .18)
@@ -211,7 +261,7 @@ func _create_player() -> void:
 	camera_rig.add_child(camera_pitch)
 	var arm := SpringArm3D.new()
 	camera_arm = arm
-	arm.spring_length = 5.4
+	arm.spring_length = float(settings.distance)
 	arm.collision_mask = 1
 	camera_pitch.add_child(arm)
 	camera = Camera3D.new()
@@ -448,6 +498,7 @@ func _build_world() -> void:
 	patrols.clear()
 	wildlife.clear()
 	if combat != null: combat.reset_world()
+	if fx != null: fx.reset()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -459,15 +510,33 @@ func _build_world() -> void:
 	random.seed = 8171 + selected_world * 137
 	var rock_shapes: Array[ArrayMesh] = []
 	for variant in range(8): rock_shapes.append(_rock_mesh(8171 + variant * 137))
+	var reach := OW.explorable_radius(int(world.biome))
+	var points: Array = open_world.layout_for(selected_world)
+	var rock_body := StaticBody3D.new()
+	rock_body.name = "RockColliders"
+	world_root.add_child(rock_body)
 	for i in range(66):
 		var angle := i * 2.399963
 		var radius := random.randf_range(34, 76)
 		var x := cos(angle) * radius
 		var z := sin(angle) * radius
 		var size := random.randf_range(2, 6)
+		var tilt := Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
+		var inside := radius < reach + 4
+		if inside and _near_poi(points, Vector2(x, z), size * .5 + 2.5): continue
 		var stone := _mesh(world_root, rock_shapes[i % rock_shapes.size()], Vector3(x, _ground(x, z) + size * .12, z), Vector3(size, size * .7, size * .85), rock)
-		stone.rotation = Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
-		decorative.append(stone)
+		stone.rotation = tilt
+		if not inside:
+			decorative.append(stone)
+			continue
+		# Boulders the traveler can reach are solid and drawn in every profile.
+		var shape := CylinderShape3D.new()
+		shape.radius = size * .4
+		shape.height = size * .7
+		var collider := CollisionShape3D.new()
+		collider.shape = shape
+		collider.position = stone.position
+		rock_body.add_child(collider)
 	if int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
 	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
 	_ring(world_root, portal_at, 1.9, glow, PI / 2)
@@ -495,8 +564,12 @@ func _build_world() -> void:
 	objective_caption.font_size = 32
 	objective_caption.pixel_size = .006
 	objective_caption.modulate = Color("#ffe3aa")
+	objective_caption.font = Holo.body_font
+	objective_caption.outline_size = 8
 	world_root.add_child(objective_caption)
-	_model(str(world.dragon), world_root, Vector3(6, _ground(6, -6), -6)).rotation.y = 2.8
+	dragon = _model(str(world.dragon), world_root, Vector3(6, _ground(6, -6), -6))
+	dragon.rotation.y = 2.8
+	dragon_perch = dragon.position
 	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
 	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
 	if selected_world >= 8:
@@ -505,20 +578,23 @@ func _build_world() -> void:
 	var fauna := "fauna-frog" if int(world.biome) in [3, 5] else "fauna-beetle" if int(world.biome) == 4 else "fauna-fox"
 	_model(fauna, world_root, Vector3(-10, _ground(-10, -6.5), -6.5))
 	_model("fauna-bird", world_root, Vector3(3, _ground(3, 9.5) + 4.2, 9.5), "Fly")
-	var camp := ["prop-crate", "prop-barrel", "prop-signpost", "prop-lantern", "prop-banner", "prop-campfire", "prop-chest"]
-	var clips := ["", "", "", "", "Wave", "Loop", ""]
+	var camp := ["prop-crate", "prop-barrel", "prop-signpost", "prop-lantern", "prop-banner", "prop-campfire"]
+	var clips := ["", "", "", "", "Wave", "Loop"]
 	for i in range(camp.size()):
 		var x := -4.5 + (i % 3) * 1.5
 		var z := 2.0 + (i / 3) * 1.5
 		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
 	_create_landmarks(int(world.biome), glow, rock, random)
+	_solidify(world_root.get_node_or_null("RealmArchitecture"))
 	_create_flora(world)
 	_spawn_patrols()
+	open_world.build()
 	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
 	camera_rig.rotation.y = -PI / 2
 	_apply_quality()
+	_show_title()
 	_refresh_ui()
 
 func _create_terrain(parent: Node3D, material: Material) -> void:
@@ -648,7 +724,43 @@ func _flora_zones() -> Array:
 	var zones: Array = []
 	for clearing in worldscale.clearings: zones.append([_point(clearing.at), float(clearing.large), float(clearing.small)])
 	for home in _patrol_homes(): zones.append([home, float(worldscale.patrol.clearing), 0.0])
+	# Merchant, bounty giver, chests, shrines and enemy camps keep their own clearings.
+	if open_world != null: zones.append_array(open_world.clearings(selected_world))
 	return zones
+
+func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
+	for poi in points:
+		if at.distance_to(poi.at) < clearance + (8.0 if poi.kind == "camp" else 2.0): return true
+	return false
+
+## Solid collision for the realm gate's pillars, plinths and portcullis; the arch above stays open.
+func _solidify(node: Node3D) -> void:
+	if node == null: return
+	var body := StaticBody3D.new()
+	body.name = "LandmarkColliders"
+	world_root.add_child(body)
+	for mesh in node.find_children("*", "MeshInstance3D", true, false):
+		var t: Transform3D = (mesh as Node3D).global_transform
+		var box: AABB = (mesh as MeshInstance3D).get_aabb()
+		var size := box.size * t.basis.get_scale()
+		var center := t * box.get_center()
+		if size.y < .5 or center.y - size.y * .5 > _ground(center.x, center.z) + 2.0: continue
+		var shape := BoxShape3D.new()
+		shape.size = size
+		var collider := CollisionShape3D.new()
+		collider.shape = shape
+		collider.transform = Transform3D(t.basis.orthonormalized(), center)
+		body.add_child(collider)
+
+func _solid_box(center: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	world_root.add_child(body)
+	body.position = center
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
 
 func _flora_paths() -> Array:
 	# Trails from camp to every anchor and the portal: trees keep their distance, grass leaves a track.
@@ -664,7 +776,7 @@ func _create_flora(world: Dictionary) -> void:
 		var box: Array = worldscale.landmarkBoxes[biome]
 		boxes.append(Rect2(box[0], box[1], box[2], box[3]))
 	var water: Dictionary = worldscale.water.get(biome, {})
-	flora = BiomeFlora.build(self, worldscale, world, selected_world, _flora_zones(), _flora_paths(), boxes, water)
+	flora = BiomeFlora.build(self, worldscale, world, selected_world, _flora_zones(), _flora_paths(), boxes, water, OW.explorable_radius(int(world.biome)))
 
 func _patrol_kind() -> Dictionary:
 	var biome := int(worlds[selected_world].biome)
@@ -674,39 +786,57 @@ func _patrol_kind() -> Dictionary:
 
 func _spawn_patrols() -> void:
 	patrol_random.seed = 4049 + selected_world * 61
+	var homes := _patrol_homes()
+	for i in range(int(worldscale.patrol.countByRegion[selected_world])):
+		var home2: Vector2 = homes[i]
+		_spawn_creature(Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y), false, -1)
+
+## One hostile creature. Wild patrols use the region's kind and respawn; camp guards (camp >= 0) and
+## their leader (elite) are humanoid enemies that stay defeated.
+func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
 	var kind := _patrol_kind()
 	var rules: Dictionary = worldscale.patrol
-	var homes := _patrol_homes()
-	for i in range(int(rules.countByRegion[selected_world])):
-		var home2: Vector2 = homes[i]
-		var home := Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y)
-		var body := CharacterBody3D.new()
-		body.name = "Patrol_%d" % i
-		body.collision_layer = 4
-		body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
-		body.floor_snap_length = .4
-		var collider := CollisionShape3D.new()
-		var capsule := CapsuleShape3D.new()
-		capsule.radius = .4
-		capsule.height = 1.4
-		collider.shape = capsule
-		collider.position.y = .7
-		body.add_child(collider)
-		world_root.add_child(body)
-		body.position = home
-		var model := _model(str(kind.model), body, Vector3.ZERO)
-		model.scale = Vector3.ONE * float(kind.scale)
-		var label := Label3D.new()
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = 2.0
-		label.font_size = 26
-		label.pixel_size = .006
-		label.modulate = Color("#ffd2b0")
-		body.add_child(label)
-		var max_health := float(rules.baseHealth) + float(rules.healthPerRegion) * selected_world
-		patrols.append({"body": body, "visual": model, "health": max_health, "max_health": max_health, "home": home,
-			"attack_at": 0.0, "root_until": 0.0, "label": label, "dead": false, "respawn_at": 0.0,
-			"target": home, "wander_at": 0.0, "name": str(kind.name), "level": 1 + selected_world * 2, "damage": float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world})
+	var model_id := str(kind.model)
+	var model_scale := float(kind.scale)
+	var title := str(kind.name)
+	if camp >= 0:
+		var infernal: bool = int(worlds[selected_world].biome) in [2, 9, 10]
+		model_id = "enemy-infernal-sentinel" if infernal else "enemy-bogwraith" if elite else "enemy-shardling"
+		model_scale = (1.2 if elite else .9) if infernal else (1.05 if elite else .9)
+		title = "Lagerhauptmann" if elite else "Lagerwache"
+	var body := CharacterBody3D.new()
+	body.name = "Patrol_%d" % patrols.size()
+	body.collision_layer = 4
+	body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
+	body.floor_snap_length = .4
+	var collider := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .48 if elite else .4
+	capsule.height = 1.8 if elite else 1.4
+	collider.shape = capsule
+	collider.position.y = capsule.height * .5
+	body.add_child(collider)
+	world_root.add_child(body)
+	body.position = home
+	var model := _model(model_id, body, Vector3.ZERO)
+	model.scale = Vector3.ONE * model_scale
+	var label := Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position.y = 2.5 if elite else 2.0
+	label.font_size = 26
+	label.pixel_size = .006
+	label.modulate = Color("#ff9a7a") if elite else Color("#ffd2b0")
+	label.font = Holo.body_font
+	label.outline_size = 6
+	body.add_child(label)
+	var max_health := (float(rules.baseHealth) + float(rules.healthPerRegion) * selected_world) * (2.4 if elite else 1.0)
+	var patrol := {"body": body, "visual": model, "health": max_health, "max_health": max_health, "home": home,
+		"attack_at": 0.0, "root_until": 0.0, "label": label, "dead": false, "respawn_at": 0.0, "elite": elite,
+		"target": home, "wander_at": 0.0, "name": title, "level": 1 + selected_world * 2 + (2 if elite else 0),
+		"damage": (float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world) * (1.5 if elite else 1.0)}
+	if camp >= 0: patrol.camp = camp
+	patrols.append(patrol)
+	return patrol
 
 func _spawn_wildlife() -> void:
 	# Ambient, non-hostile animals roam the outer meadow; birds circle above the district.
@@ -733,10 +863,55 @@ func _place_wildlife(seconds: float) -> void:
 	for entry in wildlife:
 		if not is_instance_valid(entry.node): continue
 		var a: float = entry.phase + seconds * float(entry.speed)
-		var at: Vector2 = entry.center + Vector2(cos(a), sin(a)) * float(entry.radius)
+		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
+		var at: Vector2 = entry.center + Vector2(cos(a), sin(a)) * float(entry.radius) + offset
 		var y := _ground(at.x, at.y) + (float(entry.height) if entry.flying else 0.0)
 		entry.node.position = Vector3(at.x, y, at.y)
-		entry.node.rotation.y = -a + (0.0 if entry.speed > 0 else PI)
+		var away: Vector2 = entry.get("away", Vector2.ZERO)
+		entry.node.rotation.y = atan2(away.x, away.y) if away != Vector2.ZERO else -a + (0.0 if entry.speed > 0 else PI)
+
+## Ground animals bolt away from a traveler who comes within 7 m and drift back once left alone.
+func _wildlife_react(delta: float) -> void:
+	for entry in wildlife:
+		if entry.flying or not is_instance_valid(entry.node): continue
+		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
+		var away := Vector2(entry.node.position.x - player.position.x, entry.node.position.z - player.position.z)
+		var fleeing := away.length() < 7.0 and health > 0
+		if fleeing: offset += away.normalized() * delta * 9.0
+		else: offset = offset.move_toward(Vector2.ZERO, delta * 1.2)
+		entry.offset = offset.limit_length(16.0)
+		entry.away = away.normalized() if fleeing else Vector2.ZERO
+		var animator := _animation_player(entry.node)
+		if animator != null: animator.speed_scale = 2.2 if fleeing else 1.0
+
+## The region's dragon on a 60 s cycle: perched, takeoff, a banking circuit over the region, landing.
+func _fly_dragon(seconds: float) -> void:
+	if not is_instance_valid(dragon): return
+	var cycle := fmod(seconds + selected_world * 7.0, 60.0)
+	var center := Vector3(0, _ground(0, 0) + 15.0, 0)
+	var radius := clampf(open_world.radius * .55, 18.0, 34.0)
+	var circuit := func(s: float) -> Vector3:
+		var angle := atan2(dragon_perch.z, dragon_perch.x) + (s - 21.0) * .2
+		return center + Vector3(cos(angle), sin((s - 21.0) * .5) * .12, sin(angle)) * radius
+	var at: Vector3
+	var airborne := true
+	if cycle < 18.0 or cycle >= 54.0:
+		at = dragon_perch
+		airborne = false
+	elif cycle < 21.0:
+		var k := ease((cycle - 18.0) / 3.0, -2.0)
+		at = dragon_perch.lerp(circuit.call(21.0), k)
+		at.y += sin(k * PI) * 3.0
+	elif cycle < 51.0: at = circuit.call(cycle)
+	else:
+		var k := ease((cycle - 51.0) / 3.0, -2.0)
+		at = circuit.call(51.0).lerp(dragon_perch, k)
+	var heading := at - dragon.position
+	dragon.position = at
+	if airborne and Vector2(heading.x, heading.z).length() > .001:
+		dragon.rotation.y = lerp_angle(dragon.rotation.y, atan2(heading.x, heading.z), .2)
+	dragon.rotation.z = lerpf(dragon.rotation.z, -.32 if airborne and cycle >= 21.0 and cycle < 51.0 else 0.0, .05)
+	_play_animation(dragon, "Fly" if airborne else "Idle")
 
 func _create_water(lava: bool) -> void:
 	var material := ShaderMaterial.new()
@@ -868,6 +1043,7 @@ func _create_quantum_architecture(glow: Material, rock: Material) -> void:
 		var z: float = side*13.0
 		var floor_y := _ground(x,z)
 		_box(world_root,Vector3(x,floor_y+6,z),Vector3(1.2,12,1.2),dark)
+		_solid_box(Vector3(x,floor_y+6,z),Vector3(1.7,12,1.7))
 		for segment in range(6):
 			var y := floor_y+1+segment*2
 			_mesh(world_root,module,Vector3(x,y,z),Vector3.ONE,alloy)
@@ -926,6 +1102,8 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	label.position.y = 3.0 if boss else 2.0
 	label.font_size = 28
 	label.pixel_size = .006
+	label.font = Holo.body_font
+	label.outline_size = 6
 	body.add_child(label)
 	enemies.append({"body": body, "visual": model, "health": 300.0 if boss else 70.0, "max_health": 300.0 if boss else 70.0, "home": position, "attack_at": 0.0, "root_until": 0.0, "boss": boss, "anchor": anchor, "label": label, "dead": false})
 
@@ -945,24 +1123,39 @@ func _physics_process(delta: float) -> void:
 	moving.y = 0
 	moving = moving.normalized()
 	var sprint := Input.is_action_pressed("sprint") or _touch_held("sprint")
+	if settings.sprint_toggle:
+		if combat.edge("sprint") == 1: sprint_latched = not sprint_latched
+		if direction.length_squared() < .01: sprint_latched = false
+		sprint = sprint_latched
+	var biome := int(worlds[selected_world].biome)
+	# Shallow water slows the traveler; deep water is not walkable.
+	var wade := .6 if biome in [3, 5] and _ground(player.position.x, player.position.z) < -.9 else 1.0
 	combat.update(delta, moving)
 	if combat.dodging():
 		player.velocity.x = combat.dodge_dir.x * CombatRules.DODGE_SPEED
 		player.velocity.z = combat.dodge_dir.z * CombatRules.DODGE_SPEED
 	elif clock >= dash_until:
 		# Accelerate toward the target speed instead of snapping; actions slow the traveler down.
-		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor()
+		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor() * wade
 		var planar_velocity := Vector2(player.velocity.x, player.velocity.z).move_toward(Vector2(moving.x, moving.z) * speed, (30.0 if moving.length_squared() > .01 else 38.0) * delta)
 		player.velocity.x = planar_velocity.x
 		player.velocity.z = planar_velocity.y
 	if not player.is_on_floor(): player.velocity.y -= 18 * delta
 	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
+	var before_move := player.position
 	player.move_and_slide()
+	if biome in [3, 5] and _ground(player.position.x, player.position.z) < -1.3 and _ground(before_move.x, before_move.z) >= -1.3:
+		player.position.x = before_move.x
+		player.position.z = before_move.z
+		player.velocity.x = 0
+		player.velocity.z = 0
+		_edge_notice("Zu tief zum Durchwaten.")
 	var planar := Vector2(player.position.x, player.position.z)
-	if planar.length() > Rules.WALK_RADIUS:
-		planar = planar.limit_length(Rules.WALK_RADIUS)
+	if planar.length() > open_world.radius:
+		planar = planar.limit_length(open_world.radius)
 		player.position.x = planar.x
 		player.position.z = planar.y
+		_edge_notice("Hier endet die erkundbare Region.")
 	if player.position.y < _ground(player.position.x, player.position.z) - 2:
 		player.position.y = _ground(player.position.x, player.position.z) + .2
 	var previous_yaw := visual.rotation.y
@@ -994,18 +1187,28 @@ func _physics_process(delta: float) -> void:
 			camera_rig.rotation.y = lerp_angle(camera_rig.rotation.y, atan2(-to_lock.x, -to_lock.z), minf(1, delta * 5))
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if right.length() > .18: _look(right * delta * 2.5)
+		if right.length() > .18: _look(right * delta * 2.5 * float(settings.stick))
 	if not photo and not menu_open:
 		_update_enemies(delta)
 		_update_patrols(delta)
+		open_world.update(delta)
 	_refresh_ui()
+
+func _edge_notice(text: String) -> void:
+	if clock - edge_notice_at < 3: return
+	edge_notice_at = clock
+	notice = text
 
 func _process(delta: float) -> void:
 	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	BiomeFlora.animate(flora, clock)
 	if combat != null and camera != null: combat.animate(delta)
-	if not reduced_motion: _place_wildlife(clock)
+	if fx != null: fx.update(delta)
+	if not reduced_motion:
+		_wildlife_react(delta)
+		_place_wildlife(clock)
+		_fly_dragon(clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -1034,22 +1237,43 @@ func _update_enemies(delta: float) -> void:
 			continue
 		enemy.label.text = ("Nexus-Wächter" if enemy.boss else "Ankerwächter") + " · %d" % int(enemy.health)
 		var distance := body.position.distance_to(player.position)
+		var slowed := clock < float(enemy.get("slow_until", 0.0))
+		var busy := _attack_step(enemy, distance, 24.0 if enemy.boss else 12.0, (1.1 if enemy.boss else 1.6) * (1.5 if slowed else 1.0), true)
 		var destination: Vector3 = player.position if distance < 7 and health > 0 else enemy.home
 		if body.position.distance_to(enemy.home) > 16: destination = enemy.home
 		var move := destination - body.position
 		move.y = 0
-		var chase := move.length() > 1.5 and clock >= float(enemy.root_until)
-		body.velocity.x = move.normalized().x * 2.2 if chase else 0.0
-		body.velocity.z = move.normalized().z * 2.2 if chase else 0.0
+		var chase := not busy and move.length() > 1.5 and clock >= float(enemy.root_until)
+		var speed := 2.2 * (.5 if slowed else 1.0)
+		body.velocity.x = move.normalized().x * speed if chase else 0.0
+		body.velocity.z = move.normalized().z * speed if chase else 0.0
 		if not body.is_on_floor(): body.velocity.y -= delta * 18
 		body.move_and_slide()
 		if chase: enemy.visual.rotation.y = atan2(move.x, move.z)
-		if distance < 1.9 and clock >= float(enemy.attack_at) and health > 0:
-			enemy.attack_at = clock + (1.1 if enemy.boss else 1.6)
-			_play_animation(enemy.visual, "Attack_A")
-			combat.receive_hit(24.0 if enemy.boss else 12.0, enemy)
-		elif clock > float(enemy.attack_at) - 1:
+		if not busy and clock > float(enemy.attack_at) - .5:
 			_play_animation(enemy.visual, "Walk" if chase else "Idle")
+
+## Telegraphed melee for guardians, patrols and camp guards: the attack clip and a warning mark start
+## first, the hit lands .45 s later only if the player is still in reach. Returns true while committed.
+func _attack_step(entry: Dictionary, distance: float, damage: float, interval: float, engaged: bool) -> bool:
+	if clock < float(entry.root_until):
+		entry.strike_at = -1.0
+		return false
+	var strike_at := float(entry.get("strike_at", -1.0))
+	if strike_at > 0:
+		if clock >= strike_at:
+			entry.strike_at = -1.0
+			if distance < 2.4 and health > 0: combat.receive_hit(damage, entry)
+		return true
+	if engaged and distance < 1.9 and clock >= float(entry.attack_at) and health > 0:
+		entry.attack_at = clock + interval
+		entry.strike_at = clock + .45
+		var to: Vector3 = player.position - entry.body.position
+		entry.visual.rotation.y = atan2(to.x, to.z)
+		_play_animation(entry.visual, "Attack_A")
+		combat.damage_number(entry.body.position + Vector3.UP * (3.4 if entry.get("boss", false) else 2.6), "!", Color("#ff5a4a"))
+		return true
+	return false
 
 func _update_patrols(delta: float) -> void:
 	for patrol in patrols:
@@ -1062,8 +1286,8 @@ func _update_patrols(delta: float) -> void:
 				body.collision_layer = 0
 				body.collision_mask = 1
 				_play_animation(patrol.visual, "Death")
-			elif clock >= float(patrol.respawn_at):
-				# Wild patrols return after a while; campaign guardians never do.
+			elif clock >= float(patrol.respawn_at) and not patrol.has("camp"):
+				# Wild patrols return after a while; camp guards and campaign guardians never do.
 				patrol.dead = false
 				patrol.health = patrol.max_health
 				body.position = patrol.home
@@ -1074,7 +1298,14 @@ func _update_patrols(delta: float) -> void:
 		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
 		var distance := body.position.distance_to(player.position)
 		var home: Vector3 = patrol.home
-		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < float(worldscale.patrol.leashMetres)
+		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0)
+		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < leash
+		# A camp fights together: one guard that sees or is hit by the player alerts the others.
+		if patrol.has("camp"):
+			if aggro: open_world.alert(patrol)
+			elif open_world.alerted(patrol) and health > 0 and distance < 24 and body.position.distance_to(home) < leash: aggro = true
+		var slowed := clock < float(patrol.get("slow_until", 0.0))
+		var busy := _attack_step(patrol, distance, float(patrol.damage), 1.4 * (1.5 if slowed else 1.0), aggro)
 		if not aggro and clock >= float(patrol.wander_at):
 			var a := patrol_random.randf() * TAU
 			var r := patrol_random.randf_range(0, float(worldscale.patrol.wanderMetres))
@@ -1083,18 +1314,14 @@ func _update_patrols(delta: float) -> void:
 		var destination: Vector3 = player.position if aggro else patrol.target
 		var move := destination - body.position
 		move.y = 0
-		var moving := move.length() > (1.5 if aggro else .4) and clock >= float(patrol.root_until)
-		var speed := 2.6 if aggro else 1.1
+		var moving := not busy and move.length() > (1.5 if aggro else .4) and clock >= float(patrol.root_until)
+		var speed := (2.6 if aggro else 1.1) * (.5 if slowed else 1.0)
 		body.velocity.x = move.normalized().x * speed if moving else 0.0
 		body.velocity.z = move.normalized().z * speed if moving else 0.0
 		if not body.is_on_floor(): body.velocity.y -= delta * 18
 		body.move_and_slide()
 		if moving: patrol.visual.rotation.y = atan2(move.x, move.z)
-		if aggro and distance < 1.9 and clock >= float(patrol.attack_at) and health > 0:
-			patrol.attack_at = clock + 1.4
-			_play_animation(patrol.visual, "Attack_A")
-			combat.receive_hit(float(patrol.damage), patrol)
-		elif clock > float(patrol.attack_at) - 1:
+		if not busy and clock > float(patrol.attack_at) - .5:
 			_play_animation(patrol.visual, ("Run" if aggro else "Walk") if moving else "Idle")
 
 func _player_level() -> int:
@@ -1228,7 +1455,20 @@ func _interact() -> void:
 			_save_progress()
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
-	notice = "Gehe zu einem Resonanzanker oder zum leuchtenden Portal. E aktiviert das Ziel in deiner Nähe."
+	if open_world.interact(): return
+	notice = "Gehe zu einem Anker, zum Portal, zu einer Truhe oder Figur. E / Y interagiert in deiner Nähe."
+
+## Context prompt for whatever E / Y would do right now.
+func _interaction_prompt() -> String:
+	var state := _progress_for(str(worlds[selected_world].id))
+	for i in range(ANCHORS.size()):
+		var a: Vector2 = ANCHORS[i]
+		if player.position.distance_to(Vector3(a.x, _ground(a.x, a.y), a.y)) > 2.5: continue
+		if enemies[i].health > 0: return "Anker %d · erst den Wächter besiegen" % (i + 1)
+		return "Anker %d · aktiv" % (i + 1) if int(state.anchors) & (1 << i) else "E / Y · Anker %d aktivieren" % (i + 1)
+	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
+		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
+	return open_world.prompt()
 
 func _cast(index: int) -> bool:
 	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size(): return false
@@ -1236,29 +1476,38 @@ func _cast(index: int) -> bool:
 	if not Rules.can_cast(clock, float(cooldowns.get(skill.id, 0))):
 		notice = "Die Fähigkeit lädt noch auf."
 		return false
-	cooldowns[skill.id] = clock + float(skill.cooldown)
 	var mode := int(skill.mode)
+	var tuning := CombatRules.ability(mode)
+	var level_scale := Rules.damage_scale(_player_level())
+	cooldowns[skill.id] = clock + float(skill.cooldown) * CombatRules.cooldown_scale(_player_level())
 	if mode == 2: shield_until = clock + float(skill.duration)
+	phase_until = maxf(phase_until, clock + float(tuning.get("phase", 0.0)))
+	var arrival := player.position
 	if mode in [4, 6]:
+		combat._face_target()
 		var direction := visual.global_basis.z.normalized()
 		player.velocity = direction * 16 + Vector3(0, 1, 0)
 		dash_until = clock + .18
-	var damages := [40, 28, 0, 20, 0, 32, 30, 25, 55]
-	var radius := 7.5 if mode in [1, 5, 7] else 5.5
-	var damage: float = damages[mode] * Rules.damage_scale(_player_level())
-	var root := 4.0 if mode == 3 else 1.0 if mode == 7 else 0.0
-	# Coral Surge and Devil Nova push enemies away; Quantum Echo repeats at half strength 0.6 s later.
-	var push := 3.0 if mode in [1, 8] else 0.0
+		arrival = player.position + direction * 2.9
+	var damage := float(tuning.damage) * level_scale
+	var radius := float(tuning.radius)
 	var earned := 0
-	if damage > 0:
+	var struck: Array = []
+	# Coral Surge and Devil Nova push, Star Rift pulls, Rootstrider roots, Magma Forge burns;
+	# Hyper Fold strikes where it lands and Quantum Echo repeats at half strength 0.6 s later.
+	if tuning.get("arrive", false): combat.queue_pulse(arrival, damage, radius, Color(skill.color), .2)
+	elif damage > 0:
 		for target in patrols + enemies:
 			if target.health > 0 and target.body.position.distance_to(player.position) <= radius:
-				earned += combat.hit_enemy(target, damage, root, push, mode == 8)
-	if mode == 7: combat.queue_pulse(player.position, damage * .5, radius, Color(skill.color))
+				struck.append(target.body.position)
+				earned += combat.hit_enemy(target, damage, float(tuning.get("root", 0.0)), float(tuning.get("push", 0.0)), mode == 8)
+				if tuning.has("burn") and target.health > 0: combat.ignite(target, float(tuning.burn) * level_scale)
+	if tuning.has("slow"):
+		for target in patrols + enemies:
+			if target.health > 0 and target.body.position.distance_to(player.position) <= radius: target.slow_until = clock + float(tuning.slow)
+	if tuning.get("echo", false): combat.queue_pulse(player.position, damage * .5, radius, Color(skill.color))
 	if mode not in [4, 6]: combat.cast_at = clock
-	var glow := _energy_material(Color(skill.color))
-	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)
-	active_effects.append({"node": effect, "age": 0.0, "duration": float(skill.duration), "radius": radius, "position": effect.position})
+	fx.spawn(mode, player.position, maxf(radius, 1.5), Color(skill.color), arrival, struck)
 	notice = str(skill.name)
 	_grant_xp(earned)
 	return true
@@ -1288,6 +1537,7 @@ func _apply_quality() -> void:
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
 	for material in quantum_fields: material.set_shader_parameter("motion_enabled", not reduced_motion)
+	Holo.material().set_shader_parameter("motion", 0.0 if reduced_motion else 1.0)
 	for panel in quantum_panels: panel.visible = quality > 0
 	for detail in quantum_detail: detail.visible = quality > 0
 	if env != null and env.environment.sky != null:
@@ -1305,7 +1555,7 @@ func _set_ambient_animation(node: Node) -> void:
 
 func _look(delta: Vector2) -> void:
 	camera_rig.rotation.y -= delta.x
-	camera_pitch.rotation.x = clampf(camera_pitch.rotation.x - delta.y, -.95, .35)
+	camera_pitch.rotation.x = clampf(camera_pitch.rotation.x - delta.y * (-1.0 if settings.invert_y else 1.0), -.95, .35)
 
 func _touch_held(action: String) -> bool:
 	for point in touch_points.values():
@@ -1314,6 +1564,7 @@ func _touch_held(action: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		if not touch_seen: _reveal_touch()
 		if not event.pressed:
 			touch_points.erase(event.index)
 			if look_pointer == event.index: look_pointer = -1
@@ -1335,11 +1586,12 @@ func _input(event: InputEvent) -> void:
 			look_pointer = event.index
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == look_pointer:
-		_look(event.relative * .004)
+		_look(event.relative * .004 * float(settings.look))
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not menu_open:
-		_look(event.relative * .004)
+		_look(event.relative * .004 * float(settings.look))
 	if event.is_action_pressed("menu"): _toggle_menu()
+	if event.is_action_pressed("map"): map_wide = not map_wide
 	if event.is_action_pressed("photo"): _toggle_photo()
 	if event.is_action_pressed("interact"): _interact()
 	if event.is_action_pressed("cast"): _cast(selected_skill)
@@ -1362,16 +1614,19 @@ func _notification(what: int) -> void:
 		if combat != null: combat.mouse_attack = false
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_progress()
 
-func _panel() -> PanelContainer:
+func _panel(accent: Color = Holo.CYAN) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(.025, .055, .075, .94)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(14)
-	style.border_color = Color(.2, .5, .52, .65)
-	style.set_border_width_all(1)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", Holo.glass(accent))
+	panel.material = Holo.material()
 	return panel
+
+func _bar(parent: Node, color: Color, height: float, segments: int) -> Control:
+	var bar: Control = HoloWidgets.Bar.new()
+	bar.color = color
+	bar.segments = segments
+	bar.custom_minimum_size = Vector2(0, height)
+	parent.add_child(bar)
+	return bar
 
 func _label(text: String, parent: Node, size: int = 16) -> Label:
 	var label := Label.new()
@@ -1404,27 +1659,49 @@ func _build_ui() -> void:
 	ui = Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_theme_font_size_override("font_size", 16)
-	ui.add_theme_color_override("font_color", Color("#e3eeef"))
+	ui.theme = Holo.build()
 	canvas.add_child(ui)
+	# Hit and low-health feedback sits behind every panel.
+	vignette = ColorRect.new()
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vignette_material := ShaderMaterial.new()
+	vignette_material.shader = VignetteShader
+	vignette.material = vignette_material
+	vignette.visible = false
+	ui.add_child(vignette)
+	# Status module: region, level line, segmented life / stamina / experience, objective, events.
 	hud = _panel()
 	ui.add_child(hud)
 	var hud_column := VBoxContainer.new()
+	hud_column.add_theme_constant_override("separation", 5)
 	hud.add_child(hud_column)
-	hud_text = _label("", hud_column, 18)
+	hud_title = Holo.title(_label("", hud_column, 15), 15)
+	hud_text = _label("", hud_column, 13)
+	hud_text.add_theme_color_override("font_color", Holo.MUTED)
+	health_bar = _bar(hud_column, Holo.LIFE, 17, 20)
+	stamina_bar = _bar(hud_column, Holo.STAMINA, 7, 20)
+	xp_bar = _bar(hud_column, Holo.VIOLET, 5, 30)
 	objective_text = _label("", hud_column, 15)
-	objective_text.add_theme_color_override("font_color", Color("#ffe3aa"))
+	objective_text.add_theme_color_override("font_color", Holo.GOLD)
 	combat_text = _label("", hud_column, 13)
 	combat_text.add_theme_color_override("font_color", Color("#bfe9ff"))
-	stamina_bar = ProgressBar.new()
-	stamina_bar.max_value = CombatRules.MAX_STAMINA
-	stamina_bar.show_percentage = false
-	stamina_bar.custom_minimum_size = Vector2(0, 8)
-	var stamina_fill := StyleBoxFlat.new()
-	stamina_fill.bg_color = Color("#7fe9a8")
-	stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
-	hud_column.add_child(stamina_bar)
 	message_text = _label(notice, hud_column, 13)
+	hotbar_view = HoloWidgets.Hotbar.new()
+	ui.add_child(hotbar_view)
+	compass = HoloWidgets.Compass.new()
+	ui.add_child(compass)
+	title_card = VBoxContainer.new()
+	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_card.visible = false
+	ui.add_child(title_card)
+	title_main = Holo.title(_label("", title_card, 40), 40)
+	title_sub = _label("", title_card, 16)
+	title_sub.add_theme_color_override("font_color", Holo.GOLD)
+	for line in [title_main, title_sub]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8))
+		line.add_theme_constant_override("outline_size", 8)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
 	restore_button = _button("HUD zeigen", ui, _toggle_photo)
 	photo_panel = _panel()
@@ -1435,7 +1712,7 @@ func _build_ui() -> void:
 	var photo_column := VBoxContainer.new()
 	photo_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	photo_scroll.add_child(photo_column)
-	_label("FILMISCHE AUFNAHME", photo_column, 20)
+	Holo.title(_label("FILMISCHE AUFNAHME", photo_column, 18), 18)
 	var shots := _selector("Bildaufbau", ["Porträt", "Ganzkörper", "Panorama"], photo_column)
 	shots.select(photo_shot)
 	shots.item_selected.connect(_set_photo_shot)
@@ -1453,64 +1730,123 @@ func _build_ui() -> void:
 	photo_status = _label("Ziehen: Kamera · H / Zurück: Spiel\nWeniger Bewegung deaktiviert die Kamerafahrt.", photo_column, 12)
 	menu = _panel()
 	ui.add_child(menu)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	menu.add_child(scroll)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 8)
-	scroll.add_child(column)
-	_label("DEINE EXPEDITION", column, 22)
-	_label("Lokaler Spielstand · Regionen und Ausrüstung", column, 13)
+	var menu_column := VBoxContainer.new()
+	menu_column.add_theme_constant_override("separation", 6)
+	menu.add_child(menu_column)
+	var header := HBoxContainer.new()
+	menu_column.add_child(header)
+	var title := Holo.title(_label("DEINE EXPEDITION", header, 18), 18)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button("Schließen", header, _toggle_menu).custom_minimum_size = Vector2(104, 38)
+	menu_status = _label("", menu_column, 13)
+	menu_status.add_theme_color_override("font_color", Color("#ffe3aa"))
+	menu_tabs = TabContainer.new()
+	menu_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_tabs.add_theme_font_size_override("font_size", 13)
+	menu_column.add_child(menu_tabs)
+	# Reise: region travel, campaign journal and this region's open-world progress.
+	var journey := _menu_tab("Reise")
 	var names: Array = []
 	for w in worlds: names.append(w.name)
-	world_select = _selector("Region", names, column)
+	world_select = _selector("Region", names, journey)
 	world_select.select(selected_world)
 	world_select.item_selected.connect(_switch_world)
-	journal_text = _label("", column, 13)
-	campaign_button = _button("", column, _travel_to_next_objective)
+	campaign_button = _button("", journey, _travel_to_next_objective)
+	region_text = _label("", journey, 13)
+	region_text.add_theme_color_override("font_color", Color("#bfe9ff"))
+	journal_text = _label("", journey, 13)
+	_label("Drei Wächter besiegen, Anker mit E aktivieren und das Portal abschließen. Hyper Dimension + Quantum Realms + Devil Haze Sky öffnen Endworld. Truhen, Erinnerungssteine, Feindlager und das Kopfgeld liegen in der weiten Region.", journey, 12)
 	_refresh_journal()
-	names.clear()
+	# Inventar: carried items, consumables, gold and armor.
+	var gear := _menu_tab("Inventar")
+	gear_text = _label("", gear, 13)
+	inventory_select = _selector("Gegenstand", [""], gear)
+	item_text = _label("", gear, 12)
+	_button("Ausgewähltes Item tragen", gear, _equip_selected)
+	_button("Benutzen · Trank, Nahrung, Schriftrolle", gear, _use_selected)
+	# Fähigkeiten: slot assignment and the tuned effect of every ability.
+	var powers := _menu_tab("Fähigkeiten")
+	names = []
+	for skill in skills: names.append(skill.name)
+	skill_select = _selector("Fähigkeit · Q / RT", names, powers)
+	skill_select.select(selected_skill)
+	skill_select.item_selected.connect(func(i: int): selected_skill = i)
+	hotbar_select.clear()
+	for slot in range(2):
+		var slot_select := _selector("Fähigkeit · Taste %d / Steuerkreuz %s" % [slot + 3, "links" if slot == 0 else "rechts"], names, powers)
+		slot_select.select(hotbar[slot])
+		slot_select.item_selected.connect(func(i: int): hotbar[slot] = i; _save_progress())
+		hotbar_select.append(slot_select)
+	_label("Fest belegt: 1 / RB Shade Step · 2 / LB Rime Barrier", powers, 12)
+	ability_text = _label("", powers, 12)
+	# Figur: model, cosmetic class style and palette.
+	var figure := _menu_tab("Figur")
+	names = []
 	for avatar in avatars: names.append(_avatar_label(str(avatar.id)))
-	avatar_select = _selector("Charaktermodell", names, column)
+	avatar_select = _selector("Charaktermodell", names, figure)
 	for i in range(avatars.size()):
 		if avatars[i].id == selected_avatar: avatar_select.select(i)
 	avatar_select.item_selected.connect(func(i: int): selected_avatar = str(avatars[i].id); _apply_avatar(); _save_progress())
 	names.clear()
 	for style in class_styles:names.append(str(style.name))
-	class_select=_selector("Klassenstil · kosmetisch",names,column)
+	class_select=_selector("Klassenstil · kosmetisch",names,figure)
 	for index in range(class_styles.size()):
 		if class_styles[index].id==selected_class:class_select.select(index)
 	class_select.item_selected.connect(func(i: int): selected_class=str(class_styles[i].id); _apply_avatar(); _save_progress())
 	names = ["Originalfarben"]
 	for palette in palettes: names.append(str(palette.name))
-	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, column)
+	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, figure)
 	palette_select.select(selected_palette + 1)
 	palette_select.item_selected.connect(func(i: int): selected_palette = i - 1; _apply_avatar(); _save_progress())
-	names = []
-	for skill in skills: names.append(skill.name)
-	skill_select = _selector("Fähigkeit · Q", names, column)
-	skill_select.item_selected.connect(func(i: int): selected_skill = i)
-	hotbar_select.clear()
-	for slot in range(2):
-		var slot_select := _selector("Fähigkeit · Taste %d" % (slot + 3), names, column)
-		slot_select.select(hotbar[slot])
-		slot_select.item_selected.connect(func(i: int): hotbar[slot] = i; _save_progress())
-		hotbar_select.append(slot_select)
-	quality_select = _selector("Grafikprofil", ["Performance · Mobil", "Ausgewogen", "Cinematic · PC"], column)
+	# Steuerung: camera feel, sprint mode and every binding.
+	var controls := _menu_tab("Steuerung")
+	_setting_slider("look", "Kamera · Maus und Touch", .3, 2.5, .05, controls)
+	_setting_slider("stick", "Kamera · rechter Stick", .3, 2.5, .05, controls)
+	_setting_slider("distance", "Kameraabstand", 2.5, 9.0, .1, controls)
+	_setting_check("invert_y", "Vertikale Kamera umkehren", controls)
+	_setting_check("sprint_toggle", "Sprint umschalten statt halten", controls)
+	_label(CONTROLS_HELP, controls, 12)
+	# Grafik: profile, motion and photo mode.
+	var display := _menu_tab("Grafik")
+	quality_select = _selector("Grafikprofil", ["Performance · Mobil", "Ausgewogen", "Cinematic · PC"], display)
 	quality_select.select(quality)
 	quality_select.item_selected.connect(func(i: int): quality = i; _apply_quality())
 	motion_check = CheckBox.new()
 	motion_check.text = "Weniger Umgebungsbewegung"
 	motion_check.button_pressed = reduced_motion
-	column.add_child(motion_check)
+	display.add_child(motion_check)
 	motion_check.toggled.connect(func(value: bool): reduced_motion = value; _apply_quality())
-	inventory_select = _selector("Inventar", [""], column)
-	_button("Ausgewähltes Item tragen", column, _equip_selected)
-	_button("Nahrung / Trank benutzen", column, _use_selected)
-	_button("Fotomodus · H", column, _toggle_photo)
-	_label("Drei Wächter besiegen, Anker mit E aktivieren und das Portal abschließen. Hyper Dimension + Quantum Realms + Devil Haze Sky öffnen Endworld.", column, 13)
-	_label("WASD / linker Stick: bewegen · Shift: sprinten · Leertaste: springen · E / Y: Anker · linke Maustaste / F / X: Angriff, halten für schweren Schlag · C / Alt / B: ausweichen · Strg / V / LT: blocken, im richtigen Moment parieren · Q / RT: Fähigkeit · 1–4 / Schultertasten / Steuerkreuz: weitere Fähigkeiten · Tab / R3: Ziel erfassen · T: Waffe wechseln · R: heilen · Mausrad: Zoom · rechte Maustaste / rechter Stick: Kamera", column, 12)
+	_button("Fotomodus · H", display, _toggle_photo)
+	# Merchant window: buy from the stock, sell what the traveler carries.
+	shop = _panel()
+	ui.add_child(shop)
+	var shop_frame := VBoxContainer.new()
+	shop_frame.add_theme_constant_override("separation", 6)
+	shop.add_child(shop_frame)
+	var shop_header := HBoxContainer.new()
+	shop_frame.add_child(shop_header)
+	var shop_title := Holo.title(_label("HÄNDLERIN LYRA", shop_header, 18), 18, Holo.GOLD)
+	shop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button("Schließen", shop_header, _close_shop).custom_minimum_size = Vector2(104, 38)
+	shop_gold = _label("", shop_frame, 14)
+	shop_gold.add_theme_color_override("font_color", Color("#ffd166"))
+	var shop_scroll := ScrollContainer.new()
+	shop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_frame.add_child(shop_scroll)
+	shop_list = VBoxContainer.new()
+	shop_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shop_scroll.add_child(shop_list)
+	minimap = Control.new()
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(minimap)
+	minimap.draw.connect(_draw_minimap)
+	prompt_text = _label("", ui, 17)
+	prompt_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_text.add_theme_color_override("font_color", Color("#fff1c9"))
+	prompt_text.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85))
+	prompt_text.add_theme_constant_override("outline_size", 7)
 	movement_pad = GridContainer.new()
 	movement_pad.columns = 3
 	ui.add_child(movement_pad)
@@ -1524,10 +1860,221 @@ func _build_ui() -> void:
 	action_pad.columns = 3
 	ui.add_child(action_pad)
 	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "block", "dodge", "attack"]: _touch_button(action, action_pad)
+	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
+	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
 
+func _menu_tab(title: String) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = title
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu_tabs.add_child(scroll)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 8)
+	scroll.add_child(column)
+	return column
+
+func _setting_slider(key: String, title: String, low: float, high: float, step: float, parent: Node) -> void:
+	var caption := _label("", parent, 14)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.value = float(settings[key])
+	slider.custom_minimum_size.y = 34
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(slider)
+	var show := func(value: float) -> void: caption.text = "%s · %s" % [title, ("%.1f m" % value) if key == "distance" else ("%d %%" % roundi(value * 100))]
+	show.call(slider.value)
+	slider.value_changed.connect(func(value: float) -> void:
+		settings[key] = value
+		show.call(value)
+		if key == "distance" and not photo: camera_arm.spring_length = value
+		_save_progress())
+	settings_widgets[key] = slider
+
+func _setting_check(key: String, title: String, parent: Node) -> void:
+	var box := CheckBox.new()
+	box.text = title
+	box.button_pressed = bool(settings[key])
+	parent.add_child(box)
+	box.toggled.connect(func(value: bool) -> void:
+		settings[key] = value
+		sprint_latched = false
+		_save_progress())
+	settings_widgets[key] = box
+
+# ---------------------------------------------------------------- merchant
+
+func _open_shop() -> void:
+	shop_open = true
+	menu_open = true
+	touch_points.clear()
+	look_pointer = -1
+	_refresh_shop()
+	_refresh_ui()
+
+func _close_shop() -> void:
+	shop_open = false
+	menu_open = false
+	touch_points.clear()
+	look_pointer = -1
+	_refresh_ui()
+
+func _buy(id: String) -> bool:
+	var price := OW.buy_price(id)
+	if price <= 0: return false
+	if gold < price:
+		notice = "Nicht genug Gold für %s." % _item_label(id)
+		return false
+	gold -= price
+	inventory[id] = mini(999, int(inventory.get(id, 0)) + 1)
+	notice = "Gekauft: %s · −%d Gold" % [_item_label(id), price]
+	_save_progress()
+	_refresh_shop()
+	return true
+
+func _sell(id: String) -> bool:
+	var price := OW.sell_price(id)
+	var owned := int(inventory.get(id, 0))
+	if price <= 0 or owned < 1: return false
+	if id == equipped and owned == 1:
+		notice = "Getragene Gegenstände kannst du nicht verkaufen."
+		return false
+	inventory[id] = owned - 1
+	gold += price
+	notice = "Verkauft: %s · +%d Gold" % [_item_label(id), price]
+	_save_progress()
+	_refresh_shop()
+	return true
+
+func _trade(id: String, buying: bool) -> void:
+	if buying: _buy(id)
+	else: _sell(id)
+
+func _refresh_shop() -> void:
+	if shop_list == null: return
+	for child in shop_list.get_children():
+		shop_list.remove_child(child)
+		child.queue_free()
+	shop_gold.text = "Dein Gold: %d · Rüstung −%d %% Schaden" % [gold, roundi(OW.armor_reduction(inventory) * 100)]
+	_label("KAUFEN", shop_list, 14)
+	for id in OW.SHOP: _shop_row(str(id), true)
+	_label("VERKAUFEN", shop_list, 14)
+	var any := false
+	for item in items:
+		var id := str(item.id)
+		if int(inventory.get(id, 0)) > 0 and OW.sell_price(id) > 0:
+			_shop_row(id, false)
+			any = true
+	if not any: _label("Nichts zu verkaufen.", shop_list, 12)
+
+func _shop_row(id: String, buying: bool) -> void:
+	var row := HBoxContainer.new()
+	shop_list.add_child(row)
+	var owned := int(inventory.get(id, 0))
+	var price := OW.buy_price(id) if buying else OW.sell_price(id)
+	var caption := _label("%s · %d Gold%s" % [_item_label(id), price, " · %d im Gepäck" % owned if owned > 0 else ""], row, 13)
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.custom_minimum_size.x = 180
+	var button := _button("Kaufen" if buying else "Verkaufen", row, func(): _trade(id, buying))
+	button.custom_minimum_size = Vector2(108, 40)
+	button.disabled = buying and gold < price
+
+# ---------------------------------------------------------------- minimap
+
+func _map_point(at: Vector3, center: Vector2, scale: float) -> Vector2:
+	var relative: Vector3 = camera_rig.global_basis.inverse() * (at - player.position)
+	return center + Vector2(relative.x, relative.z) * scale
+
+## Camera-aligned minimap: region edge, points of interest, open anchors, portal, living enemies.
+func _draw_minimap() -> void:
+	if player == null or open_world == null or not is_instance_valid(visual): return
+	var center := minimap.size * .5
+	var radius := minf(minimap.size.x, minimap.size.y) * .5 - 2.0
+	var scale := radius / (75.0 if map_wide else 32.0)
+	minimap.draw_circle(center, radius, Color(.02, .05, .07, .8))
+	var previous := Vector2.INF
+	for k in range(73):
+		var a := k * TAU / 72
+		var point := _map_point(Vector3(cos(a) * open_world.radius, player.position.y, sin(a) * open_world.radius), center, scale)
+		if previous != Vector2.INF and previous.distance_to(center) < radius and point.distance_to(center) < radius:
+			minimap.draw_line(previous, point, Color(1, .55, .35, .75), 1.5)
+		previous = point
+	var marks: Array = open_world.markers()
+	var state := _progress_for(str(worlds[selected_world].id))
+	for i in range(ANCHORS.size()):
+		var a: Vector2 = ANCHORS[i]
+		if not (int(state.anchors) & (1 << i)): marks.append([Vector3(a.x, 0, a.y), Color(worlds[selected_world].accent), 4.5])
+	if not state.claimed: marks.append([Vector3(PORTAL.x, 0, PORTAL.y), Color("#f5d38b"), 5.0])
+	for mark in marks:
+		var point := _map_point(mark[0], center, scale)
+		if point.distance_to(center) > radius - 5: point = center + (point - center).limit_length(radius - 5)
+		minimap.draw_circle(point, float(mark[2]), mark[1])
+	for target in patrols + enemies:
+		if target.health <= 0: continue
+		var point := _map_point(target.body.position, center, scale)
+		if point.distance_to(center) < radius - 3: minimap.draw_circle(point, 4.0 if target.get("boss", false) or target.get("elite", false) else 2.5, Color("#ff5a4a"))
+	# The arrow follows the avatar's facing; up is the camera's view direction.
+	var facing: Vector3 = camera_rig.global_basis.inverse() * visual.global_basis.z
+	var forward := Vector2(facing.x, facing.z).normalized()
+	if forward.length_squared() < .5: forward = Vector2.UP
+	var side := Vector2(-forward.y, forward.x)
+	minimap.draw_colored_polygon(PackedVector2Array([center + forward * 7, center - forward * 4 + side * 4.5, center - forward * 4 - side * 4.5]), Color.WHITE)
+	var north := (_map_point(player.position + Vector3(0, 0, -100), center, scale) - center).normalized()
+	minimap.draw_string(ThemeDB.fallback_font, center + north * (radius - 10) + Vector2(-4, 5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#cfe6e8"))
+	minimap.draw_arc(center, radius, 0, TAU, 48, Color(.3, .72, .74, .85), 2.0)
+
+# ---------------------------------------------------------------- menu details
+
+func _region_summary() -> String:
+	var s: Dictionary = open_world.state()
+	var totals := {"chest": 0, "camp": 0, "shrine": 0}
+	var done := {"chest": 0, "camp": 0, "shrine": 0}
+	for entry in open_world.pois:
+		var kind := str(entry.kind)
+		if not totals.has(kind): continue
+		totals[kind] += 1
+		var bits := int(s.chests) if kind == "chest" else int(s.camps) if kind == "camp" else int(s.lore)
+		if bits & (1 << int(entry.id)): done[kind] += 1
+	var bounty: String = ["Späherin Ilka im Lager ansprechen", "Feindlager befreien", "Lohn bei Ilka abholen", "erledigt"][clampi(int(s.quest), 0, 3)]
+	return "%s · ERKUNDUNG\nTruhen %d / %d · Feindlager %d / %d · Erinnerungssteine %d / %d\nKopfgeld: %s · erkundbar bis %d m" % [
+		str(worlds[selected_world].name).to_upper(), done.chest, totals.chest, done.camp, totals.camp, done.shrine, totals.shrine, bounty, int(open_world.radius)]
+
+func _ability_summary() -> String:
+	var level := _player_level()
+	var cooldown := CombatRules.cooldown_scale(level)
+	var rows: PackedStringArray = ["Stufe %d · Abklingzeiten −%d %% · Schaden ×%.2f" % [level, roundi((1 - cooldown) * 100), Rules.damage_scale(level)]]
+	for skill in skills:
+		var tuning := CombatRules.ability(int(skill.mode))
+		var damage := float(tuning.damage) * Rules.damage_scale(level)
+		rows.append("%s · %.1f s%s\n%s" % [skill.name, float(skill.cooldown) * cooldown, " · %d Schaden" % roundi(damage) if damage > 0 else "", tuning.text])
+	return "\n\n".join(rows)
+
+func _item_hint(id: String) -> String:
+	var hint := "Wertgegenstand"
+	match id:
+		"item-potion", "item-food": hint = "Heilt 40 Leben · R / Steuerkreuz unten"
+		"item-scroll": hint = "Setzt alle Abklingzeiten zurück"
+		"item-shield": hint = "Getragen: Blocken hält 85 % statt 60 % ab"
+		"item-helmet", "item-chestplate", "item-gauntlets", "item-boots": hint = "Rüstungsteil im Gepäck: −4 % erlittener Schaden"
+		"item-riftblade", "item-hellglaive":
+			var profile := CombatRules.weapon(id)
+			hint = "Waffe · Schaden %d / %d / %d · Reichweite %.1f m · T wechselt" % [profile.damage[0], profile.damage[1], profile.damage[2], profile.reach]
+	if OW.sell_price(id) > 0: hint += " · Händlerwert %d Gold" % OW.sell_price(id)
+	return hint
+
+func _refresh_menu_details() -> void:
+	var level := _player_level()
+	menu_status.text = "Stufe %d · Gold %d · Essenz %d · Leben %d / %d" % [level, gold, essence, health, Rules.max_health(level)]
+	region_text.text = _region_summary()
+	gear_text.text = "Gold %d · Rüstung −%d %% Schaden · getragen: %s" % [gold, roundi(OW.armor_reduction(inventory) * 100), _item_label(equipped) if not equipped.is_empty() else "nichts"]
+	if inventory_select.selected >= 0: item_text.text = _item_hint(str(items[inventory_select.selected].id))
+	ability_text.text = _ability_summary()
+
 func _touch_button(action: String, parent: Node) -> void:
-	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Anker · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
+	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
 		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
@@ -1540,11 +2087,18 @@ func _touch_button(action: String, parent: Node) -> void:
 	button.button_up.connect(func(): touch_points.erase(-int(button.get_instance_id())))
 	touch_buttons[action] = button
 
+## Shows the touch pads and lays them out at once; hidden containers skip their children's layout.
+func _reveal_touch() -> void:
+	touch_seen = true
+	_refresh_ui()
+	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	_layout_ui()
+
 func _layout_ui() -> void:
 	if ui == null: return
 	var size := get_viewport().get_visible_rect().size
 	hud.position = Vector2(16, 16)
-	hud.size.x = minf(400, size.x - 160)
+	hud.size.x = minf(372, size.x * .42)
 	hud.custom_minimum_size.x = hud.size.x
 	hud_text.custom_minimum_size.x = hud.size.x - 28
 	objective_text.custom_minimum_size.x = hud.size.x - 28
@@ -1553,8 +2107,25 @@ func _layout_ui() -> void:
 	menu_button.size = Vector2(124, 44)
 	restore_button.position = menu_button.position
 	restore_button.size = menu_button.size
-	menu.position = Vector2(maxf(16, size.x - 410), 76)
-	menu.size = Vector2(minf(394, size.x - 32), maxf(140, size.y - 92))
+	menu.position = Vector2(maxf(16, size.x - 476), 76)
+	menu.size = Vector2(minf(460, size.x - 32), maxf(140, size.y - 92))
+	shop.position = menu.position
+	shop.size = menu.size
+	var map_size := clampf(size.y * .26, 96, 160)
+	minimap.position = Vector2(size.x - 16 - map_size, 72)
+	minimap.size = Vector2(map_size, map_size)
+	prompt_text.position = Vector2(size.x * .5 - 230, size.y - 214)
+	prompt_text.size = Vector2(460, 30)
+	# Hotbar: five 50 px slots with names below; compass between the status module and the menu button.
+	hotbar_view.size = Vector2(5 * 50 + 4 * 10, 50)
+	hotbar_view.position = Vector2(size.x * .5 - hotbar_view.size.x * .5, size.y - 86)
+	var left := hud.position.x + hud.size.x + 20
+	var right := menu_button.position.x - 20
+	var span := minf(380, right - left)
+	compass.size = Vector2(maxf(0, span), 30)
+	compass.position = Vector2(left + (right - left - span) * .5, 16)
+	title_card.size = Vector2(minf(720, size.x - 32), 90)
+	title_card.position = Vector2(size.x * .5 - title_card.size.x * .5, size.y * .24)
 	movement_pad.position = Vector2(16, size.y - 170)
 	action_pad.position = Vector2(size.x - 16 - action_pad.get_combined_minimum_size().x, size.y - 16 - action_pad.get_combined_minimum_size().y)
 	photo_panel.position = Vector2(maxf(16, size.x - 370), 76)
@@ -1572,7 +2143,14 @@ func _refresh_ui() -> void:
 	var level := _player_level()
 	var next_xp := Rules.xp_for_level(level + 1)
 	var xp_text := "max." if level >= Rules.MAX_LEVEL else "%d / %d EP" % [xp, next_xp]
-	hud_text.text = "%s\n%s · Leben %d / %d · Essenz %d\nStufe %d · %s\n%s · %s" % [world.name, status, health, Rules.max_health(level), essence, level, xp_text, skill.name, "%.1f s" % left if left > 0 else "bereit"]
+	var max_health := Rules.max_health(level)
+	hud_title.text = str(world.name).to_upper()
+	hud_text.text = "%s · Stufe %d · Gold %d · Essenz %d" % [status, level, gold, essence]
+	health_bar.set_value(health / max_health)
+	health_bar.set_text("LEBEN", "%d / %d" % [health, max_health])
+	stamina_bar.set_value(combat.stamina / CombatRules.MAX_STAMINA)
+	var level_floor := Rules.xp_for_level(level)
+	xp_bar.set_value(1.0 if level >= Rules.MAX_LEVEL else float(xp - level_floor) / maxf(1, next_xp - level_floor))
 	var objective := _current_objective()
 	objective_text.text = _objective_hint(objective)
 	if is_instance_valid(objective_marker):
@@ -1585,31 +2163,83 @@ func _refresh_ui() -> void:
 			objective_caption.text = "NEXUS-WÄCHTER" if objective.kind == "boss" else "PORTAL" if objective.kind == "portal" else "ANKER" if objective.kind == "anchor" else "WÄCHTER"
 	var slots := [["Q", selected_skill], ["1", 4], ["2", 2], ["3", hotbar[0]], ["4", hotbar[1]]]
 	var parts: PackedStringArray = []
+	var entries: Array = []
 	for slot in slots:
 		var slot_skill: Dictionary = skills[int(slot[1])]
 		var wait := maxf(0, float(cooldowns.get(slot_skill.id, 0)) - clock)
 		parts.append("%s %s%s" % [slot[0], slot_skill.name, " %.0fs" % ceilf(wait) if wait > 0 else ""])
+		entries.append({"key": slot[0], "name": str(slot_skill.name).get_slice(" ", 0), "mode": int(slot_skill.mode), "color": str(slot_skill.color),
+			"wait": snappedf(wait, .1), "total": float(slot_skill.cooldown) * CombatRules.cooldown_scale(level)})
+	hotbar_view.set_slots(entries)
 	var weapon_name: String = CombatRules.weapon(combat.weapon_id()).name
-	combat_text.text = "%s%s · Ausdauer %d\n%s" % [weapon_name, " · Ziel erfasst" if not combat.lock_target.is_empty() else "", int(combat.stamina), " · ".join(parts)]
-	stamina_bar.value = combat.stamina
+	var touch := touch_seen or DisplayServer.is_touchscreen_available()
+	# Touch layouts have no hotbar; the slot line keeps 3 and 4 readable there.
+	combat_text.text = "%s%s · %s%s" % [weapon_name, " · Ziel erfasst" if not combat.lock_target.is_empty() else "", xp_text, "\n" + " · ".join(parts) if touch else ""]
 	message_text.text = notice
+	_refresh_instruments(objective, max_health, touch)
 	hud.reset_size()
 	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
 	hud.visible = not photo
+	hotbar_view.visible = not photo and not menu_open and not touch
+	compass.visible = not photo and not menu_open and compass.size.x >= 160
 	menu_button.visible = not photo
 	restore_button.visible = photo
 	restore_button.text = "Zurück zum Spiel"
 	photo_panel.visible = photo
 	for enemy in enemies: enemy.label.visible = not photo
-	for patrol in patrols: patrol.label.visible = not photo
-	menu.visible = menu_open and not photo
-	movement_pad.visible = not menu_open and not photo
-	action_pad.visible = not menu_open and not photo
-	if menu_open:
+	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
+	menu.visible = menu_open and not shop_open and not photo
+	shop.visible = shop_open and not photo
+	var pads := touch_seen or DisplayServer.is_touchscreen_available()
+	movement_pad.visible = pads and not menu_open and not photo
+	action_pad.visible = pads and not menu_open and not photo
+	prompt_text.text = _interaction_prompt() if not menu_open and not photo else ""
+	prompt_text.visible = not prompt_text.text.is_empty()
+	minimap.visible = not menu_open and not photo
+	if minimap.visible: minimap.queue_redraw()
+	# Touch buttons show the remaining cooldown of the ability they cast.
+	for entry in [["cast", selected_skill, "Wirken · Q"], ["dash", 4, "Schritt · 1"], ["shield", 2, "Schild · 2"]]:
+		var wait := maxf(0, float(cooldowns.get(skills[int(entry[1])].id, 0)) - clock)
+		var caption: String = entry[2] if wait <= 0 else "%s %ds" % [str(entry[2]).get_slice(" ·", 0), ceili(wait)]
+		if touch_buttons[entry[0]].text != caption: touch_buttons[entry[0]].text = caption
+	if menu_open and not shop_open:
 		_refresh_inventory()
 		_refresh_journal()
+		_refresh_menu_details()
+
+## Compass bearings, damage vignette and the region title card.
+func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool) -> void:
+	compass.heading = wrapf(-camera_rig.rotation.y, -PI, PI)
+	var marks: Array = []
+	if objective.has("position"):
+		var to: Vector3 = objective.position - player.position
+		marks.append([atan2(to.x, -to.z), Holo.GOLD])
+	for mark in open_world.markers():
+		var to: Vector3 = mark[0] - player.position
+		if Vector2(to.x, to.z).length() < 60: marks.append([atan2(to.x, -to.z), mark[1]])
+	compass.marks = marks
+	if compass.visible: compass.queue_redraw()
+	var hurt := clampf(1.0 - (clock - float(combat.flinch_at)) / .6, 0, 1)
+	var danger := clampf(1.0 - health / (max_health * .3), 0, 1) if health > 0 else 0.0
+	vignette.visible = (hurt > 0 or danger > 0) and not photo
+	if vignette.visible:
+		vignette.material.set_shader_parameter("hurt", hurt)
+		vignette.material.set_shader_parameter("danger", danger)
+		vignette.material.set_shader_parameter("pulse", 0.0 if reduced_motion else 1.0)
+	var shown := clock - title_at
+	title_card.visible = title_cards and shown < 4.2 and not photo and not menu_open
+	if title_card.visible: title_card.modulate.a = clampf(minf(shown / .45, (4.2 - shown) / .9), 0, 1)
+
+func _show_title() -> void:
+	var world: Dictionary = worlds[selected_world]
+	title_main.text = str(world.name).to_upper()
+	title_sub.text = "REGION %d / %d · %s" % [selected_world + 1, worlds.size(), world.objective]
+	title_at = clock
 
 func _toggle_menu() -> void:
+	if shop_open:
+		_close_shop()
+		return
 	if photo: _toggle_photo()
 	menu_open = not menu_open
 	photo = false
@@ -1694,9 +2324,15 @@ func _use_selected() -> void:
 	_use_item(str(items[inventory_select.selected].id))
 
 func _use_item(id: String) -> void:
+	if id == "item-scroll" and int(inventory.get(id, 0)) > 0:
+		inventory[id] = int(inventory[id]) - 1
+		cooldowns.clear()
+		notice = "Schriftrolle gelesen · alle Fähigkeiten sind bereit"
+		_save_progress()
+		return
 	var max_health := Rules.max_health(_player_level())
 	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= max_health:
-		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt."
+		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt; Schriftrollen laden Fähigkeiten auf."
 		return
 	inventory[id] = int(inventory[id]) - 1
 	health = minf(max_health, health + 40)
@@ -1707,7 +2343,8 @@ func _save_progress() -> void:
 	if test_mode or loading: return
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
+		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
+			"gold": gold, "world_state": world_state, "settings": settings}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -1716,6 +2353,7 @@ func _load_progress() -> void:
 	if data is Dictionary and data.get("version", 0) == 1:
 		progress.clear()
 		inventory.clear()
+		world_state.clear()
 		essence = 0
 		var avatar_ids: Array = []
 		for avatar in avatars: avatar_ids.append(avatar.id)
@@ -1748,6 +2386,21 @@ func _load_progress() -> void:
 		var saved_hotbar: Variant = data.get("hotbar", [])
 		if saved_hotbar is Array and saved_hotbar.size() == 2:
 			hotbar = [clampi(int(saved_hotbar[0]), 0, skills.size() - 1), clampi(int(saved_hotbar[1]), 0, skills.size() - 1)]
+		gold = clampi(int(data.get("gold", 0)), 0, 9999999)
+		var saved_world: Variant = data.get("world_state", {})
+		if saved_world is Dictionary:
+			for world in worlds:
+				var entry: Variant = saved_world.get(world.id, {})
+				if entry is Dictionary and not entry.is_empty():
+					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 3,
+						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3)}
+		var saved_settings: Variant = data.get("settings", {})
+		if saved_settings is Dictionary:
+			settings.look = clampf(float(saved_settings.get("look", 1.0)), .3, 2.5)
+			settings.stick = clampf(float(saved_settings.get("stick", 1.0)), .3, 2.5)
+			settings.distance = clampf(float(saved_settings.get("distance", 5.4)), 2.5, 9.0)
+			settings.invert_y = bool(saved_settings.get("invert_y", false))
+			settings.sprint_toggle = bool(saved_settings.get("sprint_toggle", false))
 		health = Rules.max_health(_player_level())
 	loading = false
 

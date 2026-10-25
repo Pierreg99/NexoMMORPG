@@ -588,7 +588,8 @@ static func _clear(x: float, z: float, zones: Array, paths: Array, small: bool) 
 		if p.distance_to(a.lerp(b, t)) < (path[3] if small else path[2]): return false
 	return true
 
-static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index: int, zones: Array, paths: Array, boxes: Array, water: Dictionary) -> Dictionary:
+## `collider_radius` widens physical trunks and boulders to the region's explorable radius.
+static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index: int, zones: Array, paths: Array, boxes: Array, water: Dictionary, collider_radius: float = 0.0) -> Dictionary:
 	var span: float = data.spanMetres
 	var chunk_size: float = data.chunkMetres
 	var state := {"chunks": [], "materials": [], "solids": 0, "instances": 0, "triangles": 0, "kinds": {}, "positions": [],
@@ -621,6 +622,7 @@ static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index
 	noise.frequency = .045
 	var entries := kit(data, str(world.id), accent)
 	var colliders: Dictionary = data.collidersMetres
+	var solid_radius := maxf(float(data.colliderRadiusMetres), collider_radius)
 	for e in range(entries.size()):
 		var entry: Dictionary = entries[e]
 		var kind: String = entry.kind
@@ -699,7 +701,7 @@ static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index
 		for item in placed:
 			var t: Transform3D = item[0]
 			state.positions.append({"kind": kind, "x": t.origin.x, "z": t.origin.z, "solid": solid, "small": small})
-			if solid and colliders.has(kind) and Vector2(t.origin.x, t.origin.z).length() < float(data.colliderRadiusMetres):
+			if solid and colliders.has(kind) and Vector2(t.origin.x, t.origin.z).length() < solid_radius:
 				var dims: Array = colliders[kind]
 				var scale := t.basis.get_scale().x
 				var shape := CylinderShape3D.new()

@@ -1,10 +1,11 @@
 extends RefCounted
 ## Melee combat, defensive actions and their presentation for the local player: light combos and charged
 ## heavy swings per weapon, dodge with invulnerability frames, guard and parry, stamina, target lock,
-## weapon switching, quick healing, delayed ability pulses, damage numbers and slash arcs.
+## weapon switching, quick healing, delayed ability pulses, burns, damage numbers and slash arcs.
 
 const CombatRules = preload("res://scripts/combat_rules.gd")
 const Rules = preload("res://scripts/world_rules.gd")
+const OW = preload("res://scripts/open_world_rules.gd")
 
 var game: Node3D
 var stamina := CombatRules.MAX_STAMINA
@@ -30,6 +31,7 @@ var mouse_attack := false
 var floaters: Array = []
 var slashes: Array = []
 var pulses: Array = []
+var burns: Array = []
 var hits_landed := 0
 var parries := 0
 var dodged := 0
@@ -45,6 +47,7 @@ func reset_world() -> void:
 	floaters.clear()
 	slashes.clear()
 	pulses.clear()
+	burns.clear()
 	lock_marker = null
 
 # ---------------------------------------------------------------- input edges
@@ -125,6 +128,7 @@ func update(delta: float, moving: Vector3) -> void:
 			else: start_attack(false)
 	_advance_attack()
 	_update_pulses()
+	_update_burns()
 
 func start_attack(heavy: bool, charge: float = 0.0) -> bool:
 	if not _available() or dodging(): return false
@@ -185,15 +189,19 @@ func _melee_hit() -> void:
 func hit_enemy(target: Dictionary, amount: float, root: float, push: float, strong: bool = false) -> int:
 	if target.health <= 0 or amount <= 0: return 0
 	target.health = maxf(0, float(target.health) - amount)
+	game.open_world.alert(target)
 	if root > 0: target.root_until = maxf(float(target.root_until), game.clock + root)
-	if push > 0 and not target.get("boss", false):
+	# Positive push knocks back; negative pulls toward the player but never closer than 1.3 m.
+	if push != 0 and not target.get("boss", false):
 		var away: Vector3 = target.body.position - game.player.position
 		away.y = 0
-		if away.length() > .01: target.body.position += away.normalized() * push
+		var distance := away.length()
+		if distance > .01: target.body.position += away / distance * (push if push > 0 else maxf(push, 1.3 - distance))
 	game._play_animation(target.visual, "Hit")
+	game.fx.sparks(target.body.position + Vector3.UP * (1.8 if target.get("boss", false) else 1.1), Color("#ffb067") if strong else Color("#fff3d6"), strong)
 	damage_number(target.body.position + Vector3.UP * (3.3 if target.get("boss", false) else 2.4), str(int(round(amount))), Color("#ffb067") if strong else Color("#fff3d6"))
 	if target.health > 0: return 0
-	if target.has("respawn_at"): return Rules.patrol_reward(game.selected_world)
+	if target.has("respawn_at"): return game.open_world.defeated(target)
 	var state: Dictionary = game._progress_for(str(game.worlds[game.selected_world].id))
 	if target.boss: state.boss_defeated = true
 	else: state.defeated = int(state.get("defeated", 0)) | (1 << int(target.anchor))
@@ -220,6 +228,10 @@ func dodge(moving: Vector3) -> bool:
 ## Every enemy hit on the player passes here: shield ability, dodge frames, parry, block, then health.
 func receive_hit(amount: float, attacker: Dictionary) -> void:
 	if game.clock < game.shield_until: return
+	if game.clock < game.phase_until:
+		dodged += 1
+		damage_number(game.player.position + Vector3.UP * 2.2, "Phase", Color("#d6a8ff"))
+		return
 	if dodging() and CombatRules.dodge_invulnerable(game.clock - dodge_start):
 		dodged += 1
 		damage_number(game.player.position + Vector3.UP * 2.2, "Ausgewichen", Color("#9fe8ff"))
@@ -241,8 +253,10 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 			blocking = false
 			guard_broken_until = game.clock + 1.0
 			game.notice = "Deckung durchbrochen!"
-	game.health = maxf(0, game.health - float(guard.damage))
-	if float(guard.damage) > 0:
+	# Every armor piece carried reduces what still gets through.
+	var damage := float(guard.damage) * (1.0 - OW.armor_reduction(game.inventory))
+	game.health = maxf(0, game.health - damage)
+	if damage > 0:
 		flinch_at = game.clock
 		if not game.reduced_motion: shake = maxf(shake, .08)
 	if game.health == 0: game._respawn.call_deferred()
@@ -288,8 +302,28 @@ func quick_heal() -> void:
 			return
 	game.notice = "Keine Tränke oder Nahrung im Inventar."
 
-func queue_pulse(position: Vector3, damage: float, radius: float, color: Color) -> void:
-	pulses.append({"at": game.clock + .6, "position": position, "damage": damage, "radius": radius, "color": color})
+func queue_pulse(position: Vector3, damage: float, radius: float, color: Color, delay: float = .6) -> void:
+	pulses.append({"at": game.clock + delay, "position": position, "damage": damage, "radius": radius, "color": color})
+
+## Magma Forge burn: a fixed number of ticks; a new burn on the same target refills them.
+func ignite(target: Dictionary, damage: float) -> void:
+	var ticks := int(round(CombatRules.BURN_SECONDS / CombatRules.BURN_TICK))
+	for burn in burns:
+		if is_same(burn.target, target):
+			burn.ticks = ticks
+			return
+	burns.append({"target": target, "damage": damage, "next": game.clock + CombatRules.BURN_TICK, "ticks": ticks})
+
+func _update_burns() -> void:
+	var earned := 0
+	for burn in burns.duplicate():
+		var target: Dictionary = burn.target
+		if target.health > 0 and game.clock >= float(burn.next):
+			burn.next = float(burn.next) + CombatRules.BURN_TICK
+			burn.ticks = int(burn.ticks) - 1
+			earned += hit_enemy(target, float(burn.damage), 0.0, 0.0, true)
+		if target.health <= 0 or int(burn.ticks) <= 0: burns.erase(burn)
+	game._grant_xp(earned)
 
 func _update_pulses() -> void:
 	for pulse in pulses.duplicate():
@@ -315,6 +349,7 @@ func damage_number(at: Vector3, text: String, color: Color) -> void:
 	label.outline_size = 10
 	label.pixel_size = .006
 	label.modulate = color
+	label.font = game.Holo.body_font
 	game.world_root.add_child(label)
 	label.position = at
 	floaters.append({"node": label, "age": 0.0, "origin": at})
