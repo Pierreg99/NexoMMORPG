@@ -4,6 +4,10 @@
 #include "GameFramework/SaveGame.h"
 #include "Dom/JsonObject.h"
 #include "NexoTypes.h"
+#include "NexoVehicles.h"
+#include "NexoDragonFlight.h"
+#include "NexoSuperpowers.h"
+#include "NexoStory.h"
 #include "NexoGameInstance.generated.h"
 class ANexoPlayerState;
 
@@ -34,6 +38,11 @@ public:
     TArray<FNexoAbilityInfo> Abilities;
     // Shared Worldscale catalog: region flora kits, clearings, budgets and patrol layout.
     TSharedPtr<FJsonObject> Worldscale;
+    // Optional catalogs shared with Godot; an absent file leaves the struct empty without a data error.
+    FNexoVehicleCatalog Vehicles;
+    FNexoSuperpowers Superpowers;
+    FNexoDragonCatalog Dragons;
+    FNexoStoryCatalog Story;
     int32 Quality = 2;
     bool bReducedMotion = false;
     FString DataError;

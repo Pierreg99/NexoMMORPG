@@ -321,7 +321,7 @@ func chrono_bubble(at: Vector3, radius: float, duration: float, color: Color) ->
 		var age := t * duration
 		var open := ease(clampf(age / .45, 0, 1), .35)
 		var closing := clampf((t - .9) / .1, 0, 1)
-		var warn := 1.0 if t < .8 or game.reduced_motion else .65 + .35 * step(.5, fmod(age * 6.0, 1.0))
+		var warn: float = 1.0 if t < .8 or game.reduced_motion else .65 + .35 * (1.0 if fmod(age * 6.0, 1.0) >= .5 else 0.0)
 		bubble.scale = Vector3(1, .75, 1) * radius * open * (1.0 + closing * .1)
 		bubble.position.y = radius * .1
 		bubble_material.set_shader_parameter("fade", .75 * warn * (1.0 - closing))
@@ -519,6 +519,6 @@ func nexus_wings(color: Color, duration: float, traversal: RefCounted) -> void:
 		for wing in wings:
 			wing.scale = Vector3.ONE * maxf(.01, open)
 			wing.rotation = Vector3(0, sweep + (1.0 - open) * .9, beat + (open - 1.0) * .8)
-		var warn := 1.0 if left > 1.5 or game.reduced_motion else .55 + .45 * step(.5, fmod(age * 7.0, 1.0))
+		var warn: float = 1.0 if left > 1.5 or game.reduced_motion else .55 + .45 * (1.0 if fmod(age * 7.0, 1.0) >= .5 else 0.0)
 		material.set_shader_parameter("fade", open * warn)
 		edge_material.set_shader_parameter("fade", open * warn * .5))

@@ -13,6 +13,15 @@
 
 namespace
 {
+    // Optional catalog: false without an error when the file is absent, an error when it is unreadable.
+    TSharedPtr<FJsonObject> ReadOptional(const FString& File, FString& Error)
+    {
+        const FString Path=FPaths::ProjectContentDir()/TEXT("Data")/File;FString Text;TSharedPtr<FJsonObject> Object;
+        if(!FPaths::FileExists(Path))return nullptr;
+        if(!FFileHelper::LoadFileToString(Text,*Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Object) || !Object.IsValid())
+        { Error += TEXT("Daten ungültig: ") + File + TEXT(". "); return nullptr; }
+        return Object;
+    }
     TArray<TSharedPtr<FJsonValue>> ReadRows(const FString& File, const FString& Key, FString& Error)
     {
         FString Text; TSharedPtr<FJsonObject> Object;
@@ -68,6 +77,10 @@ void UNexoGameInstance::Init()
             Object->TryGetObjectField(TEXT("kits"),Kits) && (*Kits)->Values.Num()==12) Worldscale=Object;
         else DataError+=TEXT("Daten fehlen/ungültig: worldscale.json. ");
     }
+    if(const TSharedPtr<FJsonObject> Data=ReadOptional(TEXT("vehicles.json"),DataError))NexoVehicles::ReadCatalog(*Data,Vehicles,DataError);
+    if(const TSharedPtr<FJsonObject> Data=ReadOptional(TEXT("superpowers.json"),DataError))NexoSuperpowers::ReadCatalog(*Data,Superpowers,DataError);
+    if(const TSharedPtr<FJsonObject> Data=ReadOptional(TEXT("dragons.json"),DataError))NexoDragonFlight::ReadCatalog(*Data,Dragons,DataError);
+    if(const TSharedPtr<FJsonObject> Data=ReadOptional(TEXT("story.json"),DataError))NexoStory::ReadCatalog(*Data,Story,DataError);
     SaveData=Cast<UNexoSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("NexoStandaloneV1"),0));
     if(!SaveData || SaveData->Version!=1)
     {
