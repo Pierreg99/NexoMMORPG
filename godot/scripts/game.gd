@@ -18,6 +18,7 @@ const OpenWorld = preload("res://scripts/open_world.gd")
 const Holo = preload("res://scripts/holo_theme.gd")
 const PowerFX = preload("res://scripts/power_fx.gd")
 const WorldMap = preload("res://scripts/world_map.gd")
+const NeoOutpost = preload("res://scripts/neo_outpost.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -95,6 +96,7 @@ var shop_list: VBoxContainer
 var shop_gold: Label
 var minimap: Control
 var world_map: Control
+var outpost_sites := {}
 var prompt_text: Label
 var menu_tabs: TabContainer
 var menu_status: Label
@@ -514,7 +516,9 @@ func _build_world() -> void:
 	var rock_shapes: Array[ArrayMesh] = []
 	for variant in range(8): rock_shapes.append(_rock_mesh(8171 + variant * 137))
 	var reach := OW.explorable_radius(int(world.biome))
-	var points: Array = open_world.layout_for(selected_world)
+	var points: Array = open_world.layout_for(selected_world).duplicate()
+	var outpost: Variant = _outpost_site()
+	if outpost != null: points.append({"kind": "camp", "at": outpost})
 	var rock_body := StaticBody3D.new()
 	rock_body.name = "RockColliders"
 	world_root.add_child(rock_body)
@@ -592,6 +596,7 @@ func _build_world() -> void:
 	_create_flora(world)
 	_spawn_patrols()
 	open_world.build()
+	if outpost != null: NeoOutpost.build(self, outpost)
 	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
@@ -729,7 +734,25 @@ func _flora_zones() -> Array:
 	for home in _patrol_homes(): zones.append([home, float(worldscale.patrol.clearing), 0.0])
 	# Merchant, bounty giver, chests, shrines and enemy camps keep their own clearings.
 	if open_world != null: zones.append_array(open_world.clearings(selected_world))
+	var outpost: Variant = _outpost_site()
+	if outpost != null: zones.append([outpost, 12.5, 10.0])
 	return zones
+
+## The region's Nexus Outpost site (cached per region); null when no flat site fits.
+func _outpost_site() -> Variant:
+	if open_world == null: return null
+	if not outpost_sites.has(selected_world):
+		var biome := int(worlds[selected_world].biome)
+		var homes: Array = _patrol_homes().slice(0, int(worldscale.patrol.countByRegion[selected_world]))
+		outpost_sites[selected_world] = NeoOutpost.site(biome, selected_world, open_world.layout_for(selected_world), homes, open_world._boxes(biome), OW.explorable_radius(biome))
+	return outpost_sites[selected_world]
+
+## Markers beyond the open-world points: the outpost now, vehicles and waystones once integrated.
+func _extra_markers() -> Array:
+	var marks: Array = []
+	var outpost: Variant = _outpost_site()
+	if outpost != null: marks.append([Vector3(outpost.x, 0, outpost.y), Color("#4ff3ff"), 5.0, "Nexus-Außenposten"])
+	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
 	for poi in points:
@@ -2009,7 +2032,7 @@ func _draw_minimap() -> void:
 		if previous != Vector2.INF and previous.distance_to(center) < radius and point.distance_to(center) < radius:
 			minimap.draw_line(previous, point, Color(1, .55, .35, .75), 1.5)
 		previous = point
-	var marks: Array = open_world.markers()
+	var marks: Array = open_world.markers() + _extra_markers()
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]
@@ -2224,7 +2247,7 @@ func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool)
 	if objective.has("position"):
 		var to: Vector3 = objective.position - player.position
 		marks.append([atan2(to.x, -to.z), Holo.GOLD])
-	for mark in open_world.markers():
+	for mark in open_world.markers() + _extra_markers():
 		var to: Vector3 = mark[0] - player.position
 		if Vector2(to.x, to.z).length() < 60: marks.append([atan2(to.x, -to.z), mark[1]])
 	compass.marks = marks
@@ -2271,6 +2294,7 @@ func _toggle_map() -> void:
 		marks.append([Vector3(a.x, 0, a.y), Color(worlds[selected_world].accent).darkened(.5 if active else 0.0), 4.5, "Anker %d" % (i + 1)])
 	marks.append([Vector3(PORTAL.x, 0, PORTAL.y), Color("#f5d38b"), 5.5, "Portal"])
 	marks.append([Vector3(CAMP.x, 0, CAMP.y), Color("#4ff3ff"), 4.0, "Lager"])
+	marks.append_array(_extra_markers())
 	var foes: Array = []
 	for target in patrols + enemies:
 		if target.health > 0: foes.append(target.body.position)
