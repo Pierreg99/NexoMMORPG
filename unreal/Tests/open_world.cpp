@@ -53,7 +53,7 @@ int main()
             ++Kinds[A[I].Kind];
             const Poi& P = A[I];
             assert(P.At.Length() <= ExplorableRadius(Biome) - 2.5 + 1e-4 && Walkable(Biome, P.At.X, P.At.Z) && !InLava(Biome, P.At.X, P.At.Z));
-            if (P.Kind == PoiKind::Camp) assert(P.At.DistanceTo(Camp) >= 13.5f);
+            if (P.Kind == PoiKind::Camp) assert(P.At.DistanceTo(CampAt) >= 13.5f);
         }
         // Counts from the Godot report: one camp (regions 0-3) or two, a camp chest each, three free chests, two stones.
         const int CampsExpected = World < 4 ? 1 : 2;

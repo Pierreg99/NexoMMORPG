@@ -26,6 +26,11 @@ def main():
         flora=OUT/('native-flora.exe' if os.name=='nt' else 'native-flora')
         subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests/flora.cpp'),'-o',str(flora)],check=True)
         subprocess.run([str(flora)],check=True);report['checks'].append({'check':'portable-worldscale-flora','status':'pass','scope':'Geometry, winding, budgets and scatter rules in standalone C++; no Unreal mesh build'})
+        for name,check,scope in [('open_world','portable-open-world','Godot RNG port, explorable radii, POI layouts, loot, prices and quest rules in standalone C++; layouts not yet diffed against a Godot run'),
+                                 ('combat','portable-combat-tuning','Ability table, cooldown scale, burns, telegraph, camp alert, melee, guard and dodge rules in standalone C++')]:
+            binary_path=OUT/(('native-'+name+'.exe') if os.name=='nt' else ('native-'+name))
+            subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests'/(name+'.cpp')),'-o',str(binary_path)],check=True)
+            subprocess.run([str(binary_path)],check=True);report['checks'].append({'check':check,'status':'pass','scope':scope})
         command=[sys.executable,str(ROOT/'unreal/Tests/test_data.py')]
         if args.require_prepared:command.append('--require-prepared')
         subprocess.run(command,check=True);report['checks'].append({'check':'migration-data','status':'pass','preparedRequired':args.require_prepared})

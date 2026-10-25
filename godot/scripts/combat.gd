@@ -188,7 +188,10 @@ func _melee_hit() -> void:
 ## Shared damage path for melee and abilities. Returns experience to grant; guardian loot is recorded once.
 func hit_enemy(target: Dictionary, amount: float, root: float, push: float, strong: bool = false) -> int:
 	if target.health <= 0 or amount <= 0: return 0
+	# A scanned weak point takes more damage; every hit charges the Overdrive meter.
+	if game.eye != null: amount *= game.eye.damage_bonus(target)
 	target.health = maxf(0, float(target.health) - amount)
+	if game.ultimates != null: game.ultimates.on_damage(amount, target.health <= 0)
 	game.open_world.alert(target)
 	if root > 0: target.root_until = maxf(float(target.root_until), game.clock + root)
 	# Positive push knocks back; negative pulls toward the player but never closer than 1.3 m.

@@ -87,7 +87,7 @@ namespace NexoOpenWorld
     };
 
     constexpr double CoreRadius = 24, MaxRadius = 72;
-    const Vec2 Merchant{-8.5f, 4.5f}, QuestGiver{-8.5f, -2.5f}, Camp{-6.f, 0.f}, Portal{16.f, 0.f};
+    const Vec2 MerchantAt{-8.5f, 4.5f}, QuestGiverAt{-8.5f, -2.5f}, CampAt{-6.f, 0.f}, PortalAt{16.f, 0.f};
     const std::array<Vec2, 3> Anchors{{{6.f, 5.f}, {14.f, -7.f}, {-9.f, -10.f}}};
     constexpr double InteractReach = 2.8, LabelDistance = 14, ShrineExperience = 30;
     constexpr double LavaDamagePerSecond = 22, LavaFeetBelow = 1.3;
@@ -149,9 +149,9 @@ namespace NexoOpenWorld
     inline std::vector<Poi> Layout(int Biome, int WorldIndex, const std::vector<Vec2>& PatrolHomes, const std::vector<Rect>& Boxes)
     {
         const double Radius = ExplorableRadius(Biome);
-        std::vector<Poi> Pois{{PoiKind::Merchant, 0, Merchant, -1}, {PoiKind::Quest, 0, QuestGiver, -1}};
+        std::vector<Poi> Pois{{PoiKind::Merchant, 0, MerchantAt, -1}, {PoiKind::Quest, 0, QuestGiverAt, -1}};
         GodotRandom Random(static_cast<std::uint64_t>(9001 + WorldIndex * 97));
-        std::vector<Vec2> Taken{Camp, Portal};
+        std::vector<Vec2> Taken{CampAt, PortalAt};
         Taken.insert(Taken.end(), Anchors.begin(), Anchors.end());
         Taken.insert(Taken.end(), PatrolHomes.begin(), PatrolHomes.end());
         const auto Place = [&](double MinR, double Spacing) -> std::optional<Vec2>
@@ -166,7 +166,7 @@ namespace NexoOpenWorld
                 bool Blocked = false;
                 for (const Rect& Box : Boxes) if (Box.Has(P)) Blocked = true;
                 for (const Vec2& Other : Taken) if (P.DistanceTo(Other) < Spacing) Blocked = true;
-                if (P.DistanceTo(Camp) < 13.5) Blocked = true;
+                if (P.DistanceTo(CampAt) < 13.5) Blocked = true;
                 if (Blocked) continue;
                 Taken.push_back(P);
                 return P;

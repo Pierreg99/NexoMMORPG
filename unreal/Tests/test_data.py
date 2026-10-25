@@ -61,6 +61,55 @@ class MigrationData(unittest.TestCase):
   xp=data['experience'];self.assertEqual((xp['maxLevel'],xp['firstStep'],xp['stepIncrease'],xp['healthPerLevel'],xp['patrolBase'],xp['patrolPerRegion'],xp['guardian'],xp['boss']),(30,80,40,8,20,6,60,250))
   self.assertEqual(patrol['countByRegion'],[3]*4+[4]*4+[5]*4)
   self.assertEqual((patrol['baseHealth'],patrol['healthPerRegion'],patrol['baseDamage'],patrol['damagePerRegion']),(40,12,6,1))
+
+ # Catalogs added by the Godot hyperfuture modules; each is skipped until its file exists.
+ def optional(self,name):
+  path=DATA/name
+  if not path.is_file():self.skipTest(name+' absent')
+  data=json.loads(path.read_text());self.assertEqual(data.get('version'),1,name);return data
+ def keys(self,row,required,label):
+  missing=set(required)-set(row);self.assertFalse(missing,label+' missing '+str(sorted(missing)))
+ def test_vehicles_if_present(self):
+  data=self.optional('vehicles.json')
+  rows=data['vehicles'];self.assertGreaterEqual(len(rows),1);self.assertEqual(len({r['id'] for r in rows}),len(rows))
+  for r in rows:
+   self.keys(r,['id','name','class','length','width','height','hoverHeight','mass','maxSpeed','boostFactor','acceleration','turnRate','grip','paint','accent','glow','seats','boostSeconds','boostRecharge'],r.get('id','vehicle'))
+   for k in ['length','width','height','hoverHeight','mass','maxSpeed','acceleration','turnRate','boostSeconds','boostRecharge']:self.assertGreater(r[k],0,r['id']+' '+k)
+   self.assertGreaterEqual(r['boostFactor'],1);self.assertGreaterEqual(r['seats'],1)
+   for k in ['paint','accent','glow']:self.assertRegex(r[k],r'^#[0-9a-fA-F]{6}$')
+  self.keys(data['parking'],['perRegion','clearance','minDistanceFromCamp'],'parking')
+ def test_superpowers_if_present(self):
+  data=self.optional('superpowers.json')
+  self.keys(data['eye'],['duration','cooldown','range','energyPerSecond','rechargePerSecond'],'eye')
+  self.keys(data['traversal'],['doubleJump','airDash','glideFall','glideSpeed','flightSpeed'],'traversal')
+  self.keys(data['overdrive'],['chargePerDamage','chargePerKill','max'],'overdrive')
+  self.assertGreater(data['overdrive']['max'],0);self.assertGreaterEqual(len(data['ultimates']),1)
+  for u in data['ultimates']:
+   self.keys(u,['id','name','cost','radius','duration','damage','color','text'],u.get('id','ultimate'))
+   self.assertLessEqual(u['cost'],data['overdrive']['max'],u['id'])
+ def test_dragons_if_present(self):
+  data=self.optional('dragons.json')
+  self.assertGreaterEqual(len(data['species']),1)
+  for s in data['species']:self.keys(s,['id','name','element','breath','scale','flightSpeed','cruiseAltitude'],s.get('id','species'))
+  self.assertEqual(len(data['flights']['perRegion']),12)
+  for n in data['flights']['perRegion']:self.assertIsInstance(n,int);self.assertGreaterEqual(n,0)
+  self.keys(data['tyrant'],['scale','healthBase','healthPerRegion','breathDamage','slamDamage','biteDamage','enrageBelow','rewardGold','rewardXp'],'tyrant')
+  self.assertTrue(0<data['tyrant']['enrageBelow']<1)
+  self.keys(data['riding'],['speed','boost','climb','ceiling'],'riding')
+ def test_story_if_present(self):
+  data=self.optional('story.json')
+  worlds={r['id'] for r in json.loads((DATA/'worlds.json').read_text())['worlds']}
+  self.assertGreaterEqual(len(data['chapters']),1)
+  for c in data['chapters']:
+   self.keys(c,['world','chapter','title','intro','outro'],str(c.get('world')));self.assertIn(c['world'],worlds)
+  npcs={n['id'] for n in data['npcs']}
+  for n in data['npcs']:self.keys(n,['id','name','lines'],n.get('id','npc'))
+  for q in data['sideQuests']:
+   self.keys(q,['id','world','title','giver','steps','reward'],q.get('id','quest'));self.assertIn(q['world'],worlds)
+   self.assertGreaterEqual(len(q['steps']),1)
+   for step in q['steps']:self.keys(step,['kind','text'],q['id'])
+   self.keys(q['reward'],['gold','xp','item'],q['id'])
+   if npcs:self.assertIn(q['giver'],npcs,q['id'])
  def test_prepared_fbx_if_present(self):
   records=list((ROOT/'unreal/SourceAssets').glob('*/asset.json'))
   if not records and not REQUIRE_PREPARED:self.skipTest('Prepared FBX sources absent; asset conversion not checked')

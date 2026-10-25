@@ -19,6 +19,11 @@ const Holo = preload("res://scripts/holo_theme.gd")
 const PowerFX = preload("res://scripts/power_fx.gd")
 const WorldMap = preload("res://scripts/world_map.gd")
 const NeoOutpost = preload("res://scripts/neo_outpost.gd")
+const NexusEye = preload("res://scripts/nexus_eye.gd")
+const Ultimates = preload("res://scripts/ultimates.gd")
+const Traversal = preload("res://scripts/traversal.gd")
+const HudOverdrive = preload("res://scripts/hud_overdrive.gd")
+const Vehicles = preload("res://scripts/vehicles.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -26,7 +31,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · E: interagieren · Tab: Ziel erfassen\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -80,6 +85,11 @@ var touch_seen := false
 var hotbar_select: Array = []
 var open_world: RefCounted
 var fx: RefCounted
+var eye: RefCounted
+var ultimates: RefCounted
+var traversal: RefCounted
+var hud_overdrive: Control
+var vehicles: RefCounted
 var gold := 0
 # Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
 var world_state: Dictionary = {}
@@ -196,6 +206,11 @@ func _ready() -> void:
 	combat = Combat.new(self)
 	open_world = OpenWorld.new(self)
 	fx = PowerFX.new(self)
+	traversal = Traversal.new(self)
+	eye = NexusEye.new(self)
+	ultimates = Ultimates.new(self, traversal, eye)
+	eye.add_provider(_eye_markers)
+	vehicles = Vehicles.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
 	_build_ui()
@@ -216,7 +231,8 @@ func _bind_inputs() -> void:
 		"cast": [KEY_Q], "dash": [KEY_1], "shield": [KEY_2],
 		"menu": [KEY_ESCAPE], "photo": [KEY_H],
 		"attack": [KEY_F], "dodge": [KEY_C, KEY_ALT], "block": [KEY_CTRL, KEY_V], "lock": [KEY_TAB],
-		"heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4], "map": [KEY_M]
+		"heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4], "map": [KEY_M],
+		"eye": [KEY_X], "descend": [KEY_Z], "ult1": [KEY_5], "ult2": [KEY_6], "ult3": [KEY_7], "ult4": [KEY_8]
 	}
 	for action in key_map:
 		if not InputMap.has_action(action): InputMap.add_action(action, .18)
@@ -239,7 +255,9 @@ func _bind_inputs() -> void:
 		trigger.axis_value = 1.0
 		InputMap.action_add_event(action, trigger)
 	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_Y, "attack": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER,
-		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT}
+		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT,
+		"overdrive": JOY_BUTTON_TOUCHPAD}
+	if not InputMap.has_action("overdrive"): InputMap.add_action("overdrive", .18)
 	for action in buttons:
 		var event := InputEventJoypadButton.new()
 		event.button_index = buttons[action]
@@ -487,6 +505,7 @@ func _build_world() -> void:
 	if is_instance_valid(world_root):
 		remove_child(world_root)
 		world_root.queue_free()
+	if vehicles != null: vehicles.reset()
 	world_root = Node3D.new()
 	world_root.name = "World_" + str(worlds[selected_world].id)
 	add_child(world_root)
@@ -504,6 +523,8 @@ func _build_world() -> void:
 	wildlife.clear()
 	if combat != null: combat.reset_world()
 	if fx != null: fx.reset()
+	if eye != null: eye.reset()
+	if ultimates != null: ultimates.reset()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -597,6 +618,7 @@ func _build_world() -> void:
 	_spawn_patrols()
 	open_world.build()
 	if outpost != null: NeoOutpost.build(self, outpost)
+	vehicles.build()
 	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
@@ -747,11 +769,18 @@ func _outpost_site() -> Variant:
 		outpost_sites[selected_world] = NeoOutpost.site(biome, selected_world, open_world.layout_for(selected_world), homes, open_world._boxes(biome), OW.explorable_radius(biome))
 	return outpost_sites[selected_world]
 
+## Extra markers in the Nexus Eye's [position, color, label] format.
+func _eye_markers() -> Array:
+	var rows: Array = []
+	for mark in _extra_markers(): rows.append([mark[0], mark[1], str(mark[3]) if mark.size() > 3 else ""])
+	return rows
+
 ## Markers beyond the open-world points: the outpost now, vehicles and waystones once integrated.
 func _extra_markers() -> Array:
 	var marks: Array = []
 	var outpost: Variant = _outpost_site()
 	if outpost != null: marks.append([Vector3(outpost.x, 0, outpost.y), Color("#4ff3ff"), 5.0, "Nexus-Außenposten"])
+	if vehicles != null: marks.append_array(vehicles.markers())
 	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
@@ -1145,6 +1174,16 @@ func _physics_process(delta: float) -> void:
 			"right": direction.x += 1
 	direction = direction.limit_length()
 	if menu_open or photo or health <= 0: direction = Vector2.ZERO
+	# At the wheel the car takes over movement and camera; the world keeps running around it.
+	if vehicles.driving():
+		var held := not menu_open and not photo
+		vehicles.physics(delta, direction, held and (Input.is_action_pressed("sprint") or _touch_held("sprint")), held and (Input.is_action_pressed("jump") or _touch_held("jump")))
+		if not photo and not menu_open:
+			_update_enemies(delta)
+			_update_patrols(delta)
+			open_world.update(delta)
+		_refresh_ui()
+		return
 	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
 	moving.y = 0
 	moving = moving.normalized()
@@ -1168,6 +1207,11 @@ func _physics_process(delta: float) -> void:
 		player.velocity.z = planar_velocity.y
 	if not player.is_on_floor(): player.velocity.y -= 18 * delta
 	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
+	# Double jump, air dash, glide and Nexus Wings flight adjust the velocity computed above.
+	var jump_edge: int = combat.edge("jump")
+	player.velocity = traversal.physics(delta, player.velocity, player.is_on_floor(), {"move": moving, "jump_pressed": jump_edge == 1,
+		"jump_held": combat.is_held("jump"), "dodge_pressed": Input.is_action_just_pressed("dodge") and not menu_open and not photo,
+		"sprint": sprint, "descend": Input.is_action_pressed("descend")})
 	var before_move := player.position
 	player.move_and_slide()
 	if biome in [3, 5] and _ground(player.position.x, player.position.z) < -1.3 and _ground(before_move.x, before_move.z) >= -1.3:
@@ -1195,6 +1239,8 @@ func _physics_process(delta: float) -> void:
 	var planar_speed := Vector2(player.velocity.x, player.velocity.z).length()
 	visual.rotation.z = lerpf(visual.rotation.z, clampf(-turn_rate * .05 * planar_speed / 7.0, -.22, .22), minf(1, delta * 8))
 	combat.update_pose(pose, delta)
+	traversal.apply_pose()
+	ultimates.update(delta)
 	if photo:
 		_play_animation(visual, photo_clip)
 		var animator := _animation_player(visual)
@@ -1231,6 +1277,8 @@ func _process(delta: float) -> void:
 	BiomeFlora.animate(flora, clock)
 	if combat != null and camera != null: combat.animate(delta)
 	if fx != null: fx.update(delta)
+	if vehicles != null: vehicles.update(delta)
+	if eye != null: eye.update(delta)
 	if not reduced_motion:
 		_wildlife_react(delta)
 		_place_wildlife(clock)
@@ -1452,6 +1500,9 @@ func _travel_to_next_objective() -> void:
 
 func _interact() -> void:
 	if menu_open or photo: return
+	if vehicles.driving():
+		vehicles.try_interact()
+		return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -1482,10 +1533,12 @@ func _interact() -> void:
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
 	if open_world.interact(): return
+	if vehicles.try_interact(): return
 	notice = "Gehe zu einem Anker, zum Portal, zu einer Truhe oder Figur. E / Y interagiert in deiner Nähe."
 
 ## Context prompt for whatever E / Y would do right now.
 func _interaction_prompt() -> String:
+	if vehicles.driving(): return vehicles.prompt()
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]
@@ -1494,10 +1547,11 @@ func _interaction_prompt() -> String:
 		return "Anker %d · aktiv" % (i + 1) if int(state.anchors) & (1 << i) else "E / Y · Anker %d aktivieren" % (i + 1)
 	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
-	return open_world.prompt()
+	var place: String = open_world.prompt()
+	return place if not place.is_empty() else vehicles.prompt()
 
 func _cast(index: int) -> bool:
-	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size(): return false
+	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size() or vehicles.driving(): return false
 	var skill: Dictionary = skills[index]
 	if not Rules.can_cast(clock, float(cooldowns.get(skill.id, 0))):
 		notice = "Die Fähigkeit lädt noch auf."
@@ -1618,6 +1672,9 @@ func _input(event: InputEvent) -> void:
 		_look(event.relative * .004 * float(settings.look))
 	if event.is_action_pressed("menu"): _toggle_menu()
 	if event.is_action_pressed("map"): _toggle_map()
+	if event.is_action_pressed("eye") and not menu_open and not photo: eye.toggle()
+	for slot in range(4):
+		if event.is_action_pressed("ult%d" % (slot + 1)): ultimates.cast(slot)
 	if event.is_action_pressed("photo"): _toggle_photo()
 	if event.is_action_pressed("interact"): _interact()
 	if event.is_action_pressed("cast"): _cast(selected_skill)
@@ -1717,6 +1774,11 @@ func _build_ui() -> void:
 	ui.add_child(hotbar_view)
 	compass = HoloWidgets.Compass.new()
 	ui.add_child(compass)
+	hud_overdrive = HudOverdrive.new()
+	hud_overdrive.game = self
+	hud_overdrive.ultimates = ultimates
+	hud_overdrive.eye = eye
+	ui.add_child(hud_overdrive)
 	title_card = VBoxContainer.new()
 	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_card.visible = false
@@ -2156,6 +2218,7 @@ func _layout_ui() -> void:
 	var span := minf(380, right - left)
 	compass.size = Vector2(maxf(0, span), 30)
 	compass.position = Vector2(left + (right - left - span) * .5, 16)
+	hud_overdrive.place(size, touch_seen or DisplayServer.is_touchscreen_available(), action_pad.get_combined_minimum_size().y)
 	title_card.size = Vector2(minf(720, size.x - 32), 90)
 	title_card.position = Vector2(size.x * .5 - title_card.size.x * .5, size.y * .24)
 	movement_pad.position = Vector2(16, size.y - 170)
@@ -2418,7 +2481,7 @@ func _save_progress() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
-			"gold": gold, "world_state": world_state, "settings": settings}))
+			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {}}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -2468,6 +2531,8 @@ func _load_progress() -> void:
 				if entry is Dictionary and not entry.is_empty():
 					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 3,
 						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3)}
+		var saved_overdrive: Variant = data.get("overdrive", {})
+		if saved_overdrive is Dictionary and ultimates != null: ultimates.from_save(saved_overdrive)
 		var saved_settings: Variant = data.get("settings", {})
 		if saved_settings is Dictionary:
 			settings.look = clampf(float(saved_settings.get("look", 1.0)), .3, 2.5)

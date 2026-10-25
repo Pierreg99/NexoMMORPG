@@ -83,7 +83,7 @@ namespace NexoVehicles
             const double R=8.+Random.Randf()*(Radius-11.),A=Random.Randf()*Tau;
             const FVector2D P(FMath::Cos(A)*R,FMath::Sin(A)*R);
             if(!Walkable(Biome,P.X,P.Y) || InLava(Biome,P.X,P.Y) || ((Biome==2 || Biome==9) && P.X>22))continue;
-            bool bBlocked=FVector2D::Distance(P,FVector2D(Camp.X,Camp.Z))<Parking.Clearance+4.;
+            bool bBlocked=FVector2D::Distance(P,FVector2D(CampAt.X,CampAt.Z))<Parking.Clearance+4.;
             for(const Poi& Item:Pois)
             {
                 const double Limit=Item.Kind==PoiKind::Camp ? Parking.MinDistanceFromCamp : Parking.Clearance;
