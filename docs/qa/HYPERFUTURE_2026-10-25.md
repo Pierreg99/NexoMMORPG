@@ -1,6 +1,10 @@
 # Hyperfuture · Open World, Holo-Interface, Superkräfte, Drachen · 25.10.2026
 
-Dieser Pass öffnet die zwölf Regionen zu einer erkundbaren offenen Welt. Er gibt dem Godot-Client ein durchgehend futuristisches Holo-Interface, macht jede Fähigkeit zu einer eigenen sichtbaren Superkraft und lässt Drachen und Tiere auf den Spieler reagieren. Grundlage ist der Kampfpass desselben Tages: Combos je Waffe, gehaltene schwere Schläge, Ausweichen mit Unverwundbarkeitsfenster, Blocken und Parade, Ausdauer, Zielerfassung und eine prozedurale Posen-Ebene auf allen vier Figuren-Skeletten ([Posen](combat-2026-10-25/poses.jpg), [53 Kampfprüfungen](combat-2026-10-25/combat-test.json)). Neu ist außerdem eine Vollbild-Weltkarte (M oder „Karte“) mit Relief aus dem Gelände, Höhenlinien, Wasser, Lava, allen Orten und Legende; sie ist noch nicht gerendert geprüft.
+Dieser Pass öffnet die zwölf Regionen zu einer erkundbaren offenen Welt. Er gibt dem Godot-Client ein durchgehend futuristisches Holo-Interface, macht jede Fähigkeit zu einer eigenen sichtbaren Superkraft und lässt Drachen und Tiere auf den Spieler reagieren. Grundlage ist der Kampfpass desselben Tages: Combos je Waffe, gehaltene schwere Schläge, Ausweichen mit Unverwundbarkeitsfenster, Blocken und Parade, Ausdauer, Zielerfassung und eine prozedurale Posen-Ebene auf allen vier Figuren-Skeletten ([Posen](combat-2026-10-25/poses.jpg), [53 Kampfprüfungen](combat-2026-10-25/combat-test.json)). Neu ist außerdem eine Vollbild-Weltkarte (M oder „Karte“) mit Relief aus dem Gelände, Höhenlinien, Wasser, Lava, allen Orten und Legende; sie ist noch nicht gerendert geprüft. Ebenfalls neu und noch nicht gerendert geprüft ist der **Nexus-Außenposten** je Region. Er steht auf einer ebenen, deterministisch gewählten Fläche und besteht aus:
+
+- einem 22 m hohen, sich verjüngenden Sechseck-Turm mit Leuchtfugen, rotierender Doppelring-Krone und Leuchtfeuer,
+- vier Lichtpylonen mit schwebenden Ringen und Energiestrahlen,
+- prozeduralen Holo-Werbetafeln, einer Sechseck-Plaza und einer Landeplattform für Hover-Autos.
 
 Alle Bilder sind tatsächliche Godot-4.6.3-Frames: X11/OpenGL Compatibility, Mesa llvmpipe (Software-Rendering). Auf einem Android-Gerät wurde nichts gemessen; FPS-, Thermik- und Geräteabnahme stehen aus.
 
