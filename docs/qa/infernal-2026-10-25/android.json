@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-10-25T02:17:37.564081+00:00",
+  "status": "signed-apk-verified",
+  "scope": "Signed ARM64 development APK; installation, physical devices and online play are separate acceptance gates",
+  "deviceTests": "not-run",
+  "networkTests": "not-run",
+  "steps": [
+    {
+      "name": "Check Godot version",
+      "exitCode": 0
+    },
+    {
+      "name": "Prepare catalog assets",
+      "exitCode": 0
+    },
+    {
+      "name": "Import Godot resources",
+      "exitCode": 0
+    },
+    {
+      "name": "Export Godot ARM64 APK",
+      "exitCode": 0
+    },
+    {
+      "name": "Verify APK signature",
+      "exitCode": 0
+    },
+    {
+      "name": "Verify 16 KiB APK library alignment",
+      "exitCode": 0
+    },
+    {
+      "name": "Inspect Android manifest",
+      "exitCode": 0
+    }
+  ],
+  "godotVersion": "4.6.3.stable.official.7d41c59c4",
+  "sourceCommit": "740522c936e4d3ddb43bd367e6978bdf69bce61d",
+  "workingTreeHasChanges": true,
+  "importedModelResourcesVerified": 46,
+  "architectureTexturesVerified": [
+    "Assets/Textures/alloy-normal.png",
+    "Assets/Textures/alloy-roughness.png"
+  ],
+  "bundledShaderResourcesVerified": [
+    "shaders/energy.gdshader",
+    "shaders/quantum_field.gdshader",
+    "shaders/terrain.gdshader",
+    "shaders/water.gdshader"
+  ],
+  "licenseFiles": [
+    "LICENSE_GODOT.txt",
+    "LICENSE_GODOT_THIRDPARTY.txt",
+    "THIRD_PARTY_ASSETS.md"
+  ],
+  "abis": [
+    "arm64-v8a"
+  ],
+  "assetEntries": 655,
+  "apkNativeLibraryAlignment": "16-KiB ZIP alignment checked; physical-device acceptance is separate",
+  "manifestWarnings": [
+    "warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists."
+  ],
+  "signing": {
+    "type": "local-development",
+    "signatureVerified": true,
+    "certificateSha256": "4c6371a33ca454b5de46dc3de48683df1b9929c362a1f2db2fb3ffa84c07506e"
+  },
+  "package": "com.pierreg99.nexo.godot",
+  "targetSdk": 36,
+  "apk": {
+    "file": "Nexo-arm64-debug.apk",
+    "bytes": 131054080,
+    "sha256": "cef3e0bb6cc97f8cce00919aa10497c5256ea642d37fca6a17e330f67edbb65d"
+  },
+  "finishedAtUtc": "2026-10-25T02:18:00.312624+00:00"
+}

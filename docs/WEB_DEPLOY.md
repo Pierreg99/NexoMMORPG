@@ -17,12 +17,12 @@ python3 -m http.server 8080 --directory build/web
 
 | Profil | Befehl | Umfang |
 |---|---|---|
-| `play` (Standard) | `node scripts/build-web.mjs --profile play` | Alle acht Browser-Regionen, vier Spieler-Modelle, 13 vorhandene Begleiter-/Kreaturenoptionen, fünf Quest-Requisiten und der Kristall: 23 Modellquellen |
-| `full` | `node scripts/build-web.mjs --profile full --out build/web-full` | Gleicher Spielumfang; das Modellstudio enthält alle 42 Katalog-/Pilotmodelle einschließlich übriger Items, Fauna und Reittiere |
+| `play` (Standard) | `node scripts/build-web.mjs --profile play` | Alle acht Browser-Regionen, vier Spieler-Modelle, 15 Kreaturenquellen einschließlich zweier Dämonen, fünf Quest-Requisiten und der Kristall: 25 Modellquellen |
+| `full` | `node scripts/build-web.mjs --profile full --out build/web-full` | Gleicher Spielumfang; das Modellstudio enthält alle 46 Katalog-/Pilotmodelle einschließlich übriger Items, Fauna und Reittiere |
 
 Der Ausgabeordner wird ersetzt und muss ein Unterordner von `build/` sein. Die Profile entfernen keine Funktionen aus den eigentlichen Spielquellen. Im erzeugten `play`-Katalog stehen nur Modelle, die in dieser Distribution tatsächlich vorhanden sind. `full` fügt die zusätzlichen Modelle für das Studio hinzu; ein sichtbares Item oder Reittier im Viewer ist noch keine neue Gameplay-Funktion.
 
-Die lokal gemessenen Nutzdaten mit Precision Overdrive betragen rund **57,4 MB für `play`** und **74,7 MB für `full`**, unkomprimiert. Die aktualisierten ZIPs umfassen etwa 38,7 beziehungsweise 50,1 MB. Die Distribution entsteht durch einen Kopier-/Prüfbuild. Netzwerk, Hosting-Upload, GPU-Leistung und künftige Assetänderungen beeinflussen tatsächliche Lade- und Deployzeiten. [Modellvergleiche und neuer Prüfstand](qa/PRECISION_OVERDRIVE_2026-10-24.md)
+Die lokal gemessenen Nutzdaten mit dem Dämonen-/Waffenpass betragen rund **60,9 MB für `play`** und **79,5 MB für `full`**, unkomprimiert. Die aktuellen ZIP-Größen und Prüfsummen stehen im [Ebenen-/Asset-Prüfstand](qa/INFERNAL_REALMS_2026-10-25.md). Die Distribution entsteht durch einen Kopier-/Prüfbuild. Netzwerk, Hosting-Upload, GPU-Leistung und künftige Assetänderungen beeinflussen tatsächliche Lade- und Deployzeiten. [Modellvergleiche und neuer Prüfstand](qa/PRECISION_OVERDRIVE_2026-10-24.md)
 
 ## Veröffentlichen
 

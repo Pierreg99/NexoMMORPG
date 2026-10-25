@@ -1,6 +1,6 @@
 # NEXO · Unreal-Roadmap
 
-Stand: 24.10.2026. Ziel ist ein natives **Unreal-Engine-5.6-Projekt** mit zwölf Regionen, animierten Schauplätzen, Charaktersteuerung, Menüs, Fähigkeiten, Items und einer Kampagnenfolge. Online beginnt mit einem autoritativen Listen-/Dedicated-Server-Prototyp über LAN oder direkte IP.
+Stand: 25.10.2026. Ziel ist ein natives **Unreal-Engine-5.6-Projekt** mit zwölf Regionen, animierten Schauplätzen, Charaktersteuerung, Menüs, Fähigkeiten, Items und einer Kampagnenfolge. Online beginnt mit einem autoritativen Listen-/Dedicated-Server-Prototyp über LAN oder direkte IP.
 
 Die Wochen sind **Arbeitsziele, keine Liefergarantie**. Ein funktionsfähiger Unreal-Editor samt C++-Toolchain und Geräte-/Mehrclient-Zugriff ist Voraussetzung für die Engine-Abnahmen. Ohne diese Umgebung können Quellcode, Daten und portable Regeln vorbereitet und geprüft werden; ein Unreal-Build oder spielbarer Online-Stand folgt daraus nicht.
 
@@ -8,9 +8,9 @@ Die Wochen sind **Arbeitsziele, keine Liefergarantie**. Ein funktionsfähiger Un
 
 | Bereich | Vorhandener Stand | Noch zu belegen |
 |---|---|---|
-| Bestehender Browser-Prototyp | Acht Szenen, vier Avatar-Modelle und 42 Katalog-/Pilotmodelle; lokale Quest, Speicher und Touch wurden separat geprüft | Diese Browser-Ergebnisse gelten nicht als Unreal-Abnahme |
+| Bestehender Browser-Prototyp | Acht Szenen, vier Avatar-Modelle und 46 Katalog-/Pilotmodelle; lokale Quest, Speicher und Touch wurden separat geprüft | Diese Browser-Ergebnisse gelten nicht als Unreal-Abnahme |
 | Unreal-Grundlage | Projekt-/Target-Konfiguration und native C++-Quellen für Charakter, Terrain, UMG, Touch, Wächter, Kampagne und Server-RPCs; portable Spielregeln geprüft | UHT, Unreal-C++-Build und Start im Editor |
-| Asset-Portierung | 42 Mesh-FBXs und 135 Animations-FBXs tatsächlich exportiert; Rückimportstichprobe mit vier Modellen und 13 Clips bestanden | Alle Modelle, Materialien und Clips im Unreal-Editor importieren und visuell prüfen |
+| Asset-Portierung | 46 Mesh-FBXs und 145 Animations-FBXs exportiert; die frühere Rückimportstichprobe mit vier Modellen und 13 Clips deckt die vier neuen Quellen noch nicht ab | Alle Modelle, Materialien und Clips im Unreal-Editor importieren und visuell prüfen |
 | Welt- und Fähigkeitsdaten | Zwölf Regionsdefinitionen und neun Fähigkeitsdefinitionen | Native Szenen, Effekte, Kollisionen und tatsächliche Spielinteraktionen |
 | Skins | 100 Full-/Mini-Konzeptpaare; 100 Farbpaletten für bestehende Scout-Meshes vorbereitet | Individuelle 3D-Outfits sind ein eigener Produktionsauftrag; Paletten ersetzen sie nicht |
 | Online | Quellen für Serverentscheidungen über Schaden, Questfortschritt, Inventar und Belohnungen; Listen-/Direkt-IP-Verbindung und Server-Target vorbereitet | Mehrclient-Läufe, Netzfehler, Dedicated Server und persistente Spieleridentitäten |
@@ -20,9 +20,9 @@ Die vier neuen Regionen heißen **Hyper Dimension**, **Quantum Realms**, **Devil
 
 ## Zusätzliche Clients vom 24.10.2026
 
-Die [Godot-Version](../godot/README.md) nutzt dieselben Modell- und Weltquellen und ergänzt einen nativen Android-ARM64-Client. Tatsächliche Godot-Engineprüfungen decken zwölf Szenen, 42 importierte Modelle, 135 Animationsclips, Fähigkeiten, Items, Touch-Routing und lokale Speicherfortsetzung ab. Die [Android-Anleitung](GODOT_ANDROID.md) beschreibt den getrennten APK-Export und die weiter offene physische Tablet-Abnahme. Diese Ergebnisse bestätigen keinen Unreal-Build und keinen Online-MMORPG-Betrieb.
+Die [Godot-Version](../godot/README.md) nutzt dieselben Modell- und Weltquellen und ergänzt einen nativen Android-ARM64-Client. Tatsächliche Godot-Engineprüfungen decken zwölf Szenen, 46 importierte Modelle, 145 Animationsclips, Fähigkeiten, Items, Touch-Routing und lokale Speicherfortsetzung ab. Die [Android-Anleitung](GODOT_ANDROID.md) beschreibt den getrennten APK-Export und die weiter offene physische Tablet-Abnahme. Diese Ergebnisse bestätigen keinen Unreal-Build und keinen Online-MMORPG-Betrieb.
 
-Die [MJS-Distribution](WEB_DEPLOY.md) verpackt den vorhandenen Browserclient in `play` mit 23 benötigten Modellen beziehungsweise `full` mit allen 42 Viewer-Modellen. Beide enthalten acht Browser-Regionen. Der Pages-Workflow lädt nur die gebaute Laufzeitdistribution hoch. Der gebaute Browserstand wurde einschließlich Touch, Quest, Save-Reload und Hosting-Unterpfad geprüft.
+Die [MJS-Distribution](WEB_DEPLOY.md) verpackt den vorhandenen Browserclient in `play` mit 25 Modellquellen beziehungsweise `full` mit allen 46 Viewer-Modellen. Beide enthalten acht Browser-Regionen. Der Pages-Workflow lädt nur die gebaute Laufzeitdistribution hoch. Der gebaute Browserstand wurde einschließlich Touch, Quest, Save-Reload und Hosting-Unterpfad geprüft.
 
 Die Godot-Kampagne hat inzwischen ein Journal mit zwölf Regionsständen und konkreter Zielhilfe. Ein vollständiger Engine-Test schließt über tatsächliche Kampf-/Interaktionsmethoden alle zwölf Regionen einschließlich Endworld mit 600 Essenz ab; Neustarts und doppelte Belohnungen sind geprüft. Positionen und Abklingzeiten werden im Test gezielt gesetzt. [Kampagnen-Prüfstand](qa/GODOT_CAMPAIGN_2026-10-24.md)
 
@@ -35,6 +35,8 @@ Der folgende [Charakter-/Tierpass](qa/CHARACTERS_ANIMALS_2026-10-24.md) aktualis
 Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf dem Xiaomi Pad 7, eine vollständige manuelle Kampagnenrunde, längere Grafik-/Temperaturmessungen und tatsächlich ausgeführte Hosting-/CI-Läufe. Die folgenden sechs Wochenziele bleiben ausdrücklich auf die Unreal-Migration bezogen.
 
 ## Wochenziele und Abnahmen
+
+Der [infernalische Detailpass vom 25.10.](qa/INFERNAL_REALMS_2026-10-25.md) ergänzt gemauerte Architektur in fünf Godot-Ebenen, zwei animierte Dämonen und zwei Waffen mit tatsächlicher Beute-/Inventar- und Handbefestigung. Die gemeinsamen GLBs und vier zusätzlichen FBX-Quellen sind vorbereitet. Native Unreal-Platzierung, Importabnahme und ein neues Waffen-Nahkampfsystem sind weitere Aufgaben.
 
 Godot Quantum Realms erhält am 25.10. eine [neue visuelle Raumstruktur](qa/QUANTUM_REALMS_2026-10-25.md) mit schwebenden Terrassen, Pylonen und Energiefeldern. Tatsächliche Renderer-Aufnahmen decken alle drei Profile und reduzierte Bewegung ab. Die schwebende Architektur bleibt Kulisse; begehbare Erweiterungen und neue Quests sind weitere Arbeitspakete. Diese native Godot-Gestaltung ist noch keine Unreal-Map.
 

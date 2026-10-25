@@ -1,0 +1,35 @@
+{
+  "capturedAtUtc": "2026-10-25T02:19:54.953443+00:00",
+  "sourceCommit": "740522c936e4d3ddb43bd367e6978bdf69bce61d",
+  "sourceSha256": {
+    "tools/blender/infernal_assets.py": "95f74735064ab1cec7bd0aa972b76e7f0a4a0f4cbf2264ffb7802ba15e2c451c",
+    "tools/blender/build_models.py": "538a9cba589fefb09e0532f81184f06a87a34a9cddb537d12faf789b13d69e99",
+    "tools/blender/models.json": "7299923c69d62e439e5ce78a2ad04c6b8e548ad610af223830c0bccb528be0df",
+    "godot/scripts/realm_art.gd": "87a07f1b4d32799aff2d4147f6b5d588a71117fbfc1c9a4e867bfa48a541cadf",
+    "godot/scripts/game.gd": "9f2e1818f05dd0f751c0b2472205aa7eb6356b1ad9d5d14c5254c1c0d541fca4",
+    "godot/tests/infernal_capture.gd": "e760ac06c95a7625cb8592fe4d5ab81109c487b8f509397be4ad10a6112dcea0",
+    "godot/tests/campaign_test.gd": "ebb5461e512fe028bdf4bfa3b5cc30b486f4bef6549aa6d408013d70dc8b0e01",
+    "unreal/Content/Data/models.json": "24e255039f8d12245aaa5f11690b4863b233ce91687bd7ec1dc5ea6e8a293b17",
+    "assets/models/enemy-infernal-sentinel.glb": "0f0a9744b8680449469a14c8ade9ee66db2fa7fad4654cf3e398a210839b1ae6",
+    "assets/models/enemy-abyssal-archon.glb": "931b2d2ed56abaa6547cc76b33b058b327c64e77962b223344ea6ff5747ffe20",
+    "assets/models/item-riftblade.glb": "0bdca03d064672777056e3c48e90ece05c316fab5101d04a1ebab7af7d3c7a3b",
+    "assets/models/item-hellglaive.glb": "8a2e534ff56fdec9a4a4562c602a5d9d1a3c88028b48961cb192803b9f5ea1c3"
+  },
+  "evidenceSha256": {
+    "android.json": "cc27a2deb633dda661c48f2cfeac43ba705995aca322bf80a95079fb2957d62d",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b",
+    "celestial-2.png": "155974d0a4a8a38a04bc385d9af67bc17b4795c2f55fe618bae833ace0bca963",
+    "demons-closeup.png": "5ef788509fe97d2caf086fa3ba53bb7cdcf42e386263fa96a9169677f3d27960",
+    "devil-haze-sky-2.png": "ec483b777ae3e25edc43b6b94bf783de22d84dd88e7ea0381414582d009c78eb",
+    "endworld-2.png": "b55ab5e82ddae8f16f0998fb4f0fd83b2a3ce4940d03a6f3818ce0a07ffff9ba",
+    "equipped-riftblade.png": "58dd9ac66b44c47cd4b5244d9be96c3edef59ed321d87e2907ddfaa118aa3026",
+    "fbx.json": "6a78b3eca027b0272971b69709cd2c198508470d1102946703e79c66b9369541",
+    "mjs.json": "9320859bffedec4e70cb1f60e83e34020ad6b0e0d514c8c93d12d33695791013",
+    "models.json": "d1663610eae0a0eaa600ed7e26e2803078f3aec1ff93efdf3cae88afe83317c8",
+    "runtime.json": "23186e9cd8fa7868a3292f6953d1abccb2759281b67fc5f32514780540c03755",
+    "visual.json": "1df8d74b1e524452fde41020c627c8ddfbb1783751d14a46122f30e231fbdb41",
+    "weapons-closeup.png": "c8d889e570fd7cfb24e9a240d7cce8f8e6db5d81d306a43463452130f0ea8be5"
+  },
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run"
+}
