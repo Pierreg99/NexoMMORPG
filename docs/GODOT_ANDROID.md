@@ -2,7 +2,7 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
-Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält den Overdrive-Pass für alle 26 Figuren-/Kreaturen-/Tiermodelle, zehn kosmetische Klassenstile, die infernalischen Ebenen, Waffen und den Fotomodus und ist **131.255.009 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/overdrive-all-2026-10-25/android.json) · [Spezies-/Klassen-Prüfstand](qa/OVERDRIVE_SPECIES_CLASSES_2026-10-25.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält den Overdrive-Pass für alle 26 Figuren-/Kreaturen-/Tiermodelle, zehn kosmetische Klassenstile, die infernalischen Ebenen, Waffen und den Fotomodus und ist **131.259.185 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/realism-2026-10-25/android.json) · [Licht-/Oberflächen-Prüfstand](qa/STYLIZED_REALISM_2026-10-25.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
 
 ## Voraussetzungen
 
