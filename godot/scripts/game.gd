@@ -29,6 +29,7 @@ const Story = preload("res://scripts/story.gd")
 const WeaponMesh = preload("res://scripts/weapon_mesh.gd")
 const Aircraft = preload("res://scripts/aircraft.gd")
 const ActorLook = preload("res://scripts/actor_look.gd")
+const Companions = preload("res://scripts/companions.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -97,6 +98,7 @@ var hud_overdrive: Control
 var vehicles: RefCounted
 var dragons: RefCounted
 var aircraft: RefCounted
+var companions: RefCounted
 var story: RefCounted
 var gold := 0
 # Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
@@ -221,6 +223,7 @@ func _ready() -> void:
 	vehicles = Vehicles.new(self)
 	dragons = Dragons.new(self)
 	aircraft = Aircraft.new(self)
+	companions = Companions.new(self)
 	story = Story.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
@@ -643,6 +646,7 @@ func _build_world() -> void:
 	vehicles.build()
 	aircraft.build()
 	dragons.build()
+	companions.build()
 	story.enter_region()
 	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
@@ -824,6 +828,7 @@ func _extra_markers() -> Array:
 	if outpost != null: marks.append([Vector3(outpost.x, 0, outpost.y), Color("#4ff3ff"), 5.0, "Nexus-Außenposten"])
 	if vehicles != null: marks.append_array(vehicles.markers())
 	if aircraft != null: marks.append_array(aircraft.markers())
+	if companions != null: marks.append_array(companions.markers())
 	if dragons != null: marks.append_array(dragons.markers())
 	return marks
 
@@ -1334,6 +1339,7 @@ func _process(delta: float) -> void:
 	if fx != null: fx.update(delta)
 	if vehicles != null: vehicles.update(delta)
 	if aircraft != null: aircraft.update(delta)
+	if companions != null and is_instance_valid(world_root): companions.update(delta)
 	if eye != null: eye.update(delta)
 	if not reduced_motion:
 		_wildlife_react(delta)
@@ -1596,6 +1602,7 @@ func _interact() -> void:
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
 	if open_world.interact(): return
+	if companions.interact(): return
 	if vehicles.try_interact(): return
 	if aircraft.try_interact(): return
 	notice = "Gehe zu einem Anker, zum Portal, zu einer Truhe oder Figur. E / Y interagiert in deiner Nähe."
@@ -1614,6 +1621,8 @@ func _interaction_prompt() -> String:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
 	var place: String = open_world.prompt()
 	if not place.is_empty(): return place
+	var friend: String = companions.prompt()
+	if not friend.is_empty(): return friend
 	var car: String = vehicles.prompt()
 	return car if not car.is_empty() else aircraft.prompt()
 
@@ -2553,7 +2562,8 @@ func _save_progress() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
-			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {}}))
+			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
+			"companion": companions.companion_id if companions != null else ""}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -2603,7 +2613,8 @@ func _load_progress() -> void:
 				if entry is Dictionary and not entry.is_empty():
 					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 3,
 						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3),
-						"tyrant": bool(entry.get("tyrant", false)), "told": bool(entry.get("told", false))}
+						"tyrant": bool(entry.get("tyrant", false)), "told": bool(entry.get("told", false)), "gifts": int(entry.get("gifts", 0)) & 31}
+		if companions != null: companions.companion_id = str(data.get("companion", ""))
 		var saved_overdrive: Variant = data.get("overdrive", {})
 		if saved_overdrive is Dictionary and ultimates != null: ultimates.from_save(saved_overdrive)
 		var saved_settings: Variant = data.get("settings", {})

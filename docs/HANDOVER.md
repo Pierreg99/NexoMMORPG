@@ -50,6 +50,7 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Doppelsprung, Coyote-Sprung, Luftsprint, Gleiten, Flug | `traversal.gd` |
 | Hover-Autos: vier gelofte Designs mit Lack-Shader; Parken, Fahren, Drift, Boost, Rammen, Verfolgerkamera | `hover_car_mesh.gd`, `vehicles.gd`, `shaders/hover_car` |
 | Hyperplanes: Stratos Delta, Aether Arrow; VTOL-Flug, Luftraum, Kondensstreifen | `hyperplane_mesh.gd`, `aircraft.gd` |
+| Anime-Crew: fünf Cel-Shading-Charaktere, Gespräche, Geschenke, Begleiterin mit Heilung | `anime_character.gd`, `companions.gd`, `shaders/anime_*`, Katalog `characters.json` |
 | Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |

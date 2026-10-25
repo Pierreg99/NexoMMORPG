@@ -1,0 +1,16 @@
+{
+  "images": [
+    "portrait-mika",
+    "portrait-yuki",
+    "portrait-hana",
+    "portrait-rei",
+    "portrait-kira",
+    "crew-lineup",
+    "world-mika",
+    "world-kira",
+    "world-yuki"
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames at Cinematic quality; software rendering; no device or FPS acceptance.",
+  "status": "rendered"
+}

@@ -1,0 +1,19 @@
+{"version": 1,
+ "characters": [
+  {"id": "mika", "name": "Mika", "title": "Mechanikerin", "hair": "twintails", "hairColor": "#ff8fc8", "eyeColor": "#3fd8ff",
+   "skin": "#ffe3d3", "jacket": "#f4f8ff", "skirt": "#2c3550", "legs": "#1d2333", "accent": "#4ff3ff", "accessory": "catphones", "spot": "garage",
+   "lines": ["Hiii! Die Hover-Autos hab ich heute früh poliert – fahr vorsichtig, ja?", "Shift für Boost, Leertaste zum Driften! Das ist der beste Teil~", "Wenn was klappert, bring es zu mir. Ich mag Schraubenschlüssel lieber als Schwerter."]},
+  {"id": "yuki", "name": "Yuki", "title": "Frostspäherin", "hair": "bob", "hairColor": "#e8f3ff", "eyeColor": "#7fb8ff",
+   "skin": "#fff0e6", "jacket": "#7fb8ff", "skirt": "#e8f3ff", "legs": "#3a4a66", "accent": "#bff4ff", "accessory": "scarf", "spot": "camp",
+   "lines": ["Brr… hier ist es ja richtig warm! Ich komme aus Frostspire.", "Das Nexus-Auge zeigt Schwachpunkte. Drück X, dann siehst du alles!", "Bleib in Bewegung, dann friert man nicht fest. Hehe."]},
+  {"id": "hana", "name": "Hana", "title": "Botanikerin", "hair": "long", "hairColor": "#8fe3c0", "eyeColor": "#5fcf7a",
+   "skin": "#ffe6d6", "jacket": "#b8f0c8", "skirt": "#5a8f6a", "legs": "#2f4a3a", "accent": "#7fe9a8", "accessory": "flower", "spot": "camp",
+   "lines": ["Schau mal, diese Blumen leuchten nur, wenn der Nexus atmet!", "Die Erinnerungssteine erzählen Geschichten. Ich höre ihnen gern zu.", "Pass auf die Pilze in Umbral auf – manche kichern zurück."]},
+  {"id": "rei", "name": "Rei", "title": "Navigatorin", "hair": "ponytail", "hairColor": "#a98bff", "eyeColor": "#d6a8ff",
+   "skin": "#fde4d6", "jacket": "#2a2f4a", "skirt": "#a98bff", "legs": "#1a1d2c", "accent": "#d6a8ff", "accessory": "visor", "spot": "outpost",
+   "lines": ["Kurs berechnet! Die Weltkarte öffnest du mit M.", "Hyperplanes brauchen Platz. Leertaste zum Steigen, Z zum Sinken.", "Ich habe jede Sternenroute im Kopf. Na ja, fast jede."]},
+  {"id": "kira", "name": "Kira", "title": "Holo-Idol", "hair": "twintails", "hairColor": "#ffd166", "eyeColor": "#ff5ad8",
+   "skin": "#ffe8d8", "jacket": "#ff5ad8", "skirt": "#ffffff", "legs": "#3b2a4a", "accent": "#ffd166", "accessory": "stars", "spot": "outpost",
+   "lines": ["Willkommen zu meiner Holo-Show! Heute singe ich nur für dich~", "Wenn du den Overdrive füllst, mache ich extra Lichteffekte!", "Zusammen leuchten wir heller als jeder Nexus!"]}
+ ],
+ "companion": {"followDistance": 2.4, "healEvery": 22.0, "heal": 12.0, "speed": 7.5}}
