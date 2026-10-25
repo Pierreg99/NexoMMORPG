@@ -1,0 +1,46 @@
+name: Unity core and type checks
+on:
+  pull_request:
+    paths:
+      - 'unity/**'
+      - 'unreal/Source/NexoMMORPG/Public/NexoFlora.h'
+      - 'unreal/Source/NexoMMORPG/Public/NexoRules.h'
+      - 'unreal/Content/Data/**'
+      - 'scripts/prepare-unity-assets.py'
+      - '.github/workflows/unity-core.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'unity/**'
+      - 'unreal/Source/NexoMMORPG/Public/NexoFlora.h'
+      - 'unreal/Source/NexoMMORPG/Public/NexoRules.h'
+      - 'unreal/Content/Data/**'
+      - 'scripts/prepare-unity-assets.py'
+      - '.github/workflows/unity-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-core-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Stage shared sources
+        run: python3 scripts/prepare-unity-assets.py
+      - name: Native parity, Unity core and runtime type checks (no Unity Editor)
+        run: python3 unity/Tools/verify.py --require-staged
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-core-evidence
+          path: |
+            build/unity/verification.json
+            build/unity/unity-core.json
+          if-no-files-found: warn

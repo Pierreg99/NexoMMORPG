@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Type-checks the Unity runtime layer against UnityEngine reference assemblies (2021.3 API subset).
+       glTFast and the Input System are replaced by the minimal signature stubs in Stubs/. Nothing here runs Unity. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>CS0618</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants Condition="'$(InputSystem)' != 'false'">$(DefineConstants);ENABLE_INPUT_SYSTEM;NEXO_INPUT_SYSTEM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" PrivateAssets="all" />
+    <Compile Include="../../Assets/Nexo/Runtime/**/*.cs" />
+    <Compile Include="Stubs/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+{
+    "name": "Nexo.Editor",
+    "rootNamespace": "Nexo.Editor",
+    "references": ["Nexo.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "autoReferenced": false
+}

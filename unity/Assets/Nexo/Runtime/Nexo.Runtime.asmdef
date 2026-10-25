@@ -1,0 +1,13 @@
+{
+    "name": "Nexo.Runtime",
+    "rootNamespace": "Nexo",
+    "references": ["glTFast", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true,
+    "versionDefines": [
+        {"name": "com.unity.inputsystem", "expression": "1.0.0", "define": "NEXO_INPUT_SYSTEM"}
+    ],
+    "noEngineReferences": false
+}

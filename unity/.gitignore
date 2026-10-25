@@ -1,0 +1,16 @@
+# Unity-generated data; the shared GLBs/catalogs are staged into StreamingAssets by scripts/prepare-unity-assets.py.
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+Build/
+Builds/
+*.csproj
+*.sln
+!Tests/CoreTests/CoreTests.csproj
+!Tests/EngineCompileCheck/EngineCompileCheck.csproj
+Tests/*/bin/
+Tests/*/obj/
+Assets/StreamingAssets/
+Assets/StreamingAssets.meta

@@ -240,8 +240,11 @@ namespace NexoFlora
         Model Out; Random R(Seed);
         for (int I = 0; I < Blades; ++I)
         {
+            // Draw every random value in its own statement: argument evaluation order is unspecified in C++.
             const double A = R.Unit() * Tau, DX = std::cos(A), DZ = std::sin(A), Dist = R.Unit() * Spread;
-            Blade(Out.Primary, {DX * Dist, 0, DZ * Dist}, DX, DZ, Height * R.Range(.6, 1.15), Width * R.Range(.8, 1.2), Bend * R.Range(.5, 1.4), Bottom.Shade(R.Range(.85, 1.1)), Top.Shade(R.Range(.85, 1.12)));
+            const double H = Height * R.Range(.6, 1.15), W = Width * R.Range(.8, 1.2), B = Bend * R.Range(.5, 1.4);
+            const Color C0 = Bottom.Shade(R.Range(.85, 1.1)), C1 = Top.Shade(R.Range(.85, 1.12));
+            Blade(Out.Primary, {DX * Dist, 0, DZ * Dist}, DX, DZ, H, W, B, C0, C1);
         }
         return Out;
     }
@@ -342,8 +345,8 @@ namespace NexoFlora
         Tube(Out.Primary, Trunk, Taper(Trunk.size(), .34, .04), 8, Bark.Shade(.5), Bark);
         for (int B = 0; B < 5; ++B)
         {
-            const double A = R.Unit() * Tau;
-            const auto Limb = Branch(R, Trunk[2 + B % 4], {std::cos(A), R.Range(.3, 1), std::sin(A)}, Height * R.Range(.25, .4), 4, .25);
+            const double A = R.Unit() * Tau, Rise = R.Range(.3, 1), Reach = Height * R.Range(.25, .4);
+            const auto Limb = Branch(R, Trunk[2 + B % 4], {std::cos(A), Rise, std::sin(A)}, Reach, 4, .25);
             Tube(Out.Primary, Limb, Taper(Limb.size(), .11, .015), 5, Bark.Shade(.7), Bark);
             const auto Twig = Branch(R, Limb[2], {-std::sin(A), .8, std::cos(A)}, Height * .14, 2, .3);
             Tube(Out.Primary, Twig, Taper(Twig.size(), .04, .01), 4, Bark, Bark);
