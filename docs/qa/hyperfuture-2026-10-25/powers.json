@@ -1,0 +1,87 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "effectSeconds": 0.3,
+      "effectsSpawned": 4,
+      "height": 720,
+      "view": "power-0-magmaForge",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.45,
+      "effectsSpawned": 2,
+      "height": 720,
+      "view": "power-1-coralSurge",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.6,
+      "effectsSpawned": 3,
+      "height": 720,
+      "view": "power-2-rimeBarrier",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.35,
+      "effectsSpawned": 3,
+      "height": 720,
+      "view": "power-3-rootstriderCall",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.2,
+      "effectsSpawned": 1,
+      "height": 720,
+      "view": "power-4-shadeStep",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.4,
+      "effectsSpawned": 2,
+      "height": 720,
+      "view": "power-5-starRift",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.3,
+      "effectsSpawned": 3,
+      "height": 720,
+      "view": "power-6-hyperFold",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.5,
+      "effectsSpawned": 3,
+      "height": 720,
+      "view": "power-7-quantumEcho",
+      "width": 1152
+    },
+    {
+      "effectSeconds": 0.3,
+      "effectsSpawned": 3,
+      "height": 720,
+      "view": "power-8-devilNova",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "hit-sparks",
+      "width": 1152
+    },
+    {
+      "altitude": 11.0,
+      "height": 720,
+      "view": "dragon-flight",
+      "width": 1152
+    },
+    {
+      "from": 2.5,
+      "to": 7.2,
+      "view": "wildlife-flee"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames of the nine superpower effects cast through the production ability path at Cinematic quality, a heavy hit, the region dragon mid-circuit and a fleeing animal. Software rendering; particle timing follows real frames; no Android device or FPS acceptance.",
+  "status": "rendered"
+}

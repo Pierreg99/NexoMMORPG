@@ -1,0 +1,78 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "height": 720,
+      "view": "hud-title",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "merchant",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "shop",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "chest",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "memory-stone",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "enemy-camp",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "low-health",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-reise",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-inventar",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-faehigkeiten",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-figur",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-steuerung",
+      "width": 1152
+    },
+    {
+      "height": 720,
+      "view": "menu-grafik",
+      "width": 1152
+    },
+    {
+      "height": 540,
+      "view": "menu-small",
+      "width": 864
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames of the holo HUD, menus, merchant window and open-world points of interest in Auralis Basin. Software rendering; no Android device or FPS acceptance.",
+  "status": "rendered"
+}

@@ -17,6 +17,7 @@ const OW = preload("res://scripts/open_world_rules.gd")
 const OpenWorld = preload("res://scripts/open_world.gd")
 const Holo = preload("res://scripts/holo_theme.gd")
 const PowerFX = preload("res://scripts/power_fx.gd")
+const WorldMap = preload("res://scripts/world_map.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -24,7 +25,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · E: interagieren · Tab: Ziel erfassen\nT: Waffe wechseln · R: heilen · M: Kartenmaßstab · H: Fotomodus\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · E: interagieren · Tab: Ziel erfassen\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -93,6 +94,7 @@ var shop: PanelContainer
 var shop_list: VBoxContainer
 var shop_gold: Label
 var minimap: Control
+var world_map: Control
 var prompt_text: Label
 var menu_tabs: TabContainer
 var menu_status: Label
@@ -157,6 +159,7 @@ var objective_caption: Label3D
 var journal_signature := ""
 var menu: PanelContainer
 var menu_button: Button
+var map_button: Button
 var restore_button: Button
 var world_select: OptionButton
 var avatar_select: OptionButton
@@ -1591,7 +1594,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not menu_open:
 		_look(event.relative * .004 * float(settings.look))
 	if event.is_action_pressed("menu"): _toggle_menu()
-	if event.is_action_pressed("map"): map_wide = not map_wide
+	if event.is_action_pressed("map"): _toggle_map()
 	if event.is_action_pressed("photo"): _toggle_photo()
 	if event.is_action_pressed("interact"): _interact()
 	if event.is_action_pressed("cast"): _cast(selected_skill)
@@ -1703,6 +1706,7 @@ func _build_ui() -> void:
 		line.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8))
 		line.add_theme_constant_override("outline_size", 8)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
+	map_button = _button("Karte · M", ui, _toggle_map)
 	restore_button = _button("HUD zeigen", ui, _toggle_photo)
 	photo_panel = _panel()
 	ui.add_child(photo_panel)
@@ -1841,6 +1845,9 @@ func _build_ui() -> void:
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(minimap)
 	minimap.draw.connect(_draw_minimap)
+	world_map = WorldMap.new()
+	ui.add_child(world_map)
+	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	prompt_text = _label("", ui, 17)
 	prompt_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2105,6 +2112,8 @@ func _layout_ui() -> void:
 	message_text.custom_minimum_size.x = hud.size.x - 28
 	menu_button.position = Vector2(size.x - 140, 16)
 	menu_button.size = Vector2(124, 44)
+	map_button.position = Vector2(size.x - 252, 16)
+	map_button.size = Vector2(104, 44)
 	restore_button.position = menu_button.position
 	restore_button.size = menu_button.size
 	menu.position = Vector2(maxf(16, size.x - 476), 76)
@@ -2120,7 +2129,7 @@ func _layout_ui() -> void:
 	hotbar_view.size = Vector2(5 * 50 + 4 * 10, 50)
 	hotbar_view.position = Vector2(size.x * .5 - hotbar_view.size.x * .5, size.y - 86)
 	var left := hud.position.x + hud.size.x + 20
-	var right := menu_button.position.x - 20
+	var right := map_button.position.x - 20
 	var span := minf(380, right - left)
 	compass.size = Vector2(maxf(0, span), 30)
 	compass.position = Vector2(left + (right - left - span) * .5, 16)
@@ -2183,12 +2192,13 @@ func _refresh_ui() -> void:
 	hotbar_view.visible = not photo and not menu_open and not touch
 	compass.visible = not photo and not menu_open and compass.size.x >= 160
 	menu_button.visible = not photo
+	map_button.visible = not photo and not menu_open
 	restore_button.visible = photo
 	restore_button.text = "Zurück zum Spiel"
 	photo_panel.visible = photo
 	for enemy in enemies: enemy.label.visible = not photo
 	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
-	menu.visible = menu_open and not shop_open and not photo
+	menu.visible = menu_open and not shop_open and not world_map.visible and not photo
 	shop.visible = shop_open and not photo
 	var pads := touch_seen or DisplayServer.is_touchscreen_available()
 	movement_pad.visible = pads and not menu_open and not photo
@@ -2202,7 +2212,7 @@ func _refresh_ui() -> void:
 		var wait := maxf(0, float(cooldowns.get(skills[int(entry[1])].id, 0)) - clock)
 		var caption: String = entry[2] if wait <= 0 else "%s %ds" % [str(entry[2]).get_slice(" ·", 0), ceili(wait)]
 		if touch_buttons[entry[0]].text != caption: touch_buttons[entry[0]].text = caption
-	if menu_open and not shop_open:
+	if menu_open and not shop_open and not world_map.visible:
 		_refresh_inventory()
 		_refresh_journal()
 		_refresh_menu_details()
@@ -2236,7 +2246,47 @@ func _show_title() -> void:
 	title_sub.text = "REGION %d / %d · %s" % [selected_world + 1, worlds.size(), world.objective]
 	title_at = clock
 
+## Full-screen region map with every point of interest; pauses the world like the menu.
+func _toggle_map() -> void:
+	if world_map.visible:
+		world_map.visible = false
+		menu_open = false
+		_refresh_ui()
+		return
+	if menu_open or photo: return
+	var colors := {"merchant": Color("#7fe9a8"), "quest": Color("#9fc8ff"), "chest": Color("#ffd166"), "shrine": Color("#d6a8ff"), "camp": Color("#ff6a5a")}
+	var s: Dictionary = open_world.state()
+	var marks: Array = []
+	for entry in open_world.pois:
+		var kind := str(entry.kind)
+		var done := false
+		if kind == "chest": done = int(s.chests) & (1 << int(entry.id)) != 0
+		if kind == "camp": done = open_world.camp_cleared(int(entry.id))
+		var color: Color = colors.get(kind, Color.WHITE)
+		marks.append([entry.position, color.darkened(.55) if done else color, 4.0, "" if kind == "chest" else str(entry.title)])
+	var state := _progress_for(str(worlds[selected_world].id))
+	for i in range(ANCHORS.size()):
+		var a: Vector2 = ANCHORS[i]
+		var active: bool = int(state.anchors) & (1 << i) != 0
+		marks.append([Vector3(a.x, 0, a.y), Color(worlds[selected_world].accent).darkened(.5 if active else 0.0), 4.5, "Anker %d" % (i + 1)])
+	marks.append([Vector3(PORTAL.x, 0, PORTAL.y), Color("#f5d38b"), 5.5, "Portal"])
+	marks.append([Vector3(CAMP.x, 0, CAMP.y), Color("#4ff3ff"), 4.0, "Lager"])
+	var foes: Array = []
+	for target in patrols + enemies:
+		if target.health > 0: foes.append(target.body.position)
+	var legend := [[Color("#4ff3ff"), "Expeditionslager"], [Color(worlds[selected_world].accent), "Resonanzanker"], [Color("#f5d38b"), "Portal"],
+		[Color("#7fe9a8"), "Händlerin"], [Color("#9fc8ff"), "Kopfgeld"], [Color("#ffd166"), "Truhe"], [Color("#d6a8ff"), "Erinnerungsstein"],
+		[Color("#ff6a5a"), "Feindlager"], [Color("#ff5a4a"), "Gegner"], [Color("#ff8c5a"), "Grenze der Region"]]
+	world_map.show_region(worlds[selected_world], open_world.radius, marks, foes, player.position, visual.global_basis.z, legend)
+	menu_open = true
+	touch_points.clear()
+	look_pointer = -1
+	_refresh_ui()
+
 func _toggle_menu() -> void:
+	if world_map.visible:
+		_toggle_map()
+		return
 	if shop_open:
 		_close_shop()
 		return

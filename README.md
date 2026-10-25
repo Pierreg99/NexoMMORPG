@@ -168,6 +168,17 @@ Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktua
 
 **Xiaomi Pad 7 / Unreal:** Android ARM64 mit ASTC-Texturen, Touch und einem sparsamen Grafikprofil ist als Unreal-Ziel vorbereitet. [Unreal-APK bauen und auf dem Tablet prüfen](unreal/README.md#android-arm64--xiaomi-pad-7). Eine Unreal-APK und ein physischer Tablet-Test liegen noch nicht vor; die oben beschriebene Godot-APK ist ein separater Client.
 
+## Hyperfuture · der Godot-Client heute
+
+[![Holo-HUD in Auralis Basin – tatsächliche Godot-Aufnahme](docs/qa/hyperfuture-2026-10-25/hud-title.jpg)](docs/qa/HYPERFUTURE_2026-10-25.md)
+
+- **Offene Welt:** bis zu 72 m erkundbar je Region, mit Händlerin, Kopfgeld-Geberin, Feindlagern mit Hauptmann, Truhen und Erinnerungssteinen.
+- **Kampf:** Combos, schwere Schläge, Ausweichen, Parade, Zielerfassung und telegraphierte Gegnerangriffe.
+- **Holo-Interface:** Glaspaneele, Neonbalken, Fähigkeitsleiste, Kompass und Minikarte, ein Menü mit sechs Tabs und Steuerungsoptionen.
+- **Superkräfte und Welt:** neun Superkräfte mit eigenen Effekten, ein fliegender Regionsdrache und fliehende Tiere.
+
+[Bericht mit echten Aufnahmen und Testumfang](docs/qa/HYPERFUTURE_2026-10-25.md)
+
 ## Spielen
 
 ```bash

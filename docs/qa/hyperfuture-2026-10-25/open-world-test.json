@@ -1,0 +1,201 @@
+{
+  "checks": 372,
+  "engine": "4.6.3-stable (official)",
+  "failures": [],
+  "regions": [
+    {
+      "campGuards": 3,
+      "floraColliders": 66,
+      "pois": {
+        "camp": 1,
+        "chest": 4,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 61,
+      "targets": 7,
+      "walked": 7,
+      "world": "auralis"
+    },
+    {
+      "campGuards": 3,
+      "floraColliders": 25,
+      "pois": {
+        "camp": 1,
+        "chest": 4,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 35.0,
+      "rockColliders": 6,
+      "targets": 7,
+      "walked": 7,
+      "world": "frostspire"
+    },
+    {
+      "campGuards": 3,
+      "floraColliders": 104,
+      "pois": {
+        "camp": 1,
+        "chest": 4,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 58,
+      "targets": 7,
+      "walked": 7,
+      "world": "emberforge"
+    },
+    {
+      "campGuards": 3,
+      "floraColliders": 50,
+      "pois": {
+        "camp": 1,
+        "chest": 4,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 36.0,
+      "rockColliders": 7,
+      "targets": 7,
+      "walked": 7,
+      "world": "tideglass"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 143,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 55,
+      "targets": 9,
+      "walked": 9,
+      "world": "verdant"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 69,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 57,
+      "targets": 9,
+      "walked": 9,
+      "world": "umbral"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 93,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 58,
+      "targets": 9,
+      "walked": 9,
+      "world": "sunscar"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 7,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 28.0,
+      "rockColliders": 0,
+      "targets": 9,
+      "walked": 9,
+      "world": "celestial"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 75,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 59,
+      "targets": 9,
+      "walked": 9,
+      "world": "hyper-dimension"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 47,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 57,
+      "targets": 9,
+      "walked": 9,
+      "world": "quantum-realms"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 87,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 59,
+      "targets": 9,
+      "walked": 9,
+      "world": "devil-haze-sky"
+    },
+    {
+      "campGuards": 8,
+      "floraColliders": 108,
+      "pois": {
+        "camp": 2,
+        "chest": 5,
+        "merchant": 1,
+        "quest": 1,
+        "shrine": 2
+      },
+      "radius": 72.0,
+      "rockColliders": 59,
+      "targets": 9,
+      "walked": 9,
+      "world": "endworld"
+    }
+  ],
+  "scope": "Actual Godot scene builds for all twelve regions: explorable radius from the real terrain, deterministic points of interest with models, physical CharacterBody3D walks with simple steering from camp to every chest, shrine and camp, region edge clamp, chests, camp chests, merchant trade, bounty quest, camp alerts, telegraphed attacks, leaders without respawn, armor, scrolls, lava, tuned abilities, control settings and isolated save continuation. Headless: no rendered-frame, FPS or device acceptance.",
+  "status": "pass"
+}
