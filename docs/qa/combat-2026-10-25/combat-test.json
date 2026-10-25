@@ -1,0 +1,29 @@
+{
+  "checks": 53,
+  "engine": "4.6.3-stable (official)",
+  "failures": [],
+  "poseLayer": [
+    {
+      "avatar": "nexo-explorer-01",
+      "boneDelta": 0.843,
+      "resolvedBones": 12
+    },
+    {
+      "avatar": "explorer-blocky",
+      "boneDelta": 0.844,
+      "resolvedBones": 12
+    },
+    {
+      "avatar": "nexus-scout-full-pilot",
+      "boneDelta": 0.954,
+      "resolvedBones": 12
+    },
+    {
+      "avatar": "nexus-scout-mini-pilot",
+      "boneDelta": 0.592,
+      "resolvedBones": 12
+    }
+  ],
+  "scope": "Actual Godot scene: melee combos, heavy swings, arcs, guardian/patrol rewards, dodge frames, parry/guard, shield, stamina, lock-on, weapon switching, healing, Quantum Echo, skill slots, key/gamepad/touch bindings and the pose layer moving real skeleton bones on all four avatars. Game time is stepped deterministically; no rendered-frame or device acceptance.",
+  "status": "pass"
+}

@@ -1,0 +1,402 @@
+extends RefCounted
+## Melee combat, defensive actions and their presentation for the local player: light combos and charged
+## heavy swings per weapon, dodge with invulnerability frames, guard and parry, stamina, target lock,
+## weapon switching, quick healing, delayed ability pulses, damage numbers and slash arcs.
+
+const CombatRules = preload("res://scripts/combat_rules.gd")
+const Rules = preload("res://scripts/world_rules.gd")
+
+var game: Node3D
+var stamina := CombatRules.MAX_STAMINA
+var stamina_spent_at := -100.0
+var attack: Dictionary = {}
+var combo_step := -1
+var last_attack_end := -100.0
+var combo_buffer := false
+var attack_held_since := -1.0
+var dodge_start := -100.0
+var dodge_dir := Vector3.FORWARD
+var blocking := false
+var block_start := -100.0
+var guard_broken_until := -100.0
+var flinch_at := -100.0
+var cast_at := -100.0
+var lock_target: Dictionary = {}
+var lock_marker: Label3D
+var shake := 0.0
+var held: Dictionary = {}
+var pressed: Dictionary = {}
+var mouse_attack := false
+var floaters: Array = []
+var slashes: Array = []
+var pulses: Array = []
+var hits_landed := 0
+var parries := 0
+var dodged := 0
+
+func _init(owner: Node3D) -> void:
+	game = owner
+
+func reset_world() -> void:
+	attack = {}
+	combo_step = -1
+	attack_held_since = -1.0
+	lock_target = {}
+	floaters.clear()
+	slashes.clear()
+	pulses.clear()
+	lock_marker = null
+
+# ---------------------------------------------------------------- input edges
+
+func _available() -> bool:
+	return not game.menu_open and not game.photo and game.health > 0
+
+func is_held(action: String) -> bool:
+	if not _available(): return false
+	if action == "attack" and mouse_attack: return true
+	return Input.is_action_pressed(action) or game._touch_held(action)
+
+## 1 on press, -1 on release, 0 otherwise; taps shorter than a physics frame are kept by `pressed`.
+func edge(action: String) -> int:
+	var now := is_held(action)
+	var before: bool = held.get(action, false)
+	held[action] = now
+	if pressed.get(action, false):
+		pressed.erase(action)
+		if _available() and not before: return 1
+	if Input.is_action_just_pressed(action) and _available(): return 1
+	if now and not before: return 1
+	if before and not now: return -1
+	return 0
+
+func press(action: String) -> void:
+	pressed[action] = true
+
+# ---------------------------------------------------------------- state queries
+
+func weapon_id() -> String:
+	return game.equipped if CombatRules.is_weapon(game.equipped) else CombatRules.UNARMED
+
+func attacking() -> bool:
+	return not attack.is_empty()
+
+func dodging() -> bool:
+	return game.clock - dodge_start < CombatRules.DODGE_DURATION
+
+func move_factor() -> float:
+	if attacking(): return .35
+	if blocking: return .45
+	if attack_held_since >= 0: return .6
+	return 1.0
+
+func _spend(amount: float) -> bool:
+	if stamina < amount * .5:
+		game.notice = "Zu erschöpft · Ausdauer lädt"
+		return false
+	stamina = maxf(0, stamina - amount)
+	stamina_spent_at = game.clock
+	return true
+
+# ---------------------------------------------------------------- per-frame update
+
+func update(delta: float, moving: Vector3) -> void:
+	stamina = CombatRules.regen(stamina, game.clock - stamina_spent_at, delta)
+	if not lock_target.is_empty() and (lock_target.health <= 0 or not is_instance_valid(lock_target.body) or lock_target.body.position.distance_to(game.player.position) > 20):
+		lock_target = {}
+	if edge("lock") == 1: toggle_lock()
+	if edge("weapon") == 1: cycle_weapon()
+	if edge("heal") == 1: quick_heal()
+	if edge("skill3") == 1: game._cast(game.hotbar[0])
+	if edge("skill4") == 1: game._cast(game.hotbar[1])
+	if edge("dodge") == 1: dodge(moving)
+	var was_blocking := blocking
+	blocking = is_held("block") and not attacking() and not dodging() and game.clock >= guard_broken_until
+	if blocking and not was_blocking: block_start = game.clock
+	var attack_edge := edge("attack")
+	if attack_edge == 1:
+		if attacking(): combo_buffer = true
+		elif not dodging(): attack_held_since = game.clock
+	if attack_held_since >= 0:
+		var hold: float = game.clock - attack_held_since
+		if attack_edge == -1 or not is_held("attack") or hold >= CombatRules.MAX_CHARGE + .25:
+			attack_held_since = -1.0
+			if hold >= CombatRules.HEAVY_THRESHOLD: start_attack(true, CombatRules.charge_for(hold))
+			else: start_attack(false)
+	_advance_attack()
+	_update_pulses()
+
+func start_attack(heavy: bool, charge: float = 0.0) -> bool:
+	if not _available() or dodging(): return false
+	var id := weapon_id()
+	var profile := CombatRules.weapon(id)
+	if not _spend(CombatRules.HEAVY_STAMINA if heavy else float(profile.stamina)): return false
+	combo_step = 2 if heavy else CombatRules.next_step(combo_step, game.clock - last_attack_end)
+	var scale := 1.35 if heavy else 1.0
+	attack = {"heavy": heavy, "charge": charge, "start": game.clock, "step": combo_step, "hit": false, "weapon": id,
+		"duration": float(profile.duration) * scale, "windup": float(profile.windup) * scale, "strike": float(profile.strike) * scale}
+	combo_buffer = false
+	_face_target()
+	return true
+
+func _face_target() -> void:
+	if not lock_target.is_empty():
+		var to: Vector3 = lock_target.body.position - game.player.position
+		if Vector2(to.x, to.z).length() > .1: game.visual.rotation.y = atan2(to.x, to.z)
+
+func _advance_attack() -> void:
+	if attack.is_empty(): return
+	var t: float = game.clock - float(attack.start)
+	if not attack.hit and t >= float(attack.windup):
+		attack.hit = true
+		_melee_hit()
+	var strike_done := t >= float(attack.strike)
+	if combo_buffer and strike_done and not attack.heavy and int(attack.step) < 2:
+		last_attack_end = game.clock
+		attack = {}
+		start_attack(false)
+		return
+	if t >= float(attack.duration):
+		last_attack_end = game.clock
+		attack = {}
+		combo_buffer = false
+
+func _melee_hit() -> void:
+	var profile := CombatRules.weapon(str(attack.weapon))
+	var heavy: bool = attack.heavy
+	var level_scale: float = Rules.damage_scale(game._player_level())
+	var damage := CombatRules.heavy_damage(str(attack.weapon), float(attack.charge), level_scale) if heavy else CombatRules.light_damage(str(attack.weapon), int(attack.step), level_scale)
+	var reach := float(profile.reach) * (1.15 if heavy else 1.0)
+	var push := float(profile.push) if heavy or int(attack.step) == 2 else 0.0
+	var facing: Vector3 = game.visual.global_basis.z
+	var earned := 0
+	var landed := 0
+	for target in game.patrols + game.enemies:
+		if target.health <= 0: continue
+		if not CombatRules.in_arc(game.player.position, facing, target.body.position, reach, float(profile.arc), .55 if target.get("boss", false) else .4): continue
+		earned += hit_enemy(target, damage, 0.0, push, heavy)
+		landed += 1
+	hits_landed += landed
+	if landed > 0 and not game.reduced_motion: shake = .18 if heavy else .1
+	_slash(reach, float(profile.arc), Color(str(profile.color)), heavy)
+	game._grant_xp(earned)
+
+## Shared damage path for melee and abilities. Returns experience to grant; guardian loot is recorded once.
+func hit_enemy(target: Dictionary, amount: float, root: float, push: float, strong: bool = false) -> int:
+	if target.health <= 0 or amount <= 0: return 0
+	target.health = maxf(0, float(target.health) - amount)
+	if root > 0: target.root_until = maxf(float(target.root_until), game.clock + root)
+	if push > 0 and not target.get("boss", false):
+		var away: Vector3 = target.body.position - game.player.position
+		away.y = 0
+		if away.length() > .01: target.body.position += away.normalized() * push
+	game._play_animation(target.visual, "Hit")
+	damage_number(target.body.position + Vector3.UP * (3.3 if target.get("boss", false) else 2.4), str(int(round(amount))), Color("#ffb067") if strong else Color("#fff3d6"))
+	if target.health > 0: return 0
+	if target.has("respawn_at"): return Rules.patrol_reward(game.selected_world)
+	var state: Dictionary = game._progress_for(str(game.worlds[game.selected_world].id))
+	if target.boss: state.boss_defeated = true
+	else: state.defeated = int(state.get("defeated", 0)) | (1 << int(target.anchor))
+	var item := "item-artifact" if target.boss else "item-crystal"
+	game.inventory[item] = mini(999, int(game.inventory.get(item, 0)) + 1)
+	game._save_progress()
+	return int(game.worldscale.experience.boss if target.boss else game.worldscale.experience.guardian)
+
+# ---------------------------------------------------------------- defensive actions
+
+func dodge(moving: Vector3) -> bool:
+	if not _available() or dodging(): return false
+	if not _spend(CombatRules.DODGE_STAMINA): return false
+	var direction: Vector3 = moving if moving.length_squared() > .01 else -game.visual.global_basis.z
+	direction.y = 0
+	dodge_dir = direction.normalized()
+	if moving.length_squared() > .01: game.visual.rotation.y = atan2(dodge_dir.x, dodge_dir.z)
+	dodge_start = game.clock
+	attack = {}
+	attack_held_since = -1.0
+	blocking = false
+	return true
+
+## Every enemy hit on the player passes here: shield ability, dodge frames, parry, block, then health.
+func receive_hit(amount: float, attacker: Dictionary) -> void:
+	if game.clock < game.shield_until: return
+	if dodging() and CombatRules.dodge_invulnerable(game.clock - dodge_start):
+		dodged += 1
+		damage_number(game.player.position + Vector3.UP * 2.2, "Ausgewichen", Color("#9fe8ff"))
+		return
+	var to: Vector3 = attacker.body.position - game.player.position
+	var guard := CombatRules.guarded(amount, blocking, game.clock - block_start, game.visual.global_basis.z, to, game.equipped == "item-shield")
+	if guard.parry:
+		parries += 1
+		attacker.root_until = game.clock + 1.6
+		game._play_animation(attacker.visual, "Hit")
+		stamina = minf(CombatRules.MAX_STAMINA, stamina + 15)
+		game.notice = "Parade! Der Gegner taumelt."
+		damage_number(attacker.body.position + Vector3.UP * 2.4, "Parade", Color("#ffe3aa"))
+		return
+	if guard.blocked:
+		stamina = maxf(0, stamina - float(guard.stamina))
+		stamina_spent_at = game.clock
+		if stamina <= 0:
+			blocking = false
+			guard_broken_until = game.clock + 1.0
+			game.notice = "Deckung durchbrochen!"
+	game.health = maxf(0, game.health - float(guard.damage))
+	if float(guard.damage) > 0:
+		flinch_at = game.clock
+		if not game.reduced_motion: shake = maxf(shake, .08)
+	if game.health == 0: game._respawn.call_deferred()
+
+# ---------------------------------------------------------------- utility actions
+
+func toggle_lock() -> void:
+	if not lock_target.is_empty():
+		lock_target = {}
+		game.notice = "Zielerfassung aus"
+		return
+	var best := INF
+	var forward: Vector3 = -game.camera_rig.global_basis.z
+	for target in game.patrols + game.enemies:
+		if target.health <= 0: continue
+		var to: Vector3 = target.body.position - game.player.position
+		var distance := to.length()
+		if distance > 16: continue
+		var score := distance * (2.0 - Vector2(forward.x, forward.z).normalized().dot(Vector2(to.x, to.z).normalized()))
+		if score < best:
+			best = score
+			lock_target = target
+	game.notice = "Ziel erfasst" if not lock_target.is_empty() else "Kein Gegner in Reichweite"
+
+func owned_weapons() -> Array:
+	var list := [CombatRules.UNARMED]
+	for id in ["item-riftblade", "item-hellglaive"]:
+		if int(game.inventory.get(id, 0)) > 0: list.append(id)
+	return list
+
+func cycle_weapon() -> void:
+	var options := owned_weapons()
+	var next: String = options[(options.find(weapon_id()) + 1) % options.size()]
+	game.equipped = "" if next == CombatRules.UNARMED else next
+	game._apply_equipment()
+	game._save_progress()
+	game.notice = "Waffe: " + str(CombatRules.weapon(next).name)
+
+func quick_heal() -> void:
+	for id in ["item-potion", "item-food"]:
+		if int(game.inventory.get(id, 0)) > 0:
+			game._use_item(id)
+			return
+	game.notice = "Keine Tränke oder Nahrung im Inventar."
+
+func queue_pulse(position: Vector3, damage: float, radius: float, color: Color) -> void:
+	pulses.append({"at": game.clock + .6, "position": position, "damage": damage, "radius": radius, "color": color})
+
+func _update_pulses() -> void:
+	for pulse in pulses.duplicate():
+		if game.clock < float(pulse.at): continue
+		pulses.erase(pulse)
+		var earned := 0
+		for target in game.patrols + game.enemies:
+			if target.health > 0 and target.body.position.distance_to(pulse.position) <= float(pulse.radius):
+				earned += hit_enemy(target, float(pulse.damage), 1.0, 0.0)
+		var ring: MeshInstance3D = game._ring(game.world_root, pulse.position + Vector3(0, .2, 0), float(pulse.radius) * .8, game._energy_material(pulse.color))
+		game.active_effects.append({"node": ring, "age": 0.0, "duration": .5, "radius": 1.2, "position": ring.position})
+		game._grant_xp(earned)
+
+# ---------------------------------------------------------------- presentation
+
+func damage_number(at: Vector3, text: String, color: Color) -> void:
+	if not is_instance_valid(game.world_root): return
+	var label := Label3D.new()
+	label.text = text
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.font_size = 44
+	label.outline_size = 10
+	label.pixel_size = .006
+	label.modulate = color
+	game.world_root.add_child(label)
+	label.position = at
+	floaters.append({"node": label, "age": 0.0, "origin": at})
+
+func _slash(reach: float, arc: float, color: Color, heavy: bool) -> void:
+	if not is_instance_valid(game.world_root): return
+	# A thin fan between 45 % and 100 % of the reach traces the swing in front of the player.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 14
+	for i in range(steps):
+		var a0 := -arc * .5 + arc * i / steps
+		var a1 := -arc * .5 + arc * (i + 1) / steps
+		var quad := [Vector3(sin(a0), 0, cos(a0)) * reach * .45, Vector3(sin(a0), 0, cos(a0)) * reach, Vector3(sin(a1), 0, cos(a1)) * reach, Vector3(sin(a1), 0, cos(a1)) * reach * .45]
+		for index in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(quad[index])
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = st.commit()
+	var material: ShaderMaterial = game._energy_material(color)
+	mesh.material_override = material
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	game.world_root.add_child(mesh)
+	mesh.global_position = game.player.position + Vector3.UP * (1.15 if not heavy else .9)
+	mesh.global_rotation = Vector3(0, game.visual.rotation.y, .35 if int(attack.get("step", 0)) == 1 else -.2 if heavy else 0.0)
+	slashes.append({"node": mesh, "age": 0.0})
+
+## Visual-only updates: floaters, slash fade, lock marker and camera shake.
+func animate(delta: float) -> void:
+	for entry in floaters.duplicate():
+		entry.age += delta
+		if not is_instance_valid(entry.node) or entry.age > .85:
+			if is_instance_valid(entry.node): entry.node.queue_free()
+			floaters.erase(entry)
+			continue
+		entry.node.position = entry.origin + Vector3.UP * (0.0 if game.reduced_motion else entry.age * 1.2)
+		entry.node.modulate.a = 1.0 - entry.age / .85
+	for entry in slashes.duplicate():
+		entry.age += delta
+		if not is_instance_valid(entry.node) or entry.age > .22:
+			if is_instance_valid(entry.node): entry.node.queue_free()
+			slashes.erase(entry)
+			continue
+		entry.node.scale = Vector3(1, 1, 1) * (1.0 + entry.age * 1.5)
+	if lock_target.is_empty():
+		if is_instance_valid(lock_marker): lock_marker.visible = false
+	else:
+		if not is_instance_valid(lock_marker) and is_instance_valid(game.world_root):
+			lock_marker = Label3D.new()
+			lock_marker.text = "◆"
+			lock_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lock_marker.no_depth_test = true
+			lock_marker.font_size = 64
+			lock_marker.pixel_size = .006
+			lock_marker.modulate = Color("#ff6a5a")
+			game.world_root.add_child(lock_marker)
+		if is_instance_valid(lock_marker):
+			lock_marker.visible = not game.photo
+			lock_marker.position = lock_target.body.position + Vector3.UP * (3.7 if lock_target.get("boss", false) else 2.85)
+	shake = maxf(0, shake - delta * .9)
+	game.camera.h_offset = randf_range(-1, 1) * shake * .25
+	game.camera.v_offset = randf_range(-1, 1) * shake * .18
+
+## Feeds the procedural pose layer and the crouch/lean of the avatar.
+func update_pose(pose: Object, delta: float) -> void:
+	if pose == null: return
+	if attack.is_empty() and attack_held_since >= 0 and game.clock - attack_held_since >= CombatRules.HEAVY_THRESHOLD:
+		pose.attack = "heavy"
+		pose.phase = 0.0
+		pose.charge = CombatRules.charge_for(game.clock - attack_held_since)
+	elif attack.is_empty():
+		pose.attack = ""
+	else:
+		var profile := CombatRules.weapon(str(attack.weapon))
+		pose.attack = "heavy" if attack.heavy else str(profile.poses[int(attack.step)])
+		pose.phase = clampf((game.clock - float(attack.start)) / float(attack.duration), 0.0001, 1)
+		pose.windup = float(attack.windup) / float(attack.duration)
+		pose.strike = float(attack.strike) / float(attack.duration)
+	pose.guard = move_toward(pose.guard, 1.0 if blocking else 0.0, delta * 8)
+	pose.cast = clampf(1.0 - (game.clock - cast_at) / .5, 0, 1) * (1.0 if game.clock - cast_at > .08 else (game.clock - cast_at) / .08)
+	var dodge_t: float = (game.clock - dodge_start) / CombatRules.DODGE_DURATION
+	pose.dodge = sin(clampf(dodge_t, 0, 1) * PI) if dodge_t < 1 else 0.0
+	pose.flinch = clampf(1.0 - (game.clock - flinch_at) / .35, 0, 1)
+	pose.air = move_toward(pose.air, 0.0 if game.player.is_on_floor() else 1.0, delta * 6)
+	game.visual.position.y = -.32 * pose.dodge

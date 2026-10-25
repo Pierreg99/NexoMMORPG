@@ -10,6 +10,9 @@ const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const BiomeFlora = preload("res://scripts/biome_flora.gd")
+const CombatRules = preload("res://scripts/combat_rules.gd")
+const CombatPose = preload("res://scripts/combat_pose.gd")
+const Combat = preload("res://scripts/combat.gd")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
@@ -43,6 +46,13 @@ var flora: Dictionary = {}
 var patrols: Array = []
 var wildlife: Array = []
 var patrol_random := RandomNumberGenerator.new()
+var combat: RefCounted
+var pose: SkeletonModifier3D
+# Skill slots for keys 3 and 4 (Q uses the selected skill, 1 Shade Step, 2 Rime Barrier).
+var hotbar := [1, 8]
+var combat_text: Label
+var stamina_bar: ProgressBar
+var hotbar_select: Array = []
 var health := 100.0
 var shield_until := 0.0
 var dash_until := 0.0
@@ -130,6 +140,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_bind_inputs()
+	combat = Combat.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
 	_build_ui()
@@ -148,7 +159,9 @@ func _bind_inputs() -> void:
 		"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "interact": [KEY_E],
 		"cast": [KEY_Q], "dash": [KEY_1], "shield": [KEY_2],
-		"menu": [KEY_ESCAPE], "photo": [KEY_H]
+		"menu": [KEY_ESCAPE], "photo": [KEY_H],
+		"attack": [KEY_F], "dodge": [KEY_C, KEY_ALT], "block": [KEY_CTRL, KEY_V], "lock": [KEY_TAB],
+		"heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4]
 	}
 	for action in key_map:
 		if not InputMap.has_action(action): InputMap.add_action(action, .18)
@@ -162,7 +175,16 @@ func _bind_inputs() -> void:
 		event.axis = axes[action][0]
 		event.axis_value = axes[action][1]
 		InputMap.action_add_event(action, event)
-	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_B, "cast": JOY_BUTTON_X, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER}
+	# Gamepad: X light/hold heavy, B dodge, LT guard, RT selected skill, Y anchor/portal, R3 lock-on, D-pad heal/weapon/slots 3-4.
+	var triggers := {"block": JOY_AXIS_TRIGGER_LEFT, "cast": JOY_AXIS_TRIGGER_RIGHT}
+	for action in triggers:
+		if not InputMap.has_action(action): InputMap.add_action(action, .18)
+		var trigger := InputEventJoypadMotion.new()
+		trigger.axis = triggers[action]
+		trigger.axis_value = 1.0
+		InputMap.action_add_event(action, trigger)
+	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_Y, "attack": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER,
+		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT}
 	for action in buttons:
 		var event := InputEventJoypadButton.new()
 		event.button_index = buttons[action]
@@ -349,6 +371,14 @@ func _apply_avatar() -> void:
 	_apply_palette(visual)
 	for style in class_styles:
 		if style.id==selected_class:ClassArt.build(self,visual,style)
+	# Procedural action poses run after the imported clips on the avatar's own skeleton.
+	pose = null
+	var skeletons := visual.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		pose = CombatPose.new()
+		pose.name = "CombatPose"
+		pose.model_root = visual
+		skeletons[0].add_child(pose)
 	_apply_equipment()
 
 func _apply_palette(node: Node) -> void:
@@ -417,6 +447,7 @@ func _build_world() -> void:
 	quantum_detail.clear()
 	patrols.clear()
 	wildlife.clear()
+	if combat != null: combat.reset_world()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -914,9 +945,16 @@ func _physics_process(delta: float) -> void:
 	moving.y = 0
 	moving = moving.normalized()
 	var sprint := Input.is_action_pressed("sprint") or _touch_held("sprint")
-	if clock >= dash_until:
-		player.velocity.x = moving.x * (7.0 if sprint else 4.2)
-		player.velocity.z = moving.z * (7.0 if sprint else 4.2)
+	combat.update(delta, moving)
+	if combat.dodging():
+		player.velocity.x = combat.dodge_dir.x * CombatRules.DODGE_SPEED
+		player.velocity.z = combat.dodge_dir.z * CombatRules.DODGE_SPEED
+	elif clock >= dash_until:
+		# Accelerate toward the target speed instead of snapping; actions slow the traveler down.
+		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor()
+		var planar_velocity := Vector2(player.velocity.x, player.velocity.z).move_toward(Vector2(moving.x, moving.z) * speed, (30.0 if moving.length_squared() > .01 else 38.0) * delta)
+		player.velocity.x = planar_velocity.x
+		player.velocity.z = planar_velocity.y
 	if not player.is_on_floor(): player.velocity.y -= 18 * delta
 	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
 	player.move_and_slide()
@@ -927,8 +965,17 @@ func _physics_process(delta: float) -> void:
 		player.position.z = planar.y
 	if player.position.y < _ground(player.position.x, player.position.z) - 2:
 		player.position.y = _ground(player.position.x, player.position.z) + .2
-	if moving.length_squared() > .01:
+	var previous_yaw := visual.rotation.y
+	if not combat.lock_target.is_empty() and (combat.blocking or combat.attacking() or moving.length_squared() > .01) and not combat.dodging():
+		var to_target: Vector3 = combat.lock_target.body.position - player.position
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(to_target.x, to_target.z), minf(1, delta * 14))
+	elif moving.length_squared() > .01 and not combat.attacking() and not combat.dodging():
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(moving.x, moving.z), minf(1, delta * 12))
+	# Bank into turns in proportion to speed; the pose layer adds the action on top of the clips.
+	var turn_rate := wrapf(visual.rotation.y - previous_yaw, -PI, PI) / maxf(delta, .001)
+	var planar_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	visual.rotation.z = lerpf(visual.rotation.z, clampf(-turn_rate * .05 * planar_speed / 7.0, -.22, .22), minf(1, delta * 8))
+	combat.update_pose(pose, delta)
 	if photo:
 		_play_animation(visual, photo_clip)
 		var animator := _animation_player(visual)
@@ -936,8 +983,15 @@ func _physics_process(delta: float) -> void:
 		camera_rig.position = player.position + Vector3(0, photo_target_height, 0)
 		if photo_orbit and not reduced_motion: camera_rig.rotation.y += delta * .14
 	else:
-		_play_animation(visual, "Run" if direction.length_squared() > .01 and sprint else "Walk" if direction.length_squared() > .01 else "Idle")
+		# Clip choice and playback rate follow the actual ground speed, so feet do not slide while accelerating.
+		var clip := "Run" if planar_speed > 5.3 else "Walk" if planar_speed > .35 else "Idle"
+		_play_animation(visual, clip)
+		var animator := _animation_player(visual)
+		if animator != null: animator.speed_scale = 1.0 if clip == "Idle" else clampf(planar_speed / (7.0 if clip == "Run" else 4.2), .65, 1.3)
 		camera_rig.position = player.position + Vector3(0, 1.5, 0)
+		if not combat.lock_target.is_empty() and not menu_open:
+			var to_lock: Vector3 = combat.lock_target.body.position - player.position
+			camera_rig.rotation.y = lerp_angle(camera_rig.rotation.y, atan2(-to_lock.x, -to_lock.z), minf(1, delta * 5))
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if right.length() > .18: _look(right * delta * 2.5)
@@ -950,6 +1004,7 @@ func _process(delta: float) -> void:
 	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	BiomeFlora.animate(flora, clock)
+	if combat != null and camera != null: combat.animate(delta)
 	if not reduced_motion: _place_wildlife(clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
@@ -992,8 +1047,7 @@ func _update_enemies(delta: float) -> void:
 		if distance < 1.9 and clock >= float(enemy.attack_at) and health > 0:
 			enemy.attack_at = clock + (1.1 if enemy.boss else 1.6)
 			_play_animation(enemy.visual, "Attack_A")
-			if clock >= shield_until: health = maxf(0, health - (24 if enemy.boss else 12))
-			if health == 0: _respawn.call_deferred()
+			combat.receive_hit(24.0 if enemy.boss else 12.0, enemy)
 		elif clock > float(enemy.attack_at) - 1:
 			_play_animation(enemy.visual, "Walk" if chase else "Idle")
 
@@ -1039,8 +1093,7 @@ func _update_patrols(delta: float) -> void:
 		if aggro and distance < 1.9 and clock >= float(patrol.attack_at) and health > 0:
 			patrol.attack_at = clock + 1.4
 			_play_animation(patrol.visual, "Attack_A")
-			if clock >= shield_until: health = maxf(0, health - float(patrol.damage))
-			if health == 0: _respawn.call_deferred()
+			combat.receive_hit(float(patrol.damage), patrol)
 		elif clock > float(patrol.attack_at) - 1:
 			_play_animation(patrol.visual, ("Run" if aggro else "Walk") if moving else "Idle")
 
@@ -1193,27 +1246,16 @@ func _cast(index: int) -> bool:
 	var damages := [40, 28, 0, 20, 0, 32, 30, 25, 55]
 	var radius := 7.5 if mode in [1, 5, 7] else 5.5
 	var damage: float = damages[mode] * Rules.damage_scale(_player_level())
+	var root := 4.0 if mode == 3 else 1.0 if mode == 7 else 0.0
+	# Coral Surge and Devil Nova push enemies away; Quantum Echo repeats at half strength 0.6 s later.
+	var push := 3.0 if mode in [1, 8] else 0.0
 	var earned := 0
-	for patrol in patrols:
-		if patrol.health > 0 and patrol.body.position.distance_to(player.position) <= radius and damage > 0:
-			patrol.health = maxf(0, float(patrol.health) - damage)
-			if mode in [3, 7]: patrol.root_until = clock + (4 if mode == 3 else 1)
-			_play_animation(patrol.visual, "Hit")
-			# Patrols grant experience only: inventory and essence stay campaign rewards.
-			if patrol.health <= 0: earned += Rules.patrol_reward(selected_world)
-	for enemy in enemies:
-		if enemy.health > 0 and enemy.body.position.distance_to(player.position) <= radius and damage > 0:
-			enemy.health = maxf(0, float(enemy.health) - damage)
-			if mode in [3, 7]: enemy.root_until = clock + (4 if mode == 3 else 1)
-			_play_animation(enemy.visual, "Hit")
-			if enemy.health <= 0:
-				var state := _progress_for(str(worlds[selected_world].id))
-				if enemy.boss: state.boss_defeated = true
-				else: state.defeated = int(state.get("defeated", 0)) | (1 << int(enemy.anchor))
-				var item := "item-artifact" if enemy.boss else "item-crystal"
-				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
-				earned += int(worldscale.experience.boss if enemy.boss else worldscale.experience.guardian)
-				_save_progress()
+	if damage > 0:
+		for target in patrols + enemies:
+			if target.health > 0 and target.body.position.distance_to(player.position) <= radius:
+				earned += combat.hit_enemy(target, damage, root, push, mode == 8)
+	if mode == 7: combat.queue_pulse(player.position, damage * .5, radius, Color(skill.color))
+	if mode not in [4, 6]: combat.cast_at = clock
 	var glow := _energy_material(Color(skill.color))
 	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)
 	active_effects.append({"node": effect, "age": 0.0, "duration": float(skill.duration), "radius": radius, "position": effect.position})
@@ -1282,6 +1324,7 @@ func _input(event: InputEvent) -> void:
 				var button: Control = touch_buttons[action]
 				if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
 					touch_points[event.index] = {"action": action}
+					combat.press(action)
 					if action == "interact": _interact()
 					if action == "cast": _cast(selected_skill)
 					if action == "dash": _cast(4)
@@ -1303,10 +1346,20 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("dash"): _cast(4)
 	if event.is_action_pressed("shield"): _cast(2)
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
+	if event is InputEventMouseButton and not DisplayServer.is_touchscreen_available():
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			combat.mouse_attack = event.pressed and not menu_open and not photo
+			if event.pressed: combat.press("attack")
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not photo:
+			camera_arm.spring_length = clampf(camera_arm.spring_length + (-.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else .5), 2.5, 9.0)
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		touch_points.clear()
 		look_pointer = -1
+		if combat != null: combat.mouse_attack = false
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_progress()
 
 func _panel() -> PanelContainer:
@@ -1361,6 +1414,16 @@ func _build_ui() -> void:
 	hud_text = _label("", hud_column, 18)
 	objective_text = _label("", hud_column, 15)
 	objective_text.add_theme_color_override("font_color", Color("#ffe3aa"))
+	combat_text = _label("", hud_column, 13)
+	combat_text.add_theme_color_override("font_color", Color("#bfe9ff"))
+	stamina_bar = ProgressBar.new()
+	stamina_bar.max_value = CombatRules.MAX_STAMINA
+	stamina_bar.show_percentage = false
+	stamina_bar.custom_minimum_size = Vector2(0, 8)
+	var stamina_fill := StyleBoxFlat.new()
+	stamina_fill.bg_color = Color("#7fe9a8")
+	stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
+	hud_column.add_child(stamina_bar)
 	message_text = _label(notice, hud_column, 13)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
 	restore_button = _button("HUD zeigen", ui, _toggle_photo)
@@ -1428,6 +1491,12 @@ func _build_ui() -> void:
 	for skill in skills: names.append(skill.name)
 	skill_select = _selector("Fähigkeit · Q", names, column)
 	skill_select.item_selected.connect(func(i: int): selected_skill = i)
+	hotbar_select.clear()
+	for slot in range(2):
+		var slot_select := _selector("Fähigkeit · Taste %d" % (slot + 3), names, column)
+		slot_select.select(hotbar[slot])
+		slot_select.item_selected.connect(func(i: int): hotbar[slot] = i; _save_progress())
+		hotbar_select.append(slot_select)
 	quality_select = _selector("Grafikprofil", ["Performance · Mobil", "Ausgewogen", "Cinematic · PC"], column)
 	quality_select.select(quality)
 	quality_select.item_selected.connect(func(i: int): quality = i; _apply_quality())
@@ -1441,7 +1510,7 @@ func _build_ui() -> void:
 	_button("Nahrung / Trank benutzen", column, _use_selected)
 	_button("Fotomodus · H", column, _toggle_photo)
 	_label("Drei Wächter besiegen, Anker mit E aktivieren und das Portal abschließen. Hyper Dimension + Quantum Realms + Devil Haze Sky öffnen Endworld.", column, 13)
-	_label("WASD / linker Stick: bewegen · Shift: sprinten · Leertaste: springen · E: Anker · Q: Fähigkeit · 1: Phasenschritt · 2: Schild · rechte Maustaste / rechter Stick: Kamera", column, 12)
+	_label("WASD / linker Stick: bewegen · Shift: sprinten · Leertaste: springen · E / Y: Anker · linke Maustaste / F / X: Angriff, halten für schweren Schlag · C / Alt / B: ausweichen · Strg / V / LT: blocken, im richtigen Moment parieren · Q / RT: Fähigkeit · 1–4 / Schultertasten / Steuerkreuz: weitere Fähigkeiten · Tab / R3: Ziel erfassen · T: Waffe wechseln · R: heilen · Mausrad: Zoom · rechte Maustaste / rechter Stick: Kamera", column, 12)
 	movement_pad = GridContainer.new()
 	movement_pad.columns = 3
 	ui.add_child(movement_pad)
@@ -1452,13 +1521,14 @@ func _build_ui() -> void:
 			movement_pad.add_child(blank)
 		else: _touch_button(action, movement_pad)
 	action_pad = GridContainer.new()
-	action_pad.columns = 2
+	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["interact", "cast", "dash", "shield"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "block", "dodge", "attack"]: _touch_button(action, action_pad)
 	_refresh_inventory()
 
 func _touch_button(action: String, parent: Node) -> void:
-	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Anker · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2"}
+	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Anker · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
+		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
 		if action == "cast": _cast(selected_skill)
@@ -1466,7 +1536,7 @@ func _touch_button(action: String, parent: Node) -> void:
 		if action == "shield": _cast(2)
 	)
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
-	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action})
+	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
 	button.button_up.connect(func(): touch_points.erase(-int(button.get_instance_id())))
 	touch_buttons[action] = button
 
@@ -1486,7 +1556,7 @@ func _layout_ui() -> void:
 	menu.position = Vector2(maxf(16, size.x - 410), 76)
 	menu.size = Vector2(minf(394, size.x - 32), maxf(140, size.y - 92))
 	movement_pad.position = Vector2(16, size.y - 170)
-	action_pad.position = Vector2(size.x - 208, size.y - 118)
+	action_pad.position = Vector2(size.x - 16 - action_pad.get_combined_minimum_size().x, size.y - 16 - action_pad.get_combined_minimum_size().y)
 	photo_panel.position = Vector2(maxf(16, size.x - 370), 76)
 	photo_panel.size = Vector2(minf(354, size.x - 32), maxf(140, size.y - 92))
 
@@ -1513,6 +1583,15 @@ func _refresh_ui() -> void:
 			objective_marker.position = Vector3(target.x, _ground(target.x, target.z) + .12, target.z)
 			objective_caption.position = target + Vector3.UP * 3.5
 			objective_caption.text = "NEXUS-WÄCHTER" if objective.kind == "boss" else "PORTAL" if objective.kind == "portal" else "ANKER" if objective.kind == "anchor" else "WÄCHTER"
+	var slots := [["Q", selected_skill], ["1", 4], ["2", 2], ["3", hotbar[0]], ["4", hotbar[1]]]
+	var parts: PackedStringArray = []
+	for slot in slots:
+		var slot_skill: Dictionary = skills[int(slot[1])]
+		var wait := maxf(0, float(cooldowns.get(slot_skill.id, 0)) - clock)
+		parts.append("%s %s%s" % [slot[0], slot_skill.name, " %.0fs" % ceilf(wait) if wait > 0 else ""])
+	var weapon_name: String = CombatRules.weapon(combat.weapon_id()).name
+	combat_text.text = "%s%s · Ausdauer %d\n%s" % [weapon_name, " · Ziel erfasst" if not combat.lock_target.is_empty() else "", int(combat.stamina), " · ".join(parts)]
+	stamina_bar.value = combat.stamina
 	message_text.text = notice
 	hud.reset_size()
 	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
@@ -1612,7 +1691,9 @@ func _equip_selected() -> void:
 	notice = _item_label(id) + " wird getragen."
 
 func _use_selected() -> void:
-	var id := str(items[inventory_select.selected].id)
+	_use_item(str(items[inventory_select.selected].id))
+
+func _use_item(id: String) -> void:
 	var max_health := Rules.max_health(_player_level())
 	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= max_health:
 		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt."
@@ -1626,7 +1707,7 @@ func _save_progress() -> void:
 	if test_mode or loading: return
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
+		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -1664,6 +1745,9 @@ func _load_progress() -> void:
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
 		xp = clampi(int(data.get("xp", 0)), 0, Rules.xp_for_level(Rules.MAX_LEVEL))
+		var saved_hotbar: Variant = data.get("hotbar", [])
+		if saved_hotbar is Array and saved_hotbar.size() == 2:
+			hotbar = [clampi(int(saved_hotbar[0]), 0, skills.size() - 1), clampi(int(saved_hotbar[1]), 0, skills.size() - 1)]
 		health = Rules.max_health(_player_level())
 	loading = false
 
