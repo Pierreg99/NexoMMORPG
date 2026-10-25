@@ -20,9 +20,11 @@ namespace NexoRules
         const auto lerp = [](double a, double b, double t) { return a + (b - a) * t; };
         return lerp(lerp(Hash(ix, iy), Hash(ix + 1, iy), u), lerp(Hash(ix, iy + 1), Hash(ix + 1, iy + 1), u), v);
     }
-    inline double Height(Biome type, double x, double y)
+    // Height for a given planar radius r. Height() passes the double radius; NexoOpenWorld passes Godot's
+    // single-precision Vector2 length so its open-world decisions follow godot/scripts/world_rules.gd exactly.
+    inline double HeightAt(Biome type, double x, double y, double r)
     {
-        const double r = std::hypot(x,y), n = Noise(x*.055+17,y*.055+9), f = Noise(x*.22,y*.22)*.17;
+        const double n = Noise(x*.055+17,y*.055+9), f = Noise(x*.22,y*.22)*.17;
         switch(type)
         {
         case Biome::Snow: return .6+n*3+std::max(0.,r-29)*(.35+Noise(x*.04,y*.04)*.8)+f;
@@ -38,6 +40,7 @@ namespace NexoRules
         default: return .3+n*2+std::max(0.,r-32)*.15+f;
         }
     }
+    inline double Height(Biome type, double x, double y) { return HeightAt(type, x, y, std::hypot(x,y)); }
     struct Progress { std::uint8_t Anchors = 0; bool Rewarded = false; };
     inline bool Activate(Progress& p, int index, double distance)
     {

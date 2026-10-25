@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "eye": {
+    "duration": 8.0,
+    "cooldown": 4.0,
+    "range": 60.0,
+    "energyPerSecond": 12.0,
+    "rechargePerSecond": 8.0,
+    "maxEnergy": 100.0,
+    "minEnergy": 20.0,
+    "pulseSpeed": 45.0,
+    "weakPointBonus": 1.2
+  },
+  "traversal": {
+    "doubleJump": 7.0,
+    "airDash": 12.0,
+    "airDashTime": 0.22,
+    "glideFall": 2.2,
+    "glideSpeed": 9.0,
+    "flightSpeed": 11.0,
+    "flightClimb": 6.0,
+    "flightCeiling": 22.0,
+    "coyoteTime": 0.12
+  },
+  "overdrive": {
+    "chargePerDamage": 0.12,
+    "chargePerKill": 8.0,
+    "max": 100.0
+  },
+  "ultimates": [
+    {
+      "id": "gravityWell",
+      "name": "Gravity Well",
+      "cost": 100,
+      "cooldown": 12.0,
+      "radius": 9.0,
+      "duration": 3.0,
+      "damage": 60,
+      "lift": 2.4,
+      "color": "#9b7bff",
+      "text": "Singularität vor dir: zieht Gegner im Umkreis 3 s lang an, hebt sie in die Luft und schmettert sie dann zu Boden."
+    },
+    {
+      "id": "chronoStasis",
+      "name": "Chrono Stasis",
+      "cost": 80,
+      "cooldown": 14.0,
+      "radius": 13.0,
+      "duration": 5.0,
+      "freeze": 4.0,
+      "damage": 30,
+      "color": "#5ab8ff",
+      "text": "Zeitblase um dich: Gegner im großen Umkreis erstarren 4 s, Bosse werden verlangsamt. Beim Zeitbruch nehmen alle Schaden."
+    },
+    {
+      "id": "orbitalLance",
+      "name": "Orbital Lance",
+      "cost": 100,
+      "cooldown": 12.0,
+      "radius": 5.0,
+      "duration": 1.1,
+      "range": 26.0,
+      "damage": 140,
+      "color": "#ffb547",
+      "text": "Strahl aus dem Orbit auf das erfasste Ziel oder den Boden vor dir; Einschlag nach 1,1 s mit Schockwelle."
+    },
+    {
+      "id": "nexusWings",
+      "name": "Nexus Wings",
+      "cost": 50,
+      "cooldown": 6.0,
+      "radius": 0.0,
+      "duration": 8.0,
+      "damage": 0,
+      "color": "#4ff3ff",
+      "text": "Energieflügel: 8 s freier Flug. Springen steigt, Sinken senkt, Ausweichen gibt Schub."
+    }
+  ]
+}
