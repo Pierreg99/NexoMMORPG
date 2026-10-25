@@ -1,0 +1,40 @@
+{
+  "status": "built-and-static-checks-pass",
+  "packages": [
+    {
+      "profile": "play",
+      "file": "Nexo-MJS-play.zip",
+      "bytes": 40850389,
+      "sha256": "a0099477afe6561043b98265f3ea70723d525b6e7acc905f03716d1c6bd2b2cd",
+      "build": {
+        "status": "static-artifact-built",
+        "profile": "play",
+        "output": "build/web-play",
+        "models": 25,
+        "browserRegions": 8,
+        "files": 102,
+        "payloadBytes": 60906532,
+        "buildMilliseconds": 232,
+        "scope": "Static MJS/WebGL browser prototype; eight browser regions, local Auralis quest/save. No native Godot/Unreal build, online backend or physical-device acceptance."
+      }
+    },
+    {
+      "profile": "full",
+      "file": "Nexo-MJS-full.zip",
+      "bytes": 53336709,
+      "sha256": "fddc2f3ca5fab3b78613c03b5a7adb63d981f16713d834e79168db82ca7de31d",
+      "build": {
+        "status": "static-artifact-built",
+        "profile": "full",
+        "output": "build/web-full",
+        "models": 46,
+        "browserRegions": 8,
+        "files": 123,
+        "payloadBytes": 79466271,
+        "buildMilliseconds": 445,
+        "scope": "Static MJS/WebGL browser prototype; eight browser regions, local Auralis quest/save. No native Godot/Unreal build, online backend or physical-device acceptance."
+      }
+    }
+  ],
+  "scope": "Standalone copy/build checks and client static/logic tests. New models available in the browser studio; native Godot realm architecture is not included in MJS scenes."
+}

@@ -10,6 +10,8 @@ Die 256-Pixel-Normal-/Rauheitskarten für gebürstete Legierung und technisches 
 
 Die beiden Legierungskarten in `assets/textures/architecture/` sind unveränderte Exporte desselben Generators. Die Quantum-Architektur verwendet sie zusätzlich als eigenständige Godot-Texturen; `godot/scripts/architecture.gd` erzeugt ihre gefasten Gehäuse und geschlossenen Deckplatten.
 
+`tools/blender/infernal_assets.py` erzeugt die beiden Dämonen und die Rissklinge/Höllengleve als eigene Repository-Geometrie. Haut und Legierung nutzen dieselben selbst erzeugten Oberflächenkarten wie die vorherigen Modellpässe. Die Dämonen verwenden den vorhandenen Brute-Knochenvertrag und dessen fünf Animationsabläufe. Die gemauerten Bögen und Waffenständer entstehen in `godot/scripts/realm_art.gd`.
+
 Fotografische PBR-Texturen: [Poly Haven](https://polyhaven.com/), [CC0 1.0](https://polyhaven.com/license). Verwendet werden `metal_plate`, `denim_fabric`, `brown_leather`, `snow_02`, `coast_sand_01`, `dark_rock_02`, `brown_mud_02`, Rinde aus `bark_brown_02` sowie die Nadelkarten aus `fir_tree_01`. Die vollständigen Download-URLs und SHA256-Prüfsummen liegen im Quellrepository unter `assets/textures/physical/manifest.json` und `assets/textures/auralis/manifest.json`.
 
 Repository: https://github.com/Pierreg99/NexoMMORPG

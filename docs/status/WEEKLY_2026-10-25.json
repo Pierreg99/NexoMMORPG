@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-25",
-  "capturedAtUtc": "2026-10-25T02:04:04+00:00",
+  "capturedAtUtc": "2026-10-25T02:21:51+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "56860e11806eea82f7aa70b1933c7f435c4ac056",
-    "branch": "feat/quantum-realm-visuals",
+    "commit": "98140a46dcfb5f9f360cba049e49496237161f7e",
+    "branch": "feat/infernal-realms-armory",
     "workingTreeHasChanges": true,
-    "changedEntries": 8,
+    "changedEntries": 9,
     "commitHistoryAvailable": true
   },
   "counts": {
     "browserRegions": 8,
-    "catalogAndPilotModels": 42,
+    "catalogAndPilotModels": 46,
     "categories": {
       "avatar": 4,
-      "creature": 13,
+      "creature": 15,
       "mount": 3,
       "prop": 7,
       "fauna": 4,
-      "item": 11
+      "item": 13
     },
     "unrealWorldDefinitions": 12,
-    "unrealModelRecords": 42,
+    "unrealModelRecords": 46,
     "unrealAbilityDefinitions": 9,
     "runtimePalettePresets": 100,
     "fullSkinConcepts": 100,
     "miniSkinConcepts": 100,
-    "preparedLocalFbxRecords": 42,
+    "preparedLocalFbxRecords": 46,
     "generatedLocalUnrealMaps": 0
   },
   "worlds": [
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-pvv9faqk/nexo-rules"
+        "/tmp/nexo-weekly-vfmm7eq7/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.108s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.115s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,26 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "98140a4",
+      "date": "2026-10-25",
+      "subject": "Validate model catalogs against authored sources instead of fixed legacy counts"
+    },
+    {
+      "sha": "740522c",
+      "date": "2026-10-25",
+      "subject": "Add infernal demons, forged weapons and masonry across five native realms"
+    },
+    {
+      "sha": "49d0722",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #54 from Pierreg99/feat/quantum-realm-visuals"
+    },
+    {
+      "sha": "2fd9ce9",
+      "date": "2026-10-25",
+      "subject": "Document detailed Quantum architecture with real close-ups, profile checks and Android build"
+    },
     {
       "sha": "56860e1",
       "date": "2026-10-25",
@@ -275,26 +295,6 @@
       "sha": "27db646",
       "date": "2026-10-24",
       "subject": "Use explicit native color defaults across Unreal versions"
-    },
-    {
-      "sha": "f0ca29b",
-      "date": "2026-10-24",
-      "subject": "Refine Unreal README, gated weekly roadmap and automated status merges"
-    },
-    {
-      "sha": "45a5ba6",
-      "date": "2026-10-24",
-      "subject": "Prepare ARM64 Android packaging and support animated equipment"
-    },
-    {
-      "sha": "46a4e05",
-      "date": "2026-10-23",
-      "subject": "Implement native world campaign, characters, UMG touch and session networking"
-    },
-    {
-      "sha": "f1d6b2d",
-      "date": "2026-10-24",
-      "subject": "Merge pull request #46 from Pierreg99/feat/unreal-dimensional-worlds"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

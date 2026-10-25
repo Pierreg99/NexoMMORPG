@@ -1,0 +1,117 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "handGripChecks": 8,
+  "images": [
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/emberforge-0.png",
+      "view": "emberforge-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/emberforge-1.png",
+      "view": "emberforge-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/emberforge-2.png",
+      "view": "emberforge-2",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/celestial-0.png",
+      "view": "celestial-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/celestial-1.png",
+      "view": "celestial-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/celestial-2.png",
+      "view": "celestial-2",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/hyper-dimension-0.png",
+      "view": "hyper-dimension-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/hyper-dimension-1.png",
+      "view": "hyper-dimension-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/hyper-dimension-2.png",
+      "view": "hyper-dimension-2",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/devil-haze-sky-0.png",
+      "view": "devil-haze-sky-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/devil-haze-sky-1.png",
+      "view": "devil-haze-sky-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/devil-haze-sky-2.png",
+      "view": "devil-haze-sky-2",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/endworld-0.png",
+      "view": "endworld-0",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/endworld-1.png",
+      "view": "endworld-1",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/endworld-2.png",
+      "view": "endworld-2",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/demons-closeup.png",
+      "view": "demons-closeup",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/weapons-closeup.png",
+      "view": "weapons-closeup",
+      "width": 1280
+    },
+    {
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/infernal/equipped-riftblade.png",
+      "view": "equipped-riftblade",
+      "width": 1280
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Real X11/OpenGL frames in five realms and three profiles, imported demons and weapons, eight hand/grip attachment checks. Existing combat clips and spell rules; weapons are carried visuals, not a new melee system. Software renderer, no physical Android or Unreal acceptance.",
+  "status": "pass"
+}

@@ -189,7 +189,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--data-only',action='store_true');parser.add_argument('--only',default='')
     args=parser.parse_args(argv);records=data_records()
     if args.data_only:
-        print('Prepared 12 worlds, nine abilities, 100 palette presets and 42 model records');return
+        print(f'Prepared 12 worlds, nine abilities, 100 palette presets and {len(records)} model records');return
     only=set(filter(None,args.only.split(',')))
     if only-set(r['id'] for r in records):raise ValueError('Unknown model IDs: '+str(only))
     for record in records:

@@ -18,7 +18,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 <table>
   <tr>
     <td align="center" width="33%"><strong>8</strong><br>begehbare Regionen</td>
-    <td align="center" width="34%"><strong>42</strong><br>Modelle im Viewer</td>
+    <td align="center" width="34%"><strong>46</strong><br>Modelle im Viewer</td>
     <td align="center" width="33%"><strong>3</strong><br>Grafikprofile</td>
   </tr>
 </table>
@@ -35,7 +35,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
-Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 23 benötigte Modellquellen mit rund **57,4 MB**, `full` alle 42 mit rund **74,7 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
+Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 25 Modellquellen mit rund **60,9 MB**, `full` alle 46 mit rund **79,5 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
 ```bash
 node scripts/build-web.mjs --profile play
@@ -56,6 +56,10 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 **Kampagne:** Das Godot-Journal zeigt den Fortschritt aller zwölf Regionen und die Endworld-Freischaltung. Zielmarker, Kamerarichtung und Entfernung führen zum nächsten Wächter, Anker oder Portal. Ein vollständiger Engine-Test schließt alle zwölf Regionen mit genau **600 Essenz** ab und prüft echte Speicherfortsetzung sowie einmalige Belohnungen. Positionen und Abklingzeiten sind dabei geskriptet; die manuelle Tablet-Runde bleibt offen. [Prüfbericht und tatsächliche Menüaufnahme](docs/qa/GODOT_CAMPAIGN_2026-10-24.md)
 
 ### Verfeinerte Assets
+
+**Infernalische Ebenen und Waffen:** Devil Haze Sky und Emberforge erhalten gemauerte Torbögen, Fallgitter und Lava außerhalb des Laufbereichs; Celestial, Hyper Dimension und Endworld bekommen steinerne Bögen und Kolonnaden. Zwei neue Dämonenmodelle verwenden fünf Kampfclips. Rissklinge und Höllengleve kommen als Loot ins Inventar und folgen beim Tragen dem animierten Handknochen aller vier Avatare. Die Waffen ergänzen die Darstellung; ein neues Nahkampfsystem ist noch offen. [Tatsächliche Ebenen, Dämonen und Waffen](docs/qa/INFERNAL_REALMS_2026-10-25.md)
+
+![Neue Waffen im tatsächlichen Godot-Renderer](docs/qa/infernal-2026-10-25/weapons-closeup.png)
 
 **Quantum Realms · detailliertere Architektur:** Sechs schwebende Forschungsterrassen und zwei Pylonen erhalten gefaste Gehäuse, gebürstete Legierung, Wartungspaneele, Schraubenköpfe und Deckplatten mit Fugen. Energiegitter rahmen den Orbitalkern. Performance blendet transparente Felder und feine Anbauteile aus; weniger Bewegung friert die Umgebung ein. Die schwebenden Bauten sind Kulisse außerhalb des begehbaren Gebiets. [Galerie und Prüfstand](docs/qa/QUANTUM_REALMS_2026-10-25.md) · [Tatsächliche Nahaufnahme](docs/qa/quantum-2026-10-25/quantum-closeup.png)
 
@@ -108,7 +112,7 @@ Die Migration erweitert die bisherigen Regionen um **Hyper Dimension**, **Quantu
 | Unreal-Migrationsdaten | Aktueller Umfang |
 |---|---|
 | Weltdefinitionen | **12**, einschließlich Hyper Dimension, Quantum Realms, Devil Haze Sky und Endworld |
-| Modellquellen für den Import | **42 GLBs**, darunter **4 Spieler-Modelle** und **11 Items** |
+| Modellquellen für den Import | **46 GLBs**, darunter **4 Spieler-Modelle** und **13 Items** |
 | Kosmetische Farbpresets | **100** für vorhandene Full-/Mini-Geometrie; keine 200 individuell modellierten Outfits |
 | Fähigkeitsdefinitionen | **9** mit Dauer, Farbe und Abklingzeit |
 | Unreal-Editor, Packaging und Mehrclient-Lauf | **Noch nicht nachgewiesen**; siehe [Migrations-Prüfstand](docs/qa/UNREAL_MIGRATION.md) |

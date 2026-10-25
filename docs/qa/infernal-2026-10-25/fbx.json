@@ -1,0 +1,98 @@
+{
+  "status": "sources-exported",
+  "newModels": [
+    {
+      "id": "enemy-infernal-sentinel",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Attack_A.fbx",
+          "sha256": "153b2421f3f680bb848ae69574e9de62b4ae78b7160a281968d6580d66e6594e",
+          "bytes": 183692
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Death.fbx",
+          "sha256": "6bd0848322a6ceb7340fa9f9d8ed89ee27136de0b7765fc3cb5c1e35426f0852",
+          "bytes": 197836
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Hit.fbx",
+          "sha256": "985687734e823db92bfbd0b93395780b3e780cb673f295b314a004c6487cbe5b",
+          "bytes": 163772
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Idle.fbx",
+          "sha256": "e5fd3cc3d5475e5ba925a028edd7ec54ea902bd3063e54f9aedb5e35d286d2fd",
+          "bytes": 244460
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/A_enemy_infernal_sentinel_Walk.fbx",
+          "sha256": "b15e066d0135c444b28e217597a8b44b49a1b8c5d2e951caff8b11135bd65f61",
+          "bytes": 184812
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_infernal_sentinel/Mesh.fbx",
+          "sha256": "137f4810bf3124aa6dc92319a01a11f253b0215f6c6af63d9f0ee4685b3c1c5e",
+          "bytes": 955932
+        }
+      ]
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Attack_A.fbx",
+          "sha256": "d7e22a00d134a00301299465438d2aaca090fa1e345719271f27912accd201e3",
+          "bytes": 183676
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Death.fbx",
+          "sha256": "c91c26fb001a4494b64abc5452225892f1c995a98c1f5b67b6b5b440e89cd7f1",
+          "bytes": 197900
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Hit.fbx",
+          "sha256": "4c7a23662c7f27e49eeec65baf1f2e7721dfa4d2860dad5af3f2b5703479ca48",
+          "bytes": 163772
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Idle.fbx",
+          "sha256": "9df1de5c04345addb0ca7c3816a296a24e5bd7ea69e70ae7f729e78c4b280c8f",
+          "bytes": 244668
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/A_enemy_abyssal_archon_Walk.fbx",
+          "sha256": "79ac1737c241707ef900bbb3a854b353af664f1fbb38e4b53e039f52887f4250",
+          "bytes": 184764
+        },
+        {
+          "path": "unreal/SourceAssets/enemy_abyssal_archon/Mesh.fbx",
+          "sha256": "ea84c2f834078a6aa8252f2b9eac44cd71e05892245af025235c3b4e1ec66bb7",
+          "bytes": 978108
+        }
+      ]
+    },
+    {
+      "id": "item-riftblade",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/item_riftblade/Mesh.fbx",
+          "sha256": "2990683b1f8c0f834973f26844212089fdf432ca6e208d136730d0afa0d3c8f6",
+          "bytes": 142972
+        }
+      ]
+    },
+    {
+      "id": "item-hellglaive",
+      "files": [
+        {
+          "path": "unreal/SourceAssets/item_hellglaive/Mesh.fbx",
+          "sha256": "76cda360590c32aa6efa6d8dbe3355748390618123d776e1a3bc315ef44852df",
+          "bytes": 152604
+        }
+      ]
+    }
+  ],
+  "totalMeshFbxFiles": 46,
+  "totalAnimationFbxFiles": 145,
+  "scope": "Actual local FBX source exports. No Unreal import, round-trip acceptance of these four new models or Editor build performed."
+}

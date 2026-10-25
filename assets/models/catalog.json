@@ -734,6 +734,74 @@
         "socket_head",
         "socket_saddle"
       ]
+    },
+    {
+      "id": "enemy-infernal-sentinel",
+      "category": "creature",
+      "style": "physical-procedural",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-infernal-sentinel.glb",
+      "preview": "assets/models/previews/enemy-infernal-sentinel.png",
+      "tris": 12712,
+      "bytes": 1749768,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_hand_r",
+        "socket_head"
+      ]
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "category": "creature",
+      "style": "physical-procedural",
+      "rig": "nexo-brute-v1",
+      "file": "assets/models/enemy-abyssal-archon.glb",
+      "preview": "assets/models/previews/enemy-abyssal-archon.png",
+      "tris": 12888,
+      "bytes": 1772144,
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "sockets": [
+        "socket_hand_r",
+        "socket_head"
+      ]
+    },
+    {
+      "id": "item-riftblade",
+      "category": "item",
+      "style": "physical-procedural",
+      "file": "assets/models/item-riftblade.glb",
+      "preview": "assets/models/previews/item-riftblade.png",
+      "tris": 2456,
+      "bytes": 606640,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
+    },
+    {
+      "id": "item-hellglaive",
+      "category": "item",
+      "style": "physical-procedural",
+      "file": "assets/models/item-hellglaive.glb",
+      "preview": "assets/models/previews/item-hellglaive.png",
+      "tris": 2540,
+      "bytes": 610012,
+      "clips": [],
+      "sockets": [
+        "socket_attach"
+      ]
     }
   ]
 }

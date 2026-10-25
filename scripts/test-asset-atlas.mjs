@@ -20,7 +20,7 @@ test('world map has eight unique regions with concept sheets and valid markers',
  assert.ok(existsSync(data.worldMap));
 });
 test('asset catalogue references remain factual and local',()=>{
- assert.equal(catalog.assets.length,40);
+ assert.deepEqual(catalog.assets.map(m=>m.id).sort(),JSON.parse(readFileSync('tools/blender/models.json','utf8')).models.map(m=>m.id).sort());
  assert.equal(pilots.assets.length,2);
  for(const asset of [...catalog.assets,...pilots.assets]){
   assert.ok(existsSync(asset.file),asset.file);

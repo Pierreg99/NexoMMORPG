@@ -3821,6 +3821,424 @@
       ]
     },
     {
+      "id": "enemy-infernal-sentinel",
+      "name": "enemy_infernal_sentinel",
+      "source": "assets/models/enemy-infernal-sentinel.glb",
+      "sha256": "0f0a9744b8680449469a14c8ade9ee66db2fa7fad4654cf3e398a210839b1ae6",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/enemy_infernal_sentinel",
+      "asset": "SK_enemy_infernal_sentinel",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoOrganicSurface": "skin"
+          },
+          "name": "infernal skin",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.550000011920929
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.16826939582824707,
+              0.028426039963960648,
+              0.024157632142305374,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.4000000059604645
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.4793201684951782,
+              0.35640013217926025,
+              0.2015562504529953,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "metallicRoughnessTexture": {
+              "index": 4
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 5,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.07227185368537903,
+              0.08650045841932297,
+              0.10702310502529144,
+              1
+            ],
+            "metallicFactor": 0.8399999737739563,
+            "metallicRoughnessTexture": {
+              "index": 6
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.46089071674707327,
+            0.175062389177576,
+            0.023727742780357275
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "ember eyes",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.7681511640548706,
+              0.2917706370353699,
+              0.039546236395835876,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemy-abyssal-archon",
+      "name": "enemy_abyssal_archon",
+      "source": "assets/models/enemy-abyssal-archon.glb",
+      "sha256": "931b2d2ed56abaa6547cc76b33b058b327c64e77962b223344ea6ff5747ffe20",
+      "category": "creature",
+      "skeletal": true,
+      "package": "/Game/Nexo/Models/enemy_abyssal_archon",
+      "asset": "SK_enemy_abyssal_archon",
+      "clips": [
+        "Attack_A",
+        "Death",
+        "Hit",
+        "Idle",
+        "Walk"
+      ],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoOrganicSurface": "skin"
+          },
+          "name": "infernal skin",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.550000011920929
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.040915198624134064,
+              0.03560131415724754,
+              0.06301001459360123,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 1
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 2
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "horn",
+          "normalTexture": {
+            "index": 3,
+            "scale": 0.4000000059604645
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.23074005544185638,
+              0.20863686501979828,
+              0.31854677200317383,
+              1
+            ],
+            "metallicFactor": 0.05000000074505806,
+            "metallicRoughnessTexture": {
+              "index": 4
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 5,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.07227185368537903,
+              0.08650045841932297,
+              0.10702310502529144,
+              1
+            ],
+            "metallicFactor": 0.8399999737739563,
+            "metallicRoughnessTexture": {
+              "index": 6
+            }
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.2604921980894481,
+            0.21091957334357758,
+            0.5228202789155745
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "ember eyes",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.43415364623069763,
+              0.35153260827064514,
+              0.8713670969009399,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.3499999940395355
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-riftblade",
+      "name": "item_riftblade",
+      "source": "assets/models/item-riftblade.glb",
+      "sha256": "0bdca03d064672777056e3c48e90ece05c316fab5101d04a1ebab7af7d3c7a3b",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_riftblade",
+      "asset": "SM_item_riftblade",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.25015828013420105,
+              0.2961382567882538,
+              0.34191441535949707,
+              1
+            ],
+            "metallicFactor": 0.8399999737739563,
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "honed edge",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6795424818992615,
+              0.715693473815918,
+              0.7454041838645935,
+              1
+            ],
+            "metallicFactor": 0.8999999761581421,
+            "roughnessFactor": 0.23000000417232513
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.04951732978224754,
+            0.12275521457195282,
+            0.15939921140670776
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "engraved ember",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.19806931912899017,
+              0.4910208582878113,
+              0.637596845626831,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 2,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.019382361322641373,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 3
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-hellglaive",
+      "name": "item_hellglaive",
+      "source": "assets/models/item-hellglaive.glb",
+      "sha256": "8a2e534ff56fdec9a4a4562c602a5d9d1a3c88028b48961cb192803b9f5ea1c3",
+      "category": "item",
+      "skeletal": false,
+      "package": "/Game/Nexo/Models/item_hellglaive",
+      "asset": "SM_item_hellglaive",
+      "clips": [],
+      "materials": [
+        {
+          "extras": {
+            "nexoAuthoredPBR": true,
+            "nexoSurfaceProfile": "precision-overdrive-v1"
+          },
+          "name": "steel armor",
+          "normalTexture": {
+            "index": 0,
+            "scale": 0.3499999940395355
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.25015828013420105,
+              0.2961382567882538,
+              0.34191441535949707,
+              1
+            ],
+            "metallicFactor": 0.8399999737739563,
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "dark leather",
+          "normalTexture": {
+            "index": 2,
+            "scale": 0.5
+          },
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.03433980792760849,
+              0.023153366521000862,
+              0.019382361322641373,
+              1
+            ],
+            "baseColorTexture": {
+              "index": 3
+            },
+            "metallicFactor": 0,
+            "metallicRoughnessTexture": {
+              "index": 4
+            }
+          }
+        },
+        {
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "honed edge",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6795424818992615,
+              0.715693473815918,
+              0.7454041838645935,
+              1
+            ],
+            "metallicFactor": 0.8999999761581421,
+            "roughnessFactor": 0.23000000417232513
+          }
+        },
+        {
+          "emissiveFactor": [
+            0.16988562047481537,
+            0.03748994693160057,
+            0.011296550743281841
+          ],
+          "extras": {
+            "nexoAuthoredPBR": true
+          },
+          "name": "engraved ember",
+          "pbrMetallicRoughness": {
+            "baseColorFactor": [
+              0.6795424818992615,
+              0.14995978772640228,
+              0.045186202973127365,
+              1
+            ],
+            "metallicFactor": 0,
+            "roughnessFactor": 0.4000000059604645
+          }
+        }
+      ]
+    },
+    {
       "id": "nexus-scout-full-pilot",
       "name": "nexus_scout_full_pilot",
       "source": "assets/characters/pilot/nexus-scout-full-v1.glb",

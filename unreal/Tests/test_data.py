@@ -20,7 +20,10 @@ class MigrationData(unittest.TestCase):
    self.assertTrue((ROOT/'assets/textures/physical'/(r['ground']+'-diff.jpg')).is_file())
  def test_models(self):
   rows=json.loads((DATA/'models.json').read_text())['models']
-  self.assertEqual(len(rows),42);self.assertEqual(len({m['package'] for m in rows}),42)
+  catalog=json.loads((ROOT/'assets/models/catalog.json').read_text())['assets']
+  pilots=json.loads((ROOT/'data/character-pilot-models.json').read_text())['assets']
+  self.assertEqual({m['id'] for m in rows},{m['id'] for m in catalog+pilots})
+  self.assertEqual(len({m['package'] for m in rows}),len(rows))
   for m in rows:self.assertEqual(hashlib.sha256((ROOT/m['source']).read_bytes()).hexdigest(),m['sha256'])
  def test_skin_scope(self):
   data=json.loads((DATA/'skins.json').read_text());self.assertIn('palette',data['scope'])

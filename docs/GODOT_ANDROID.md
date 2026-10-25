@@ -2,7 +2,7 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
-Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält die neue Quantum-Szene, den filmischen Fotomodus und Precision Overdrive und ist **126.229.395 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/quantum-2026-10-25/android.json) · [Quantum-Prüfstand](qa/QUANTUM_REALMS_2026-10-25.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält die infernalischen Ebenen, zwei Dämonen, Rissklinge/Höllengleve, die Quantum-Szene und den Fotomodus und ist **131.054.080 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/infernal-2026-10-25/android.json) · [Ebenen-/Dämonen-/Waffen-Prüfstand](qa/INFERNAL_REALMS_2026-10-25.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
 
 ## Voraussetzungen
 
@@ -24,7 +24,7 @@ python3 scripts/prepare-godot-assets.py
 godot --editor --path godot
 ```
 
-Die Vorbereitung prüft die Quell-SHA256 und kopiert die 42 vorhandenen GLBs, vier JSON-Kataloge und benötigten Texturen in das ignorierte Godot-Assetverzeichnis. Es werden keine doppelten Modellquellen eingecheckt. Nach Änderungen an den ursprünglichen Assets muss die Vorbereitung erneut laufen; `--check` erkennt einen veralteten Stand.
+Die Vorbereitung prüft die Quell-SHA256 und kopiert die 46 vorhandenen GLBs, vier JSON-Kataloge und benötigten Texturen in das ignorierte Godot-Assetverzeichnis. Es werden keine doppelten Modellquellen eingecheckt. Nach Änderungen an den ursprünglichen Assets muss die Vorbereitung erneut laufen; `--check` erkennt einen veralteten Stand.
 
 ## APK bauen
 

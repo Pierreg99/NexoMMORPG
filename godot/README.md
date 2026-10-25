@@ -1,6 +1,6 @@
 # NEXO · Godot
 
-Native **Godot 4.6.3** exploration client for Android ARM64 and desktop. It uses the same 42 GLB sources and twelve world definitions as the Unreal migration. The browser/MJS client remains a separate deployment option. This Godot version has **local progression**; accounts, ENet sessions and persistent MMORPG services are not implemented here.
+Native **Godot 4.6.3** exploration client for Android ARM64 and desktop. It uses the same 46 GLB sources and twelve world definitions as the Unreal migration. The browser/MJS client remains a separate deployment option. This Godot version has **local progression**; accounts, ENet sessions and persistent MMORPG services are not implemented here.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ godot --headless --path godot --editor --import --quit
 godot --path godot
 ```
 
-The GLBs, physical texture JPGs and shared catalogs are copied into generated `godot/Assets/` and `godot/Data/` directories. They are reproducible build inputs rather than duplicate tracked binaries. The Compatibility renderer supports a mobile GLES3 baseline. Android starts with the Performance profile; desktop starts with Balanced. [Android APK setup, export and device checks](../docs/GODOT_ANDROID.md)
+The GLBs, physical texture JPGs, authored architecture PNGs and shared catalogs are copied into generated `godot/Assets/` and `godot/Data/` directories. They are reproducible build inputs rather than duplicate tracked binaries. The Compatibility renderer supports a mobile GLES3 baseline. Android starts with the Performance profile; desktop starts with Balanced. [Android APK setup, export and device checks](../docs/GODOT_ANDROID.md)
 
 ## Included gameplay
 
@@ -24,13 +24,15 @@ The GLBs, physical texture JPGs and shared catalogs are copied into generated `g
 | Abilities | Nine selectable area abilities with individual cooldowns, shield, phase step, damage/root behavior and animated visual effects |
 | Campaign progression | Journal tracks all twelve regions; HUD and a world marker guide to the nearest guardian/anchor, final boss or portal; each region grants 50 essence once |
 | Endworld | Opens after Hyper Dimension, Quantum Realms and Devil Haze Sky are claimed; adds a stronger Nexus guardian |
-| Inventory | Eleven item types, carried-item display and healing through food/potions |
+| Inventory | Thirteen item types; Riftblade/Hellglaive attach at the animated hand on all four avatars, other items use the carried display; food/potions heal |
 | Settings | Performance/Balanced/Cinematic, reduced environmental motion and a HUD photo mode |
 | Persistence | Local JSON save for region, avatar/palette, inventory, equipment, settings, defeated guardians/boss and once-only progression; earlier v1 saves remain readable |
 
 Mount models appear as animated camp fauna; riding is not implemented. Items are displayed as carried props, rather than a complete fitted armor system. The 100 palettes and the separate 2D Full/Mini concept sheets are not 200 unique finished outfits. The existing procedural models and this rendered prototype are not a completed photorealistic asset production.
 
 ## Graphics profiles
+
+The infernal pass adds original Sentinel and Archon GLBs (12,712 / 12,888 triangles), each with the existing five brute combat clips. Emberforge, Devil Haze Sky and Endworld use the Sentinel; Endworld replaces its boss visual with the Archon. Riftblade and Hellglaive are actual loot/equipment models with grip-aligned bone attachments, including generated attachments for the Scout pilots. Damage still comes from existing abilities; no weapon melee system is implemented. Five realms receive masonry arches/ruins and armory racks. [Actual realm, model and equipment evidence](../docs/qa/INFERNAL_REALMS_2026-10-25.md)
 
 Quantum Realms now has six animated research terraces, twin pylons, two energy-grid fields and hexagonal bases at its three existing anchors. Beveled cladding, continuous internal supports, service panels, vents, hexagonal bolt heads and separated deck plates add actual modeled detail. Two small 256px authored normal/roughness maps provide brushed alloy; photographic tread belongs to the decks. Floating structures are decorative landmarks outside the walking district. Performance hides transparent fields and fine fasteners/vents; reduced motion freezes the environment. [Actual close-up, realm gallery and profile checks](../docs/qa/QUANTUM_REALMS_2026-10-25.md)
 
@@ -73,7 +75,7 @@ godot --headless --path godot --script res://tests/smoke_test.gd -- --smoke-repo
 godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report=/absolute/path/campaign-report.json
 ```
 
-The rule test exercises 2,167 terrain samples, distances, unique rewards, cooldowns and the Endworld gate. The actual Godot scene smoke imports all 42 models and checks all 135 nonempty animation clips; builds twelve native regions; requires real terrain floor contact after physics settles; instantiates four avatars; checks all nine skill cooldowns and eleven carried items; tests independent touch pointers/focus reset; and writes/reloads an isolated temporary save without duplicating essence. Failed checks produce a nonzero process exit. Test saves never overwrite the normal player save.
+The rule test exercises 2,167 terrain samples, distances, unique rewards, cooldowns and the Endworld gate. The actual Godot scene smoke imports all 46 models and checks all 145 nonempty animation clips; builds twelve native regions; requires real terrain floor contact after physics settles; instantiates four avatars; checks all nine skill cooldowns and eleven carried items; tests independent touch pointers/focus reset; and writes/reloads an isolated temporary save without duplicating essence. Failed checks produce a nonzero process exit. Test saves never overwrite the normal player save.
 
 These engine-level headless checks do not prove Android installation, physical multitouch, frame rate, battery life or public online functionality. Rendered desktop captures and actual APK/signature evidence are recorded separately by the repository's QA/build tooling. A produced APK still needs installation and a complete run on the Xiaomi Pad 7.
 
