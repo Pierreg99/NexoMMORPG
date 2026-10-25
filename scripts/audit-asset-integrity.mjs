@@ -14,7 +14,8 @@ function file(p,type,ext){
  const ok=existsSync(x)&&statSync(x).isFile();test(ok,type+': missing '+p);return ok;
 }
 const catalog=json('assets/models/catalog.json'),pilot=json('data/character-pilot-models.json'),skins=json('data/character-skins-v1.json'),batch=json('data/character-production-batch-01.json');
-test(catalog.assets?.length===40,'Main model catalog expected 40 entries');
+const authored=json('tools/blender/models.json').models.map(model=>model.id).sort();
+test(JSON.stringify(catalog.assets?.map(model=>model.id).sort())===JSON.stringify(authored),'Main model catalog differs from authored model definitions');
 const ids=new Set(),modelFiles=new Set();
 for(const m of catalog.assets||[]){
  test(typeof m.id==='string'&&/^[a-z0-9-]+$/.test(m.id)&&!ids.has(m.id),'invalid/duplicate model ID '+m.id);ids.add(m.id);

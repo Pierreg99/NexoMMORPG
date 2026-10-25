@@ -54,7 +54,7 @@ jobs:
           cache-dependency-path: tools/validate/package-lock.json
       - name: Install browser test dependencies
         run: npm ci --prefix tools/validate --no-audit --no-fund
-      - name: Test local graphics, settings and all 42 model imports
+      - name: Test local graphics, settings and all catalog model imports
         run: node tools/validate/graphics-browser-smoke.mjs --screenshots
         env:
           CHROME_PATH: /usr/bin/google-chrome
