@@ -49,6 +49,8 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Overdrive (5–8, Gamepad-Rad über Touchpad): Gravity Well, Chrono Stasis, Orbital Lance, Nexus Wings | `ultimates.gd`, `ultimate_fx.gd`, `hud_overdrive.gd`, `superpower_data.gd` |
 | Doppelsprung, Coyote-Sprung, Luftsprint, Gleiten, Flug | `traversal.gd` |
 | Hover-Autos: vier gelofte Designs mit Lack-Shader; Parken, Fahren, Drift, Boost, Rammen, Verfolgerkamera | `hover_car_mesh.gd`, `vehicles.gd`, `shaders/hover_car` |
+| Hyperplanes: Stratos Delta, Aether Arrow; VTOL-Flug, Luftraum, Kondensstreifen | `hyperplane_mesh.gd`, `aircraft.gd` |
+| Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
 | Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
@@ -100,7 +102,7 @@ python3 unreal/Tools/verify.py                   # portable Unreal-Prüfungen
 
 Der letzte Pass (Autos, Superkräfte, Drachen, Story, Weltkarte, Außenposten) wurde auf Wunsch **ohne Testlauf** integriert. Alle Skripte sind nur auf Syntax geprüft.
 
-Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Messung. Berichte: `docs/qa/HYPERFUTURE_2026-10-25.md`, `docs/qa/WORLDSCALE_2026-10-25.md`.
+Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Messung. Berichte: `docs/qa/HYPERFUTURE_2026-10-25.md`, `docs/qa/DESIGN_2026-10-25.md` (Design-Bilder), `docs/qa/WORLDSCALE_2026-10-25.md`.
 
 **CI-Workflows:** `godot-android`, `unity-core`, `unreal-migration`, `client-smoke`, `build-models`, `mjs-distribution`, `pages`, `weekly-status`, `runner-probe`.
 

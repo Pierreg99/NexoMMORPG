@@ -66,7 +66,7 @@ func _flat(biome: int, at: Vector2, radius: float) -> bool:
 func _spots() -> Array:
 	var biome := int(game.worlds[game.selected_world].biome)
 	var blockers: Array = CAMP_OBJECTS + OW.ANCHORS + [OW.PORTAL]
-	for poi in game.open_world.pois: blockers.append(poi.at)
+	for poi in game.open_world.layout_for(game.selected_world): blockers.append(poi.at)
 	var spots: Array = []
 	for radius in [9.0, 11.0, 13.0]:
 		if not spots.is_empty(): break

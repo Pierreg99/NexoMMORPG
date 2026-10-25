@@ -183,7 +183,63 @@ func _melee_hit() -> void:
 	hits_landed += landed
 	if landed > 0 and not game.reduced_motion: shake = .18 if heavy else .1
 	_slash(reach, float(profile.arc), Color(str(profile.color)), heavy)
+	if heavy and profile.has("special") and float(attack.charge) >= .5: earned += _special(str(profile.special), damage, Color(str(profile.color)), facing)
 	game._grant_xp(earned)
+
+## Weapon specials: a travelling plasma lane, a gravity quake ring that roots, or a phase lunge.
+func _special(kind: String, damage: float, color: Color, facing: Vector3) -> int:
+	var spec: Dictionary = CombatRules.SPECIALS[kind]
+	var origin: Vector3 = game.player.position
+	var earned := 0
+	facing.y = 0
+	facing = facing.normalized()
+	match kind:
+		"wave":
+			var root: Node3D = game.fx._root(origin + Vector3.UP * 1.0)
+			var crescent := TorusMesh.new()
+			crescent.inner_radius = .9
+			crescent.outer_radius = 1.1
+			crescent.rings = 32
+			crescent.ring_segments = 4
+			var material: ShaderMaterial = game.fx._material(color, .8, 12.0)
+			var blade := MeshInstance3D.new()
+			blade.mesh = crescent
+			blade.material_override = material
+			blade.scale = Vector3(1.4, .25, .5)
+			root.add_child(blade)
+			root.rotation.y = atan2(facing.x, facing.z)
+			var struck := {}
+			game.fx._add(root, .5, func(node: Node3D, t: float) -> void:
+				node.position = origin + Vector3.UP + facing * float(spec.range) * t
+				material.set_shader_parameter("fade", 1.0 - t * .7)
+				for target in game.patrols + game.enemies:
+					var key: int = (target.body as Node).get_instance_id()
+					if target.health <= 0 or struck.has(key): continue
+					var rel: Vector3 = target.body.position - origin
+					var along := rel.dot(facing)
+					if along > 0 and along <= float(spec.range) * t + 1.0 and (rel - facing * along).length() <= float(spec.width):
+						struck[key] = true
+						game._grant_xp(hit_enemy(target, damage * float(spec.factor), 0.0, 1.5, true)))
+		"quake":
+			game.fx._shockwave(origin, float(spec.radius), color, .6, .22)
+			game.fx._spikes(origin, float(spec.radius), 8, color, 1.0, 1.1, int(game.clock * 10), .3)
+			for target in game.patrols + game.enemies:
+				if target.health > 0 and target.body.position.distance_to(origin) <= float(spec.radius):
+					earned += hit_enemy(target, damage * float(spec.factor), float(spec.root), 0.0, true)
+			if not game.reduced_motion: shake = maxf(shake, .3)
+		"lunge":
+			game.player.velocity = facing * (float(spec.distance) / .22) + Vector3.UP * .5
+			game.dash_until = game.clock + .22
+			game.phase_until = maxf(game.phase_until, game.clock + float(spec.phase))
+			game.fx.spawn(4, origin, 1.5, color, origin + facing * float(spec.distance), [])
+			for target in game.patrols + game.enemies:
+				if target.health <= 0: continue
+				var rel: Vector3 = target.body.position - origin
+				var along := rel.dot(facing)
+				if along > 0 and along <= float(spec.distance) + 1.0 and (rel - facing * along).length() <= 1.6:
+					earned += hit_enemy(target, damage * float(spec.factor), 0.0, 2.0, true)
+	game.notice = str(spec.text)
+	return earned
 
 ## Shared damage path for melee and abilities. Returns experience to grant; guardian loot is recorded once.
 func hit_enemy(target: Dictionary, amount: float, root: float, push: float, strong: bool = false) -> int:
@@ -286,8 +342,8 @@ func toggle_lock() -> void:
 
 func owned_weapons() -> Array:
 	var list := [CombatRules.UNARMED]
-	for id in ["item-riftblade", "item-hellglaive"]:
-		if int(game.inventory.get(id, 0)) > 0: list.append(id)
+	for id in CombatRules.WEAPONS:
+		if id != CombatRules.UNARMED and int(game.inventory.get(id, 0)) > 0: list.append(id)
 	return list
 
 func cycle_weapon() -> void:

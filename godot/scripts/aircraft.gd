@@ -1,0 +1,237 @@
+extends RefCounted
+## Hyperplanes: one VTOL jet parked per region on open flat ground. Arcade flight: W/S throttle,
+## A/D turn with bank, Space climb, Z descend, Shift boost. Below 8 m/s it hovers; near the
+## ground and slow it lands. The airspace reaches 1.6 times the region radius with a soft turn-back
+## and a ceiling above the terrain. Chase camera, engine plumes and wingtip contrails.
+
+const HyperplaneMesh = preload("res://scripts/hyperplane_mesh.gd")
+const OW = preload("res://scripts/open_world_rules.gd")
+const STAGED := "res://Data/vehicles.json"
+const SOURCE := "res://../unreal/Content/Data/vehicles.json"
+const DEFAULT := {"id": "stratos-delta", "name": "Stratos Delta", "length": 9.6, "span": 7.4, "maxSpeed": 72.0, "boostFactor": 1.5,
+	"acceleration": 18.0, "climb": 14.0, "turnRate": 1.1, "ceiling": 90.0, "paint": "#e8edf2", "accent": "#1d2330", "glow": "#4ff3ff"}
+const GEAR := 0.05
+const ENTER_DISTANCE := 5.0
+
+var game: Node3D
+var catalog: Array = []
+var planes: Array = []
+var current: Dictionary = {}
+
+func _init(owner: Node3D) -> void:
+	game = owner
+	for path in [STAGED, ProjectSettings.globalize_path(SOURCE)]:
+		if not FileAccess.file_exists(path): continue
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if data is Dictionary and data.get("aircraft", []) is Array and not data.aircraft.is_empty():
+			catalog = data.aircraft
+			break
+	if catalog.is_empty(): catalog = [DEFAULT]
+
+func flying() -> bool:
+	return not current.is_empty()
+
+func reset() -> void:
+	if flying(): _leave()
+	planes.clear()
+
+## A flat meadow with room for the wingspan, clear of camp, objectives, places and the outpost.
+func _spot() -> Variant:
+	var biome := int(game.worlds[game.selected_world].biome)
+	var radius: float = game.open_world.radius
+	var blockers: Array = [OW.CAMP, OW.PORTAL] + OW.ANCHORS
+	for poi in game.open_world.layout_for(game.selected_world): blockers.append(poi.at)
+	var outpost: Variant = game._outpost_site()
+	if outpost != null: blockers.append(outpost)
+	for r in [26.0, 22.0, 32.0, 18.0, 38.0]:
+		if r > radius - 6: continue
+		for k in range(24):
+			var a: float = k * TAU / 24 + game.selected_world * .9 + 1.3
+			var at: Vector2 = Vector2.from_angle(a) * r
+			var clear := true
+			for other in blockers: clear = clear and at.distance_to(other) > 11.0
+			if not clear: continue
+			var low := INF
+			var high := -INF
+			var dry := true
+			for j in range(9):
+				var q: Vector2 = at if j == 0 else at + Vector2.from_angle(j * TAU / 8) * 5.0
+				var h: float = game._ground(q.x, q.y)
+				dry = dry and OW.walkable(biome, q.x, q.y) and not OW.in_lava(biome, q.x, q.y) and not (biome in [3, 5] and h < -.6)
+				low = minf(low, h)
+				high = maxf(high, h)
+			if dry and high - low < .7: return [at, a + PI * .5]
+	return null
+
+func build() -> void:
+	reset()
+	var spot: Variant = _spot()
+	if spot == null: return
+	var data: Dictionary = catalog[int(game.selected_world) % catalog.size()]
+	var built: Dictionary = HyperplaneMesh.build(str(data.id), data, int(game.quality), not game.reduced_motion)
+	var at: Vector2 = spot[0]
+	var root: Node3D = built.root
+	game.world_root.add_child(root)
+	root.position = Vector3(at.x, game._ground(at.x, at.y) + GEAR, at.y)
+	root.rotation.y = float(spot[1])
+	var body := StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(float(built.span) * .9, 1.2, float(data.length) * .9)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position.y = 1.2
+	body.add_child(collider)
+	root.add_child(body)
+	game.camera_arm.add_excluded_object(body.get_rid())
+	var trails: Array = []
+	for side in [-1.0, 1.0]:
+		var trail := CPUParticles3D.new()
+		trail.amount = [10, 24, 40][clampi(int(game.quality), 0, 2)]
+		trail.lifetime = 1.4
+		trail.emitting = false
+		trail.direction = Vector3.BACK
+		trail.spread = 4.0
+		trail.initial_velocity_min = 0.0
+		trail.initial_velocity_max = .5
+		trail.gravity = Vector3.ZERO
+		trail.scale_amount_min = .8
+		trail.scale_amount_max = 1.4
+		trail.local_coords = false
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(1, 1, 1, .7))
+		ramp.set_color(1, Color(1, 1, 1, 0))
+		trail.color_ramp = ramp
+		var quad := QuadMesh.new()
+		quad.size = Vector2(.25, .25)
+		var sprite := StandardMaterial3D.new()
+		sprite.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sprite.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		sprite.vertex_color_use_as_albedo = true
+		sprite.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		trail.mesh = quad
+		trail.material_override = sprite
+		trail.position = Vector3(side * float(built.span) * .5, 1.0, -1.0)
+		root.add_child(trail)
+		trails.append(trail)
+	planes.append({"data": data, "root": root, "built": built, "body": body, "yaw": float(spot[1]), "speed": 0.0, "climb": 0.0,
+		"throttle": 0.0, "boosting": false, "roll": 0.0, "pitch": 0.0, "trails": trails, "parked": root.position})
+
+func _nearest() -> Dictionary:
+	for plane in planes:
+		if not is_instance_valid(plane.root): continue
+		var to: Vector3 = (plane.root as Node3D).position - game.player.position
+		if Vector2(to.x, to.z).length() < ENTER_DISTANCE + float(plane.data.get("span", 7.0)) * .3: return plane
+	return {}
+
+func _altitude() -> float:
+	var root: Node3D = current.root
+	return root.position.y - game._ground(root.position.x, root.position.z)
+
+func prompt() -> String:
+	if flying():
+		return "E / Y · Aussteigen" if _altitude() < 2.5 and float(current.speed) < 10 else "W/S Schub · A/D Kurve · Leertaste steigen · Z sinken · Shift Boost"
+	var plane := _nearest()
+	return "" if plane.is_empty() else "E / Y · %s fliegen" % plane.data.name
+
+func try_interact() -> bool:
+	if flying():
+		if _altitude() < 2.5 and float(current.speed) < 10:
+			_leave()
+		else: game.notice = "Zum Aussteigen landen: Z sinken, Tempo drosseln."
+		return true
+	var plane := _nearest()
+	if plane.is_empty(): return false
+	current = plane
+	game.visual.visible = false
+	game.player.collision_layer = 0
+	game.player.collision_mask = 0
+	(plane.body as StaticBody3D).collision_layer = 0
+	game.notice = "%s · Leertaste abheben · W/S Schub · A/D Kurve · Z sinken · Shift Boost" % plane.data.name
+	return true
+
+func _leave() -> void:
+	var plane := current
+	current = {}
+	game.visual.visible = true
+	game.player.collision_layer = 2
+	game.player.collision_mask = 1 | 4 | 8
+	if is_instance_valid(plane.get("root")):
+		var root: Node3D = plane.root
+		var spot := root.position + root.global_basis.x * (float(plane.data.get("span", 7.0)) * .5 + 1.2)
+		game.player.position = Vector3(spot.x, game._ground(spot.x, spot.z) + .2, spot.z)
+		(plane.body as StaticBody3D).collision_layer = 1
+		plane.speed = 0.0
+		plane.climb = 0.0
+		for trail in plane.trails: (trail as CPUParticles3D).emitting = false
+	game.player.velocity = Vector3.ZERO
+	game.camera_arm.spring_length = float(game.settings.distance)
+	game.camera.fov = 62.0
+
+func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: bool) -> void:
+	var plane := current
+	var data: Dictionary = plane.data
+	var root: Node3D = plane.root
+	if not is_instance_valid(root):
+		current = {}
+		return
+	var throttle := clampf(-move.y, -1, 1)
+	var turn := clampf(move.x, -1, 1)
+	var top := float(data.maxSpeed) * (float(data.boostFactor) if boost and throttle > 0 else 1.0)
+	plane.boosting = boost and throttle > 0
+	var target := top * maxf(0.0, throttle) if throttle >= 0 else 0.0
+	var rate := float(data.acceleration) * (1.5 if plane.boosting else 1.0)
+	plane.speed = move_toward(float(plane.speed), target, (rate if target > float(plane.speed) else rate * (1.6 if throttle < 0 else .6)) * delta)
+	var ground: float = game._ground(root.position.x, root.position.z)
+	var altitude := root.position.y - ground
+	var airborne := altitude > 1.2
+	var vertical := (1.0 if climb else 0.0) - (1.0 if descend else 0.0)
+	plane.climb = move_toward(float(plane.climb), vertical * float(data.climb), 22.0 * delta)
+	if not airborne and float(plane.climb) <= 0: plane.speed = move_toward(float(plane.speed), 0.0, 20.0 * delta)
+	if airborne: plane.yaw = float(plane.yaw) - turn * float(data.turnRate) * delta * (.6 + .4 * clampf(float(plane.speed) / 30.0, 0, 1))
+	var forward := Vector3(sin(plane.yaw), 0, cos(plane.yaw))
+	var position := root.position + forward * float(plane.speed) * delta + Vector3.UP * float(plane.climb) * delta
+	# Airspace: ceiling above the terrain and a soft wall beyond 1.6 times the region radius.
+	var floor_y: float = game._ground(position.x, position.z) + GEAR
+	position.y = clampf(position.y, floor_y, floor_y + float(data.ceiling))
+	var limit: float = game.open_world.radius * 1.6
+	var planar := Vector2(position.x, position.z)
+	if planar.length() > limit:
+		planar = planar.limit_length(limit)
+		position.x = planar.x
+		position.z = planar.y
+		plane.yaw = lerp_angle(float(plane.yaw), atan2(-planar.x, -planar.y), delta * 1.5)
+		game.notice = "Grenze des Luftraums · zurück zur Region"
+	root.position = position
+	var ratio := clampf(float(plane.speed) / float(data.maxSpeed), 0, 1)
+	plane.roll = lerpf(float(plane.roll), (turn * (.5 + .3 * ratio)) if airborne else 0.0, minf(1.0, delta * 3.0))
+	plane.pitch = lerpf(float(plane.pitch), clampf(float(plane.climb) / 30.0, -.35, .35) + (.04 * ratio if airborne else 0.0), minf(1.0, delta * 3.0))
+	root.rotation = Vector3(-float(plane.pitch), float(plane.yaw), float(plane.roll))
+	plane.throttle = throttle
+	for trail in plane.trails: (trail as CPUParticles3D).emitting = airborne and float(plane.speed) > 30 and not game.reduced_motion
+	game.player.position = root.position
+	game.player.velocity = Vector3.ZERO
+	game.camera_rig.position = root.position + Vector3(0, 3.0, 0)
+	game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(plane.yaw) + PI, minf(1.0, delta * 3.0))
+	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.18 - float(plane.pitch) * .5, minf(1.0, delta * 3.0))
+	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 13.0 + ratio * 5.0, minf(1.0, delta * 2.5))
+	game.camera.fov = lerpf(game.camera.fov, 64.0 + ratio * 10.0 + (10.0 if plane.boosting else 0.0), minf(1.0, delta * 3.0))
+
+func update(_delta: float) -> void:
+	for plane in planes:
+		if not is_instance_valid(plane.get("root")): continue
+		var active: bool = not current.is_empty() and is_same(plane, current)
+		var lights: ShaderMaterial = plane.built.lights
+		var throttle := clampf(float(plane.speed) / float(plane.data.maxSpeed), 0, 1) if active else 0.0
+		lights.set_shader_parameter("thrust", clampf(.15 + throttle * .6 + (.4 if plane.boosting else 0.0), 0, 1))
+		lights.set_shader_parameter("energy", 1.0 if active else .5)
+		for plume in plane.built.plumes:
+			var stretch := .3 + throttle * 2.2 + (1.5 if active and plane.boosting else 0.0) if active else .1
+			(plume as Node3D).scale = Vector3(1, stretch, 1)
+			(plume as Node3D).position.z = float(plume.get_meta("nozzle")) - stretch * .5
+
+func markers() -> Array:
+	var rows: Array = []
+	for plane in planes:
+		if is_instance_valid(plane.get("root")) and not is_same(plane, current):
+			rows.append([(plane.root as Node3D).position, Color(str(plane.data.get("glow", "#4ff3ff"))), 4.5, str(plane.data.name)])
+	return rows

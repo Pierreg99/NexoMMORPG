@@ -26,6 +26,8 @@ const HudOverdrive = preload("res://scripts/hud_overdrive.gd")
 const Vehicles = preload("res://scripts/vehicles.gd")
 const Dragons = preload("res://scripts/dragons.gd")
 const Story = preload("res://scripts/story.gd")
+const WeaponMesh = preload("res://scripts/weapon_mesh.gd")
+const Aircraft = preload("res://scripts/aircraft.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -33,7 +35,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -93,6 +95,7 @@ var traversal: RefCounted
 var hud_overdrive: Control
 var vehicles: RefCounted
 var dragons: RefCounted
+var aircraft: RefCounted
 var story: RefCounted
 var gold := 0
 # Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
@@ -216,6 +219,7 @@ func _ready() -> void:
 	eye.add_provider(_eye_markers)
 	vehicles = Vehicles.new(self)
 	dragons = Dragons.new(self)
+	aircraft = Aircraft.new(self)
 	story = Story.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
@@ -500,6 +504,14 @@ func _apply_equipment() -> void:
 			var grip := equipment.find_child("socket_attach",true,false) as Node3D
 			if grip!=null:equipment.position=-equipment.to_local(grip.global_position)
 			return
+	if CombatRules.is_weapon(equipped):
+		# Procedural hyperfuture weapons share the imported weapons' grip-at-origin convention.
+		var hand := _weapon_socket()
+		if hand != null:
+			equipment = WeaponMesh.build(equipped)
+			hand.add_child(equipment)
+			equipment.set_meta("model_id", equipped)
+			return
 	equipment = _model(equipped, player, Vector3(.42, 1.0, -.15), "Spin")
 	# A carried-item display, not a fitted armor/retargeting system.
 	equipment.scale = Vector3.ONE * .75
@@ -512,6 +524,7 @@ func _build_world() -> void:
 		remove_child(world_root)
 		world_root.queue_free()
 	if vehicles != null: vehicles.reset()
+	if aircraft != null: aircraft.reset()
 	world_root = Node3D.new()
 	world_root.name = "World_" + str(worlds[selected_world].id)
 	add_child(world_root)
@@ -625,6 +638,7 @@ func _build_world() -> void:
 	open_world.build()
 	if outpost != null: NeoOutpost.build(self, outpost)
 	vehicles.build()
+	aircraft.build()
 	dragons.build()
 	story.enter_region()
 	_spawn_wildlife()
@@ -766,6 +780,12 @@ func _flora_zones() -> Array:
 	if open_world != null: zones.append_array(open_world.clearings(selected_world))
 	var outpost: Variant = _outpost_site()
 	if outpost != null: zones.append([outpost, 12.5, 10.0])
+	# Parking for hover cars and the hyperplane's landing meadow stay clear of trees and grass.
+	if vehicles != null:
+		for spot in vehicles._spots(): zones.append([spot[0], 4.0, 2.5])
+	if aircraft != null:
+		var meadow: Variant = aircraft._spot()
+		if meadow != null: zones.append([meadow[0], 7.5, 4.5])
 	return zones
 
 ## The region's Nexus Outpost site (cached per region); null when no flat site fits.
@@ -789,6 +809,7 @@ func _extra_markers() -> Array:
 	var outpost: Variant = _outpost_site()
 	if outpost != null: marks.append([Vector3(outpost.x, 0, outpost.y), Color("#4ff3ff"), 5.0, "Nexus-Außenposten"])
 	if vehicles != null: marks.append_array(vehicles.markers())
+	if aircraft != null: marks.append_array(aircraft.markers())
 	if dragons != null: marks.append_array(dragons.markers())
 	return marks
 
@@ -1183,10 +1204,13 @@ func _physics_process(delta: float) -> void:
 			"right": direction.x += 1
 	direction = direction.limit_length()
 	if menu_open or photo or health <= 0: direction = Vector2.ZERO
-	# At the wheel the car takes over movement and camera; the world keeps running around it.
-	if vehicles.driving():
+	# At the wheel or the stick the vehicle takes over movement and camera; the world keeps running.
+	if vehicles.driving() or aircraft.flying():
 		var held := not menu_open and not photo
-		vehicles.physics(delta, direction, held and (Input.is_action_pressed("sprint") or _touch_held("sprint")), held and (Input.is_action_pressed("jump") or _touch_held("jump")))
+		var boost := held and (Input.is_action_pressed("sprint") or _touch_held("sprint"))
+		var jump := held and (Input.is_action_pressed("jump") or _touch_held("jump"))
+		if vehicles.driving(): vehicles.physics(delta, direction, boost, jump)
+		else: aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"))
 		if not photo and not menu_open:
 			_update_enemies(delta)
 			_update_patrols(delta)
@@ -1291,6 +1315,7 @@ func _process(delta: float) -> void:
 	if combat != null and camera != null: combat.animate(delta)
 	if fx != null: fx.update(delta)
 	if vehicles != null: vehicles.update(delta)
+	if aircraft != null: aircraft.update(delta)
 	if eye != null: eye.update(delta)
 	if not reduced_motion:
 		_wildlife_react(delta)
@@ -1519,6 +1544,9 @@ func _interact() -> void:
 	if vehicles.driving():
 		vehicles.try_interact()
 		return
+	if aircraft.flying():
+		aircraft.try_interact()
+		return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -1551,11 +1579,13 @@ func _interact() -> void:
 		return
 	if open_world.interact(): return
 	if vehicles.try_interact(): return
+	if aircraft.try_interact(): return
 	notice = "Gehe zu einem Anker, zum Portal, zu einer Truhe oder Figur. E / Y interagiert in deiner Nähe."
 
 ## Context prompt for whatever E / Y would do right now.
 func _interaction_prompt() -> String:
 	if vehicles.driving(): return vehicles.prompt()
+	if aircraft.flying(): return aircraft.prompt()
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]
@@ -1565,10 +1595,12 @@ func _interaction_prompt() -> String:
 	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
 	var place: String = open_world.prompt()
-	return place if not place.is_empty() else vehicles.prompt()
+	if not place.is_empty(): return place
+	var car: String = vehicles.prompt()
+	return car if not car.is_empty() else aircraft.prompt()
 
 func _cast(index: int) -> bool:
-	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size() or vehicles.driving(): return false
+	if menu_open or photo or health <= 0 or index < 0 or index >= skills.size() or vehicles.driving() or aircraft.flying(): return false
 	var skill: Dictionary = skills[index]
 	if not Rules.can_cast(clock, float(cooldowns.get(skill.id, 0))):
 		notice = "Die Fähigkeit lädt noch auf."
@@ -2168,9 +2200,10 @@ func _item_hint(id: String) -> String:
 		"item-scroll": hint = "Setzt alle Abklingzeiten zurück"
 		"item-shield": hint = "Getragen: Blocken hält 85 % statt 60 % ab"
 		"item-helmet", "item-chestplate", "item-gauntlets", "item-boots": hint = "Rüstungsteil im Gepäck: −4 % erlittener Schaden"
-		"item-riftblade", "item-hellglaive":
+		"item-riftblade", "item-hellglaive", "item-plasmablade", "item-gravhammer", "item-pulsespear":
 			var profile := CombatRules.weapon(id)
 			hint = "Waffe · Schaden %d / %d / %d · Reichweite %.1f m · T wechselt" % [profile.damage[0], profile.damage[1], profile.damage[2], profile.reach]
+			if profile.has("special"): hint += " · Aufgeladener schwerer Schlag: " + str(CombatRules.SPECIALS[profile.special].text)
 	if OW.sell_price(id) > 0: hint += " · Händlerwert %d Gold" % OW.sell_price(id)
 	return hint
 
@@ -2178,7 +2211,9 @@ func _refresh_menu_details() -> void:
 	var level := _player_level()
 	menu_status.text = "Stufe %d · Gold %d · Essenz %d · Leben %d / %d" % [level, gold, essence, health, Rules.max_health(level)]
 	region_text.text = _region_summary()
-	gear_text.text = "Gold %d · Rüstung −%d %% Schaden · getragen: %s" % [gold, roundi(OW.armor_reduction(inventory) * 100), _item_label(equipped) if not equipped.is_empty() else "nichts"]
+	var arsenal: PackedStringArray = []
+	for id in combat.owned_weapons(): arsenal.append(str(CombatRules.weapon(id).name))
+	gear_text.text = "Gold %d · Rüstung −%d %% Schaden · getragen: %s\nWaffen (T wechselt): %s" % [gold, roundi(OW.armor_reduction(inventory) * 100), _item_label(equipped) if not equipped.is_empty() else "nichts", ", ".join(arsenal)]
 	if inventory_select.selected >= 0: item_text.text = _item_hint(str(items[inventory_select.selected].id))
 	ability_text.text = _ability_summary()
 
@@ -2454,7 +2489,7 @@ func _avatar_label(id: String) -> String:
 	return {"nexus-scout-full-pilot": "Nexus Scout · Full", "nexus-scout-mini-pilot": "Nexus Scout · Mini", "nexo-explorer-01": "Nexo Explorer", "explorer-blocky": "Explorer · Blocky"}.get(id, id)
 
 func _item_label(id: String) -> String:
-	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve"}.get(id, id)
+	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve", "item-plasmablade": "Plasmaklinge", "item-gravhammer": "Gravhammer", "item-pulsespear": "Pulsspeer"}.get(id, id)
 
 func _refresh_inventory() -> void:
 	var signature := JSON.stringify(inventory)

@@ -13,7 +13,8 @@ const PORTAL := Vector2(16, 0)
 const ARMOR := ["item-helmet", "item-chestplate", "item-gauntlets", "item-boots"]
 # Merchant stock: buy price in gold. Selling returns about 40 %.
 const SHOP := {"item-potion": 25, "item-food": 12, "item-scroll": 40, "item-shield": 120, "item-helmet": 90, "item-chestplate": 140,
-	"item-gauntlets": 80, "item-boots": 70, "item-amulet": 260, "item-riftblade": 180, "item-hellglaive": 320}
+	"item-gauntlets": 80, "item-boots": 70, "item-amulet": 260, "item-riftblade": 180, "item-hellglaive": 320,
+	"item-plasmablade": 260, "item-pulsespear": 300, "item-gravhammer": 340}
 const SELL_ONLY := {"item-crystal": 15, "item-artifact": 60}
 const LORE := {
 	"auralis": ["Neralyth hütet das Becken, seit der erste Nexus hier aufbrach.", "Die Anker summen in drei Tönen; zusammen öffnen sie das Portal."],

@@ -1,0 +1,30 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    "car-aero-lancer",
+    "car-aero-lancer-rear",
+    "car-nova-cruiser",
+    "car-nova-cruiser-rear",
+    "car-vortex-interceptor",
+    "car-vortex-interceptor-rear",
+    "car-atlas-hauler",
+    "car-atlas-hauler-rear",
+    "cars-lineup",
+    "plane-stratos-delta",
+    "plane-stratos-delta-flight",
+    "plane-aether-arrow",
+    "plane-aether-arrow-flight",
+    "weapon-plasmablade",
+    "weapon-gravhammer",
+    "weapon-pulsespear",
+    "special-gravbeben",
+    "special-plasmawelle",
+    "outpost",
+    "sky-tyrant",
+    "nexus-eye-hud",
+    "world-map"
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility design frames at Cinematic quality in Auralis Basin. Software rendering; no Android device or FPS acceptance.",
+  "status": "rendered"
+}

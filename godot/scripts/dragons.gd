@@ -53,6 +53,7 @@ func build() -> void:
 	var pool: Array = []
 	for row in data.species:
 		if str(row.id) != own: pool.append(row)
+	if pool.is_empty(): pool = data.species.duplicate()
 	var count: int = maxi(0, int(data.flights.perRegion[world]) - 1)
 	var radius: float = game.open_world.radius
 	for i in range(count):

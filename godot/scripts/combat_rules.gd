@@ -12,7 +12,18 @@ const WEAPONS := {
 		"windup": .12, "strike": .24, "duration": .46, "poses": ["slash_r", "slash_l", "overhead"], "stamina": 7.0, "push": 2.0, "color": "#7fe9ff"},
 	"item-hellglaive": {"name": "Höllengleve", "damage": [25.0, 25.0, 42.0], "reach": 3.1, "arc": 2.5,
 		"windup": .2, "strike": .36, "duration": .66, "poses": ["sweep", "thrust", "overhead"], "stamina": 10.0, "push": 3.2, "color": "#ff7a3e"},
+	# Hyperfuture weapons, procedurally modeled; a charged heavy swing triggers their special.
+	"item-plasmablade": {"name": "Plasmaklinge", "damage": [21.0, 23.0, 34.0], "reach": 2.5, "arc": 2.0,
+		"windup": .1, "strike": .2, "duration": .4, "poses": ["slash_r", "slash_l", "thrust"], "stamina": 7.0, "push": 1.6, "color": "#4ff3ff", "special": "wave"},
+	"item-gravhammer": {"name": "Gravhammer", "damage": [30.0, 30.0, 52.0], "reach": 2.6, "arc": 2.2,
+		"windup": .26, "strike": .42, "duration": .78, "poses": ["sweep", "overhead", "overhead"], "stamina": 12.0, "push": 4.0, "color": "#9b7bff", "special": "quake"},
+	"item-pulsespear": {"name": "Pulsspeer", "damage": [22.0, 24.0, 36.0], "reach": 3.4, "arc": 1.1,
+		"windup": .14, "strike": .26, "duration": .5, "poses": ["thrust", "thrust", "sweep"], "stamina": 8.0, "push": 2.4, "color": "#ffd166", "special": "lunge"},
 }
+# Weapon specials on a charged heavy swing: Plasma wave lane, gravity quake ring, phase lunge.
+const SPECIALS := {"wave": {"range": 12.0, "width": 2.2, "factor": .7, "text": "Plasmawelle"},
+	"quake": {"radius": 5.5, "factor": .6, "root": 1.4, "text": "Gravbeben"},
+	"lunge": {"distance": 6.0, "factor": .8, "phase": .25, "text": "Pulsstoß"}}
 const COMBO_WINDOW := .45
 const HEAVY_THRESHOLD := .3
 const MAX_CHARGE := 1.0

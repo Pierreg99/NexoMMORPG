@@ -177,7 +177,11 @@ Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktua
 - **Holo-Interface:** Glaspaneele, Neonbalken, Fähigkeitsleiste, Kompass und Minikarte, ein Menü mit sechs Tabs und Steuerungsoptionen.
 - **Superkräfte und Welt:** neun Superkräfte mit eigenen Effekten, ein fliegender Regionsdrache und fliehende Tiere.
 
-[Bericht mit echten Aufnahmen und Testumfang](docs/qa/HYPERFUTURE_2026-10-25.md)
+- **Fahrzeuge und Waffen:** vier Hover-Autos, zwei fliegbare Hyperplanes und drei Hyperfuture-Waffen mit Spezialangriffen.
+
+[![Hover-Autos – tatsächliche Godot-Aufnahmen](docs/qa/design-2026-10-25/cars.jpg)](docs/qa/DESIGN_2026-10-25.md)
+
+[Bericht mit echten Aufnahmen und Testumfang](docs/qa/HYPERFUTURE_2026-10-25.md) · [Design-Bilder](docs/qa/DESIGN_2026-10-25.md)
 
 ## Spielen
 
