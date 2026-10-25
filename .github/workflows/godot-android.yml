@@ -78,6 +78,10 @@ jobs:
           report=json.loads(Path('build/godot/campaign-report.json').read_text())
           assert report['status']=='pass' and report['essence']==600
           PY
+      - name: Check starts, minimap state and movement through actual physics
+        run: |
+          timeout 160s godot --headless --path godot --script res://tests/navigation_test.gd
+          cp build/navigation/navigation.json build/godot/navigation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

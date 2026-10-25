@@ -10,6 +10,7 @@ const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
+const Minimap = preload("res://scripts/minimap.gd")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
@@ -103,6 +104,13 @@ var inventory_select: OptionButton
 var movement_pad: GridContainer
 var action_pad: GridContainer
 var motion_check: CheckBox
+var minimap: Control
+var start_label: Label3D
+var jump_buffer := 0.0
+var coyote_time := 0.0
+var jump_was_held := false
+var motion_state := "Stand"
+var application_focused := true
 
 func _ready() -> void:
 	var smoke: bool = has_meta("run_smoke") or "--smoke-test" in OS.get_cmdline_user_args()
@@ -120,6 +128,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_bind_inputs()
+	_configure_display_scale()
 	if not test_mode: _load_progress()
 	_create_player()
 	_build_ui()
@@ -454,9 +463,8 @@ func _build_world() -> void:
 		var z := 2.0 + (i / 3) * 1.5
 		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
 	_create_landmarks(int(world.biome), glow, rock, random)
-	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
-	player.velocity = Vector3.ZERO
-	camera_rig.rotation.y = -PI / 2
+	_create_start_marker()
+	_place_at_start()
 	_apply_quality()
 	_refresh_ui()
 
@@ -815,16 +823,34 @@ func _physics_process(delta: float) -> void:
 			"left": direction.x -= 1
 			"right": direction.x += 1
 	direction = direction.limit_length()
-	if menu_open or photo or health <= 0: direction = Vector2.ZERO
+	var blocked := menu_open or photo or health<=0 or not application_focused
+	if blocked: direction = Vector2.ZERO
 	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
 	moving.y = 0
-	moving = moving.normalized()
+	moving = moving.normalized()*direction.length()
 	var sprint := Input.is_action_pressed("sprint") or _touch_held("sprint")
-	if clock >= dash_until:
-		player.velocity.x = moving.x * (7.0 if sprint else 4.2)
-		player.velocity.z = moving.z * (7.0 if sprint else 4.2)
+	if blocked:
+		player.velocity.x=0
+		player.velocity.z=0
+		dash_until=0
+	elif clock >= dash_until:
+		var target := Vector2(moving.x,moving.z)*(7.0 if sprint else 4.2)
+		var planar_velocity := Vector2(player.velocity.x,player.velocity.z)
+		var acceleration := (32.0 if direction.is_zero_approx() else 24.0) if player.is_on_floor() else 8.0
+		planar_velocity=planar_velocity.move_toward(target,acceleration*delta)
+		player.velocity.x=planar_velocity.x
+		player.velocity.z=planar_velocity.y
+	coyote_time=.10 if player.is_on_floor() else maxf(0,coyote_time-delta)
+	jump_buffer=maxf(0,jump_buffer-delta)
+	var jump_held := Input.is_action_pressed("jump") or _touch_held("jump")
+	if not blocked and jump_held and not jump_was_held:jump_buffer=.12
+	jump_was_held=jump_held
+	if blocked:jump_buffer=0
 	if not player.is_on_floor(): player.velocity.y -= 18 * delta
-	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
+	if not blocked and jump_buffer>0 and coyote_time>0:
+		player.velocity.y=6
+		jump_buffer=0
+		coyote_time=0
 	player.move_and_slide()
 	var planar := Vector2(player.position.x, player.position.z)
 	if planar.length() > Rules.WALK_RADIUS:
@@ -833,8 +859,10 @@ func _physics_process(delta: float) -> void:
 		player.position.z = planar.y
 	if player.position.y < _ground(player.position.x, player.position.z) - 2:
 		player.position.y = _ground(player.position.x, player.position.z) + .2
-	if moving.length_squared() > .01:
-		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(moving.x, moving.z), minf(1, delta * 12))
+	var actual_speed := Vector2(player.velocity.x,player.velocity.z).length()
+	if actual_speed>.12:
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-player.velocity.x,-player.velocity.z), 1-exp(-delta*14))
+	motion_state="Phasenschritt" if clock<dash_until else "Sprung" if not player.is_on_floor() and player.velocity.y>0 else "Sturz" if not player.is_on_floor() else "Sprint" if actual_speed>5 else "Gehen" if actual_speed>.12 else "Stand"
 	if photo:
 		_play_animation(visual, photo_clip)
 		var animator := _animation_player(visual)
@@ -842,12 +870,14 @@ func _physics_process(delta: float) -> void:
 		camera_rig.position = player.position + Vector3(0, photo_target_height, 0)
 		if photo_orbit and not reduced_motion: camera_rig.rotation.y += delta * .14
 	else:
-		_play_animation(visual, "Run" if direction.length_squared() > .01 and sprint else "Walk" if direction.length_squared() > .01 else "Idle")
+		_play_animation(visual, "Run" if actual_speed>5 else "Walk" if actual_speed>.12 else "Idle")
+		var animator := _animation_player(visual)
+		if animator!=null:animator.speed_scale=clampf(actual_speed/(7.0 if actual_speed>5 else 4.2),.65,1.3) if actual_speed>.12 else 1.0
 		camera_rig.position = player.position + Vector3(0, 1.5, 0)
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if right.length() > .18: _look(right * delta * 2.5)
-	if not photo and not menu_open: _update_enemies(delta)
+	if not photo and not menu_open and application_focused: _update_enemies(delta)
 	_refresh_ui()
 
 func _process(delta: float) -> void:
@@ -890,7 +920,7 @@ func _update_enemies(delta: float) -> void:
 		body.velocity.z = move.normalized().z * 2.2 if chase else 0.0
 		if not body.is_on_floor(): body.velocity.y -= delta * 18
 		body.move_and_slide()
-		if chase: enemy.visual.rotation.y = atan2(move.x, move.z)
+		if chase: enemy.visual.rotation.y = atan2(-move.x,-move.z)
 		if distance < 1.9 and clock >= float(enemy.attack_at) and health > 0:
 			enemy.attack_at = clock + (1.1 if enemy.boss else 1.6)
 			_play_animation(enemy.visual, "Attack_A")
@@ -903,8 +933,44 @@ func _respawn() -> void:
 	if health > 0: return
 	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
 	health = 100
-	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
-	player.velocity = Vector3.ZERO
+	_place_at_start()
+
+func _create_start_marker() -> void:
+	var at := Vector3(Rules.START.x,_ground(Rules.START.x,Rules.START.y),Rules.START.y)
+	_ring(world_root,at+Vector3.UP*.03,.8,_energy_material(Color("#83ddd1")))
+	start_label=Label3D.new()
+	start_label.text="STARTLAGER"
+	start_label.position=at+Vector3.UP*2.4
+	start_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	start_label.font_size=24
+	start_label.pixel_size=.006
+	world_root.add_child(start_label)
+
+func _place_at_start() -> void:
+	player.position=Vector3(Rules.START.x,_ground(Rules.START.x,Rules.START.y)+.3,Rules.START.y)
+	player.velocity=Vector3.ZERO
+	visual.rotation.y=-PI/2
+	camera_rig.rotation.y=-PI/2
+	camera_pitch.rotation.x=-.18
+	dash_until=0
+	jump_buffer=0
+	coyote_time=0
+	jump_was_held=false
+	touch_points.clear()
+	look_pointer=-1
+	motion_state="Stand"
+
+func _return_to_start() -> bool:
+	if photo or health<=0:return false
+	for enemy in enemies:
+		if enemy.health>0 and enemy.body.position.distance_to(player.position)<7:
+			notice="Gewinne zuerst Abstand zu den Wächtern."
+			return false
+	_place_at_start()
+	menu_open=false
+	notice="Zurück im Startlager · Fortschritt und Leben bleiben erhalten."
+	_refresh_ui()
+	return true
 
 func _progress_for(id: String) -> Dictionary:
 	if not progress.has(id): progress[id] = {"anchors": 0, "claimed": false, "defeated": 0, "boss_defeated": false}
@@ -1029,7 +1095,7 @@ func _cast(index: int) -> bool:
 	var mode := int(skill.mode)
 	if mode == 2: shield_until = clock + float(skill.duration)
 	if mode in [4, 6]:
-		var direction := visual.global_basis.z.normalized()
+		var direction := -visual.global_basis.z.normalized()
 		player.velocity = direction * 16 + Vector3(0, 1, 0)
 		dash_until = clock + .18
 	var damages := [40, 28, 0, 20, 0, 32, 30, 25, 55]
@@ -1134,7 +1200,15 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shield"): _cast(2)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN:application_focused=true
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		application_focused=false
+		dash_until=0
+		jump_buffer=0
+		coyote_time=0
+		if is_instance_valid(player):
+			player.velocity.x=0
+			player.velocity.z=0
 		touch_points.clear()
 		look_pointer = -1
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_progress()
@@ -1184,6 +1258,9 @@ func _build_ui() -> void:
 	ui.add_theme_font_size_override("font_size", 16)
 	ui.add_theme_color_override("font_color", Color("#e3eeef"))
 	canvas.add_child(ui)
+	minimap=Minimap.new()
+	minimap.name="Minimap"
+	ui.add_child(minimap)
 	hud = _panel()
 	ui.add_child(hud)
 	var hud_column := VBoxContainer.new()
@@ -1270,6 +1347,7 @@ func _build_ui() -> void:
 	_button("Ausgewähltes Item tragen", column, _equip_selected)
 	_button("Nahrung / Trank benutzen", column, _use_selected)
 	_button("Fotomodus · H", column, _toggle_photo)
+	_button("Zum Startlager · außerhalb des Kampfes",column,_return_to_start)
 	_label("Drei Wächter besiegen, Anker mit E aktivieren und das Portal abschließen. Hyper Dimension + Quantum Realms + Devil Haze Sky öffnen Endworld.", column, 13)
 	_label("WASD / linker Stick: bewegen · Shift: sprinten · Leertaste: springen · E: Anker · Q: Fähigkeit · 1: Phasenschritt · 2: Schild · rechte Maustaste / rechter Stick: Kamera", column, 12)
 	movement_pad = GridContainer.new()
@@ -1302,13 +1380,20 @@ func _touch_button(action: String, parent: Node) -> void:
 
 func _layout_ui() -> void:
 	if ui == null: return
+	_configure_display_scale()
 	var size := get_viewport().get_visible_rect().size
+	var map_width := 136.0 if size.x<700 or size.y<500 else 184.0
+	minimap.position=Vector2(size.x-map_width-16,64 if size.y<500 else 72)
+	minimap.size=Vector2(map_width,map_width+40)
 	hud.position = Vector2(16, 16)
-	hud.size.x = minf(400, size.x - 160)
-	hud.custom_minimum_size.x = hud.size.x
-	hud_text.custom_minimum_size.x = hud.size.x - 28
-	objective_text.custom_minimum_size.x = hud.size.x - 28
-	message_text.custom_minimum_size.x = hud.size.x - 28
+	var hud_width := minf(400,size.x-map_width-40)
+	hud_text.custom_minimum_size.x = hud_width - 28
+	objective_text.custom_minimum_size.x = hud_width - 28
+	message_text.custom_minimum_size.x = hud_width - 28
+	hud.custom_minimum_size.x = hud_width
+	hud.set_deferred("size",Vector2(hud_width,0))
+	message_text.max_lines_visible=1 if size.y<500 else -1
+	message_text.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if size.y<500 else TextServer.OVERRUN_NO_TRIMMING
 	menu_button.position = Vector2(size.x - 140, 16)
 	menu_button.size = Vector2(124, 44)
 	restore_button.position = menu_button.position
@@ -1316,9 +1401,16 @@ func _layout_ui() -> void:
 	menu.position = Vector2(maxf(16, size.x - 410), 76)
 	menu.size = Vector2(minf(394, size.x - 32), maxf(140, size.y - 92))
 	movement_pad.position = Vector2(16, size.y - 170)
-	action_pad.position = Vector2(size.x - 208, size.y - 118)
+	action_pad.position = Vector2(size.x - 208,size.y - (278 if size.x<500 else 118))
 	photo_panel.position = Vector2(maxf(16, size.x - 370), 76)
 	photo_panel.size = Vector2(minf(354, size.x - 32), maxf(140, size.y - 92))
+
+func _configure_display_scale() -> void:
+	# Keep responsive logical units on small windows and density-scaled Android UI.
+	var window := get_window()
+	var density := clampf(DisplayServer.screen_get_dpi()/160.0,1.0,3.0) if OS.has_feature("android") else 1.0
+	var logical := Vector2i(Vector2(window.size)/density)
+	if window.content_scale_size!=logical:window.content_scale_size=logical
 
 func _refresh_ui() -> void:
 	if hud_text == null or worlds.is_empty(): return
@@ -1331,6 +1423,8 @@ func _refresh_ui() -> void:
 	var status := "Abgeschlossen" if state.claimed else "Anker %d / 3" % count
 	hud_text.text = "%s\n%s · Leben %d · Essenz %d\n%s · %s" % [world.name, status, health, essence, skill.name, "%.1f s" % left if left > 0 else "bereit"]
 	var objective := _current_objective()
+	_update_minimap(state,objective)
+	if is_instance_valid(start_label):start_label.visible=not photo
 	objective_text.text = _objective_hint(objective)
 	if is_instance_valid(objective_marker):
 		objective_marker.visible = objective.has("position") and not photo
@@ -1355,6 +1449,17 @@ func _refresh_ui() -> void:
 	if menu_open:
 		_refresh_inventory()
 		_refresh_journal()
+
+func _update_minimap(state: Dictionary, objective: Dictionary) -> void:
+	if minimap==null:return
+	minimap.visible=not photo and not menu_open
+	var foes: Array = []
+	for enemy in enemies:
+		if enemy.health>0:foes.append(Vector2(enemy.body.position.x,enemy.body.position.z))
+	var forward := -visual.global_basis.z
+	var data := {"region":str(worlds[selected_world].name),"start":Rules.START,"anchors":ANCHORS,"portal":PORTAL,"bits":state.anchors,"enemies":foes,"player":Vector2(player.position.x,player.position.z),"forward":Vector2(forward.x,forward.z).normalized(),"motion":motion_state,"speed":Vector2(player.velocity.x,player.velocity.z).length()}
+	if objective.has("position"):data.objective=Vector2(objective.position.x,objective.position.z)
+	minimap.update_state(data)
 
 func _toggle_menu() -> void:
 	if photo: _toggle_photo()

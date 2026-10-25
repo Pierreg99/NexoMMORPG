@@ -2,6 +2,7 @@ extends RefCounted
 ## Engine-light terrain and once-only progression rules, in metres and seconds.
 
 const WALK_RADIUS := 24.0
+const START := Vector2(-6,0)
 
 static func hash_value(x: float, y: float) -> float:
 	return fposmod(sin(x * 127.1 + y * 311.7) * 43758.5453, 1.0)
