@@ -56,6 +56,8 @@ def build(mini=False):
           f'calf_{side}':f'Shin_{letter}',f'foot_{side}':f'Shin_{letter}'})
     for part in armored_parts(bm.Part,palette,mapping,scale=factor,mini=mini):
         part.finish(arm)
+    from species_overdrive import apply as species_overdrive
+    species_overdrive({'id':'nexus-scout-'+('mini' if mini else 'full')+'-pilot'},arm,factor,mapping)
     arm['conceptId']='chr-nexus-scout-001';arm['mini']=mini
     arm['modelStatus']='3d-pilot-not-game-ready';arm['surfacePipeline']='embedded-photographic-PBR'
     animator=bm.Animator(arm,factor)

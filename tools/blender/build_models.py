@@ -1277,6 +1277,9 @@ def main():
         if model['category']=='fauna':
             from lifelike_details import fauna_details
             fauna_details(model,Part)
+        if model['category'] in ('avatar','creature','mount','fauna'):
+            from species_overdrive import apply as species_overdrive
+            species_overdrive(model,builder=sys.modules[__name__])
         path = os.path.join(out, mid + '.glb')
         export(path)
         if a.save_blend:

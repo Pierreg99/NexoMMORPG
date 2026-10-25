@@ -33,6 +33,7 @@ def main():
     files = []
     for name in ['worlds', 'models', 'skins', 'abilities']:
         files.append((data / (name + '.json'), target / 'Data' / (name + '.json')))
+    files.append((ROOT / 'data/precision-overdrive.json', target / 'Data/overdrive.json'))
     for model in models:
         if not re.fullmatch(r'[a-z0-9-]+', model['id']):
             raise ValueError('Unsafe model ID: ' + model['id'])
