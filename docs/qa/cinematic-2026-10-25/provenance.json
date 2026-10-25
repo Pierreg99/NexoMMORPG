@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "ad72fc828c703b87f32b2659effd0317900ce674",
+  "capturedAtUtc": "2026-10-25T01:35:39.207653+00:00",
+  "pendingChanges": "Documentation and evidence only",
+  "sourceSha256": {
+    "godot/scripts/game.gd": "bfb7c990e0a78a7abc36489b90939935789c60a1e30c394c4ec249c55373ea01",
+    "godot/tests/cinematic_capture.gd": "f30f8743074b3a49c6703f39b661d8c2f9ab2e8efdd7fac2cb585f18289cc88a"
+  },
+  "evidenceSha256": {
+    "quantum.png": "22ee5f3817f6ee05def17025114711022dd8be2c9318702dd9a08d230a99d4ab",
+    "portrait.png": "f04d5594823e14f983e89e2068649a81fdbb9726f820a82271ab756d38b950bc",
+    "cinematic.json": "976b380847789d66e1d1bed94c84ae6e59a214cdc07d45ca4f932778a04f036c",
+    "android.json": "18849fd989848f2a74ace2bee403ac59f21f4995e40ccfc7d614cc02f9937752",
+    "runtime.json": "652742483427148d8baa9741f401d23dde5bdebc10d3f8fd173b71fe4d42722a",
+    "campaign.json": "bfec72cfda24d0ac476685673407613b9b77767e92191be698102256c63bf72b"
+  },
+  "physicalDeviceTests": "not-run",
+  "unrealBuild": "not-run"
+}

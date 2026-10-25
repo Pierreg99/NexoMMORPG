@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "capturedAtUtc": "2026-10-25T01:34:15+00:00",
+  "week": {
+    "from": "2026-10-19",
+    "to": "2026-10-25"
+  },
+  "source": {
+    "commit": "ad72fc828c703b87f32b2659effd0317900ce674",
+    "branch": "feat/cinematic-camera",
+    "workingTreeHasChanges": false,
+    "changedEntries": 0,
+    "commitHistoryAvailable": true
+  },
+  "counts": {
+    "browserRegions": 8,
+    "catalogAndPilotModels": 42,
+    "categories": {
+      "avatar": 4,
+      "creature": 13,
+      "mount": 3,
+      "prop": 7,
+      "fauna": 4,
+      "item": 11
+    },
+    "unrealWorldDefinitions": 12,
+    "unrealModelRecords": 42,
+    "unrealAbilityDefinitions": 9,
+    "runtimePalettePresets": 100,
+    "fullSkinConcepts": 100,
+    "miniSkinConcepts": 100,
+    "preparedLocalFbxRecords": 42,
+    "generatedLocalUnrealMaps": 0
+  },
+  "worlds": [
+    {
+      "id": "auralis",
+      "name": "Auralis Basin"
+    },
+    {
+      "id": "frostspire",
+      "name": "Frostspire Peaks"
+    },
+    {
+      "id": "emberforge",
+      "name": "Emberforge Range"
+    },
+    {
+      "id": "tideglass",
+      "name": "Tideglass Isles"
+    },
+    {
+      "id": "verdant",
+      "name": "Verdant Canopy"
+    },
+    {
+      "id": "umbral",
+      "name": "Umbral Mire"
+    },
+    {
+      "id": "sunscar",
+      "name": "Sunscar Expanse"
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reaches"
+    },
+    {
+      "id": "hyper-dimension",
+      "name": "Hyper Dimension"
+    },
+    {
+      "id": "quantum-realms",
+      "name": "Quantum Realms"
+    },
+    {
+      "id": "devil-haze-sky",
+      "name": "Devil Haze Sky"
+    },
+    {
+      "id": "endworld",
+      "name": "Endworld"
+    }
+  ],
+  "unreal": {
+    "targetVersion": "5.6",
+    "editorDetected": false,
+    "moduleBuild": "unverified",
+    "editorRuntime": "unverified",
+    "multiplayerRuntime": "unverified",
+    "physicalDevices": "unverified"
+  },
+  "checks": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iunreal/Source/NexoMMORPG/Public",
+        "unreal/Tests/rules.cpp",
+        "-o",
+        "/tmp/nexo-weekly-96a1g06q/nexo-rules"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "",
+      "name": "Portable C++-Spielregeln kompilieren"
+    },
+    {
+      "command": [
+        "<temporary native rules executable>"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards and cooldowns\n",
+      "name": "Portable C++-Spielregeln ausführen"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "unreal/Tests/test_data.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.127s\n\nOK\n",
+      "name": "Unreal-Migrationsdaten und Quellprüfsummen"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "scripts/update-project-status.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "README status matches the committed migration catalogs; no engine test inferred.\n",
+      "name": "README-Status entspricht den Daten"
+    }
+  ],
+  "dataReadErrors": [],
+  "commitWindow": {
+    "daysIncludingReportDate": 7,
+    "maximumListedCommits": 30
+  },
+  "commitsLastSevenDays": [
+    {
+      "sha": "ad72fc8",
+      "date": "2026-10-25",
+      "subject": "Add cinematic photo lenses, animation staging and clean PNG capture"
+    },
+    {
+      "sha": "6dd2fff",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #52 from Pierreg99/feat/precision-overdrive"
+    },
+    {
+      "sha": "1a1bdb9",
+      "date": "2026-10-24",
+      "subject": "Document Precision Overdrive comparisons, reduced geometry and rebuilt clients"
+    },
+    {
+      "sha": "aeb1e08",
+      "date": "2026-10-24",
+      "subject": "Add precision Overdrive armor and resonance modules with fewer avatar triangles"
+    },
+    {
+      "sha": "88200d1",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #51 from Pierreg99/feat/character-animal-detail"
+    },
+    {
+      "sha": "81e1858",
+      "date": "2026-10-24",
+      "subject": "Record character and fauna comparisons, preserved rigs and rebuilt client packages"
+    },
+    {
+      "sha": "4c58bf2",
+      "date": "2026-10-24",
+      "subject": "Refine all 24 character and animal models with rig-preserving geometry and PBR"
+    },
+    {
+      "sha": "096466a",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #50 from Pierreg99/feat/godot-voltage-graphics"
+    },
+    {
+      "sha": "f684206",
+      "date": "2026-10-24",
+      "subject": "Document verified graphics comparisons, quality budgets and Android build"
+    },
+    {
+      "sha": "6d9f5c6",
+      "date": "2026-10-24",
+      "subject": "Tune native lighting, physical terrain, water and energy shaders"
+    },
+    {
+      "sha": "22c63e5",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #49 from Pierreg99/feat/godot-campaign-journal"
+    },
+    {
+      "sha": "dfb9c22",
+      "date": "2026-10-24",
+      "subject": "Record full Godot campaign evidence and refreshed signed Android build"
+    },
+    {
+      "sha": "571cd33",
+      "date": "2026-10-24",
+      "subject": "Add guided twelve-region Godot campaign and persist defeated guardians"
+    },
+    {
+      "sha": "ee9901d",
+      "date": "2026-10-24",
+      "subject": "Document unavailable GitHub release uploads without advertising missing downloads"
+    },
+    {
+      "sha": "d965804",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #48 from Pierreg99/feat/godot-android-mjs"
+    },
+    {
+      "sha": "2e858bf",
+      "date": "2026-10-24",
+      "subject": "Refine 38 game assets and document verified Android and web builds"
+    },
+    {
+      "sha": "5115847",
+      "date": "2026-10-24",
+      "subject": "Implement native Godot Android client with twelve playable regions"
+    },
+    {
+      "sha": "c40ac65",
+      "date": "2026-10-24",
+      "subject": "Add fast MJS play/full distributions and deploy only runtime files"
+    },
+    {
+      "sha": "19e64b9",
+      "date": "2026-10-24",
+      "subject": "Stage shared Godot model sources and retain engine and texture notices"
+    },
+    {
+      "sha": "b6e289c",
+      "date": "2026-10-24",
+      "subject": "Record the first weekly run blocked by GitHub account limits"
+    },
+    {
+      "sha": "d8f85e7",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #47 from Pierreg99/feat/unreal-dimensional-worlds"
+    },
+    {
+      "sha": "27db646",
+      "date": "2026-10-24",
+      "subject": "Use explicit native color defaults across Unreal versions"
+    },
+    {
+      "sha": "f0ca29b",
+      "date": "2026-10-24",
+      "subject": "Refine Unreal README, gated weekly roadmap and automated status merges"
+    },
+    {
+      "sha": "45a5ba6",
+      "date": "2026-10-24",
+      "subject": "Prepare ARM64 Android packaging and support animated equipment"
+    },
+    {
+      "sha": "46a4e05",
+      "date": "2026-10-23",
+      "subject": "Implement native world campaign, characters, UMG touch and session networking"
+    },
+    {
+      "sha": "f1d6b2d",
+      "date": "2026-10-24",
+      "subject": "Merge pull request #46 from Pierreg99/feat/unreal-dimensional-worlds"
+    },
+    {
+      "sha": "f684097",
+      "date": "2026-10-23",
+      "subject": "Add reproducible Unreal asset pipeline and twelve world catalogs"
+    },
+    {
+      "sha": "4cfaab6",
+      "date": "2026-10-23",
+      "subject": "Add Unreal 5.6 native project foundation and compiled gameplay rules"
+    },
+    {
+      "sha": "16108fe",
+      "date": "2026-10-23",
+      "subject": "Merge pull request #45 from Pierreg99/docs/readme-showcase"
+    },
+    {
+      "sha": "9952d13",
+      "date": "2026-10-23",
+      "subject": "docs: redesign README with visual galleries and local entry points"
+    }
+  ],
+  "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."
+}

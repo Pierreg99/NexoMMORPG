@@ -1,0 +1,41 @@
+{
+  "checks": 26,
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "fov": 36.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/cinematic/auralis.png",
+      "shot": 0,
+      "width": 1280,
+      "world": "auralis"
+    },
+    {
+      "fov": 72.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/cinematic/hyper-dimension.png",
+      "shot": 2,
+      "width": 1280,
+      "world": "hyper-dimension"
+    },
+    {
+      "fov": 72.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/cinematic/quantum-realms.png",
+      "shot": 2,
+      "width": 1280,
+      "world": "quantum-realms"
+    },
+    {
+      "fov": 72.0,
+      "height": 800,
+      "path": "/workspace/NexoMMORPG/godot/../build/cinematic/devil-haze-sky.png",
+      "shot": 2,
+      "width": 1280,
+      "world": "devil-haze-sky"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scope": "Actual X11/OpenGL camera, imported animation playback/pause, reduced-motion orbit, blocked movement/combat, camera restoration and production PNG export. Software renderer, no physical tablet or FPS acceptance. Test mode bypasses normal saves; only newly created test PNGs are removed.",
+  "status": "pass"
+}

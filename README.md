@@ -57,6 +57,8 @@ Die vorbereiteten Godot-Dateien werden aus den vorhandenen GLBs und gemeinsamen 
 
 ### Verfeinerte Assets
 
+**Filmische Aufnahmen im Godot-Spiel:** Der Fotomodus bietet Porträt, Ganzkörper und Panorama, eine langsame Kamerafahrt und die Vorschau der vorhandenen Idle-/Walk-/Run-Animationen. Figurenanimationen lassen sich anhalten; PNGs werden ohne Bedienoberfläche und Gegneranzeigen gespeichert. Weniger Bewegung deaktiviert die automatische Kamerafahrt. [Tatsächliche Spielaufnahmen und Prüfstand](docs/qa/CINEMATIC_CAMERA_2026-10-25.md)
+
 **Precision Overdrive:** Die drei detaillierten Spieler-Avatare erhalten gefaste Sci-Fi-Paneele, einen konturierten Helm, Lichtkanäle und saubere Legierungs-/Gewebeoberflächen. Acht Drachen und zwei Reittiermodelle bekommen passende Resonanzmodule. Jeder dieser Avatare verwendet jetzt **21.240 statt 41.044 Dreiecke**, rund 48 % weniger; Knochen und Animationsdaten bleiben erhalten.
 
 | Vorher | Precision Overdrive |
