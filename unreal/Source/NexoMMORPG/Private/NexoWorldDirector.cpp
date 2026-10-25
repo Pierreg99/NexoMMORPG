@@ -136,7 +136,7 @@ void ANexoWorldDirector::BuildWorld()
     BuiltWorldIndex=WorldIndex;
     for(USceneComponent* C:Generated) if(IsValid(C)) C->DestroyComponent();
     Generated.Reset();Animated.Reset();RestTransforms.Reset();MotionRoots.Reset();MotionRest.Reset();AnchorMeshes.Reset();Companion=nullptr;RewardChest=nullptr;bChestOpened=false;
-    FloraMaterials.Reset();FloraInstances=0;FloraBlockers=0;
+    FloraMaterials.Reset();FloraInstances=0;FloraBlockers=0;Roamers.Reset();
     if(HasAuthority())
     {
         for(ANexoEnemy* Enemy:Enemies) if(IsValid(Enemy)) Enemy->Destroy();
@@ -218,8 +218,12 @@ void ANexoWorldDirector::BuildWorld()
         const float Z=GroundZ(PX,PY);
         const float DX=(GroundZ(PX+10,PY)-GroundZ(PX-10,PY))/20.f;
         const float DY=(GroundZ(PX,PY+10)-GroundZ(PX,PY-10))/20.f;
-        Vertices.Add(FVector(PX,PY,Z));Normals.Add(FVector(-DX,-DY,1).GetSafeNormal());
-        UV.Add(FVector2D(PX/700.f,PY/700.f));Colors.Add(FLinearColor::White);
+        const FVector Normal=FVector(-DX,-DY,1).GetSafeNormal();
+        Vertices.Add(FVector(PX,PY,Z));Normals.Add(Normal);
+        UV.Add(FVector2D(PX/700.f,PY/700.f));
+        // Ground layer weights for M_NexoTerrain: R exposed rock, G damp shoreline, B patch-tint mask.
+        const NexoRules::GroundLayers Layer=NexoRules::Layers(static_cast<NexoRules::Biome>(Info->Biome),PX*.01,PY*.01,Normal.Z);
+        Colors.Add(FLinearColor(float(Layer.Rock),float(Layer.Wet),float(Layer.Patch),1.f));
         Tangents.Add(FProcMeshTangent(FVector(1,0,DX).GetSafeNormal(),false));
         if(X<Segments && Y<Segments)
         {
@@ -229,7 +233,25 @@ void ANexoWorldDirector::BuildWorld()
     }
     Terrain->CreateMeshSection_LinearColor(0,Vertices,Indices,Normals,UV,Colors,Tangents,true);
     const FString GroundPath=TEXT("/Game/Nexo/Materials/MI_Ground_")+Info->Ground+TEXT(".MI_Ground_")+Info->Ground;
-    UMaterialInterface* Ground=LoadObject<UMaterialInterface>(nullptr,*GroundPath);
+    const FString LayeredPath=TEXT("/Game/Nexo/Materials/MI_Terrain_")+Info->Ground+TEXT(".MI_Terrain_")+Info->Ground;
+    UMaterialInterface* Ground=nullptr;
+    if(UMaterialInterface* Layered=LoadObject<UMaterialInterface>(nullptr,*LayeredPath))
+    {
+        // Region patch tint, amount and exposed-rock tint, as in the Godot and Unity terrain shaders.
+        static const TMap<FString,TTuple<FString,float,FString>> Tints={
+            {TEXT("auralis"),MakeTuple(FString(TEXT("7f9a52")),.55f,FString(TEXT("a49f96")))},{TEXT("verdant"),MakeTuple(FString(TEXT("5b8a3a")),.75f,FString(TEXT("8f9a86")))},
+            {TEXT("frostspire"),MakeTuple(FString(TEXT("dfe8ec")),.2f,FString(TEXT("8d97a3")))},{TEXT("tideglass"),MakeTuple(FString(TEXT("d8c79a")),.25f,FString(TEXT("b7aa98")))},
+            {TEXT("umbral"),MakeTuple(FString(TEXT("4f5d3b")),.5f,FString(TEXT("77786b")))},{TEXT("sunscar"),MakeTuple(FString(TEXT("d0a46a")),.35f,FString(TEXT("c49a72")))},
+            {TEXT("celestial"),MakeTuple(FString(TEXT("9086c4")),.35f,FString(TEXT("a8a3c0")))},{TEXT("emberforge"),MakeTuple(FString(TEXT("4a2f26")),.3f,FString(TEXT("6d625e")))},
+            {TEXT("devil-haze-sky"),MakeTuple(FString(TEXT("5a2a2c")),.35f,FString(TEXT("7a6466")))}};
+        const TTuple<FString,float,FString>* Tint=Tints.Find(Info->Id);
+        UMaterialInstanceDynamic* LayeredGround=UMaterialInstanceDynamic::Create(Layered,this);
+        LayeredGround->SetVectorParameterValue(TEXT("PatchTint"),FLinearColor(FColor::FromHex(Tint ? Tint->Get<0>() : FString(TEXT("ffffff")))));
+        LayeredGround->SetScalarParameterValue(TEXT("PatchAmount"),Tint ? Tint->Get<1>() : 0.f);
+        LayeredGround->SetVectorParameterValue(TEXT("RockTint"),FLinearColor(FColor::FromHex(Tint ? Tint->Get<2>() : FString(TEXT("9a98a6")))));
+        Ground=LayeredGround;
+    }
+    if(!Ground) Ground=LoadObject<UMaterialInterface>(nullptr,*GroundPath);
     if(!Ground){bAssetsMissing=true;Ground=Stone;}
     Terrain->SetMaterial(0,Ground);
     // Bounded arena obstacles; background rocks are deliberately non-colliding scenery.
@@ -281,6 +303,28 @@ void ANexoWorldDirector::BuildWorld()
         RewardChest=Cast<USkeletalMeshComponent>(PlaceModel(TEXT("prop-chest"),FVector(1400,270,GroundZ(1400,270)),FRotator(0,180,0)));
         const TCHAR* Fauna=Info->Biome==3 || Info->Biome==5 ? TEXT("fauna-frog") : Info->Biome==4 ? TEXT("fauna-beetle") : TEXT("fauna-fox");
         PlaceModel(Fauna,FVector(-1000,-650,GroundZ(-1000,-650)),FRotator(0,60,0),TEXT("Idle"));
+        // Five animals roam the outer meadow and three birds circle above the district, as in Godot and Unity.
+        for(int32 I=0;I<8;++I)
+        {
+            const bool bBird=I>=5;
+            FVector2D Center(0,0);
+            for(int32 Attempt=0;Attempt<24;++Attempt)
+            {
+                const float A=Random.FRandRange(0.f,2.f*PI);
+                Center=FVector2D(FMath::Cos(A),FMath::Sin(A))*Random.FRandRange(2600.f,4400.f);
+                const bool bLava=(Info->Biome==2 || Info->Biome==9) && Center.X>2000.f, bLandmark=Info->Biome>=6 && Center.X>2200.f;
+                if(GroundZ(Center.X,Center.Y)>-20.f && !bLava && !bLandmark) break;
+            }
+            if(bBird) Center=FVector2D(Random.FRandRange(-1000.f,1000.f),Random.FRandRange(-1000.f,1000.f));
+            const FString Clip=bBird ? TEXT("Fly") : FString(Fauna)==TEXT("fauna-frog") ? TEXT("Hop") : TEXT("Walk");
+            if(UPrimitiveComponent* Animal=PlaceModel(bBird ? TEXT("fauna-bird") : Fauna,FVector(Center.X,Center.Y,GroundZ(Center.X,Center.Y)),FRotator::ZeroRotator,Clip))
+            {
+                FNexoRoamer Roamer;Roamer.Node=Animal;Roamer.Center=Center;Roamer.Phase=Random.FRandRange(0.f,6.28f);
+                Roamer.Radius=bBird ? 1400.f+(I-5)*600.f : Random.FRandRange(300.f,600.f);
+                Roamer.Speed=bBird ? .22f-(I-5)*.04f : Random.FRandRange(.12f,.2f);Roamer.Height=bBird ? 900.f+(I-5)*250.f : 0.f;
+                Roamers.Add(Roamer);
+            }
+        }
         PlaceModel(TEXT("fauna-bird"),FVector(300,950,GroundZ(300,950)+420),FRotator(0,150,0),TEXT("Fly"));
         // All three existing mount meshes appear as animated camp fauna; riding is separate work.
         const TCHAR* Mounts[]={TEXT("mount-tidestrider"),TEXT("mount-emberhound"),TEXT("mount-tidestrider-blocky")};
@@ -430,6 +474,10 @@ void ANexoWorldDirector::BuildWorld()
             ANexoEnemy* Enemy=GetWorld()->SpawnActorDeferred<ANexoEnemy>(ANexoEnemy::StaticClass(),Spawn,this,nullptr,ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
             if(!Enemy) continue;
             Enemy->bBoss=I==3;Enemy->Health=I==3 ? 300.f : 70.f;Enemy->Home=P;
+            // Infernal realms use the Sentinel guardians and the Abyssal Archon boss, as in the Godot client.
+            const bool bInfernal=Info->Biome==2 || Info->Biome==9 || Info->Biome==10;
+            Enemy->ModelId=bInfernal ? (I==3 ? TEXT("enemy-abyssal-archon") : TEXT("enemy-infernal-sentinel")) : (I==3 ? TEXT("enemy-bogwraith") : TEXT("enemy-shardling"));
+            Enemy->ModelScale=I==3 && !bInfernal ? 1.5f : 1.f;
             Enemy->RewardExperience=I==3 ? NexoRules::BossReward : NexoRules::GuardianReward;
             UGameplayStatics::FinishSpawningActor(Enemy,Spawn);Enemies[I]=Enemy;
         }
@@ -602,6 +650,15 @@ void ANexoWorldDirector::Tick(float Delta)
         if(!IsValid(Animated[I])) continue;
         const FTransform& Rest=RestTransforms[I];
         Animated[I]->SetRelativeLocation(Rest.GetLocation()+FVector(Still ? 0.f : FMath::Sin(VisualTime*.4f+I)*75.f,0,Still ? 0.f : FMath::Sin(VisualTime*.9f+I)*90.f));
+    }
+    for(const FNexoRoamer& Roamer:Roamers)
+    {
+        USceneComponent* Node=Roamer.Node.Get();
+        if(!Node || Still) continue;
+        const float A=Roamer.Phase+VisualTime*Roamer.Speed;
+        const FVector2D At=Roamer.Center+FVector2D(FMath::Cos(A),FMath::Sin(A))*Roamer.Radius;
+        Node->SetRelativeLocation(FVector(At.X,At.Y,GroundZ(At.X,At.Y)+Roamer.Height));
+        Node->SetRelativeRotation(FRotator(0.f,FMath::RadiansToDegrees(A)+90.f,0.f));
     }
     const FNexoWorldInfo* Info=GetWorldInfo();
     const APlayerController* PC=GetWorld()->GetFirstPlayerController();

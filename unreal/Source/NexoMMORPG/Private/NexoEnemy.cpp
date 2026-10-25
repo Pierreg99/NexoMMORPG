@@ -55,15 +55,11 @@ void ANexoEnemy::BeginPlay()
         FallbackBody->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")));
         UE_LOG(LogTemp,Warning,TEXT("NEXO enemy model missing; run Tools/import_assets.py in Unreal Editor."));
     }
-    if(bPatrol)
-    {
-        GetMesh()->SetRelativeScale3D(FVector(ModelScale));
-        WanderTarget=Home;
-    }
+    GetMesh()->SetRelativeScale3D(FVector(ModelScale));
+    if(bPatrol) WanderTarget=Home;
     if(bBoss)
     {
         GetCapsuleComponent()->SetCapsuleSize(65.f,130.f);
-        GetMesh()->SetRelativeScale3D(FVector(1.5f));
         GetMesh()->SetRelativeLocation(FVector(0,0,-130.f));
         FallbackBody->SetRelativeScale3D(FVector(1.2f,1.2f,2.f));
     }

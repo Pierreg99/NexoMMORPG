@@ -58,6 +58,26 @@ namespace NexoRules
         if(!std::isfinite(health) || !std::isfinite(damage) || !std::isfinite(maximum)) return 0.;
         return std::clamp(health - (shield ? 0. : std::max(0.,damage)),0.,std::max(1.,maximum));
     }
+    // Low-frequency ground variation shared with godot/shaders/terrain.gdshader and the Unity terrain shader.
+    inline double MacroNoise(double x, double y)
+    {
+        return std::sin(x*.031+std::sin(y*.023)*2.)*.5+std::sin(y*.047-x*.017)*.35+std::sin((x+y)*.083)*.15;
+    }
+    struct GroundLayers { double Rock = 0, Wet = 0, Patch = 0; };
+    // Vertex weights for the layered ground: exposed rock on steep slopes (stricter on snowfields),
+    // the damp band above the Tideglass/Umbral water line and the patch-tint mask.
+    inline GroundLayers Layers(Biome type, double x, double y, double normalUp)
+    {
+        const auto smooth = [](double a, double b, double v) { const double t = std::clamp((v-a)/(b-a),0.,1.); return t*t*(3-2*t); };
+        const bool snow = type == Biome::Snow;
+        const double macro = MacroNoise(x,y);
+        const double level = type == Biome::Coast || type == Biome::Marsh ? -.7 : -100.;
+        GroundLayers layers;
+        layers.Rock = smooth(snow ? .3 : .18, snow ? .5 : .36, 1-std::clamp(normalUp,0.,1.)+macro*.05);
+        layers.Wet = 1-smooth(level,level+.9,Height(type,x,y));
+        layers.Patch = smooth(-.35,.55,macro);
+        return layers;
+    }
     // Worldscale experience curve; identical to godot/scripts/world_rules.gd and worldscale.json.
     constexpr int MaxLevel = 30;
     inline int XpForLevel(int level)

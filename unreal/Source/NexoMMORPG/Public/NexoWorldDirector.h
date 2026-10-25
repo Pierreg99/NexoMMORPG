@@ -9,6 +9,13 @@ class USkeletalMeshComponent;
 class UMaterialInstanceDynamic;
 class ANexoEnemy;
 class ANexoCharacter;
+// Ambient animal on a circular route; the component itself is owned through ANexoWorldDirector::Generated.
+struct FNexoRoamer
+{
+    TWeakObjectPtr<USceneComponent> Node;
+    FVector2D Center = FVector2D::ZeroVector;
+    float Phase = 0.f, Radius = 300.f, Speed = .15f, Height = 0.f;
+};
 UCLASS()
 class NEXOMMORPG_API ANexoWorldDirector : public AActor
 {
@@ -44,6 +51,7 @@ private:
     UPROPERTY(Replicated) TArray<TObjectPtr<ANexoEnemy>> Patrols;
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> FloraMaterials;
     TArray<float> FloraDensity;
+    TArray<FNexoRoamer> Roamers;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> AnchorMeshes;
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Companion;
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> RewardChest;

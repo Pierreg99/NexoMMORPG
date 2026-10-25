@@ -193,6 +193,11 @@ def landscapes():
         for param,channel,kind in [('BaseMap','diff','color'),('NormalMap','nor_gl','normal'),('ORMMap','rough','orm')]:
             MAT.set_material_instance_texture_parameter_value(m,param,texture('Landscape/'+ground+'_'+channel+'.jpg',kind))
         vector(m,'BaseColor',[1,1,1]);scalar(m,'Metallic',0);scalar(m,'Roughness',.9);scalar(m,'UVScale',1);save(m)
+        # Layered variant used by ANexoWorldDirector when present; the plain MI_Ground stays as fallback.
+        t=instance('MI_Terrain_'+ground,TERRAIN)
+        for param,channel,kind in [('BaseMap','diff','color'),('NormalMap','nor_gl','normal'),('ORMMap','rough','orm')]:
+            MAT.set_material_instance_texture_parameter_value(t,param,texture('Landscape/'+ground+'_'+channel+'.jpg',kind))
+        MAT.set_material_instance_texture_parameter_value(t,'RockMap',texture('Landscape/dark_rock_02_diff.jpg','color'));scalar(t,'UVScale',1);save(t)
     bark=instance('MI_Bark',PBR)
     for param,file,kind in [('BaseMap','bark-color.jpg','color'),('NormalMap','bark-normal.jpg','normal'),('ORMMap','bark-roughness.jpg','orm')]:
         MAT.set_material_instance_texture_parameter_value(bark,param,texture('Landscape/'+file,kind))
@@ -218,6 +223,45 @@ def landscapes():
             link(offset,'',sample,'UVs');MAT.connect_material_property(sample,output,prop)
             if kind=='color':MAT.connect_material_property(sample,'RGB',unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
         MAT.recompile_material(foliage);save(foliage)
+
+def terrain_material():
+    """Layered ground master driven by the terrain vertex colors from NexoRules::Layers:
+    R exposed rock (RockMap * RockTint), G damp shoreline (darker, smoother), B patch-tint mask (PatchTint * PatchAmount)."""
+    existing=load('/Game/Nexo/Materials/M_NexoTerrain')
+    if existing:return existing
+    m=asset('M_NexoTerrain','/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+    uv=expression(m,unreal.MaterialExpressionTextureCoordinate,x=-1600,y=0)
+    tiling=expression(m,unreal.MaterialExpressionScalarParameter,'UVScale',-1600,150);tiling.set_editor_property('default_value',1.)
+    tiled=expression(m,unreal.MaterialExpressionMultiply,x=-1400,y=0);link(uv,'',tiled,'A');link(tiling,'',tiled,'B')
+    samples={}
+    for param,y,kind,sampler in [('BaseMap',-300,'color',unreal.MaterialSamplerType.SAMPLERTYPE_COLOR),('RockMap',0,'color',unreal.MaterialSamplerType.SAMPLERTYPE_COLOR),
+                                 ('NormalMap',300,'normal',unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL),('ORMMap',600,'orm',unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)]:
+        node=expression(m,unreal.MaterialExpressionTextureSampleParameter2D,param,-1150,y)
+        node.set_editor_property('texture',texture('Landscape/dark_rock_02_'+{'color':'diff','normal':'nor_gl','orm':'rough'}[kind]+'.jpg',kind))
+        node.set_editor_property('sampler_type',sampler)
+        link(tiled,'',node,'UVs');samples[param]=node
+    weights=expression(m,unreal.MaterialExpressionVertexColor,x=-1150,y=900)
+    patch_tint=expression(m,unreal.MaterialExpressionVectorParameter,'PatchTint',-900,-500);patch_tint.set_editor_property('default_value',unreal.LinearColor(1,1,1,1))
+    patch_amount=expression(m,unreal.MaterialExpressionScalarParameter,'PatchAmount',-900,-380)
+    rock_tint=expression(m,unreal.MaterialExpressionVectorParameter,'RockTint',-900,100);rock_tint.set_editor_property('default_value',unreal.LinearColor(.82,.8,.78,1))
+    strong=expression(m,unreal.MaterialExpressionMultiply,x=-700,y=-500);strong.set_editor_property('const_b',1.7);link(patch_tint,'',strong,'A')
+    mask=expression(m,unreal.MaterialExpressionMultiply,x=-700,y=-380);link(weights,'B',mask,'A');link(patch_amount,'',mask,'B')
+    factor=expression(m,unreal.MaterialExpressionLinearInterpolate,x=-500,y=-450);factor.set_editor_property('const_a',1.)
+    link(strong,'',factor,'B');link(mask,'',factor,'Alpha')
+    tinted=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=-300);link(samples['BaseMap'],'RGB',tinted,'A');link(factor,'',tinted,'B')
+    rocky=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=0);link(samples['RockMap'],'RGB',rocky,'A');link(rock_tint,'',rocky,'B')
+    layered=expression(m,unreal.MaterialExpressionLinearInterpolate,x=-100,y=-150);link(tinted,'',layered,'A');link(rocky,'',layered,'B');link(weights,'R',layered,'Alpha')
+    damp=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=900);damp.set_editor_property('const_b',.32);link(weights,'G',damp,'A')
+    dry=expression(m,unreal.MaterialExpressionOneMinus,x=-100,y=900);link(damp,'',dry,'')
+    color=expression(m,unreal.MaterialExpressionMultiply,x=100,y=0);link(layered,'',color,'A');link(dry,'',color,'B')
+    MAT.connect_material_property(color,'',unreal.MaterialProperty.MP_BASE_COLOR)
+    MAT.connect_material_property(samples['NormalMap'],'RGB',unreal.MaterialProperty.MP_NORMAL)
+    gloss=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=1050);gloss.set_editor_property('const_b',.8);link(weights,'G',gloss,'A')
+    rough=expression(m,unreal.MaterialExpressionLinearInterpolate,x=100,y=600);rough.set_editor_property('const_b',.42)
+    link(samples['ORMMap'],'R',rough,'A');link(gloss,'',rough,'Alpha')
+    MAT.connect_material_property(rough,'',unreal.MaterialProperty.MP_ROUGHNESS)
+    MAT.recompile_material(m);save(m)
+    return m
 
 def flora_material():
     """Vertex-colored flora master for the runtime Worldscale meshes (NexoFlora.h).
@@ -275,6 +319,7 @@ def flora_material():
 try:
     for folder in ['Materials','Models','Textures','Maps']:mkdir('/Game/Nexo/'+folder)
     PBR=master_material('M_NexoPBR');GLOW=master_material('M_NexoGlow',glow=True);GLASS=master_material('M_NexoGlass',glass=True)
+    TERRAIN=terrain_material()
     for model in json.loads((DATA/'models.json').read_text())['models']:import_model(model)
     landscapes()
     flora_material()
