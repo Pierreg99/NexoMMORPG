@@ -31,7 +31,7 @@ def main():
     target = ROOT / 'godot'
     models = json.loads((data / 'models.json').read_text(encoding='utf-8'))['models']
     files = []
-    for name in ['worlds', 'models', 'skins', 'abilities']:
+    for name in ['worlds', 'models', 'skins', 'abilities', 'worldscale']:
         files.append((data / (name + '.json'), target / 'Data' / (name + '.json')))
     files.append((ROOT / 'data/precision-overdrive.json', target / 'Data/overdrive.json'))
     for model in models:

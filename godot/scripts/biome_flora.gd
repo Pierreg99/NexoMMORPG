@@ -4,11 +4,7 @@ extends RefCounted
 ## MultiMeshes. Gameplay clearings, trails, water lines and landmark districts stay free.
 
 const FoliageShader = preload("res://shaders/foliage.gdshader")
-const SPAN := 78.0
-const CHUNK := 32.0
 const FLORA_LAYER := 8
-# Fractions of authored non-solid instances per Performance / Balanced / Cinematic.
-const DENSITY := [.25, .6, 1.0]
 
 # ---------------------------------------------------------------- geometry helpers
 
@@ -538,117 +534,17 @@ static func _stone_material(texture: Texture2D, normal: Texture2D) -> StandardMa
 
 # ---------------------------------------------------------------- region kits
 
-static func kit(world_id: String, accent: Color) -> Array:
-	# kind: grass/fern/flower/shrub/broadleaf/conifer/dead/palm/cactus/reeds/mushroom/crystal/spike/columns/log/coral/pebble/boulder
-	# count is the Cinematic count; non-solid kinds scale with DENSITY, solid kinds stay identical in every profile.
-	var c := func(hex: String) -> Color: return Color(hex)
-	match world_id:
-		"auralis": return [
-			{"kind": "grass", "count": 5200, "colors": [c.call("#3b5424"), c.call("#a7c763")], "patch": .45},
-			{"kind": "flower", "count": 520, "colors": [accent, c.call("#fff4c9"), c.call("#4c7a2e")], "patch": .55},
-			{"kind": "flower", "count": 380, "colors": [c.call("#f2c84b"), c.call("#8a4a1c"), c.call("#4c7a2e")], "patch": .6},
-			{"kind": "shrub", "count": 170, "colors": [c.call("#4a6e2d")], "min": 9.0},
-			{"kind": "broadleaf", "count": 46, "colors": [c.call("#6a5039"), c.call("#58843a")], "min": 13.0},
-			{"kind": "conifer", "count": 22, "colors": [c.call("#4f3d2c"), c.call("#2f5130")], "min": 30.0},
-			{"kind": "log", "count": 10, "colors": [c.call("#6b5440"), c.call("#5e7f38")], "min": 10.0},
-			{"kind": "boulder", "count": 14, "min": 9.0},
-			{"kind": "pebble", "count": 420}]
-		"verdant": return [
-			{"kind": "grass", "count": 3800, "colors": [c.call("#2c4520"), c.call("#86b450")], "patch": .5},
-			{"kind": "fern", "count": 900, "colors": [c.call("#2a4d22"), c.call("#5f9a3c")], "patch": .45},
-			{"kind": "conifer", "count": 120, "colors": [c.call("#4a3828"), c.call("#284628")], "min": 11.0, "height": 1.25},
-			{"kind": "broadleaf", "count": 34, "colors": [c.call("#5d4633"), c.call("#3f6d2c")], "min": 12.0},
-			{"kind": "mushroom", "count": 160, "colors": [c.call("#b0503a"), c.call("#e8dccb")], "min": 6.0},
-			{"kind": "log", "count": 18, "colors": [c.call("#5d4633"), c.call("#4f7d33")], "min": 8.0},
-			{"kind": "shrub", "count": 140, "colors": [c.call("#36572a")], "min": 8.0},
-			{"kind": "boulder", "count": 16, "min": 9.0, "moss": true},
-			{"kind": "pebble", "count": 300}]
-		"frostspire": return [
-			{"kind": "grass", "count": 1600, "colors": [c.call("#59685f"), c.call("#c9d8d0")], "patch": .62, "height": .7},
-			{"kind": "conifer", "count": 96, "colors": [c.call("#3e3226"), c.call("#26402e")], "min": 12.0, "snow": true},
-			{"kind": "crystal", "count": 40, "colors": [c.call("#bfe9ff")], "min": 10.0, "solid": true},
-			{"kind": "shrub", "count": 80, "colors": [c.call("#5b6e66")], "min": 8.0},
-			{"kind": "boulder", "count": 18, "min": 9.0},
-			{"kind": "pebble", "count": 360}]
-		"emberforge": return [
-			{"kind": "columns", "count": 30, "colors": [c.call("#3a3433")], "min": 11.0},
-			{"kind": "spike", "count": 46, "colors": [c.call("#241a1b")], "glow": accent, "min": 9.0},
-			{"kind": "dead", "count": 26, "colors": [c.call("#2a2220")], "min": 10.0},
-			{"kind": "crystal", "count": 60, "colors": [c.call("#ff7a2e")], "min": 7.0, "small": true},
-			{"kind": "grass", "count": 1100, "colors": [c.call("#4a3d36"), c.call("#a48a72")], "patch": .7, "height": .4},
-			{"kind": "boulder", "count": 16, "min": 9.0},
-			{"kind": "pebble", "count": 480}]
-		"tideglass": return [
-			{"kind": "palm", "count": 44, "colors": [c.call("#8a6f52"), c.call("#4f8a3a")], "min": 9.0},
-			{"kind": "grass", "count": 2200, "colors": [c.call("#7c7d48"), c.call("#ddd08f")], "patch": .55, "height": .75},
-			{"kind": "shrub", "count": 90, "colors": [c.call("#56773a")], "min": 8.0},
-			{"kind": "coral", "count": 260, "colors": [c.call("#ff7f8f")], "water": "under"},
-			{"kind": "coral", "count": 200, "colors": [c.call("#ffa04d")], "water": "under"},
-			{"kind": "coral", "count": 140, "colors": [accent], "water": "under"},
-			{"kind": "log", "count": 10, "colors": [c.call("#bba78f"), c.call("#c9b79c")], "min": 9.0},
-			{"kind": "boulder", "count": 10, "min": 9.0},
-			{"kind": "pebble", "count": 380}]
-		"umbral": return [
-			{"kind": "dead", "count": 70, "colors": [c.call("#3b3a33")], "min": 10.0},
-			{"kind": "reeds", "count": 700, "colors": [c.call("#55613a"), c.call("#5a3a22")], "water": "shore"},
-			{"kind": "mushroom", "count": 240, "colors": [accent, c.call("#c7bfa8")], "glow": accent, "min": 5.0},
-			{"kind": "grass", "count": 2600, "colors": [c.call("#283424"), c.call("#64744a")], "patch": .5},
-			{"kind": "log", "count": 22, "colors": [c.call("#3f3a30"), c.call("#4c6a3a")], "min": 8.0},
-			{"kind": "shrub", "count": 110, "colors": [c.call("#33452f")], "min": 8.0},
-			{"kind": "boulder", "count": 10, "min": 9.0, "moss": true},
-			{"kind": "pebble", "count": 240}]
-		"sunscar": return [
-			{"kind": "cactus", "count": 60, "colors": [c.call("#5f7d45")], "min": 9.0},
-			{"kind": "columns", "count": 16, "colors": [c.call("#c49a68")], "min": 18.0},
-			{"kind": "dead", "count": 20, "colors": [c.call("#cdbba0")], "min": 12.0},
-			{"kind": "shrub", "count": 150, "colors": [c.call("#8a7550")], "min": 7.0},
-			{"kind": "grass", "count": 1500, "colors": [c.call("#8c7a4f"), c.call("#e0c993")], "patch": .66, "height": .5},
-			{"kind": "boulder", "count": 18, "min": 9.0},
-			{"kind": "pebble", "count": 460}]
-		"celestial": return [
-			{"kind": "crystal", "count": 70, "colors": [c.call("#c9b8ff")], "min": 10.0, "solid": true},
-			{"kind": "broadleaf", "count": 30, "colors": [c.call("#5d586c"), c.call("#7d86c2")], "min": 13.0},
-			{"kind": "grass", "count": 3000, "colors": [c.call("#4b4670"), c.call("#c0b2ee")], "patch": .5},
-			{"kind": "flower", "count": 520, "colors": [accent, c.call("#ffffff"), c.call("#5c5a86")], "patch": .55},
-			{"kind": "shrub", "count": 70, "colors": [c.call("#706d9a")], "min": 8.0},
-			{"kind": "boulder", "count": 14, "min": 9.0},
-			{"kind": "pebble", "count": 360}]
-		"hyper-dimension": return [
-			{"kind": "crystal", "count": 64, "colors": [accent], "min": 10.0, "solid": true},
-			{"kind": "reeds", "count": 340, "colors": [c.call("#1f4a52"), accent], "glow": accent, "min": 6.0},
-			{"kind": "spike", "count": 30, "colors": [c.call("#1a2236")], "glow": accent, "min": 12.0},
-			{"kind": "grass", "count": 1200, "colors": [c.call("#24405a"), c.call("#6fc2c4")], "patch": .65},
-			{"kind": "pebble", "count": 380}]
-		"quantum-realms": return [
-			{"kind": "crystal", "count": 46, "colors": [accent], "min": 10.0, "solid": true},
-			{"kind": "reeds", "count": 300, "colors": [c.call("#183a44"), accent], "glow": accent, "min": 6.0},
-			{"kind": "grass", "count": 1300, "colors": [c.call("#21485a"), c.call("#78c8cf")], "patch": .62},
-			{"kind": "boulder", "count": 10, "min": 9.0},
-			{"kind": "pebble", "count": 400}]
-		"devil-haze-sky": return [
-			{"kind": "spike", "count": 60, "colors": [c.call("#1e1416")], "glow": accent, "min": 9.0},
-			{"kind": "dead", "count": 36, "colors": [c.call("#22191a")], "min": 10.0},
-			{"kind": "crystal", "count": 80, "colors": [accent], "min": 7.0, "small": true},
-			{"kind": "grass", "count": 1300, "colors": [c.call("#4a2a2c"), c.call("#a8665a")], "patch": .62, "height": .45},
-			{"kind": "boulder", "count": 14, "min": 9.0},
-			{"kind": "pebble", "count": 440}]
-		"endworld": return [
-			{"kind": "crystal", "count": 70, "colors": [accent], "min": 10.0, "solid": true},
-			{"kind": "spike", "count": 40, "colors": [c.call("#2b2340")], "glow": c.call("#9d7bff"), "min": 11.0},
-			{"kind": "dead", "count": 24, "colors": [c.call("#8f8aa0")], "min": 12.0},
-			{"kind": "grass", "count": 1500, "colors": [c.call("#3a3352"), c.call("#a596cf")], "patch": .6},
-			{"kind": "flower", "count": 260, "colors": [accent, c.call("#fff1d6"), c.call("#4a4266")], "patch": .6},
-			{"kind": "pebble", "count": 380}]
-	return []
-
-const SOLID := ["broadleaf", "conifer", "dead", "palm", "cactus", "columns", "boulder", "spike"]
-const SMALL := ["grass", "fern", "flower", "pebble", "mushroom", "coral", "reeds"]
-# Visibility end distances per profile; 0 keeps the kind visible to the fog line.
-const RANGES := {"grass": [30.0, 48.0, 72.0], "fern": [32.0, 52.0, 78.0], "flower": [28.0, 46.0, 68.0], "pebble": [30.0, 52.0, 80.0],
-	"mushroom": [36.0, 58.0, 90.0], "coral": [40.0, 60.0, 95.0], "reeds": [40.0, 64.0, 100.0], "shrub": [48.0, 75.0, 0.0]}
-# Collision radius and height in mesh units for kinds that physically block movement.
-const COLLIDERS := {"broadleaf": [.4, 4.0], "conifer": [.38, 4.0], "dead": [.3, 3.0], "palm": [.28, 3.0], "cactus": [.36, 2.6],
-	"columns": [1.25, 2.5], "boulder": [.42, 1.0], "spike": [.42, 2.2], "crystal": [.5, 1.6]}
+static func kit(data: Dictionary, world_id: String, accent: Color) -> Array:
+	# Region kits live in the shared Worldscale catalog (also read by Unreal); "accent" is the region color.
+	var entries: Array = []
+	for source in data.get("kits", {}).get(world_id, []):
+		var entry: Dictionary = source.duplicate(true)
+		var colors: Array = []
+		for value in entry.get("colors", []): colors.append(accent if value == "accent" else Color(str(value)))
+		entry.colors = colors
+		if entry.has("glow"): entry.glow = accent if entry.glow == "accent" else Color(str(entry.glow))
+		entries.append(entry)
+	return entries
 
 static func _variants(entry: Dictionary, seed_value: int, game: Node3D) -> Array:
 	var kind: String = entry.kind
@@ -692,8 +588,11 @@ static func _clear(x: float, z: float, zones: Array, paths: Array, small: bool) 
 		if p.distance_to(a.lerp(b, t)) < (path[3] if small else path[2]): return false
 	return true
 
-static func build(game: Node3D, world: Dictionary, world_index: int, zones: Array, paths: Array, boxes: Array, water: Dictionary) -> Dictionary:
-	var state := {"chunks": [], "materials": [], "solids": 0, "instances": 0, "triangles": 0, "kinds": {}, "positions": []}
+static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index: int, zones: Array, paths: Array, boxes: Array, water: Dictionary) -> Dictionary:
+	var span: float = data.spanMetres
+	var chunk_size: float = data.chunkMetres
+	var state := {"chunks": [], "materials": [], "solids": 0, "instances": 0, "triangles": 0, "kinds": {}, "positions": [],
+		"density": data.densityByProfile, "ranges": data.rangesMetres, "small_kinds": data.smallKinds}
 	var root := Node3D.new()
 	root.name = "Flora"
 	game.world_root.add_child(root)
@@ -720,21 +619,22 @@ static func build(game: Node3D, world: Dictionary, world_index: int, zones: Arra
 	var noise := FastNoiseLite.new()
 	noise.seed = 913 + world_index
 	noise.frequency = .045
-	var entries := kit(str(world.id), accent)
+	var entries := kit(data, str(world.id), accent)
+	var colliders: Dictionary = data.collidersMetres
 	for e in range(entries.size()):
 		var entry: Dictionary = entries[e]
 		var kind: String = entry.kind
-		var solid: bool = kind in SOLID or entry.get("solid", false)
-		var small: bool = kind in SMALL
+		var solid: bool = kind in data.solidKinds or entry.get("solid", false)
+		var small: bool = kind in data.smallKinds
 		var meshes := _variants(entry, random.randi(), game)
 		for mesh in meshes: _assign_materials(mesh, kind, entry, materials, state)
-		var target: int = entry.count
+		var target: int = int(entry.count)
 		var placed: Array = []
 		var attempts := 0
 		var min_r: float = entry.get("min", 0.0)
 		while placed.size() < target and attempts < target * 14:
 			attempts += 1
-			var r := sqrt(random.randf_range(min_r * min_r, SPAN * SPAN))
+			var r := sqrt(random.randf_range(min_r * min_r, span * span))
 			var a := random.randf() * TAU
 			var x := cos(a) * r
 			var z := sin(a) * r
@@ -747,7 +647,8 @@ static func build(game: Node3D, world: Dictionary, world_index: int, zones: Arra
 			var mode: String = entry.get("water", "land")
 			if water.has("level"):
 				var level: float = water.level
-				var lava_box: Rect2 = water.get("lava", Rect2())
+				var lava: Array = water.get("lava", [0, 0, 0, 0])
+				var lava_box := Rect2(lava[0], lava[1], lava[2], lava[3])
 				var wet: bool = lava_box.size == Vector2.ZERO or lava_box.has_point(Vector2(x, z))
 				if wet:
 					if mode == "land" and y < level + .2: continue
@@ -770,7 +671,7 @@ static func build(game: Node3D, world: Dictionary, world_index: int, zones: Arra
 			for item in placed:
 				if item[1] != v: continue
 				var t: Transform3D = item[0]
-				var key := Vector2i(floori((t.origin.x + SPAN) / CHUNK), floori((t.origin.z + SPAN) / CHUNK)) if small else Vector2i.ZERO
+				var key := Vector2i(floori((t.origin.x + span) / chunk_size), floori((t.origin.z + span) / chunk_size)) if small else Vector2i.ZERO
 				if not groups.has(key): groups[key] = []
 				groups[key].append(item)
 			for key in groups:
@@ -797,9 +698,9 @@ static func build(game: Node3D, world: Dictionary, world_index: int, zones: Arra
 				state.triangles += triangles * list.size()
 		for item in placed:
 			var t: Transform3D = item[0]
-			state.positions.append({"kind": kind, "x": t.origin.x, "z": t.origin.z, "solid": solid})
-			if solid and COLLIDERS.has(kind) and Vector2(t.origin.x, t.origin.z).length() < 28.0:
-				var dims: Array = COLLIDERS[kind]
+			state.positions.append({"kind": kind, "x": t.origin.x, "z": t.origin.z, "solid": solid, "small": small})
+			if solid and colliders.has(kind) and Vector2(t.origin.x, t.origin.z).length() < float(data.colliderRadiusMetres):
+				var dims: Array = colliders[kind]
 				var scale := t.basis.get_scale().x
 				var shape := CylinderShape3D.new()
 				shape.radius = float(dims[0]) * scale
@@ -851,10 +752,10 @@ static func apply_quality(state: Dictionary, quality: int, reduced_motion: bool)
 		var node: MultiMeshInstance3D = chunk.node
 		if not is_instance_valid(node): continue
 		var total: int = chunk.total
-		node.multimesh.visible_instance_count = total if chunk.solid else maxi(0, int(ceil(total * DENSITY[quality])))
-		var ranges: Array = RANGES.get(chunk.kind, [0.0, 0.0, 0.0])
+		node.multimesh.visible_instance_count = total if chunk.solid else maxi(0, int(ceil(total * float(state.density[quality]))))
+		var ranges: Array = state.ranges.get(chunk.kind, [0.0, 0.0, 0.0])
 		node.visibility_range_end = ranges[quality]
-		if not chunk.solid and chunk.kind not in SMALL:
+		if not chunk.solid and chunk.kind not in state.small_kinds:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for material in state.get("materials", []):
 		material.set_shader_parameter("motion_enabled", not reduced_motion)

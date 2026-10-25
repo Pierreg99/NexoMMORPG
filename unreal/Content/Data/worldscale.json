@@ -1,0 +1,1054 @@
+{
+ "version": 1,
+ "scope": "Shared Worldscale data for the Godot and Unreal clients: region flora/set-dressing kits, profile budgets, clearings and wild patrol layout. Distances in metres, Y/Z-up conversion is done by each engine.",
+ "units": "metres",
+ "spanMetres": 78.0,
+ "chunkMetres": 32.0,
+ "densityByProfile": [
+  0.25,
+  0.6,
+  1.0
+ ],
+ "solidKinds": [
+  "broadleaf",
+  "conifer",
+  "dead",
+  "palm",
+  "cactus",
+  "columns",
+  "boulder",
+  "spike"
+ ],
+ "smallKinds": [
+  "grass",
+  "fern",
+  "flower",
+  "pebble",
+  "mushroom",
+  "coral",
+  "reeds"
+ ],
+ "rangesMetres": {
+  "grass": [
+   30,
+   48,
+   72
+  ],
+  "fern": [
+   32,
+   52,
+   78
+  ],
+  "flower": [
+   28,
+   46,
+   68
+  ],
+  "pebble": [
+   30,
+   52,
+   80
+  ],
+  "mushroom": [
+   36,
+   58,
+   90
+  ],
+  "coral": [
+   40,
+   60,
+   95
+  ],
+  "reeds": [
+   40,
+   64,
+   100
+  ],
+  "shrub": [
+   48,
+   75,
+   0
+  ]
+ },
+ "collidersMetres": {
+  "broadleaf": [
+   0.4,
+   4.0
+  ],
+  "conifer": [
+   0.38,
+   4.0
+  ],
+  "dead": [
+   0.3,
+   3.0
+  ],
+  "palm": [
+   0.28,
+   3.0
+  ],
+  "cactus": [
+   0.36,
+   2.6
+  ],
+  "columns": [
+   1.25,
+   2.5
+  ],
+  "boulder": [
+   0.42,
+   1.0
+  ],
+  "spike": [
+   0.42,
+   2.2
+  ],
+  "crystal": [
+   0.5,
+   1.6
+  ]
+ },
+ "colliderRadiusMetres": 28.0,
+ "camp": [
+  -6,
+  0
+ ],
+ "clearings": [
+  {
+   "id": "camp",
+   "at": [
+    -4.5,
+    2
+   ],
+   "large": 7.5,
+   "small": 4.0
+  },
+  {
+   "id": "portal",
+   "at": [
+    16,
+    0
+   ],
+   "large": 5.0,
+   "small": 3.0
+  },
+  {
+   "id": "companion",
+   "at": [
+    6,
+    -6
+   ],
+   "large": 4.0,
+   "small": 1.5
+  },
+  {
+   "id": "mount",
+   "at": [
+    -11,
+    5
+   ],
+   "large": 3.0,
+   "small": 1.0
+  },
+  {
+   "id": "visitor",
+   "at": [
+    -17,
+    6
+   ],
+   "large": 3.0,
+   "small": 1.0
+  },
+  {
+   "id": "fauna",
+   "at": [
+    -10,
+    -6.5
+   ],
+   "large": 2.5,
+   "small": 0.8
+  },
+  {
+   "id": "anchor-1",
+   "at": [
+    6,
+    5
+   ],
+   "large": 3.6,
+   "small": 2.0
+  },
+  {
+   "id": "anchor-2",
+   "at": [
+    14,
+    -7
+   ],
+   "large": 3.6,
+   "small": 2.0
+  },
+  {
+   "id": "anchor-3",
+   "at": [
+    -9,
+    -10
+   ],
+   "large": 3.6,
+   "small": 2.0
+  }
+ ],
+ "trails": {
+  "from": [
+   -6,
+   0
+  ],
+  "to": [
+   [
+    6,
+    5
+   ],
+   [
+    14,
+    -7
+   ],
+   [
+    -9,
+    -10
+   ],
+   [
+    16,
+    0
+   ]
+  ],
+  "large": 2.6,
+  "small": 0.8
+ },
+ "landmarkBoxes": {
+  "2": [
+   25,
+   -22,
+   22,
+   44
+  ],
+  "6": [
+   25,
+   -22,
+   22,
+   44
+  ],
+  "7": [
+   25,
+   -22,
+   22,
+   44
+  ],
+  "9": [
+   25,
+   -22,
+   22,
+   44
+  ],
+  "10": [
+   25,
+   -22,
+   22,
+   44
+  ],
+  "8": [
+   23,
+   -21,
+   24,
+   42
+  ]
+ },
+ "water": {
+  "3": {
+   "level": -0.7
+  },
+  "5": {
+   "level": -0.7
+  },
+  "2": {
+   "level": 0.65,
+   "lava": [
+    26,
+    -70,
+    70,
+    140
+   ]
+  },
+  "9": {
+   "level": 0.65,
+   "lava": [
+    26,
+    -70,
+    70,
+    140
+   ]
+  }
+ },
+ "patrol": {
+  "homes": [
+   [
+    -14,
+    14
+   ],
+   [
+    4,
+    18
+   ],
+   [
+    -20,
+    -4
+   ],
+   [
+    18,
+    14
+   ],
+   [
+    0,
+    -20
+   ]
+  ],
+  "clearing": 4.0,
+  "respawnSeconds": 45,
+  "aggroMetres": 7,
+  "leashMetres": 14,
+  "wanderMetres": 3.5,
+  "baseHealth": 40,
+  "healthPerRegion": 12,
+  "baseDamage": 6,
+  "damagePerRegion": 1,
+  "countByRegion": [
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "kinds": [
+   {
+    "biomes": [
+     2,
+     9,
+     10
+    ],
+    "model": "mount-emberhound",
+    "name": "Glutläufer",
+    "scale": 0.8
+   },
+   {
+    "biomes": [
+     3,
+     5
+    ],
+    "model": "mount-tidestrider",
+    "name": "Gezeitenläufer",
+    "scale": 0.8
+   },
+   {
+    "biomes": [],
+    "model": "enemy-shardling",
+    "name": "Splitterling",
+    "scale": 0.85
+   }
+  ]
+ },
+ "experience": {
+  "maxLevel": 30,
+  "firstStep": 80,
+  "stepIncrease": 40,
+  "healthPerLevel": 8,
+  "damagePerLevel": 0.04,
+  "patrolBase": 20,
+  "patrolPerRegion": 6,
+  "guardian": 60,
+  "boss": 250
+ },
+ "kits": {
+  "auralis": [
+   {
+    "kind": "grass",
+    "count": 5200,
+    "colors": [
+     "#3b5424",
+     "#a7c763"
+    ],
+    "patch": 0.45
+   },
+   {
+    "kind": "flower",
+    "count": 520,
+    "colors": [
+     "accent",
+     "#fff4c9",
+     "#4c7a2e"
+    ],
+    "patch": 0.55
+   },
+   {
+    "kind": "flower",
+    "count": 380,
+    "colors": [
+     "#f2c84b",
+     "#8a4a1c",
+     "#4c7a2e"
+    ],
+    "patch": 0.6
+   },
+   {
+    "kind": "shrub",
+    "count": 170,
+    "colors": [
+     "#4a6e2d"
+    ],
+    "min": 9.0
+   },
+   {
+    "kind": "broadleaf",
+    "count": 46,
+    "colors": [
+     "#6a5039",
+     "#58843a"
+    ],
+    "min": 13.0
+   },
+   {
+    "kind": "conifer",
+    "count": 22,
+    "colors": [
+     "#4f3d2c",
+     "#2f5130"
+    ],
+    "min": 30.0
+   },
+   {
+    "kind": "log",
+    "count": 10,
+    "colors": [
+     "#6b5440",
+     "#5e7f38"
+    ],
+    "min": 10.0
+   },
+   {
+    "kind": "boulder",
+    "count": 14,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 420
+   }
+  ],
+  "verdant": [
+   {
+    "kind": "grass",
+    "count": 3800,
+    "colors": [
+     "#2c4520",
+     "#86b450"
+    ],
+    "patch": 0.5
+   },
+   {
+    "kind": "fern",
+    "count": 900,
+    "colors": [
+     "#2a4d22",
+     "#5f9a3c"
+    ],
+    "patch": 0.45
+   },
+   {
+    "kind": "conifer",
+    "count": 120,
+    "colors": [
+     "#4a3828",
+     "#284628"
+    ],
+    "min": 11.0,
+    "height": 1.25
+   },
+   {
+    "kind": "broadleaf",
+    "count": 34,
+    "colors": [
+     "#5d4633",
+     "#3f6d2c"
+    ],
+    "min": 12.0
+   },
+   {
+    "kind": "mushroom",
+    "count": 160,
+    "colors": [
+     "#b0503a",
+     "#e8dccb"
+    ],
+    "min": 6.0
+   },
+   {
+    "kind": "log",
+    "count": 18,
+    "colors": [
+     "#5d4633",
+     "#4f7d33"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "shrub",
+    "count": 140,
+    "colors": [
+     "#36572a"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "boulder",
+    "count": 16,
+    "min": 9.0,
+    "moss": true
+   },
+   {
+    "kind": "pebble",
+    "count": 300
+   }
+  ],
+  "frostspire": [
+   {
+    "kind": "grass",
+    "count": 1600,
+    "colors": [
+     "#59685f",
+     "#c9d8d0"
+    ],
+    "patch": 0.62,
+    "height": 0.7
+   },
+   {
+    "kind": "conifer",
+    "count": 96,
+    "colors": [
+     "#3e3226",
+     "#26402e"
+    ],
+    "min": 12.0,
+    "snow": true
+   },
+   {
+    "kind": "crystal",
+    "count": 40,
+    "colors": [
+     "#bfe9ff"
+    ],
+    "min": 10.0,
+    "solid": true
+   },
+   {
+    "kind": "shrub",
+    "count": 80,
+    "colors": [
+     "#5b6e66"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "boulder",
+    "count": 18,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 360
+   }
+  ],
+  "emberforge": [
+   {
+    "kind": "columns",
+    "count": 30,
+    "colors": [
+     "#3a3433"
+    ],
+    "min": 11.0
+   },
+   {
+    "kind": "spike",
+    "count": 46,
+    "colors": [
+     "#241a1b"
+    ],
+    "glow": "accent",
+    "min": 9.0
+   },
+   {
+    "kind": "dead",
+    "count": 26,
+    "colors": [
+     "#2a2220"
+    ],
+    "min": 10.0
+   },
+   {
+    "kind": "crystal",
+    "count": 60,
+    "colors": [
+     "#ff7a2e"
+    ],
+    "min": 7.0,
+    "small": true
+   },
+   {
+    "kind": "grass",
+    "count": 1100,
+    "colors": [
+     "#4a3d36",
+     "#a48a72"
+    ],
+    "patch": 0.7,
+    "height": 0.4
+   },
+   {
+    "kind": "boulder",
+    "count": 16,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 480
+   }
+  ],
+  "tideglass": [
+   {
+    "kind": "palm",
+    "count": 44,
+    "colors": [
+     "#8a6f52",
+     "#4f8a3a"
+    ],
+    "min": 9.0
+   },
+   {
+    "kind": "grass",
+    "count": 2200,
+    "colors": [
+     "#7c7d48",
+     "#ddd08f"
+    ],
+    "patch": 0.55,
+    "height": 0.75
+   },
+   {
+    "kind": "shrub",
+    "count": 90,
+    "colors": [
+     "#56773a"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "coral",
+    "count": 260,
+    "colors": [
+     "#ff7f8f"
+    ],
+    "water": "under"
+   },
+   {
+    "kind": "coral",
+    "count": 200,
+    "colors": [
+     "#ffa04d"
+    ],
+    "water": "under"
+   },
+   {
+    "kind": "coral",
+    "count": 140,
+    "colors": [
+     "accent"
+    ],
+    "water": "under"
+   },
+   {
+    "kind": "log",
+    "count": 10,
+    "colors": [
+     "#bba78f",
+     "#c9b79c"
+    ],
+    "min": 9.0
+   },
+   {
+    "kind": "boulder",
+    "count": 10,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 380
+   }
+  ],
+  "umbral": [
+   {
+    "kind": "dead",
+    "count": 70,
+    "colors": [
+     "#3b3a33"
+    ],
+    "min": 10.0
+   },
+   {
+    "kind": "reeds",
+    "count": 700,
+    "colors": [
+     "#55613a",
+     "#5a3a22"
+    ],
+    "water": "shore"
+   },
+   {
+    "kind": "mushroom",
+    "count": 240,
+    "colors": [
+     "accent",
+     "#c7bfa8"
+    ],
+    "glow": "accent",
+    "min": 5.0
+   },
+   {
+    "kind": "grass",
+    "count": 2600,
+    "colors": [
+     "#283424",
+     "#64744a"
+    ],
+    "patch": 0.5
+   },
+   {
+    "kind": "log",
+    "count": 22,
+    "colors": [
+     "#3f3a30",
+     "#4c6a3a"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "shrub",
+    "count": 110,
+    "colors": [
+     "#33452f"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "boulder",
+    "count": 10,
+    "min": 9.0,
+    "moss": true
+   },
+   {
+    "kind": "pebble",
+    "count": 240
+   }
+  ],
+  "sunscar": [
+   {
+    "kind": "cactus",
+    "count": 60,
+    "colors": [
+     "#5f7d45"
+    ],
+    "min": 9.0
+   },
+   {
+    "kind": "columns",
+    "count": 16,
+    "colors": [
+     "#c49a68"
+    ],
+    "min": 18.0
+   },
+   {
+    "kind": "dead",
+    "count": 20,
+    "colors": [
+     "#cdbba0"
+    ],
+    "min": 12.0
+   },
+   {
+    "kind": "shrub",
+    "count": 150,
+    "colors": [
+     "#8a7550"
+    ],
+    "min": 7.0
+   },
+   {
+    "kind": "grass",
+    "count": 1500,
+    "colors": [
+     "#8c7a4f",
+     "#e0c993"
+    ],
+    "patch": 0.66,
+    "height": 0.5
+   },
+   {
+    "kind": "boulder",
+    "count": 18,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 460
+   }
+  ],
+  "celestial": [
+   {
+    "kind": "crystal",
+    "count": 70,
+    "colors": [
+     "#c9b8ff"
+    ],
+    "min": 10.0,
+    "solid": true
+   },
+   {
+    "kind": "broadleaf",
+    "count": 30,
+    "colors": [
+     "#5d586c",
+     "#7d86c2"
+    ],
+    "min": 13.0
+   },
+   {
+    "kind": "grass",
+    "count": 3000,
+    "colors": [
+     "#4b4670",
+     "#c0b2ee"
+    ],
+    "patch": 0.5
+   },
+   {
+    "kind": "flower",
+    "count": 520,
+    "colors": [
+     "accent",
+     "#ffffff",
+     "#5c5a86"
+    ],
+    "patch": 0.55
+   },
+   {
+    "kind": "shrub",
+    "count": 70,
+    "colors": [
+     "#706d9a"
+    ],
+    "min": 8.0
+   },
+   {
+    "kind": "boulder",
+    "count": 14,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 360
+   }
+  ],
+  "hyper-dimension": [
+   {
+    "kind": "crystal",
+    "count": 64,
+    "colors": [
+     "accent"
+    ],
+    "min": 10.0,
+    "solid": true
+   },
+   {
+    "kind": "reeds",
+    "count": 340,
+    "colors": [
+     "#1f4a52",
+     "accent"
+    ],
+    "glow": "accent",
+    "min": 6.0
+   },
+   {
+    "kind": "spike",
+    "count": 30,
+    "colors": [
+     "#1a2236"
+    ],
+    "glow": "accent",
+    "min": 12.0
+   },
+   {
+    "kind": "grass",
+    "count": 1200,
+    "colors": [
+     "#24405a",
+     "#6fc2c4"
+    ],
+    "patch": 0.65
+   },
+   {
+    "kind": "pebble",
+    "count": 380
+   }
+  ],
+  "quantum-realms": [
+   {
+    "kind": "crystal",
+    "count": 46,
+    "colors": [
+     "accent"
+    ],
+    "min": 10.0,
+    "solid": true
+   },
+   {
+    "kind": "reeds",
+    "count": 300,
+    "colors": [
+     "#183a44",
+     "accent"
+    ],
+    "glow": "accent",
+    "min": 6.0
+   },
+   {
+    "kind": "grass",
+    "count": 1300,
+    "colors": [
+     "#21485a",
+     "#78c8cf"
+    ],
+    "patch": 0.62
+   },
+   {
+    "kind": "boulder",
+    "count": 10,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 400
+   }
+  ],
+  "devil-haze-sky": [
+   {
+    "kind": "spike",
+    "count": 60,
+    "colors": [
+     "#1e1416"
+    ],
+    "glow": "accent",
+    "min": 9.0
+   },
+   {
+    "kind": "dead",
+    "count": 36,
+    "colors": [
+     "#22191a"
+    ],
+    "min": 10.0
+   },
+   {
+    "kind": "crystal",
+    "count": 80,
+    "colors": [
+     "accent"
+    ],
+    "min": 7.0,
+    "small": true
+   },
+   {
+    "kind": "grass",
+    "count": 1300,
+    "colors": [
+     "#4a2a2c",
+     "#a8665a"
+    ],
+    "patch": 0.62,
+    "height": 0.45
+   },
+   {
+    "kind": "boulder",
+    "count": 14,
+    "min": 9.0
+   },
+   {
+    "kind": "pebble",
+    "count": 440
+   }
+  ],
+  "endworld": [
+   {
+    "kind": "crystal",
+    "count": 70,
+    "colors": [
+     "accent"
+    ],
+    "min": 10.0,
+    "solid": true
+   },
+   {
+    "kind": "spike",
+    "count": 40,
+    "colors": [
+     "#2b2340"
+    ],
+    "glow": "#9d7bff",
+    "min": 11.0
+   },
+   {
+    "kind": "dead",
+    "count": 24,
+    "colors": [
+     "#8f8aa0"
+    ],
+    "min": 12.0
+   },
+   {
+    "kind": "grass",
+    "count": 1500,
+    "colors": [
+     "#3a3352",
+     "#a596cf"
+    ],
+    "patch": 0.6
+   },
+   {
+    "kind": "flower",
+    "count": 260,
+    "colors": [
+     "accent",
+     "#fff1d6",
+     "#4a4266"
+    ],
+    "patch": 0.6
+   },
+   {
+    "kind": "pebble",
+    "count": 380
+   }
+  ]
+ }
+}

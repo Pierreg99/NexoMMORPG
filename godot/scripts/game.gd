@@ -15,9 +15,6 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-# Wild patrol territories keep at least 11 m from the camp and 11 m from every anchor.
-const PATROL_HOMES := [Vector2(-14, 14), Vector2(4, 18), Vector2(-20, -4), Vector2(18, 14), Vector2(0, -20)]
-const PATROL_RESPAWN := 45.0
 
 var worlds: Array = []
 var models: Array = []
@@ -41,6 +38,7 @@ var quality := 0 if OS.has_feature("android") else 1
 var reduced_motion := false
 var essence := 0
 var xp := 0
+var worldscale: Dictionary = {}
 var flora: Dictionary = {}
 var patrols: Array = []
 var wildlife: Array = []
@@ -122,10 +120,12 @@ func _ready() -> void:
 	palettes = _read_catalog("skins", "skins")
 	skills = _read_catalog("abilities", "abilities")
 	class_styles = _read_catalog("overdrive", "classes")
+	var shared: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/worldscale.json"))
+	if shared is Dictionary: worldscale = shared
 	for model in models:
 		if model.category == "avatar": avatars.append(model)
 		if model.category == "item": items.append(model)
-	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10:
+	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10 or worldscale.get("kits", {}).size() != 12:
 		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
 		get_tree().quit(2)
 		return
@@ -604,42 +604,50 @@ func _accent_light(position: Vector3, color: Color) -> void:
 	world_root.add_child(light)
 	accent_lights.append(light)
 
+func _point(value: Array) -> Vector2:
+	return Vector2(float(value[0]), float(value[1]))
+
+func _patrol_homes() -> Array:
+	var homes: Array = []
+	for home in worldscale.patrol.homes: homes.append(_point(home))
+	return homes
+
 func _flora_zones() -> Array:
 	# [center, clearance for trees/rocks, clearance for grass/flowers] keep objectives readable.
-	var zones: Array = [[Vector2(-4.5, 2), 7.5, 4.0], [PORTAL, 5.0, 3.0], [Vector2(6, -6), 4.0, 1.5],
-		[Vector2(-11, 5), 3.0, 1.0], [Vector2(-17, 6), 3.0, 1.0], [Vector2(-10, -6.5), 2.5, .8]]
-	for anchor in ANCHORS: zones.append([anchor, 3.6, 2.0])
-	for home in PATROL_HOMES: zones.append([home, 4.0, 0.0])
+	var zones: Array = []
+	for clearing in worldscale.clearings: zones.append([_point(clearing.at), float(clearing.large), float(clearing.small)])
+	for home in _patrol_homes(): zones.append([home, float(worldscale.patrol.clearing), 0.0])
 	return zones
 
 func _flora_paths() -> Array:
-	# Trails from camp to every anchor and the portal: trees keep 2.6 m away, grass leaves a 0.8 m track.
+	# Trails from camp to every anchor and the portal: trees keep their distance, grass leaves a track.
+	var trails: Dictionary = worldscale.trails
 	var paths: Array = []
-	for target in ANCHORS + [PORTAL]: paths.append([CAMP, target, 2.6, .8])
+	for target in trails.to: paths.append([_point(trails.from), _point(target), float(trails.large), float(trails.small)])
 	return paths
 
 func _create_flora(world: Dictionary) -> void:
-	var biome := int(world.biome)
+	var biome := str(int(world.biome))
 	var boxes: Array = []
-	if biome in [2, 6, 7, 9, 10]: boxes.append(Rect2(25, -22, 22, 44))
-	if biome == 8: boxes.append(Rect2(23, -21, 24, 42))
-	var water := {}
-	if biome in [3, 5]: water = {"level": -.7}
-	elif biome in [2, 9]: water = {"level": .65, "lava": Rect2(26, -70, 70, 140)}
-	flora = BiomeFlora.build(self, world, selected_world, _flora_zones(), _flora_paths(), boxes, water)
+	if worldscale.landmarkBoxes.has(biome):
+		var box: Array = worldscale.landmarkBoxes[biome]
+		boxes.append(Rect2(box[0], box[1], box[2], box[3]))
+	var water: Dictionary = worldscale.water.get(biome, {})
+	flora = BiomeFlora.build(self, worldscale, world, selected_world, _flora_zones(), _flora_paths(), boxes, water)
 
-func _patrol_kind() -> Array:
+func _patrol_kind() -> Dictionary:
 	var biome := int(worlds[selected_world].biome)
-	if biome in [2, 9, 10]: return ["mount-emberhound", "Glutläufer", .8]
-	if biome in [3, 5]: return ["mount-tidestrider", "Gezeitenläufer", .8]
-	return ["enemy-shardling", "Splitterling", .85]
+	for kind in worldscale.patrol.kinds:
+		if kind.biomes.is_empty() or float(biome) in kind.biomes: return kind
+	return worldscale.patrol.kinds[-1]
 
 func _spawn_patrols() -> void:
 	patrol_random.seed = 4049 + selected_world * 61
 	var kind := _patrol_kind()
-	var count := 3 + (2 if selected_world >= 8 else 1 if selected_world >= 4 else 0)
-	for i in range(count):
-		var home2: Vector2 = PATROL_HOMES[i]
+	var rules: Dictionary = worldscale.patrol
+	var homes := _patrol_homes()
+	for i in range(int(rules.countByRegion[selected_world])):
+		var home2: Vector2 = homes[i]
 		var home := Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y)
 		var body := CharacterBody3D.new()
 		body.name = "Patrol_%d" % i
@@ -655,8 +663,8 @@ func _spawn_patrols() -> void:
 		body.add_child(collider)
 		world_root.add_child(body)
 		body.position = home
-		var model := _model(kind[0], body, Vector3.ZERO)
-		model.scale = Vector3.ONE * float(kind[2])
+		var model := _model(str(kind.model), body, Vector3.ZERO)
+		model.scale = Vector3.ONE * float(kind.scale)
 		var label := Label3D.new()
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.position.y = 2.0
@@ -664,10 +672,10 @@ func _spawn_patrols() -> void:
 		label.pixel_size = .006
 		label.modulate = Color("#ffd2b0")
 		body.add_child(label)
-		var max_health := 40.0 + 12.0 * selected_world
+		var max_health := float(rules.baseHealth) + float(rules.healthPerRegion) * selected_world
 		patrols.append({"body": body, "visual": model, "health": max_health, "max_health": max_health, "home": home,
 			"attack_at": 0.0, "root_until": 0.0, "label": label, "dead": false, "respawn_at": 0.0,
-			"target": home, "wander_at": 0.0, "name": kind[1], "level": 1 + selected_world * 2, "damage": 6.0 + selected_world})
+			"target": home, "wander_at": 0.0, "name": str(kind.name), "level": 1 + selected_world * 2, "damage": float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world})
 
 func _spawn_wildlife() -> void:
 	# Ambient, non-hostile animals roam the outer meadow; birds circle above the district.
@@ -996,7 +1004,7 @@ func _update_patrols(delta: float) -> void:
 			patrol.label.text = ""
 			if not patrol.dead:
 				patrol.dead = true
-				patrol.respawn_at = clock + PATROL_RESPAWN
+				patrol.respawn_at = clock + float(worldscale.patrol.respawnSeconds)
 				body.collision_layer = 0
 				body.collision_mask = 1
 				_play_animation(patrol.visual, "Death")
@@ -1012,10 +1020,10 @@ func _update_patrols(delta: float) -> void:
 		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
 		var distance := body.position.distance_to(player.position)
 		var home: Vector3 = patrol.home
-		var aggro := distance < 7 and health > 0 and body.position.distance_to(home) < 14
+		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < float(worldscale.patrol.leashMetres)
 		if not aggro and clock >= float(patrol.wander_at):
 			var a := patrol_random.randf() * TAU
-			var r := patrol_random.randf_range(0, 3.5)
+			var r := patrol_random.randf_range(0, float(worldscale.patrol.wanderMetres))
 			patrol.target = home + Vector3(cos(a) * r, 0, sin(a) * r)
 			patrol.wander_at = clock + patrol_random.randf_range(3, 6)
 		var destination: Vector3 = player.position if aggro else patrol.target
@@ -1204,7 +1212,7 @@ func _cast(index: int) -> bool:
 				else: state.defeated = int(state.get("defeated", 0)) | (1 << int(enemy.anchor))
 				var item := "item-artifact" if enemy.boss else "item-crystal"
 				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
-				earned += 250 if enemy.boss else 60
+				earned += int(worldscale.experience.boss if enemy.boss else worldscale.experience.guardian)
 				_save_progress()
 	var glow := _energy_material(Color(skill.color))
 	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)

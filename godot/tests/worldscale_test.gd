@@ -61,7 +61,7 @@ func _run() -> void:
 		var paths: Array = game._flora_paths()
 		var violations := 0
 		for item in flora.positions:
-			if not BiomeFlora._clear(item.x, item.z, zones, paths, not item.solid and item.kind in BiomeFlora.SMALL): violations += 1
+			if not BiomeFlora._clear(item.x, item.z, zones, paths, item.small): violations += 1
 		_require(violations == 0, "%s keeps camp, anchors, portal, patrol homes and trails clear (%d violations)" % [id, violations])
 		var visible: Array = []
 		var triangles: Array = []
@@ -82,7 +82,7 @@ func _run() -> void:
 		_require(solid_visible[0] == solid_visible[2], "%s collidable flora is visible in every profile" % id)
 		_require(triangles[0] <= 300000 and triangles[2] <= 900000, "%s flora triangle budget: %s" % [id, str(triangles)])
 		# Patrol layout and separation from the campaign objectives.
-		var expected_patrols := 3 + (2 if index >= 8 else 1 if index >= 4 else 0)
+		var expected_patrols := int(game.worldscale.patrol.countByRegion[index])
 		_require(game.patrols.size() == expected_patrols, "%s spawns %d wild patrols" % [id, expected_patrols])
 		for patrol in game.patrols:
 			var home := Vector2(patrol.home.x, patrol.home.z)
@@ -99,6 +99,11 @@ func _run() -> void:
 		_require(reached == 4, "%s: all three anchors and the portal are reachable on foot (%d / 4)" % [id, reached])
 		rows.append({"world": id, "instances": flora.instances, "visibleByProfile": visible, "colliders": flora.solids,
 			"kinds": flora.kinds, "trianglesByProfile": triangles, "patrols": game.patrols.size(), "walkedTargets": reached, "buildMilliseconds": snappedf(build_ms, .1)})
+	# The portable experience curve matches the shared catalog that Unreal reads as well.
+	var curve: Dictionary = game.worldscale.experience
+	_require(Rules.MAX_LEVEL == int(curve.maxLevel) and Rules.xp_for_level(2) == int(curve.firstStep) and Rules.xp_for_level(3) == 2 * int(curve.firstStep) + int(curve.stepIncrease), "Godot experience curve matches worldscale.json")
+	_require(Rules.max_health(2) - Rules.max_health(1) == float(curve.healthPerLevel) and is_equal_approx(Rules.damage_scale(2) - 1.0, float(curve.damagePerLevel)), "Godot level scaling matches worldscale.json")
+	_require(Rules.patrol_reward(5) == int(curve.patrolBase) + 5 * int(curve.patrolPerRegion), "Godot patrol reward matches worldscale.json")
 	# Experience and patrol rules through the production cast method.
 	if game._switch_world(4):
 		game.xp = 0
@@ -120,7 +125,7 @@ func _run() -> void:
 		_require(game.xp == xp_after, "A defeated patrol cannot be farmed before it respawns")
 		game.set_physics_process(true)
 		await physics_frame
-		game.clock += game.PATROL_RESPAWN + 1.0
+		game.clock += float(game.worldscale.patrol.respawnSeconds) + 1.0
 		await physics_frame
 		await physics_frame
 		_require(patrol.health == patrol.max_health and not patrol.dead, "Wild patrols respawn at full health after their timer")
