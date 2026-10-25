@@ -59,6 +59,8 @@ func _capture() -> void:
 		rows.append({"world": game.worlds[index].id, "path": path, "width": captured.get_width(), "height": captured.get_height(), "quality": "Balanced", "animationPoseSeconds": game.clock, "campHealth": game.health})
 	var profiles: Array = []
 	if not baseline:
+		game.selected_palette=0
+		game._apply_avatar()
 		for index in range(game.worlds.size()):
 			# Visual access only; real campaign/gate behavior is tested separately.
 			if index == 11:
@@ -79,6 +81,12 @@ func _capture() -> void:
 				if not _require(visible_lights == [0, 2, 4][quality], "Mobile light budgets must match quality settings."): return
 				if not _require(game.fill_light.visible == (quality > 0), "Fill light must follow the quality profile."): return
 				if not _require(game.terrain_material.get_shader_parameter("detail_enabled") == (quality > 0), "The extra terrain sample must follow the quality profile."): return
+				if not _require(game.env.environment.sky.sky_material.get_shader_parameter("cloud_detail")== (quality>0),"Cloud detail follows the profile."):return
+				for mesh in game.visual.find_children("*","MeshInstance3D",true,false):
+					for surface in range(mesh.mesh.get_surface_count()):
+						var material: Material = mesh.get_surface_override_material(surface)
+						if material is StandardMaterial3D and material.get_meta("nexo_surface_polish",false):
+							if not _require(material.rim_enabled==(quality>0),"Palette copies respect mobile rim quality."):return
 				for material in game.water_materials:
 					if not _require(material.get_shader_parameter("motion_enabled") == not game.reduced_motion, "Reduced motion must freeze water/lava."): return
 				profiles.append({"world": game.worlds[index].id, "quality": quality, "accentLights": visible_lights, "reducedMotion": game.reduced_motion})
@@ -101,7 +109,7 @@ func _capture() -> void:
 		await RenderingServer.frame_post_draw
 		if not _require(still_before == root.get_texture().get_image().get_data(), "Reduced-motion coastal frames must remain pixel-identical across game times."): return
 	var report := {"status": "rendered", "baseline": baseline, "engine": Engine.get_version_info().string,
-		"renderer": RenderingServer.get_video_adapter_name(), "scope": "Actual X11/OpenGL Compatibility frames. Four fixed camera/animation poses; baseline water used engine TIME. All twelve worlds and three profile configurations render in the after pass. Software rendering, not physical Android, FPS or thermal acceptance.",
+		"renderer": RenderingServer.get_video_adapter_name(), "scope": "Actual X11/OpenGL Compatibility frames at fixed cameras and environmental game times. Imported actor animations continue. All twelve worlds and three profile configurations render in the after pass, including clouds and palette rim budgets. Software rendering, not physical Android, FPS or thermal acceptance.",
 		"images": rows, "worldProfiles": profiles, "reducedMotionIdenticalFrames": not baseline}
 	var file := FileAccess.open(report_path, FileAccess.WRITE)
 	if not _require(file != null, "Cannot write graphics evidence."): return
