@@ -719,7 +719,7 @@ func _spawn_god(god_spec: Dictionary) -> void:
 	var model: Node3D = parts.root
 	body.add_child(model)
 	var halo := Color(str(god_spec.halo))
-	var label := _label("", halo.lightened(.35), 10.8, 38)
+	var label := _label("", halo.lightened(.35), 12.2, 38)
 	body.add_child(label)
 	var light := OmniLight3D.new()
 	light.light_color = halo

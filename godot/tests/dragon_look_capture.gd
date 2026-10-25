@@ -84,6 +84,23 @@ func _run() -> void:
 		await _shot("%s-fly" % id)
 		node.queue_free()
 		print("%s size %.2f m" % [id, size])
+	# The Sky Tyrant from below: boss rage, breath charging, jaw wide.
+	if only.is_empty() or only == "tyrant":
+		var species: Dictionary = game.dragons._species("nocthyr")
+		var tyrant: Node3D = game._model("nocthyr", game.world_root, stage)
+		tyrant.scale = Vector3.ONE * float(game.dragons.data.tyrant.scale) * float(species.scale)
+		tyrant.rotation.y = .6
+		game.ActorLook.apply(game, tyrant, "boss")
+		tyrant.flare(5.0)
+		_pose(tyrant, "Attack_A", .5)
+		var mouth: Vector3 = tyrant.mouth_position()
+		_look(mouth + Vector3(0, -1.6, 0), .6 + .6, .2, 9.5, 62.0)
+		await _shot("tyrant-roar")
+		_pose(tyrant, "Fly", .2)
+		tyrant.position.y += 9.0
+		_look(tyrant.position + Vector3(0, 4.0, 0), .6 + 1.4, .12, 20.0, 60.0)
+		await _shot("tyrant-flight")
+		tyrant.queue_free()
 	var file := FileAccess.open(output.path_join("dragons.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"status": "rendered", "images": rows, "renderer": RenderingServer.get_video_adapter_name()}, "  "))
 	print("PASS dragon look capture: %d frames" % rows.size())

@@ -26,8 +26,8 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 - `worlds`, `models`, `skins`, `abilities`, `worldscale`: Regionen, 46 Modelle, Farbvarianten, neun Fähigkeiten, Flora, Patrouillen und Stufenkurve.
 - `vehicles.json`: vier Hover-Autos mit Maßen, Fahrwerten, Lack und Parkregeln.
 - `superpowers.json`: Nexus-Auge, Bewegungsfähigkeiten, Overdrive-Ladung und vier Ultimates.
-- `dragons.json`: neun Drachenarten, Schwarmgröße je Region, Himmelstyrann, Reitwerte. Das Reiten ist in Godot noch nicht umgesetzt.
-- `dungeons.json`: vier Hypergötter mit Farben und Signatur, fünf Hyperfähigkeiten, Lebens- und Belohnungswerte, Hyperdrache, Wellen, Arena.
+- `dragons.json`: neun Drachenarten mit Look (Haut, Bauch, Membran, Glut), Schwarmgröße je Region, Himmelstyrann, Reitwerte. Das Reiten ist in Godot noch nicht umgesetzt.
+- `dungeons.json`: vier Hypergötter mit Farben (Rüstung, Robe, Haut, Zier) und Signatur, fünf Hyperfähigkeiten, Lebens- und Belohnungswerte, Hyperdrache, Wellen, Arena.
 - `story.json`: zwölf Kapitel mit Intro und Abschluss, NPC-Zeilen. Die Liste der Nebenquests ist vorbereitet, aber noch leer.
 
 `abilities.json` erzeugt `unreal/Tools/prepare_assets.py`; nicht von Hand ändern.
@@ -54,6 +54,7 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Anime-Crew: fünf Cel-Shading-Charaktere, Gespräche, Geschenke, Begleiterin mit Heilung | `anime_character.gd`, `companions.gd`, `shaders/anime_*`, Katalog `characters.json` |
 | Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
+| Drachen: prozedural geriggt (47 Knochen), Schuppen- und Membran-Shader, prozedurale Clips; ersetzt alle Drachen-GLBs über `_model` | `dread_dragon.gd`, `shaders/dragon_hide`, `shaders/dragon_membrane`; Farben in `dragons.json` (`look`) |
 | Boss-Dungeons: Hyper-Riss je Region, Himmelsarena auf 420 m, drei Wellen, Hyperdrache, vier Hypergötter mit fünf Hyperfähigkeiten und Hyperform | `dungeons.gd`, `hypergod_mesh.gd`; in `game.gd` `time_slow_until` (Zeitbruch), `scripted`/`dungeon`-Einträge in `patrols` |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
 | Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
@@ -119,6 +120,7 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
 - Fahren nutzt eine Box-Kollision; bei steilem Gelände sind Kanten möglich.
 - Der Tyrann fliegt ohne Hindernisvermeidung.
 - Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
+- Der prozedurale Drache ersetzt die Drachen-GLBs nur in Godot. Unreal und Unity nutzen weiter die GLBs; sie teilen nur die Farben aus `dragons.json`. Die Füße haben kein IK und können am Hang leicht schweben oder einsinken.
 - Drachenreiten, Nebenquests, Dialogfenster, Wegsteine und Boids-Herden sind noch nicht umgesetzt.
 - Die Fahrzeug-GLBs für Unreal sind noch nicht exportiert; das Unreal-Projekt ist nicht gebaut.
 

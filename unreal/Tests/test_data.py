@@ -90,7 +90,11 @@ class MigrationData(unittest.TestCase):
  def test_dragons_if_present(self):
   data=self.optional('dragons.json')
   self.assertGreaterEqual(len(data['species']),1)
-  for s in data['species']:self.keys(s,['id','name','element','breath','scale','flightSpeed','cruiseAltitude'],s.get('id','species'))
+  for s in data['species']:
+   self.keys(s,['id','name','element','breath','scale','flightSpeed','cruiseAltitude'],s.get('id','species'))
+   if 'look' in s:
+    self.keys(s['look'],['hide','belly','membrane','ember'],s['id'])
+    for k in ['hide','belly','membrane']:self.assertRegex(s['look'][k],r'^#[0-9a-fA-F]{6}$')
   self.assertEqual(len(data['flights']['perRegion']),12)
   for n in data['flights']['perRegion']:self.assertIsInstance(n,int);self.assertGreaterEqual(n,0)
   self.keys(data['tyrant'],['scale','healthBase','healthPerRegion','breathDamage','slamDamage','biteDamage','enrageBelow','rewardGold','rewardXp'],'tyrant')
@@ -102,7 +106,7 @@ class MigrationData(unittest.TestCase):
   self.assertEqual(len(data['gods']),4);self.assertEqual(len({g['id'] for g in data['gods']}),4)
   for g in data['gods']:
    self.keys(g,['id','name','title','core','halo','mask','signature'],g.get('id','god'));self.assertIn(g['signature'],abilities)
-   for k in ['core','halo','mask']:self.assertRegex(g[k],r'^#[0-9a-fA-F]{6}$')
+   for k in ['core','halo','mask']+[k for k in ['armor','trim','robe','skin'] if k in g]:self.assertRegex(g[k],r'^#[0-9a-fA-F]{6}$')
   for k,row in abilities.items():self.keys(row,['name'],k)
   self.keys(data['god'],['healthBase','healthPerRegion','phaseTwoBelow','cadence','rewardGold','rewardGoldPerRegion','rewardXp'],'god')
   self.assertTrue(0<data['god']['phaseTwoBelow']<1)
