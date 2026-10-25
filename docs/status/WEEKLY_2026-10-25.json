@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-25",
-  "capturedAtUtc": "2026-10-25T02:21:51+00:00",
+  "capturedAtUtc": "2026-10-25T02:38:49+00:00",
   "week": {
     "from": "2026-10-19",
     "to": "2026-10-25"
   },
   "source": {
-    "commit": "98140a46dcfb5f9f360cba049e49496237161f7e",
-    "branch": "feat/infernal-realms-armory",
+    "commit": "e66d4bfa54a1bed76a2614e29647f6a197e57713",
+    "branch": "feat/overdrive-species-classes",
     "workingTreeHasChanges": true,
-    "changedEntries": 9,
+    "changedEntries": 7,
     "commitHistoryAvailable": true
   },
   "counts": {
@@ -102,7 +102,7 @@
         "-Iunreal/Source/NexoMMORPG/Public",
         "unreal/Tests/rules.cpp",
         "-o",
-        "/tmp/nexo-weekly-vfmm7eq7/nexo-rules"
+        "/tmp/nexo-weekly-adxtr6hv/nexo-rules"
       ],
       "exitCode": 0,
       "status": "pass",
@@ -125,7 +125,7 @@
       ],
       "exitCode": 0,
       "status": "pass",
-      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.115s\n\nOK\n",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... ok\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.110s\n\nOK\n",
       "name": "Unreal-Migrationsdaten und Quellprüfsummen"
     },
     {
@@ -146,6 +146,26 @@
     "maximumListedCommits": 30
   },
   "commitsLastSevenDays": [
+    {
+      "sha": "e66d4bf",
+      "date": "2026-10-25",
+      "subject": "Normalize species builder source formatting"
+    },
+    {
+      "sha": "74bac50",
+      "date": "2026-10-25",
+      "subject": "Extend Precision Overdrive to all 26 species models and ten cosmetic class kits"
+    },
+    {
+      "sha": "e82f25d",
+      "date": "2026-10-25",
+      "subject": "Merge pull request #55 from Pierreg99/feat/infernal-realms-armory"
+    },
+    {
+      "sha": "f927d49",
+      "date": "2026-10-25",
+      "subject": "Record infernal realm renders, demon and weapon checks, Android and MJS packages"
+    },
     {
       "sha": "98140a4",
       "date": "2026-10-25",
@@ -275,26 +295,6 @@
       "sha": "c40ac65",
       "date": "2026-10-24",
       "subject": "Add fast MJS play/full distributions and deploy only runtime files"
-    },
-    {
-      "sha": "19e64b9",
-      "date": "2026-10-24",
-      "subject": "Stage shared Godot model sources and retain engine and texture notices"
-    },
-    {
-      "sha": "b6e289c",
-      "date": "2026-10-24",
-      "subject": "Record the first weekly run blocked by GitHub account limits"
-    },
-    {
-      "sha": "d8f85e7",
-      "date": "2026-10-24",
-      "subject": "Merge pull request #47 from Pierreg99/feat/unreal-dimensional-worlds"
-    },
-    {
-      "sha": "27db646",
-      "date": "2026-10-24",
-      "subject": "Use explicit native color defaults across Unreal versions"
     }
   ],
   "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."

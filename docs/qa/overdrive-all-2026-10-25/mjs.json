@@ -1,0 +1,40 @@
+{
+  "status": "built-and-static-checks-pass",
+  "packages": [
+    {
+      "profile": "play",
+      "file": "Nexo-MJS-play.zip",
+      "bytes": 40970402,
+      "sha256": "43b97a2c2612c10b6d6e2bc2edc0450c026ae901833118427649804b7273694c",
+      "build": {
+        "status": "static-artifact-built",
+        "profile": "play",
+        "output": "build/web-play",
+        "models": 25,
+        "browserRegions": 8,
+        "files": 102,
+        "payloadBytes": 61867352,
+        "buildMilliseconds": 165,
+        "scope": "Static MJS/WebGL browser prototype; eight browser regions, local Auralis quest/save. No native Godot/Unreal build, online backend or physical-device acceptance."
+      }
+    },
+    {
+      "profile": "full",
+      "file": "Nexo-MJS-full.zip",
+      "bytes": 53492404,
+      "sha256": "17d5828185dded774b94b680cc6c8527b48eef8b0db902019750e036e1721dae",
+      "build": {
+        "status": "static-artifact-built",
+        "profile": "full",
+        "output": "build/web-full",
+        "models": 46,
+        "browserRegions": 8,
+        "files": 123,
+        "payloadBytes": 80717519,
+        "buildMilliseconds": 188,
+        "scope": "Static MJS/WebGL browser prototype; eight browser regions, local Auralis quest/save. No native Godot/Unreal build, online backend or physical-device acceptance."
+      }
+    }
+  ],
+  "scope": "Shared updated GLBs in standalone browser/model-studio packages; cosmetic class selector and procedural role kits currently belong to Godot."
+}

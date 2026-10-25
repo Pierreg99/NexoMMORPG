@@ -36,6 +36,8 @@ Für diese zusätzlichen Clients folgen als nächste Abnahmen Installation auf d
 
 ## Wochenziele und Abnahmen
 
+[Precision Overdrive für alle Spezies und Klassenstile](qa/OVERDRIVE_SPECIES_CLASSES_2026-10-25.md) erweitert alle 26 vorhandenen Figuren-/Kreaturen-/Tierquellen und erhält 139 betroffene Animationsclips bytegenau. Die zehn auswählbaren Rollen-Kits und ihre Speicherfortsetzung sind im Godot-Client mit allen vier Avataren geprüft. Ihre prozedurale Umsetzung gehört bisher zu Godot; native Unreal-Klassenmodule, Kampfklassen und einzeln modellierte Outfits bleiben eigene Aufgaben. Die 26 aktualisierten FBX-Quellen sind lokal neu exportiert.
+
 Der [infernalische Detailpass vom 25.10.](qa/INFERNAL_REALMS_2026-10-25.md) ergänzt gemauerte Architektur in fünf Godot-Ebenen, zwei animierte Dämonen und zwei Waffen mit tatsächlicher Beute-/Inventar- und Handbefestigung. Die gemeinsamen GLBs und vier zusätzlichen FBX-Quellen sind vorbereitet. Native Unreal-Platzierung, Importabnahme und ein neues Waffen-Nahkampfsystem sind weitere Aufgaben.
 
 Godot Quantum Realms erhält am 25.10. eine [neue visuelle Raumstruktur](qa/QUANTUM_REALMS_2026-10-25.md) mit schwebenden Terrassen, Pylonen und Energiefeldern. Tatsächliche Renderer-Aufnahmen decken alle drei Profile und reduzierte Bewegung ab. Die schwebende Architektur bleibt Kulisse; begehbare Erweiterungen und neue Quests sind weitere Arbeitspakete. Diese native Godot-Gestaltung ist noch keine Unreal-Map.

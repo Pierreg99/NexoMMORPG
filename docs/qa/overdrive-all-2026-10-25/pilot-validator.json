@@ -1,0 +1,15 @@
+{
+  "status": "pass",
+  "models": [
+    {
+      "file": "assets/characters/pilot/nexus-scout-full-v1.glb",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "assets/characters/pilot/nexus-scout-mini-v1.glb",
+      "errors": 0,
+      "warnings": 0
+    }
+  ]
+}
