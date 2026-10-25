@@ -1,17 +1,203 @@
-{"version": 1,
+{
+ "version": 1,
  "species": [
-  {"id": "neralyth", "name": "Neralyth", "element": "tide", "breath": "#58f4ec", "scale": 1.0, "flightSpeed": 14.0, "cruiseAltitude": 16.0},
-  {"id": "cryovar", "name": "Cryovar", "element": "ice", "breath": "#bff4ff", "scale": 1.05, "flightSpeed": 12.5, "cruiseAltitude": 18.0},
-  {"id": "pyrax", "name": "Pyrax", "element": "fire", "breath": "#ff6a1a", "scale": 1.1, "flightSpeed": 15.0, "cruiseAltitude": 15.0},
-  {"id": "sylvara", "name": "Sylvara", "element": "nature", "breath": "#8be36a", "scale": 0.95, "flightSpeed": 13.0, "cruiseAltitude": 14.0},
-  {"id": "nocthyr", "name": "Nocthyr", "element": "void", "breath": "#b06bff", "scale": 1.1, "flightSpeed": 16.0, "cruiseAltitude": 19.0},
-  {"id": "voltaryn", "name": "Voltaryn", "element": "storm", "breath": "#ffe066", "scale": 1.0, "flightSpeed": 17.0, "cruiseAltitude": 20.0},
-  {"id": "astraeon", "name": "Astraeon", "element": "star", "breath": "#d8e4ff", "scale": 1.05, "flightSpeed": 14.5, "cruiseAltitude": 22.0},
-  {"id": "terragon", "name": "Terragon", "element": "earth", "breath": "#d9a35b", "scale": 1.15, "flightSpeed": 11.5, "cruiseAltitude": 13.0},
-  {"id": "nyxflame", "name": "Nyxflame", "element": "fire", "breath": "#ff3fd0", "scale": 1.0, "flightSpeed": 16.5, "cruiseAltitude": 17.0},
-  {"id": "pyrax-blocky", "name": "Jungdrache Pyrax", "element": "fire", "breath": "#ff8a3a", "scale": 0.65, "flightSpeed": 15.5, "cruiseAltitude": 11.0},
-  {"id": "sylvara-blocky", "name": "Jungdrache Sylvara", "element": "nature", "breath": "#9be27a", "scale": 0.65, "flightSpeed": 14.0, "cruiseAltitude": 10.0}
+  {
+   "id": "neralyth",
+   "name": "Neralyth",
+   "element": "tide",
+   "breath": "#58f4ec",
+   "scale": 1.0,
+   "flightSpeed": 14.0,
+   "cruiseAltitude": 16.0,
+   "look": {
+    "hide": "#0f2a33",
+    "belly": "#3b5f63",
+    "membrane": "#0d3b44",
+    "ember": 0.25
+   }
+  },
+  {
+   "id": "cryovar",
+   "name": "Cryovar",
+   "element": "ice",
+   "breath": "#bff4ff",
+   "scale": 1.05,
+   "flightSpeed": 12.5,
+   "cruiseAltitude": 18.0,
+   "look": {
+    "hide": "#26313d",
+    "belly": "#8fa3b5",
+    "membrane": "#2f4458",
+    "ember": 0.2
+   }
+  },
+  {
+   "id": "pyrax",
+   "name": "Pyrax",
+   "element": "fire",
+   "breath": "#ff6a1a",
+   "scale": 1.1,
+   "flightSpeed": 15.0,
+   "cruiseAltitude": 15.0,
+   "look": {
+    "hide": "#1a0f0d",
+    "belly": "#4a2418",
+    "membrane": "#5a1408",
+    "ember": 0.45
+   }
+  },
+  {
+   "id": "sylvara",
+   "name": "Sylvara",
+   "element": "nature",
+   "breath": "#8be36a",
+   "scale": 0.95,
+   "flightSpeed": 13.0,
+   "cruiseAltitude": 14.0,
+   "look": {
+    "hide": "#14231a",
+    "belly": "#4c5a3a",
+    "membrane": "#203c1c",
+    "ember": 0.22
+   }
+  },
+  {
+   "id": "nocthyr",
+   "name": "Nocthyr",
+   "element": "void",
+   "breath": "#b06bff",
+   "scale": 1.1,
+   "flightSpeed": 16.0,
+   "cruiseAltitude": 19.0,
+   "look": {
+    "hide": "#0d0b14",
+    "belly": "#2a2238",
+    "membrane": "#25113d",
+    "ember": 0.3
+   }
+  },
+  {
+   "id": "voltaryn",
+   "name": "Voltaryn",
+   "element": "storm",
+   "breath": "#ffe066",
+   "scale": 1.0,
+   "flightSpeed": 17.0,
+   "cruiseAltitude": 20.0,
+   "look": {
+    "hide": "#1b1d22",
+    "belly": "#4d4a3a",
+    "membrane": "#2b2a14",
+    "ember": 0.3
+   }
+  },
+  {
+   "id": "astraeon",
+   "name": "Astraeon",
+   "element": "star",
+   "breath": "#d8e4ff",
+   "scale": 1.05,
+   "flightSpeed": 14.5,
+   "cruiseAltitude": 22.0,
+   "look": {
+    "hide": "#141a2e",
+    "belly": "#5b6480",
+    "membrane": "#1c2750",
+    "ember": 0.25
+   }
+  },
+  {
+   "id": "terragon",
+   "name": "Terragon",
+   "element": "earth",
+   "breath": "#d9a35b",
+   "scale": 1.15,
+   "flightSpeed": 11.5,
+   "cruiseAltitude": 13.0,
+   "look": {
+    "hide": "#2a2118",
+    "belly": "#6a5238",
+    "membrane": "#3d2a1a",
+    "ember": 0.25
+   }
+  },
+  {
+   "id": "nyxflame",
+   "name": "Nyxflame",
+   "element": "fire",
+   "breath": "#ff3fd0",
+   "scale": 1.0,
+   "flightSpeed": 16.5,
+   "cruiseAltitude": 17.0,
+   "look": {
+    "hide": "#120a12",
+    "belly": "#3a1631",
+    "membrane": "#4a0d3c",
+    "ember": 0.45
+   }
+  },
+  {
+   "id": "pyrax-blocky",
+   "name": "Jungdrache Pyrax",
+   "element": "fire",
+   "breath": "#ff8a3a",
+   "scale": 0.65,
+   "flightSpeed": 15.5,
+   "cruiseAltitude": 11.0,
+   "look": {
+    "hide": "#2a1410",
+    "belly": "#5a2a1a",
+    "membrane": "#6a1a0c",
+    "ember": 0.4
+   }
+  },
+  {
+   "id": "sylvara-blocky",
+   "name": "Jungdrache Sylvara",
+   "element": "nature",
+   "breath": "#9be27a",
+   "scale": 0.65,
+   "flightSpeed": 14.0,
+   "cruiseAltitude": 10.0,
+   "look": {
+    "hide": "#1c2c1e",
+    "belly": "#5a6a42",
+    "membrane": "#2a4a24",
+    "ember": 0.2
+   }
+  }
  ],
- "flights": {"perRegion": [3, 3, 4, 3, 4, 4, 4, 4, 5, 5, 6, 6]},
- "tyrant": {"scale": 2.6, "healthBase": 900, "healthPerRegion": 150, "breathDamage": 18, "slamDamage": 30, "biteDamage": 22, "enrageBelow": 0.3, "rewardGold": 300, "rewardXp": 400},
- "riding": {"speed": 18.0, "boost": 1.7, "climb": 7.0, "ceiling": 45.0}}
+ "flights": {
+  "perRegion": [
+   3,
+   3,
+   4,
+   3,
+   4,
+   4,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6
+  ]
+ },
+ "tyrant": {
+  "scale": 2.6,
+  "healthBase": 900,
+  "healthPerRegion": 150,
+  "breathDamage": 18,
+  "slamDamage": 30,
+  "biteDamage": 22,
+  "enrageBelow": 0.3,
+  "rewardGold": 300,
+  "rewardXp": 400
+ },
+ "riding": {
+  "speed": 18.0,
+  "boost": 1.7,
+  "climb": 7.0,
+  "ceiling": 45.0
+ }
+}

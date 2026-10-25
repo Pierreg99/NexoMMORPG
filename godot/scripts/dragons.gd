@@ -34,6 +34,18 @@ static func _load() -> Dictionary:
 		"flights": {"perRegion": [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 4, 4]},
 		"tyrant": {"scale": 2.6, "healthBase": 900, "healthPerRegion": 150, "breathDamage": 18, "slamDamage": 30, "biteDamage": 22, "enrageBelow": .3, "rewardGold": 300, "rewardXp": 400}}
 
+func has_species(id: String) -> bool:
+	for row in data.get("species", []):
+		if str(row.id) == id: return true
+	return false
+
+## Breath origin and direction: the procedural dragon's real mouth, else a point ahead of the body.
+static func mouth(node: Node3D, fallback: Vector3, direction: Vector3) -> Array:
+	if node.has_method("mouth_position"):
+		node.flare(.5)
+		return [node.mouth_position(), node.mouth_direction()]
+	return [fallback, direction]
+
 func _species(id: String) -> Dictionary:
 	for row in data.species:
 		if str(row.id) == id: return row
@@ -102,7 +114,8 @@ func animate(seconds: float) -> void:
 		if airborne and cycle > 20.0 and cycle < 60.0 and seconds >= float(flight.breath_at):
 			flight.breath_at = seconds + 9.0 + fmod(float(flight.offset), 5.0)
 			var forward := Vector3(sin(node.rotation.y), -.25, cos(node.rotation.y)).normalized()
-			_breath(node.position + forward * 2.5 * node.scale.x + Vector3.UP * .8, forward, Color(str(flight.species.breath)), 40)
+			var origin := mouth(node, node.position + forward * 2.5 * node.scale.x + Vector3.UP * .8, forward)
+			_breath(origin[0], origin[1], Color(str(flight.species.breath)), 40)
 
 func _breath(at: Vector3, direction: Vector3, color: Color, amount: int) -> void:
 	if game.reduced_motion or not is_instance_valid(game.world_root): return
@@ -260,8 +273,8 @@ func update(delta: float) -> void:
 				game._play_animation(model, "Attack_A")
 				if now >= float(plan.tick):
 					plan.tick = now + .3
-					var mouth := body.position + dir * 3.5 + Vector3.DOWN * 1.5
-					_breath(mouth, (dir + Vector3.DOWN * .8).normalized(), Color(str(tyrant.species.breath)), 50)
+					var origin := mouth(tyrant.visual, body.position + dir * 3.5 + Vector3.DOWN * 1.5, (dir + Vector3.DOWN * .8).normalized())
+					_breath(origin[0], ((origin[1] as Vector3) + Vector3.DOWN * .5).normalized(), Color(str(tyrant.species.breath)), 50)
 					var rel := player - center
 					var along := rel.dot(dir)
 					var across := (rel - dir * along).length()

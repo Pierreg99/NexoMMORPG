@@ -31,6 +31,7 @@ const Aircraft = preload("res://scripts/aircraft.gd")
 const ActorLook = preload("res://scripts/actor_look.gd")
 const Companions = preload("res://scripts/companions.gd")
 const Dungeons = preload("res://scripts/dungeons.gd")
+const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -394,6 +395,15 @@ func _ring(parent: Node3D, position: Vector3, radius: float, material: Material,
 	return node
 
 func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
+	# Every dragon species is the procedural, rigged dread dragon instead of its imported GLB.
+	if dragons != null and dragons.has_species(id):
+		var dread: Node3D = DreadDragon.new()
+		dread.setup(dragons._species(id), quality)
+		parent.add_child(dread)
+		dread.position = position
+		dread.set_meta("model_id", id)
+		dread.play_clip(clip)
+		return dread
 	var path := "res://Assets/Models/" + id + ".glb"
 	var scene: PackedScene = model_cache.get(id)
 	if scene == null and ResourceLoader.exists(path):
@@ -448,6 +458,9 @@ func _animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 func _play_animation(node: Node, clip: String) -> void:
+	if node.has_method("play_clip"):
+		node.play_clip(clip)
+		return
 	var animator := _animation_player(node)
 	if animator == null or node.get_meta("clip", "") == clip: return
 	for name in animator.get_animation_list():

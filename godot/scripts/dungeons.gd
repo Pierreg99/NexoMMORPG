@@ -698,7 +698,8 @@ func _update_drake(delta: float, now: float) -> void:
 				game._play_animation(model, "Attack_A")
 				if now >= float(step.tick):
 					step.tick = now + .25
-					game.dragons._breath(body.position + aim * 2.8 + Vector3.UP * 1.6, (aim + Vector3.DOWN * .25).normalized(), breath, 40)
+					var origin: Array = game.dragons.mouth(model, body.position + aim * 2.8 + Vector3.UP * 1.6, (aim + Vector3.DOWN * .25).normalized())
+					game.dragons._breath(origin[0], (aim + Vector3.DOWN * .25).normalized(), breath, 40)
 				var rel := player - body.position
 				var along := rel.dot(aim)
 				var across := Vector2((rel - aim * along).x, (rel - aim * along).z).length()
