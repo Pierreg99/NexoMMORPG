@@ -64,6 +64,7 @@ func build() -> void:
 		var node: Node3D = game._model(str(species.id), game.world_root, perch, "Idle")
 		node.scale = Vector3.ONE * float(species.scale) * .9
 		node.rotation.y = a + PI
+		game.ActorLook.apply(game, node, "dragon", Color(str(species.breath)))
 		flights.append({"node": node, "species": species, "perch": perch, "offset": 13.0 + i * 17.0,
 			"radius": clampf(radius * (.42 + .12 * i), 16.0, 42.0), "altitude": float(species.cruiseAltitude) + i * 2.5,
 			"speed": float(species.flightSpeed), "breath_at": 0.0})
@@ -152,6 +153,7 @@ func _spawn_tyrant() -> void:
 	body.position = arena + Vector3(0, 12, 0)
 	var model: Node3D = game._model(str(species.id), body, Vector3.ZERO, "Fly")
 	model.scale = Vector3.ONE * float(tuning.scale) * float(species.get("scale", 1.0))
+	game.ActorLook.apply(game, model, "boss")
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 6.5

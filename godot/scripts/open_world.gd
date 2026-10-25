@@ -58,6 +58,7 @@ func build() -> void:
 		match str(poi.kind):
 			"merchant":
 				entry.node = game._model("nexo-explorer-01", game.world_root, entry.position)
+				game.ActorLook.apply(game, entry.node, "npc")
 				entry.node.rotation.y = atan2(OW.CAMP.x - p.x, OW.CAMP.y - p.y)
 				game._model("prop-crate", game.world_root, entry.position + Vector3(.9, 0, -.6), "")
 				game._model("prop-lantern", game.world_root, entry.position + Vector3(.9, .82, -.6), "")
@@ -65,6 +66,7 @@ func build() -> void:
 				entry.title = "Händlerin Lyra"
 			"quest":
 				entry.node = game._model("nexus-scout-mini-pilot", game.world_root, entry.position)
+				game.ActorLook.apply(game, entry.node, "npc", Color("#9fc8ff"))
 				entry.node.rotation.y = atan2(OW.CAMP.x - p.x, OW.CAMP.y - p.y)
 				game._model("prop-signpost", game.world_root, entry.position + Vector3(-1, 0, .5), "")
 				game._solid_box(entry.position + Vector3(0, .7, 0), Vector3(.6, 1.4, .6))

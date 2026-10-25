@@ -28,6 +28,7 @@ const Dragons = preload("res://scripts/dragons.gd")
 const Story = preload("res://scripts/story.gd")
 const WeaponMesh = preload("res://scripts/weapon_mesh.gd")
 const Aircraft = preload("res://scripts/aircraft.gd")
+const ActorLook = preload("res://scripts/actor_look.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -452,6 +453,7 @@ func _apply_avatar() -> void:
 	if is_instance_valid(visual): visual.queue_free()
 	visual = _model(selected_avatar, player, Vector3.ZERO)
 	_apply_palette(visual)
+	ActorLook.apply(self, visual, "hero")
 	for style in class_styles:
 		if style.id==selected_class:ClassArt.build(self,visual,style)
 	# Procedural action poses run after the imported clips on the avatar's own skeleton.
@@ -616,6 +618,7 @@ func _build_world() -> void:
 	world_root.add_child(objective_caption)
 	dragon = _model(str(world.dragon), world_root, Vector3(6, _ground(6, -6), -6))
 	dragon.rotation.y = 2.8
+	ActorLook.apply(self, dragon, "dragon", Color(str(dragons._species(str(world.dragon)).breath)))
 	dragon_perch = dragon.position
 	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
 	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
@@ -736,6 +739,17 @@ func _create_lighting(world: Dictionary) -> void:
 	environment.fog_sky_affect = .10
 	environment.fog_sun_scatter = .15
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Bloom lifts energy, lights and effects above 1.0; a light grade per region keeps colours rich.
+	environment.glow_enabled = quality > 0
+	environment.glow_intensity = .55
+	environment.glow_strength = .9
+	environment.glow_bloom = .02
+	environment.glow_hdr_threshold = 1.05
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.07
+	environment.adjustment_saturation = 1.18 if biome in [0, 3, 4, 6] else 1.1
+	environment.adjustment_brightness = 1.02
 	env.environment = environment
 	world_root.add_child(env)
 	sunlight = DirectionalLight3D.new()
@@ -904,7 +918,8 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
 	world_root.add_child(body)
 	body.position = home
 	var model := _model(model_id, body, Vector3.ZERO)
-	model.scale = Vector3.ONE * model_scale
+	model.scale = Vector3.ONE * model_scale * (1.1 if elite else 1.0)
+	ActorLook.apply(self, model, "elite" if elite else "enemy")
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 2.5 if elite else 2.0
@@ -938,6 +953,7 @@ func _spawn_wildlife() -> void:
 			# Keep the herd on dry land, clear of lava basins and the landmark districts.
 			if _ground(center.x, center.y) > -.2 and not (biome in [2, 9] and center.x > 20) and not (biome >= 6 and center.x > 22): break
 		var node := _model(ground_kind, world_root, Vector3(center.x, _ground(center.x, center.y), center.y), clip)
+		ActorLook.apply(self, node, "animal")
 		wildlife.append({"node": node, "center": center, "phase": random.randf() * TAU, "radius": random.randf_range(3, 6), "speed": random.randf_range(.12, .2), "flying": false})
 	for i in range(3):
 		var node := _model("fauna-bird", world_root, Vector3.ZERO, "Fly")
@@ -1182,6 +1198,8 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	var model_id := ("enemy-abyssal-archon" if boss else "enemy-infernal-sentinel") if infernal else ("enemy-bogwraith" if boss else "enemy-shardling")
 	var model := _model(model_id, body, Vector3.ZERO)
 	if boss and not infernal: model.scale = Vector3.ONE * 1.5
+	elif not boss: model.scale = Vector3.ONE * 1.12
+	ActorLook.apply(self, model, "boss" if boss else "guardian")
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 3.0 if boss else 2.0
@@ -1671,6 +1689,7 @@ func _apply_quality() -> void:
 	for detail in quantum_detail: detail.visible = quality > 0
 	if env != null and env.environment.sky != null:
 		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+		env.environment.glow_enabled = quality > 0
 		if env.environment.sky.sky_material is ShaderMaterial:env.environment.sky.sky_material.set_shader_parameter("cloud_detail",quality>0)
 	for i in range(decorative.size()):
 		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)

@@ -1,0 +1,18 @@
+{
+  "images": [
+    "guardian-auralis",
+    "camp-leader",
+    "wild-patrol",
+    "animal",
+    "dragon",
+    "traveler",
+    "vista-auralis",
+    "guardian-emberforge",
+    "vista-emberforge",
+    "vista-quantum",
+    "boss-endworld"
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames at Cinematic quality; software rendering; no device or FPS acceptance.",
+  "status": "rendered"
+}
