@@ -24,6 +24,8 @@ const Ultimates = preload("res://scripts/ultimates.gd")
 const Traversal = preload("res://scripts/traversal.gd")
 const HudOverdrive = preload("res://scripts/hud_overdrive.gd")
 const Vehicles = preload("res://scripts/vehicles.gd")
+const Dragons = preload("res://scripts/dragons.gd")
+const Story = preload("res://scripts/story.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -90,6 +92,8 @@ var ultimates: RefCounted
 var traversal: RefCounted
 var hud_overdrive: Control
 var vehicles: RefCounted
+var dragons: RefCounted
+var story: RefCounted
 var gold := 0
 # Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
 var world_state: Dictionary = {}
@@ -211,6 +215,8 @@ func _ready() -> void:
 	ultimates = Ultimates.new(self, traversal, eye)
 	eye.add_provider(_eye_markers)
 	vehicles = Vehicles.new(self)
+	dragons = Dragons.new(self)
+	story = Story.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
 	_build_ui()
@@ -619,6 +625,8 @@ func _build_world() -> void:
 	open_world.build()
 	if outpost != null: NeoOutpost.build(self, outpost)
 	vehicles.build()
+	dragons.build()
+	story.enter_region()
 	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
@@ -781,6 +789,7 @@ func _extra_markers() -> Array:
 	var outpost: Variant = _outpost_site()
 	if outpost != null: marks.append([Vector3(outpost.x, 0, outpost.y), Color("#4ff3ff"), 5.0, "Nexus-Außenposten"])
 	if vehicles != null: marks.append_array(vehicles.markers())
+	if dragons != null: marks.append_array(dragons.markers())
 	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
@@ -1182,6 +1191,8 @@ func _physics_process(delta: float) -> void:
 			_update_enemies(delta)
 			_update_patrols(delta)
 			open_world.update(delta)
+			dragons.update(delta)
+			story.update()
 		_refresh_ui()
 		return
 	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
@@ -1264,6 +1275,8 @@ func _physics_process(delta: float) -> void:
 		_update_enemies(delta)
 		_update_patrols(delta)
 		open_world.update(delta)
+		dragons.update(delta)
+		story.update()
 	_refresh_ui()
 
 func _edge_notice(text: String) -> void:
@@ -1283,6 +1296,7 @@ func _process(delta: float) -> void:
 		_wildlife_react(delta)
 		_place_wildlife(clock)
 		_fly_dragon(clock)
+		dragons.animate(clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -1351,6 +1365,8 @@ func _attack_step(entry: Dictionary, distance: float, damage: float, interval: f
 
 func _update_patrols(delta: float) -> void:
 	for patrol in patrols:
+		# The Sky Tyrant joins the patrols as a target but runs its own behavior in dragons.gd.
+		if patrol.get("tyrant", false): continue
 		var body: CharacterBody3D = patrol.body
 		if patrol.health <= 0:
 			patrol.label.text = ""
@@ -1484,7 +1500,7 @@ func _refresh_journal() -> void:
 		rows.append(("● " if index == selected_world else "") + str(world.name) + " · " + status)
 		world_select.set_item_text(index, ("✓ " if claimed else "") + str(world.name))
 		world_select.set_item_disabled(index, locked)
-	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s" % [completed, worlds.size(), worlds[selected_world].objective, "\n".join(rows)]
+	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nGESCHICHTE\n%s" % [completed, worlds.size(), worlds[selected_world].objective, "\n".join(rows), story.journal()]
 	var next := _next_campaign_world()
 	campaign_button.text = "Alle Regionen abgeschlossen" if next < 0 else "Nächstes Ziel: " + str(worlds[next].name)
 	campaign_button.disabled = next < 0 or next == selected_world
@@ -1528,6 +1544,7 @@ func _interact() -> void:
 				return
 		if Rules.claim(state, distance):
 			essence += 50
+			story.claim_region()
 			notice = "Gebiet abgeschlossen · +50 Nexus-Essenz! Wähle dein nächstes Ziel im Menü."
 			_save_progress()
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
@@ -2329,7 +2346,8 @@ func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool)
 func _show_title() -> void:
 	var world: Dictionary = worlds[selected_world]
 	title_main.text = str(world.name).to_upper()
-	title_sub.text = "REGION %d / %d · %s" % [selected_world + 1, worlds.size(), world.objective]
+	var chapter: String = story.chapter_title() if story != null else ""
+	title_sub.text = chapter if not chapter.is_empty() else "REGION %d / %d · %s" % [selected_world + 1, worlds.size(), world.objective]
 	title_at = clock
 
 ## Full-screen region map with every point of interest; pauses the world like the menu.
@@ -2530,7 +2548,8 @@ func _load_progress() -> void:
 				var entry: Variant = saved_world.get(world.id, {})
 				if entry is Dictionary and not entry.is_empty():
 					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 3,
-						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3)}
+						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3),
+						"tyrant": bool(entry.get("tyrant", false)), "told": bool(entry.get("told", false))}
 		var saved_overdrive: Variant = data.get("overdrive", {})
 		if saved_overdrive is Dictionary and ultimates != null: ultimates.from_save(saved_overdrive)
 		var saved_settings: Variant = data.get("settings", {})

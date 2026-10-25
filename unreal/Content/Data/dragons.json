@@ -1,0 +1,16 @@
+{"version": 1,
+ "species": [
+  {"id": "neralyth", "name": "Neralyth", "element": "tide", "breath": "#58f4ec", "scale": 1.0, "flightSpeed": 14.0, "cruiseAltitude": 16.0},
+  {"id": "cryovar", "name": "Cryovar", "element": "ice", "breath": "#bff4ff", "scale": 1.05, "flightSpeed": 12.5, "cruiseAltitude": 18.0},
+  {"id": "pyrax", "name": "Pyrax", "element": "fire", "breath": "#ff6a1a", "scale": 1.1, "flightSpeed": 15.0, "cruiseAltitude": 15.0},
+  {"id": "sylvara", "name": "Sylvara", "element": "nature", "breath": "#8be36a", "scale": .95, "flightSpeed": 13.0, "cruiseAltitude": 14.0},
+  {"id": "nocthyr", "name": "Nocthyr", "element": "void", "breath": "#b06bff", "scale": 1.1, "flightSpeed": 16.0, "cruiseAltitude": 19.0},
+  {"id": "voltaryn", "name": "Voltaryn", "element": "storm", "breath": "#ffe066", "scale": 1.0, "flightSpeed": 17.0, "cruiseAltitude": 20.0},
+  {"id": "astraeon", "name": "Astraeon", "element": "star", "breath": "#d8e4ff", "scale": 1.05, "flightSpeed": 14.5, "cruiseAltitude": 22.0},
+  {"id": "terragon", "name": "Terragon", "element": "earth", "breath": "#d9a35b", "scale": 1.15, "flightSpeed": 11.5, "cruiseAltitude": 13.0},
+  {"id": "nyxflame", "name": "Nyxflame", "element": "fire", "breath": "#ff3fd0", "scale": 1.0, "flightSpeed": 16.5, "cruiseAltitude": 17.0}
+ ],
+ "flights": {"perRegion": [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 4, 4]},
+ "tyrant": {"scale": 2.6, "healthBase": 900, "healthPerRegion": 150, "breathDamage": 18, "slamDamage": 30, "biteDamage": 22,
+  "enrageBelow": 0.3, "rewardGold": 300, "rewardXp": 400},
+ "riding": {"speed": 18.0, "boost": 1.7, "climb": 7.0, "ceiling": 45.0}}
