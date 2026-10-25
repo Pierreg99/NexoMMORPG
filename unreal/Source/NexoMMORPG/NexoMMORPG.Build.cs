@@ -6,7 +6,8 @@ public class NexoMMORPG : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new string[] {
             "Core", "CoreUObject", "Engine", "InputCore", "UMG", "Slate", "SlateCore",
-            "ProceduralMeshComponent", "Json", "JsonUtilities", "OnlineSubsystemUtils"
+            "ProceduralMeshComponent", "Json", "JsonUtilities", "OnlineSubsystemUtils",
+            "MeshDescription", "StaticMeshDescription"
         });
     }
 }

@@ -31,6 +31,9 @@ try:
         path='/Game/Nexo/Maps/'+record['map']
         if not isinstance(unreal.load_asset(path),unreal.World):raise RuntimeError('Missing map package '+path)
         report['maps'].append(path)
+    # Worldscale flora meshes are built at runtime; their shared master material must exist.
+    for material in ['M_NexoFlora','M_NexoTerrain']:
+        if not isinstance(unreal.load_asset('/Game/Nexo/Materials/'+material),unreal.Material):raise RuntimeError('Missing Worldscale material '+material)
     report['status']='unreal-asset-smoke-pass'
 except Exception as error:
     report['status']='unreal-asset-smoke-fail';report['error']=str(error);raise

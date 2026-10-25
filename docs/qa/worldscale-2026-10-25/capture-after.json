@@ -1,0 +1,117 @@
+{
+  "baseline": false,
+  "engine": "4.6.3-stable (official)",
+  "images": [
+    {
+      "camp": "auralis-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "auralis-vista.png",
+      "width": 1280,
+      "world": "auralis"
+    },
+    {
+      "camp": "frostspire-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "frostspire-vista.png",
+      "width": 1280,
+      "world": "frostspire"
+    },
+    {
+      "camp": "emberforge-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "emberforge-vista.png",
+      "width": 1280,
+      "world": "emberforge"
+    },
+    {
+      "camp": "tideglass-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "tideglass-vista.png",
+      "width": 1280,
+      "world": "tideglass"
+    },
+    {
+      "camp": "verdant-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "verdant-vista.png",
+      "width": 1280,
+      "world": "verdant"
+    },
+    {
+      "camp": "umbral-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "umbral-vista.png",
+      "width": 1280,
+      "world": "umbral"
+    },
+    {
+      "camp": "sunscar-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "sunscar-vista.png",
+      "width": 1280,
+      "world": "sunscar"
+    },
+    {
+      "camp": "celestial-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "celestial-vista.png",
+      "width": 1280,
+      "world": "celestial"
+    },
+    {
+      "camp": "hyper-dimension-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "hyper-dimension-vista.png",
+      "width": 1280,
+      "world": "hyper-dimension"
+    },
+    {
+      "camp": "quantum-realms-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "quantum-realms-vista.png",
+      "width": 1280,
+      "world": "quantum-realms"
+    },
+    {
+      "camp": "devil-haze-sky-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "devil-haze-sky-vista.png",
+      "width": 1280,
+      "world": "devil-haze-sky"
+    },
+    {
+      "camp": "endworld-camp.png",
+      "environmentSeconds": 4.0,
+      "height": 800,
+      "quality": "Balanced",
+      "vista": "endworld-vista.png",
+      "width": 1280,
+      "world": "endworld"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames from identical camp and vista cameras in all twelve regions at Balanced quality and environmental game time 4 s. Imported actor animations continue. Software rendering; no Android, FPS or thermal acceptance.",
+  "status": "rendered"
+}

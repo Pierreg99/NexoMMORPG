@@ -33,7 +33,7 @@ concurrency:
 jobs:
   runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     env:
       GODOT_VERSION: '4.6.3'
       GODOT_LINUX_SHA256: d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3
@@ -77,6 +77,17 @@ jobs:
           from pathlib import Path
           report=json.loads(Path('build/godot/campaign-report.json').read_text())
           assert report['status']=='pass' and report['essence']==600
+          PY
+      - name: Build every region's Worldscale flora and walk to all objectives
+        run: |
+          rm -f build/godot/worldscale-report.json
+          timeout 300s godot --headless --path godot --script res://tests/worldscale_test.gd -- --worldscale-report="$PWD/build/godot/worldscale-report.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('build/godot/worldscale-report.json').read_text())
+          assert report['status']=='pass' and len(report['worlds'])==12
+          assert all(row['walkedTargets']==4 for row in report['worlds'])
           PY
       - uses: actions/upload-artifact@v4
         if: always()

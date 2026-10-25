@@ -41,7 +41,12 @@ ANexoCharacter::ANexoCharacter()
     if(auto* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")))FallbackVisual->SetStaticMesh(Sphere);
 }
 void ANexoCharacter::BeginPlay(){Super::BeginPlay();ApplyAppearance();}
-void ANexoCharacter::PossessedBy(AController* NewController){Super::PossessedBy(NewController);ApplyAppearance();}
+void ANexoCharacter::PossessedBy(AController* NewController)
+{
+    Super::PossessedBy(NewController);ApplyAppearance();
+    // A (re)spawned pawn starts with the maximum health of its owner's current level.
+    if(const auto* PS=GetPlayerState<ANexoPlayerState>())Health=PS->GetMaxHealth();
+}
 void ANexoCharacter::OnRep_PlayerState(){Super::OnRep_PlayerState();ApplyAppearance();}
 void ANexoCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -136,7 +141,8 @@ void ANexoCharacter::PhaseStep()
 float ANexoCharacter::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer)
 {
     if(!HasAuthority() || Health<=0 || !FMath::IsFinite(Amount))return 0.f;
-    const float Before=Health;Health=NexoRules::DamagedHealth(Health,Amount,GetWorld()->GetTimeSeconds()<ShieldUntil);
+    const auto* Owner=GetPlayerState<ANexoPlayerState>();
+    const float Before=Health;Health=NexoRules::DamagedHealth(Health,Amount,GetWorld()->GetTimeSeconds()<ShieldUntil,Owner?Owner->GetMaxHealth():100.);
     if(Health<=0)
     {
         SetSprint(false);GetCharacterMovement()->DisableMovement();AController* OldController=Controller;

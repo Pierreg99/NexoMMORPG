@@ -18,7 +18,9 @@ The GLBs, physical texture JPGs, authored architecture PNGs and shared catalogs 
 
 | System | Current behavior |
 |---|---|
-| Twelve regions | Procedural terrain with actual collision, physical ground textures, sky/fog, camp assets, fauna, guardians and a companion dragon |
+| Twelve regions | Indexed 128×128 procedural terrain with actual collision, slope rock, patch tint and wet shorelines; physical ground textures, sky/fog, camp assets, fauna, guardians and a companion dragon |
+| Worldscale flora | 18 procedural geometry kinds in twelve region kits (38,110 objects) from the shared `worldscale.json`; chunked MultiMeshes, wind, profile density, clear camp/objective trails and colliding trunks/rocks |
+| Wild patrols and levels | Three to five roaming patrols per region with aggro, leash and 45 s respawn; experience from patrols and guardians over 30 levels (+8 health, +4 % ability damage each); patrols never grant items or essence |
 | Four new regions | Hyper Dimension's rotating cube frames, Quantum Realms' orbitals, Devil Haze Sky's floating islands and an additional Endworld |
 | Player selection | Four existing avatar meshes with Idle/Walk/Run; 100 color presets; ten selectable cosmetic class kits attached to the animated chest |
 | Abilities | Nine selectable area abilities with individual cooldowns, shield, phase step, damage/root behavior and animated visual effects |
@@ -26,11 +28,13 @@ The GLBs, physical texture JPGs, authored architecture PNGs and shared catalogs 
 | Endworld | Opens after Hyper Dimension, Quantum Realms and Devil Haze Sky are claimed; adds a stronger Nexus guardian |
 | Inventory | Thirteen item types; Riftblade/Hellglaive attach at the animated hand on all four avatars, other items use the carried display; food/potions heal |
 | Settings | Performance/Balanced/Cinematic, reduced environmental motion and a HUD photo mode |
-| Persistence | Local JSON save for region, avatar/palette/class style, inventory, equipment, settings, defeated guardians/boss and once-only progression; earlier v1 saves remain readable |
+| Persistence | Local JSON save for region, avatar/palette/class style, inventory, equipment, settings, experience, defeated guardians/boss and once-only progression; earlier v1 saves remain readable and load at level 1 |
 
 Mount models appear as animated camp fauna; riding is not implemented. Items are displayed as carried props, rather than a complete fitted armor system. The 100 palettes and the separate 2D Full/Mini concept sheets are not 200 unique finished outfits. The existing procedural models and this rendered prototype are not a completed photorealistic asset production.
 
 ## Graphics profiles
+
+The Worldscale pass scatters region-specific grass, flowers, ferns, shrubs, broadleaf trees, conifers, palms, cacti, reeds, mushrooms, crystals, basalt, logs, coral and stones. These are real vertex-colored geometry rather than texture cards. Performance shows 25 % of the non-colliding objects, Balanced 60 % and Cinematic all, each with shorter view distances on lower profiles. Colliding kinds stay identical in every profile. A Compatibility-renderer pitfall is handled explicitly: MultiMesh instance colors multiply vertex colors, so every instance gets white plus a small custom-data tint. All triangles are wound clockwise against their authored normals. [Actual before/after frames, budgets and tests](../docs/qa/WORLDSCALE_2026-10-25.md)
 
 The stylized-realism pass adds static layered cloud skies aligned with the sun, coherent rotated terrain albedo/normal/roughness blending, softer water highlights and subtle rim treatment on imported materials. Texture maps and GLB animation data remain intact. Performance disables clouds, the second terrain PBR sample and rim light, including palette copies. [Actual before/after frames and all 36 world/profile checks](../docs/qa/STYLIZED_REALISM_2026-10-25.md). This is an incremental native rendering pass, not a claim of Genshin-level production art.
 
@@ -79,7 +83,9 @@ godot --headless --path godot --script res://tests/smoke_test.gd -- --smoke-repo
 godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report=/absolute/path/campaign-report.json
 ```
 
-The rule test exercises 2,167 terrain samples, distances, unique rewards, cooldowns and the Endworld gate. The actual Godot scene smoke imports all 46 models and checks all 145 nonempty animation clips; builds twelve native regions; requires real terrain floor contact after physics settles; instantiates four avatars; checks all nine skill cooldowns and eleven carried items; tests independent touch pointers/focus reset; and writes/reloads an isolated temporary save without duplicating essence. Failed checks produce a nonzero process exit. Test saves never overwrite the normal player save.
+`godot --headless --path godot --script res://tests/worldscale_test.gd -- --worldscale-report=/absolute/path/worldscale.json` builds every region. It checks flora counts, clearings for every object, profile density, collider presence, wind and reduced motion, and triangle budgets. A real `CharacterBody3D` physically walks from camp to all anchors and the portal. The test also covers patrol experience, respawn, level-up and experience save/load. `res://tests/worldscale_capture.gd` (X11 display required) renders identical camp and vista frames of all twelve regions; `--baseline` records a comparison set.
+
+The rule test exercises 2,167 terrain samples, distances, unique rewards, cooldowns, the Endworld gate and the 30-level experience curve. The actual Godot scene smoke imports all 46 models and checks all 145 nonempty animation clips; builds twelve native regions; requires real terrain floor contact after physics settles; instantiates four avatars; checks all nine skill cooldowns and eleven carried items; tests independent touch pointers/focus reset; and writes/reloads an isolated temporary save without duplicating essence. Failed checks produce a nonzero process exit. Test saves never overwrite the normal player save.
 
 These engine-level headless checks do not prove Android installation, physical multitouch, frame rate, battery life or public online functionality. Rendered desktop captures and actual APK/signature evidence are recorded separately by the repository's QA/build tooling. A produced APK still needs installation and a complete run on the Xiaomi Pad 7.
 

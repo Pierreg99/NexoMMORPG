@@ -26,5 +26,27 @@ int main()
     assert(!EndworldUnlocked(p,p,Progress{}));assert(EndworldUnlocked(p,p,p));
     assert(DamagedHealth(100,30,false)==70);assert(DamagedHealth(100,30,true)==100);
     assert(DamagedHealth(10,30,false)==0);assert(DamagedHealth(80,-30,false)==80);
-    std::cout << "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards and cooldowns\n";
+    assert(DamagedHealth(150,30,false,180)==120);assert(DamagedHealth(200,0,false,180)==180);
+    assert(LevelForXp(0)==1 && XpForLevel(1)==0 && XpForLevel(2)==80 && LevelForXp(79)==1 && LevelForXp(80)==2);
+    assert(XpForLevel(3)==200 && LevelForXp(200)==3);
+    for(int level=1;level<MaxLevel;++level){assert(XpForLevel(level+1)>XpForLevel(level));assert(LevelForXp(XpForLevel(level+1)-1)==level);}
+    assert(LevelForXp(1LL<<40)==MaxLevel && XpForLevel(99)==XpForLevel(MaxLevel));
+    assert(MaxHealth(1)==100 && DamageScale(1)==1 && MaxHealth(99)==MaxHealth(MaxLevel) && DamageScale(-5)==1);
+    assert(PatrolReward(0)==20 && PatrolReward(11)==86 && PatrolReward(40)==86);
+    {
+        const GroundLayers Flat=Layers(Biome::Forest,0,0,1.), Steep=Layers(Biome::Forest,0,0,.4), SnowSlope=Layers(Biome::Snow,0,0,.78);
+        assert(Flat.Rock<.05 && Steep.Rock>.95 && SnowSlope.Rock<Layers(Biome::Forest,0,0,.78).Rock);
+        assert(Flat.Wet==0.);
+        int shore=0;
+        for(int x=0;x<=70;++x)
+        {
+            const double h=Height(Biome::Coast,x,0),wet=Layers(Biome::Coast,x,0,1.).Wet;
+            if(h<-.6){assert(wet>.99);++shore;}
+            if(h>.2) assert(wet==0.);
+        }
+        assert(shore>0);
+        for(int x=-60;x<=60;x+=7){const GroundLayers L=Layers(Biome::Marsh,x,x*.7,.9);assert(L.Rock>=0&&L.Rock<=1&&L.Wet>=0&&L.Wet<=1&&L.Patch>=0&&L.Patch<=1);}
+    }
+    assert(PatrolCount(0)==3 && PatrolCount(4)==4 && PatrolCount(11)==5 && PatrolHealth(4)==88 && PatrolDamage(11)==17);
+    std::cout << "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards, cooldowns and the 30-level experience curve\n";
 }

@@ -32,7 +32,17 @@ func _initialize() -> void:
 	_check(not Rules.can_cast(1, 2))
 	_check(Rules.can_cast(2, 2))
 	_check(not Rules.can_cast(INF, 0))
-	print(("PASS" if failures == 0 else "FAIL") + " Godot rules: %d terrain points, unique anchors/rewards, distances, cooldowns and Endworld gate" % count)
+	_check(Rules.level_for_xp(0) == 1 and Rules.xp_for_level(1) == 0)
+	_check(Rules.xp_for_level(2) == 80 and Rules.level_for_xp(79) == 1 and Rules.level_for_xp(80) == 2)
+	_check(Rules.xp_for_level(3) == 200 and Rules.level_for_xp(200) == 3)
+	for level in range(1, Rules.MAX_LEVEL):
+		_check(Rules.xp_for_level(level + 1) > Rules.xp_for_level(level))
+		_check(Rules.level_for_xp(Rules.xp_for_level(level + 1) - 1) == level)
+	_check(Rules.level_for_xp(1 << 30) == Rules.MAX_LEVEL)
+	_check(Rules.max_health(1) == 100.0 and Rules.damage_scale(1) == 1.0)
+	_check(Rules.max_health(99) == Rules.max_health(Rules.MAX_LEVEL) and Rules.damage_scale(-5) == 1.0)
+	_check(Rules.patrol_reward(0) == 20 and Rules.patrol_reward(11) == 86)
+	print(("PASS" if failures == 0 else "FAIL") + " Godot rules: %d terrain points, unique anchors/rewards, distances, cooldowns, Endworld gate and %d-level experience curve" % [count, Rules.MAX_LEVEL])
 	quit(0 if failures == 0 else 1)
 
 func _check(condition: bool) -> void:

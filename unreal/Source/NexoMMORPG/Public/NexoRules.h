@@ -53,9 +53,49 @@ namespace NexoRules
     inline bool CanCast(double now, double readyAt) { return std::isfinite(now) && std::isfinite(readyAt) && now >= readyAt; }
     inline bool EndworldUnlocked(const Progress& hyper, const Progress& quantum, const Progress& haze)
     { return hyper.Rewarded && quantum.Rewarded && haze.Rewarded; }
-    inline double DamagedHealth(double health, double damage, bool shield)
+    inline double DamagedHealth(double health, double damage, bool shield, double maximum = 100.)
     {
-        if(!std::isfinite(health) || !std::isfinite(damage)) return 0.;
-        return std::clamp(health - (shield ? 0. : std::max(0.,damage)),0.,100.);
+        if(!std::isfinite(health) || !std::isfinite(damage) || !std::isfinite(maximum)) return 0.;
+        return std::clamp(health - (shield ? 0. : std::max(0.,damage)),0.,std::max(1.,maximum));
     }
+    // Low-frequency ground variation shared with godot/shaders/terrain.gdshader and the Unity terrain shader.
+    inline double MacroNoise(double x, double y)
+    {
+        return std::sin(x*.031+std::sin(y*.023)*2.)*.5+std::sin(y*.047-x*.017)*.35+std::sin((x+y)*.083)*.15;
+    }
+    struct GroundLayers { double Rock = 0, Wet = 0, Patch = 0; };
+    // Vertex weights for the layered ground: exposed rock on steep slopes (stricter on snowfields),
+    // the damp band above the Tideglass/Umbral water line and the patch-tint mask.
+    inline GroundLayers Layers(Biome type, double x, double y, double normalUp)
+    {
+        const auto smooth = [](double a, double b, double v) { const double t = std::clamp((v-a)/(b-a),0.,1.); return t*t*(3-2*t); };
+        const bool snow = type == Biome::Snow;
+        const double macro = MacroNoise(x,y);
+        const double level = type == Biome::Coast || type == Biome::Marsh ? -.7 : -100.;
+        GroundLayers layers;
+        layers.Rock = smooth(snow ? .3 : .18, snow ? .5 : .36, 1-std::clamp(normalUp,0.,1.)+macro*.05);
+        layers.Wet = 1-smooth(level,level+.9,Height(type,x,y));
+        layers.Patch = smooth(-.35,.55,macro);
+        return layers;
+    }
+    // Worldscale experience curve; identical to godot/scripts/world_rules.gd and worldscale.json.
+    constexpr int MaxLevel = 30;
+    inline int XpForLevel(int level)
+    {
+        const long steps = std::clamp(level,1,MaxLevel)-1;
+        return static_cast<int>(80*steps+20*steps*(steps-1));
+    }
+    inline int LevelForXp(long long xp)
+    {
+        int level = 1;
+        while(level < MaxLevel && xp >= XpForLevel(level+1)) ++level;
+        return level;
+    }
+    inline double MaxHealth(int level) { return 100. + 8. * (std::clamp(level,1,MaxLevel)-1); }
+    inline double DamageScale(int level) { return 1. + .04 * (std::clamp(level,1,MaxLevel)-1); }
+    inline int PatrolReward(int worldIndex) { return 20 + 6 * std::clamp(worldIndex,0,11); }
+    constexpr int GuardianReward = 60, BossReward = 250;
+    inline int PatrolCount(int worldIndex) { return worldIndex >= 8 ? 5 : worldIndex >= 4 ? 4 : 3; }
+    inline double PatrolHealth(int worldIndex) { return 40. + 12. * std::clamp(worldIndex,0,11); }
+    inline double PatrolDamage(int worldIndex) { return 6. + std::clamp(worldIndex,0,11); }
 }

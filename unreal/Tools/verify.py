@@ -23,6 +23,9 @@ def main():
         binary=OUT/('native-rules.exe' if os.name=='nt' else 'native-rules')
         subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests/rules.cpp'),'-o',str(binary)],check=True)
         subprocess.run([str(binary)],check=True);report['checks'].append({'check':'portable-rules','status':'pass'})
+        flora=OUT/('native-flora.exe' if os.name=='nt' else 'native-flora')
+        subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests/flora.cpp'),'-o',str(flora)],check=True)
+        subprocess.run([str(flora)],check=True);report['checks'].append({'check':'portable-worldscale-flora','status':'pass','scope':'Geometry, winding, budgets and scatter rules in standalone C++; no Unreal mesh build'})
         command=[sys.executable,str(ROOT/'unreal/Tests/test_data.py')]
         if args.require_prepared:command.append('--require-prepared')
         subprocess.run(command,check=True);report['checks'].append({'check':'migration-data','status':'pass','preparedRequired':args.require_prepared})

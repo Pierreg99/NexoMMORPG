@@ -129,9 +129,9 @@ void ANexoPlayerController::UseItem(const FString& Id){ServerUseItem(Id);}
 void ANexoPlayerController::ServerUseItem_Implementation(const FString& Id)
 {
     auto* PS=GetNexoState();auto* C=Cast<ANexoCharacter>(GetPawn());
-    if(!PS||!C||C->Health<=0||C->Health>=100||(Id!=TEXT("item-potion")&&Id!=TEXT("item-food")))
+    if(!PS||!C||C->Health<=0||C->Health>=PS->GetMaxHealth()||(Id!=TEXT("item-potion")&&Id!=TEXT("item-food")))
     {ClientNotice(TEXT("Nahrung und Tränke heilen bei fehlender Gesundheit."));return;}
-    if(PS->ConsumeItem(Id)){C->Health=FMath::Min(100.f,C->Health+40.f);C->ForceNetUpdate();ClientNotice(TEXT("+40 Gesundheit."));}
+    if(PS->ConsumeItem(Id)){C->Health=FMath::Min(PS->GetMaxHealth(),C->Health+40.f);C->ForceNetUpdate();ClientNotice(TEXT("+40 Gesundheit."));}
 }
 void ANexoPlayerController::Host()
 {

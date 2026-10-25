@@ -7,13 +7,13 @@ ANexoPlayerState::ANexoPlayerState(){ReadyTimes.Init(0.,9);}
 void ANexoPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-    DOREPLIFETIME(ANexoPlayerState,Progress);DOREPLIFETIME(ANexoPlayerState,Inventory);DOREPLIFETIME(ANexoPlayerState,Essence);
+    DOREPLIFETIME(ANexoPlayerState,Progress);DOREPLIFETIME(ANexoPlayerState,Inventory);DOREPLIFETIME(ANexoPlayerState,Essence);DOREPLIFETIME(ANexoPlayerState,Experience);
     DOREPLIFETIME(ANexoPlayerState,AvatarId);DOREPLIFETIME(ANexoPlayerState,PaletteId);DOREPLIFETIME(ANexoPlayerState,ReadyTimes);
 }
 void ANexoPlayerState::CopyProperties(APlayerState* Other)
 {
     Super::CopyProperties(Other);
-    if(auto* N=Cast<ANexoPlayerState>(Other)){N->Progress=Progress;N->Inventory=Inventory;N->Essence=Essence;N->AvatarId=AvatarId;N->PaletteId=PaletteId;N->ReadyTimes.Init(0.,9);}
+    if(auto* N=Cast<ANexoPlayerState>(Other)){N->Progress=Progress;N->Inventory=Inventory;N->Essence=Essence;N->Experience=Experience;N->AvatarId=AvatarId;N->PaletteId=PaletteId;N->ReadyTimes.Init(0.,9);}
 }
 FNexoProgress ANexoPlayerState::GetProgress(const FString& Id) const
 {
@@ -66,6 +66,16 @@ void ANexoPlayerState::SetAppearance(const FString& Avatar,const FString& Palett
     if(!HasAuthority() || !M || M->Category!=TEXT("avatar"))return;
     if(!Palette.IsEmpty() && !GI->Skins.ContainsByPredicate([&](const FNexoSkinInfo& S){return S.Id==Palette;}))return;
     AvatarId=Avatar;PaletteId=Palette;OnRep_Appearance();ForceNetUpdate();Persist();
+}
+int32 ANexoPlayerState::GetLevel() const{return NexoRules::LevelForXp(Experience);}
+float ANexoPlayerState::GetMaxHealth() const{return float(NexoRules::MaxHealth(GetLevel()));}
+void ANexoPlayerState::GrantExperience(int32 Amount)
+{
+    if(!HasAuthority() || Amount<=0)return;
+    const int32 Before=GetLevel();
+    Experience=FMath::Min(Experience+FMath::Min(Amount,100000),NexoRules::XpForLevel(NexoRules::MaxLevel));
+    if(GetLevel()>Before)if(auto* C=Cast<ANexoCharacter>(GetPawn())){C->Health=GetMaxHealth();C->ForceNetUpdate();}
+    ForceNetUpdate();Persist();
 }
 void ANexoPlayerState::OnRep_Appearance(){if(auto* C=Cast<ANexoCharacter>(GetPawn()))C->ApplyAppearance();}
 void ANexoPlayerState::Persist(){if(auto* GI=GetGameInstance<UNexoGameInstance>())GI->SaveOffline(this);}

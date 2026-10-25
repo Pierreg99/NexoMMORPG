@@ -15,6 +15,8 @@ Native C++-Migration des vorhandenen Browser-Prototyps. Die Quellen enthalten We
 | Bedienung | Tastatur/Maus, Gamepad-Eingaben, UMG-Menüs und Bildschirmtasten mit Kamera-Touch |
 | Grafik | Drei Profile und reduzierte Umgebungsbewegung; PC-Profil mit Lumen-Konfiguration |
 | Netzwerk | Listen-Host, Direkt-IP, replizierter Spielerzustand und Server-Target; tatsächlicher Mehrclient-Test offen |
+| Unity-Schwesterclient | `unity/` nutzt dieselben Daten, dieselbe Flora-Geometrie (C#-Port, vertexgenau gegen `NexoFlora.h` geprüft) und dieselben Zufallsströme |
+| Worldscale | 18 Flora-/Set-Dressing-Arten aus `worldscale.json`, Laufzeit-Meshes in profilgruppierten HISM-Komponenten, serverseitige Hindernisse, wilde Patrouillen, 30 Stufen mit Erfahrung im `PlayerState`; nicht kompiliert |
 
 Die 100 Full- und 100 Mini-Zeichnungen im ursprünglichen Skin-Katalog bleiben **2D-Konzepte**. Die Farbpresets sind keine 200 neu modellierten Outfits. Die vorhandenen Modelle sind Entwicklungsassets; eine abgeschlossene fotorealistische Asset-Produktion wird damit nicht behauptet.
 
@@ -109,6 +111,18 @@ Für einen separaten Serverprozess ist außerdem `NexoMMORPGServer.Target.cs` vo
 
 Die Befehle sind vorbereitete Prüfschritte und wurden hier mangels Engine nicht ausgeführt. Für Internetbetrieb sind erreichbare Serveradressen und passende Netzwerkeinstellungen erforderlich. EOS, Konten, Matchmaking, persistente Onlinedaten, Lasttests und der Betrieb eines MMORPG-Backends sind weitere Arbeitspakete.
 
+## Worldscale-Vegetation und Progression
+
+Godot und Unreal lesen dieselbe Datei `Content/Data/worldscale.json`. Sie enthält zwölf Regions-Kits, Profildichten, Sichtweiten, Kollisionsmaße, Freiflächen, Pfade, Wasserlinien und Patrouillen. Die Geometrie der 18 Arten und die Streuung liegen engine-unabhängig in `Public/NexoFlora.h`. Sie werden mit `Tests/flora.cpp` ohne Engine kompiliert und geprüft.
+
+`NexoWorldscale.cpp` übersetzt die Meter-Geometrie (Y oben) in Unreal-Zentimeter (Z oben). Es baut daraus zur Laufzeit `UStaticMesh`es über `FMeshDescription`. Pro Art und Variante entstehen drei HISM-Gruppen: Performance zeigt die erste, Balanced zusätzlich die zweite, Cinematic alle. Kollidierende Arten gehören immer zur ersten Gruppe. Ihre Kapsel-Hindernisse entstehen auch auf Dedicated Servern aus eigenen Zufallsströmen je Eintrag. `M_NexoFlora` aus `Tools/import_assets.py` liefert Vertexfarbe, Leuchten und Wind; `MotionEnabled = 0` friert den Wind ein.
+
+Patrouillen sind `ANexoEnemy`-Instanzen mit `bPatrol`. Sie haben eigenes Modell, Revier, Aggro- und Leinenradius und einen Respawn. Sie geben nur Erfahrung. Wächter geben zusätzlich 60 EP, der Endworld-Boss 250 EP. Stufe, Lebensmaximum und Schadensfaktor stammen aus `NexoRules.h`; die Werte entsprechen dem Godot-Client. Das Feld `Experience` ergänzt den Offline-Speicherstand v1.
+
+Das Gelände erhält dieselben Bodenschichten wie Godot und Unity. `NexoRules::Layers` schreibt Felsanteil an Steilhängen, nasse Uferzonen und eine Fleckenmaske als Vertexfarben. `M_NexoTerrain` mischt damit Bodentextur, Fels und Regionstönung. Infernalische Regionen verwenden Sentinel-Wächter und den Abyssal Archon als Boss. Fünf Tiere ziehen pro Region Kreise, drei Vögel kreisen über dem Gebiet. Reduzierte Bewegung hält sie an.
+
+**Offen:** UHT, der Modul-Build, der Meshbau zur Laufzeit, das Materialskript und die visuelle Prüfung der Dreieckswindung brauchen eine Unreal-Installation. [Godot-Belege und Budgets](../docs/qa/WORLDSCALE_2026-10-25.md)
+
 ## Verifikation und Berichte
 
 Ohne Engine:
@@ -126,7 +140,7 @@ python3 unreal/Tools/verify.py --require-prepared
 blender --background --factory-startup --python-exit-code 1 --python unreal/Tests/fbx_roundtrip.py --
 ```
 
-Die portablen C++-Tests prüfen unter anderem Terrain, Interaktionsabstände, einmalige Belohnungen, Cooldowns und Endworld-Freischaltung. Die Datenprüfung prüft Katalogbeziehungen und Quellhashes. Die Blender-Stichproben vergleichen Geometrie, Rig, UVs, Gewichte und Animationen. Das Ergebnis unter `build/unreal/verification.json` bleibt ausdrücklich ein **portabler Nachweis**. `--require-engine` verlangt zusätzlich eine gefundene Engine-Installation, führt aber selbst keinen Unreal-Build aus.
+Die portablen C++-Tests prüfen unter anderem Terrain, Interaktionsabstände, einmalige Belohnungen, Cooldowns, Endworld-Freischaltung und die Stufenkurve. Der Flora-Test kompiliert mit `-Wshadow` und prüft alle 18 Geometriearten, Windung, Budgets, Freiflächen und Wasserbänder. Die Datenprüfung prüft Katalogbeziehungen und Quellhashes. Die Blender-Stichproben vergleichen Geometrie, Rig, UVs, Gewichte und Animationen. Das Ergebnis unter `build/unreal/verification.json` bleibt ausdrücklich ein **portabler Nachweis**. `--require-engine` verlangt zusätzlich eine gefundene Engine-Installation, führt aber selbst keinen Unreal-Build aus.
 
 Der [Unreal-Workflow](../.github/workflows/unreal-migration.yml) trennt portable CI von einem manuell gestarteten Engine-Lauf auf einem eigenen Linux-Runner mit Label `Unreal-5.6` und gesetztem `UE_ROOT`. [Roadmap](../docs/UNREAL_ROADMAP.md) und [Wochenberichte](../docs/status/README.md) dokumentieren nächste Schritte, Schätzungen und tatsächliche Ergebnisse.
 

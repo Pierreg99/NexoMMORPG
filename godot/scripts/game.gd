@@ -9,10 +9,12 @@ const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
+const BiomeFlora = preload("res://scripts/biome_flora.gd")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
+const CAMP := Vector2(-6, 0)
 
 var worlds: Array = []
 var models: Array = []
@@ -35,6 +37,12 @@ var equipped := ""
 var quality := 0 if OS.has_feature("android") else 1
 var reduced_motion := false
 var essence := 0
+var xp := 0
+var worldscale: Dictionary = {}
+var flora: Dictionary = {}
+var patrols: Array = []
+var wildlife: Array = []
+var patrol_random := RandomNumberGenerator.new()
 var health := 100.0
 var shield_until := 0.0
 var dash_until := 0.0
@@ -112,10 +120,12 @@ func _ready() -> void:
 	palettes = _read_catalog("skins", "skins")
 	skills = _read_catalog("abilities", "abilities")
 	class_styles = _read_catalog("overdrive", "classes")
+	var shared: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/worldscale.json"))
+	if shared is Dictionary: worldscale = shared
 	for model in models:
 		if model.category == "avatar": avatars.append(model)
 		if model.category == "item": items.append(model)
-	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10:
+	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10 or worldscale.get("kits", {}).size() != 12:
 		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
 		get_tree().quit(2)
 		return
@@ -162,7 +172,7 @@ func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.collision_layer = 2
-	player.collision_mask = 1 | 4
+	player.collision_mask = 1 | 4 | BiomeFlora.FLORA_LAYER
 	player.floor_snap_length = .4
 	var collider := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -222,6 +232,22 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 	material.set_shader_parameter("normal_map", load(base + "-nor_gl.jpg"))
 	material.set_shader_parameter("roughness_map", load(base + "-rough.jpg"))
 	material.set_shader_parameter("roughness_bias", -.18 if int(world.biome) == 5 else .04)
+	material.set_shader_parameter("rock_albedo", load("res://Assets/Textures/dark_rock_02-diff.jpg"))
+	material.set_shader_parameter("rock_normal", load("res://Assets/Textures/dark_rock_02-nor_gl.jpg"))
+	# Region ground layers: patch tint, exposed-rock color and the damp shoreline band.
+	var layers := {"auralis": ["#7f9a52", .55, "#a49f96"], "verdant": ["#5b8a3a", .75, "#8f9a86"],
+		"frostspire": ["#dfe8ec", .2, "#8d97a3"], "tideglass": ["#d8c79a", .25, "#b7aa98"],
+		"umbral": ["#4f5d3b", .5, "#77786b"], "sunscar": ["#d0a46a", .35, "#c49a72"],
+		"celestial": ["#9086c4", .35, "#a8a3c0"], "emberforge": ["#4a2f26", .3, "#6d625e"],
+		"devil-haze-sky": ["#5a2a2c", .35, "#7a6466"]}
+	var layer: Array = layers.get(str(world.id), ["#ffffff", 0.0, "#9a98a6"])
+	material.set_shader_parameter("ground_tint", Color(layer[0]))
+	material.set_shader_parameter("tint_amount", layer[1])
+	material.set_shader_parameter("rock_tint", Color(layer[2]))
+	material.set_shader_parameter("wet_level", -.7 if int(world.biome) in [3, 5] else -100.0)
+	# Snowfields are naturally bumpy: rock only shows through on genuinely steep mountain faces.
+	material.set_shader_parameter("slope_start", .3 if int(world.biome) == 1 else .18)
+	material.set_shader_parameter("slope_end", .5 if int(world.biome) == 1 else .36)
 	return material
 
 func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
@@ -389,6 +415,8 @@ func _build_world() -> void:
 	quantum_fields.clear()
 	quantum_panels.clear()
 	quantum_detail.clear()
+	patrols.clear()
+	wildlife.clear()
 	var world: Dictionary = worlds[selected_world]
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -409,7 +437,6 @@ func _build_world() -> void:
 		var stone := _mesh(world_root, rock_shapes[i % rock_shapes.size()], Vector3(x, _ground(x, z) + size * .12, z), Vector3(size, size * .7, size * .85), rock)
 		stone.rotation = Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
 		decorative.append(stone)
-	if int(world.biome) in [0, 1, 5]: _create_forest(random, int(world.biome))
 	if int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
 	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
 	_ring(world_root, portal_at, 1.9, glow, PI / 2)
@@ -454,6 +481,9 @@ func _build_world() -> void:
 		var z := 2.0 + (i / 3) * 1.5
 		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
 	_create_landmarks(int(world.biome), glow, rock, random)
+	_create_flora(world)
+	_spawn_patrols()
+	_spawn_wildlife()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
 	camera_rig.rotation.y = -PI / 2
@@ -461,20 +491,26 @@ func _build_world() -> void:
 	_refresh_ui()
 
 func _create_terrain(parent: Node3D, material: Material) -> void:
+	# Indexed 128 x 128 grid (1.25 m cells): four times the triangles of the former
+	# 64-cell mesh with shared vertices and smooth normals.
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SEGMENTS := 64
+	const SEGMENTS := 128
 	const SPAN := 160.0
+	for z in range(SEGMENTS + 1):
+		for x in range(SEGMENTS + 1):
+			var px := (float(x) / SEGMENTS - .5) * SPAN
+			var pz := (float(z) / SEGMENTS - .5) * SPAN
+			surface.set_uv(Vector2(px, pz) / 6.0)
+			surface.add_vertex(Vector3(px, _ground(px, pz), pz))
 	for z in range(SEGMENTS):
 		for x in range(SEGMENTS):
-			for offset in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var px := (float(x + offset.x) / SEGMENTS - .5) * SPAN
-				var pz := (float(z + offset.y) / SEGMENTS - .5) * SPAN
-				surface.set_uv(Vector2(px, pz) / 6.0)
-				surface.add_vertex(Vector3(px, _ground(px, pz), pz))
+			var i := z * (SEGMENTS + 1) + x
+			for index in [i, i + 1, i + SEGMENTS + 1, i + 1, i + SEGMENTS + 2, i + SEGMENTS + 1]: surface.add_index(index)
 	surface.generate_normals()
 	surface.generate_tangents()
 	var terrain := MeshInstance3D.new()
+	terrain.name = "Terrain"
 	terrain.mesh = surface.commit()
 	terrain.material_override = material
 	parent.add_child(terrain)
@@ -568,50 +604,108 @@ func _accent_light(position: Vector3, color: Color) -> void:
 	world_root.add_child(light)
 	accent_lights.append(light)
 
-func _create_forest(random: RandomNumberGenerator, biome: int) -> void:
-	var bark := _material(Color("#574536"))
-	if ResourceLoader.exists("res://Assets/Textures/bark-color.jpg"):
-		bark.albedo_texture = load("res://Assets/Textures/bark-color.jpg")
-	if ResourceLoader.exists("res://Assets/Textures/bark-normal.jpg"):
-		bark.normal_enabled = true
-		bark.normal_texture = load("res://Assets/Textures/bark-normal.jpg")
-	if ResourceLoader.exists("res://Assets/Textures/bark-roughness.jpg"):
-		bark.roughness = 1.0
-		bark.roughness_texture = load("res://Assets/Textures/bark-roughness.jpg")
-		bark.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	var needle_material: Material = _material(Color("#304b2b"))
-	if ResourceLoader.exists("res://Assets/Textures/fir-needles-color.jpg") and ResourceLoader.exists("res://Assets/Textures/fir-needles-alpha.jpg"):
-		var shader := Shader.new()
-		shader.code = "shader_type spatial; render_mode cull_disabled; uniform sampler2D needles:source_color; uniform sampler2D cutout; void fragment(){vec2 p=UV*vec2(.39,.38)+vec2(.27,.22); ALBEDO=texture(needles,p).rgb; ALPHA=texture(cutout,p).r; ALPHA_SCISSOR_THRESHOLD=.45; ROUGHNESS=.9;}"
-		var photo_material := ShaderMaterial.new()
-		photo_material.shader = shader
-		photo_material.set_shader_parameter("needles", load("res://Assets/Textures/fir-needles-color.jpg"))
-		photo_material.set_shader_parameter("cutout", load("res://Assets/Textures/fir-needles-alpha.jpg"))
-		needle_material = photo_material
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = .16
-	trunk_mesh.bottom_radius = .28
-	trunk_mesh.height = 1
-	trunk_mesh.radial_segments = 8
-	for i in range(32):
-		var angle := i * 2.399963
-		var radius := random.randf_range(32, 75)
-		var x := cos(angle) * radius
-		var z := sin(angle) * radius
-		var h := random.randf_range(8, 14)
-		var group := Node3D.new()
-		group.position = Vector3(x, _ground(x, z), z)
-		world_root.add_child(group)
-		_mesh(group, trunk_mesh, Vector3(0, h / 2, 0), Vector3(1, h, 1), bark)
-		if biome != 5:
-			for level in range(5):
-				var width := h * (.5 - level * .07)
-				for cross in range(2):
-					var leaf := QuadMesh.new()
-					leaf.size = Vector2(width, width * .9)
-					var card := _mesh(group, leaf, Vector3(0, h * (.32 + level * .12), 0), Vector3.ONE, needle_material)
-					card.rotation.y = cross * PI / 2 + angle
-		decorative.append(group)
+func _point(value: Array) -> Vector2:
+	return Vector2(float(value[0]), float(value[1]))
+
+func _patrol_homes() -> Array:
+	var homes: Array = []
+	for home in worldscale.patrol.homes: homes.append(_point(home))
+	return homes
+
+func _flora_zones() -> Array:
+	# [center, clearance for trees/rocks, clearance for grass/flowers] keep objectives readable.
+	var zones: Array = []
+	for clearing in worldscale.clearings: zones.append([_point(clearing.at), float(clearing.large), float(clearing.small)])
+	for home in _patrol_homes(): zones.append([home, float(worldscale.patrol.clearing), 0.0])
+	return zones
+
+func _flora_paths() -> Array:
+	# Trails from camp to every anchor and the portal: trees keep their distance, grass leaves a track.
+	var trails: Dictionary = worldscale.trails
+	var paths: Array = []
+	for target in trails.to: paths.append([_point(trails.from), _point(target), float(trails.large), float(trails.small)])
+	return paths
+
+func _create_flora(world: Dictionary) -> void:
+	var biome := str(int(world.biome))
+	var boxes: Array = []
+	if worldscale.landmarkBoxes.has(biome):
+		var box: Array = worldscale.landmarkBoxes[biome]
+		boxes.append(Rect2(box[0], box[1], box[2], box[3]))
+	var water: Dictionary = worldscale.water.get(biome, {})
+	flora = BiomeFlora.build(self, worldscale, world, selected_world, _flora_zones(), _flora_paths(), boxes, water)
+
+func _patrol_kind() -> Dictionary:
+	var biome := int(worlds[selected_world].biome)
+	for kind in worldscale.patrol.kinds:
+		if kind.biomes.is_empty() or float(biome) in kind.biomes: return kind
+	return worldscale.patrol.kinds[-1]
+
+func _spawn_patrols() -> void:
+	patrol_random.seed = 4049 + selected_world * 61
+	var kind := _patrol_kind()
+	var rules: Dictionary = worldscale.patrol
+	var homes := _patrol_homes()
+	for i in range(int(rules.countByRegion[selected_world])):
+		var home2: Vector2 = homes[i]
+		var home := Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y)
+		var body := CharacterBody3D.new()
+		body.name = "Patrol_%d" % i
+		body.collision_layer = 4
+		body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
+		body.floor_snap_length = .4
+		var collider := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = .4
+		capsule.height = 1.4
+		collider.shape = capsule
+		collider.position.y = .7
+		body.add_child(collider)
+		world_root.add_child(body)
+		body.position = home
+		var model := _model(str(kind.model), body, Vector3.ZERO)
+		model.scale = Vector3.ONE * float(kind.scale)
+		var label := Label3D.new()
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.position.y = 2.0
+		label.font_size = 26
+		label.pixel_size = .006
+		label.modulate = Color("#ffd2b0")
+		body.add_child(label)
+		var max_health := float(rules.baseHealth) + float(rules.healthPerRegion) * selected_world
+		patrols.append({"body": body, "visual": model, "health": max_health, "max_health": max_health, "home": home,
+			"attack_at": 0.0, "root_until": 0.0, "label": label, "dead": false, "respawn_at": 0.0,
+			"target": home, "wander_at": 0.0, "name": str(kind.name), "level": 1 + selected_world * 2, "damage": float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world})
+
+func _spawn_wildlife() -> void:
+	# Ambient, non-hostile animals roam the outer meadow; birds circle above the district.
+	var biome := int(worlds[selected_world].biome)
+	var ground_kind := "fauna-frog" if biome in [3, 5] else "fauna-beetle" if biome in [4, 2, 9] else "fauna-fox"
+	var clip := "Hop" if ground_kind == "fauna-frog" else "Walk"
+	var random := RandomNumberGenerator.new()
+	random.seed = 777 + selected_world
+	for i in range(5):
+		var center := Vector2.ZERO
+		for attempt in range(24):
+			var angle := random.randf() * TAU
+			center = Vector2(cos(angle), sin(angle)) * random.randf_range(26, 44)
+			# Keep the herd on dry land, clear of lava basins and the landmark districts.
+			if _ground(center.x, center.y) > -.2 and not (biome in [2, 9] and center.x > 20) and not (biome >= 6 and center.x > 22): break
+		var node := _model(ground_kind, world_root, Vector3(center.x, _ground(center.x, center.y), center.y), clip)
+		wildlife.append({"node": node, "center": center, "phase": random.randf() * TAU, "radius": random.randf_range(3, 6), "speed": random.randf_range(.12, .2), "flying": false})
+	for i in range(3):
+		var node := _model("fauna-bird", world_root, Vector3.ZERO, "Fly")
+		wildlife.append({"node": node, "center": Vector2(random.randf_range(-10, 10), random.randf_range(-10, 10)), "phase": i * 2.1, "radius": 14.0 + i * 6.0, "speed": .22 - i * .04, "flying": true, "height": 9.0 + i * 2.5})
+	_place_wildlife(0.0)
+
+func _place_wildlife(seconds: float) -> void:
+	for entry in wildlife:
+		if not is_instance_valid(entry.node): continue
+		var a: float = entry.phase + seconds * float(entry.speed)
+		var at: Vector2 = entry.center + Vector2(cos(a), sin(a)) * float(entry.radius)
+		var y := _ground(at.x, at.y) + (float(entry.height) if entry.flying else 0.0)
+		entry.node.position = Vector3(at.x, y, at.y)
+		entry.node.rotation.y = -a + (0.0 if entry.speed > 0 else PI)
 
 func _create_water(lava: bool) -> void:
 	var material := ShaderMaterial.new()
@@ -781,7 +875,7 @@ func _create_quantum_architecture(glow: Material, rock: Material) -> void:
 func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	var body := CharacterBody3D.new()
 	body.collision_layer = 4
-	body.collision_mask = 1 | 2 | 4
+	body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
 	body.floor_snap_length = .4
 	var collider := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -847,12 +941,16 @@ func _physics_process(delta: float) -> void:
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if right.length() > .18: _look(right * delta * 2.5)
-	if not photo and not menu_open: _update_enemies(delta)
+	if not photo and not menu_open:
+		_update_enemies(delta)
+		_update_patrols(delta)
 	_refresh_ui()
 
 func _process(delta: float) -> void:
 	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
+	BiomeFlora.animate(flora, clock)
+	if not reduced_motion: _place_wildlife(clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -899,10 +997,70 @@ func _update_enemies(delta: float) -> void:
 		elif clock > float(enemy.attack_at) - 1:
 			_play_animation(enemy.visual, "Walk" if chase else "Idle")
 
+func _update_patrols(delta: float) -> void:
+	for patrol in patrols:
+		var body: CharacterBody3D = patrol.body
+		if patrol.health <= 0:
+			patrol.label.text = ""
+			if not patrol.dead:
+				patrol.dead = true
+				patrol.respawn_at = clock + float(worldscale.patrol.respawnSeconds)
+				body.collision_layer = 0
+				body.collision_mask = 1
+				_play_animation(patrol.visual, "Death")
+			elif clock >= float(patrol.respawn_at):
+				# Wild patrols return after a while; campaign guardians never do.
+				patrol.dead = false
+				patrol.health = patrol.max_health
+				body.position = patrol.home
+				body.collision_layer = 4
+				body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
+				_play_animation(patrol.visual, "Idle")
+			continue
+		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
+		var distance := body.position.distance_to(player.position)
+		var home: Vector3 = patrol.home
+		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < float(worldscale.patrol.leashMetres)
+		if not aggro and clock >= float(patrol.wander_at):
+			var a := patrol_random.randf() * TAU
+			var r := patrol_random.randf_range(0, float(worldscale.patrol.wanderMetres))
+			patrol.target = home + Vector3(cos(a) * r, 0, sin(a) * r)
+			patrol.wander_at = clock + patrol_random.randf_range(3, 6)
+		var destination: Vector3 = player.position if aggro else patrol.target
+		var move := destination - body.position
+		move.y = 0
+		var moving := move.length() > (1.5 if aggro else .4) and clock >= float(patrol.root_until)
+		var speed := 2.6 if aggro else 1.1
+		body.velocity.x = move.normalized().x * speed if moving else 0.0
+		body.velocity.z = move.normalized().z * speed if moving else 0.0
+		if not body.is_on_floor(): body.velocity.y -= delta * 18
+		body.move_and_slide()
+		if moving: patrol.visual.rotation.y = atan2(move.x, move.z)
+		if aggro and distance < 1.9 and clock >= float(patrol.attack_at) and health > 0:
+			patrol.attack_at = clock + 1.4
+			_play_animation(patrol.visual, "Attack_A")
+			if clock >= shield_until: health = maxf(0, health - float(patrol.damage))
+			if health == 0: _respawn.call_deferred()
+		elif clock > float(patrol.attack_at) - 1:
+			_play_animation(patrol.visual, ("Run" if aggro else "Walk") if moving else "Idle")
+
+func _player_level() -> int:
+	return Rules.level_for_xp(xp)
+
+func _grant_xp(amount: int) -> void:
+	if amount <= 0: return
+	var before := _player_level()
+	xp = mini(xp + amount, Rules.xp_for_level(Rules.MAX_LEVEL))
+	var after := _player_level()
+	if after > before:
+		health = Rules.max_health(after)
+		notice = "Stufe %d erreicht · mehr Leben und Fähigkeitsschaden" % after
+	_save_progress()
+
 func _respawn() -> void:
 	if health > 0: return
 	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
-	health = 100
+	health = Rules.max_health(_player_level())
 	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
 	player.velocity = Vector3.ZERO
 
@@ -1034,9 +1192,18 @@ func _cast(index: int) -> bool:
 		dash_until = clock + .18
 	var damages := [40, 28, 0, 20, 0, 32, 30, 25, 55]
 	var radius := 7.5 if mode in [1, 5, 7] else 5.5
+	var damage: float = damages[mode] * Rules.damage_scale(_player_level())
+	var earned := 0
+	for patrol in patrols:
+		if patrol.health > 0 and patrol.body.position.distance_to(player.position) <= radius and damage > 0:
+			patrol.health = maxf(0, float(patrol.health) - damage)
+			if mode in [3, 7]: patrol.root_until = clock + (4 if mode == 3 else 1)
+			_play_animation(patrol.visual, "Hit")
+			# Patrols grant experience only: inventory and essence stay campaign rewards.
+			if patrol.health <= 0: earned += Rules.patrol_reward(selected_world)
 	for enemy in enemies:
-		if enemy.health > 0 and enemy.body.position.distance_to(player.position) <= radius and damages[mode] > 0:
-			enemy.health = maxf(0, float(enemy.health) - damages[mode])
+		if enemy.health > 0 and enemy.body.position.distance_to(player.position) <= radius and damage > 0:
+			enemy.health = maxf(0, float(enemy.health) - damage)
 			if mode in [3, 7]: enemy.root_until = clock + (4 if mode == 3 else 1)
 			_play_animation(enemy.visual, "Hit")
 			if enemy.health <= 0:
@@ -1045,11 +1212,13 @@ func _cast(index: int) -> bool:
 				else: state.defeated = int(state.get("defeated", 0)) | (1 << int(enemy.anchor))
 				var item := "item-artifact" if enemy.boss else "item-crystal"
 				inventory[item] = mini(999, int(inventory.get(item, 0)) + 1)
+				earned += int(worldscale.experience.boss if enemy.boss else worldscale.experience.guardian)
 				_save_progress()
 	var glow := _energy_material(Color(skill.color))
 	var effect := _ring(world_root, player.position + Vector3(0, .15, 0), 1, glow)
 	active_effects.append({"node": effect, "age": 0.0, "duration": float(skill.duration), "radius": radius, "position": effect.position})
 	notice = str(skill.name)
+	_grant_xp(earned)
 	return true
 
 func _switch_world(index: int) -> bool:
@@ -1084,6 +1253,7 @@ func _apply_quality() -> void:
 		if env.environment.sky.sky_material is ShaderMaterial:env.environment.sky.sky_material.set_shader_parameter("cloud_detail",quality>0)
 	for i in range(decorative.size()):
 		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
+	BiomeFlora.apply_quality(flora, quality, reduced_motion)
 	if is_instance_valid(world_root): _set_ambient_animation(world_root)
 	_save_progress()
 
@@ -1329,7 +1499,10 @@ func _refresh_ui() -> void:
 	var skill: Dictionary = skills[selected_skill]
 	var left := maxf(0, float(cooldowns.get(skill.id, 0)) - clock)
 	var status := "Abgeschlossen" if state.claimed else "Anker %d / 3" % count
-	hud_text.text = "%s\n%s · Leben %d · Essenz %d\n%s · %s" % [world.name, status, health, essence, skill.name, "%.1f s" % left if left > 0 else "bereit"]
+	var level := _player_level()
+	var next_xp := Rules.xp_for_level(level + 1)
+	var xp_text := "max." if level >= Rules.MAX_LEVEL else "%d / %d EP" % [xp, next_xp]
+	hud_text.text = "%s\n%s · Leben %d / %d · Essenz %d\nStufe %d · %s\n%s · %s" % [world.name, status, health, Rules.max_health(level), essence, level, xp_text, skill.name, "%.1f s" % left if left > 0 else "bereit"]
 	var objective := _current_objective()
 	objective_text.text = _objective_hint(objective)
 	if is_instance_valid(objective_marker):
@@ -1349,6 +1522,7 @@ func _refresh_ui() -> void:
 	restore_button.text = "Zurück zum Spiel"
 	photo_panel.visible = photo
 	for enemy in enemies: enemy.label.visible = not photo
+	for patrol in patrols: patrol.label.visible = not photo
 	menu.visible = menu_open and not photo
 	movement_pad.visible = not menu_open and not photo
 	action_pad.visible = not menu_open and not photo
@@ -1439,11 +1613,12 @@ func _equip_selected() -> void:
 
 func _use_selected() -> void:
 	var id := str(items[inventory_select.selected].id)
-	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= 100:
+	var max_health := Rules.max_health(_player_level())
+	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= max_health:
 		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt."
 		return
 	inventory[id] = int(inventory[id]) - 1
-	health = minf(100, health + 40)
+	health = minf(max_health, health + 40)
 	notice = "+40 Leben"
 	_save_progress()
 
@@ -1451,7 +1626,7 @@ func _save_progress() -> void:
 	if test_mode or loading: return
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
+		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -1488,6 +1663,8 @@ func _load_progress() -> void:
 		var saved_equipped := str(data.get("equipped", ""))
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
+		xp = clampi(int(data.get("xp", 0)), 0, Rules.xp_for_level(Rules.MAX_LEVEL))
+		health = Rules.max_health(_player_level())
 	loading = false
 
 func _smoke_test() -> void:
