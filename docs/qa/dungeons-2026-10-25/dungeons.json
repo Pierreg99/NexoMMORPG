@@ -1,0 +1,23 @@
+{
+  "flights": 2,
+  "images": [
+    "rift-gate",
+    "arena-overview",
+    "wave1-rift-guards",
+    "wave2-hyperdrache",
+    "god-aion",
+    "ability-aion-zeitbruch",
+    "god-solara",
+    "ability-solara-prismenstrahl",
+    "god-vorrax",
+    "ability-vorrax-singularitaet",
+    "god-kyrion",
+    "ability-kyrion-meteorhagel",
+    "god-hyperform",
+    "victory-exit",
+    "dragon-flights"
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "scope": "Actual X11/OpenGL Compatibility frames at Cinematic quality driven through the production dungeon path on a fixed timeline; software rendering; no device or FPS acceptance.",
+  "status": "rendered"
+}

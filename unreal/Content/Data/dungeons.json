@@ -1,0 +1,18 @@
+{"version": 1,
+ "gods": [
+  {"id": "aion", "name": "Aion", "title": "Gott der Zeit", "core": "#ffe7a3", "halo": "#ffd166", "mask": "#e9e2cf", "signature": "zeitbruch"},
+  {"id": "solara", "name": "Solara", "title": "Göttin der Sterne", "core": "#fff4e0", "halo": "#ff9a3a", "mask": "#f2efe8", "signature": "prismenstrahl"},
+  {"id": "vorrax", "name": "Vorrax", "title": "Herr der Leere", "core": "#d6a8ff", "halo": "#9b5bff", "mask": "#26213a", "signature": "singularitaet"},
+  {"id": "kyrion", "name": "Kyrion", "title": "Hüter der Stürme", "core": "#bff8ff", "halo": "#4ff3ff", "mask": "#cfd8e6", "signature": "meteorhagel"}
+ ],
+ "abilities": {
+  "prismenstrahl": {"name": "Prismenstrahl", "damage": 26, "range": 24.0, "width": 0.16, "sweep": 4.7, "seconds": 3.2, "jumpClear": 0.6},
+  "meteorhagel": {"name": "Meteorhagel", "damage": 30, "radius": 3.0, "count": 6, "warn": 1.1, "interval": 0.45},
+  "singularitaet": {"name": "Singularität", "damage": 40, "radius": 9.0, "pull": 4.5, "seconds": 2.6},
+  "zeitbruch": {"name": "Zeitbruch", "damage": 14, "radius": 12.0, "slow": 0.5, "seconds": 3.5},
+  "echos": {"name": "Echo-Klone", "count": 2}
+ },
+ "god": {"healthBase": 2400, "healthPerRegion": 320, "phaseTwoBelow": 0.5, "cadence": 3.4, "rewardGold": 500, "rewardGoldPerRegion": 150, "rewardXp": 600},
+ "hyperdragon": {"healthBase": 900, "healthPerRegion": 140, "damage": 20, "scale": 1.7},
+ "waves": {"minions": 4, "escorts": 2},
+ "arena": {"altitude": 420.0, "radius": 19.0}}

@@ -34,7 +34,7 @@ def main():
     for name in ['worlds', 'models', 'skins', 'abilities', 'worldscale']:
         files.append((data / (name + '.json'), target / 'Data' / (name + '.json')))
     # Catalogs added by later passes; staged whenever they exist.
-    for name in ['vehicles', 'superpowers', 'dragons', 'story', 'characters']:
+    for name in ['vehicles', 'superpowers', 'dragons', 'story', 'characters', 'dungeons']:
         if (data / (name + '.json')).is_file():
             files.append((data / (name + '.json'), target / 'Data' / (name + '.json')))
     files.append((ROOT / 'data/precision-overdrive.json', target / 'Data/overdrive.json'))

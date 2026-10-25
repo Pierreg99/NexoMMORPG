@@ -96,6 +96,21 @@ class MigrationData(unittest.TestCase):
   self.keys(data['tyrant'],['scale','healthBase','healthPerRegion','breathDamage','slamDamage','biteDamage','enrageBelow','rewardGold','rewardXp'],'tyrant')
   self.assertTrue(0<data['tyrant']['enrageBelow']<1)
   self.keys(data['riding'],['speed','boost','climb','ceiling'],'riding')
+ def test_dungeons_if_present(self):
+  data=self.optional('dungeons.json')
+  abilities=data['abilities'];self.assertEqual(set(abilities),{'prismenstrahl','meteorhagel','singularitaet','zeitbruch','echos'})
+  self.assertEqual(len(data['gods']),4);self.assertEqual(len({g['id'] for g in data['gods']}),4)
+  for g in data['gods']:
+   self.keys(g,['id','name','title','core','halo','mask','signature'],g.get('id','god'));self.assertIn(g['signature'],abilities)
+   for k in ['core','halo','mask']:self.assertRegex(g[k],r'^#[0-9a-fA-F]{6}$')
+  for k,row in abilities.items():self.keys(row,['name'],k)
+  self.keys(data['god'],['healthBase','healthPerRegion','phaseTwoBelow','cadence','rewardGold','rewardGoldPerRegion','rewardXp'],'god')
+  self.assertTrue(0<data['god']['phaseTwoBelow']<1)
+  self.keys(data['hyperdragon'],['healthBase','healthPerRegion','damage','scale'],'hyperdragon')
+  self.keys(data['waves'],['minions','escorts'],'waves');self.keys(data['arena'],['altitude','radius'],'arena')
+  # NexoDungeons.h compiles the same defaults.
+  self.assertEqual((data['arena']['altitude'],data['arena']['radius'],data['god']['healthBase'],data['god']['healthPerRegion']),(420.0,19.0,2400,320))
+  self.assertEqual((abilities['prismenstrahl']['jumpClear'],abilities['meteorhagel']['count'],abilities['singularitaet']['pull']),(0.6,6,4.5))
  def test_story_if_present(self):
   data=self.optional('story.json')
   worlds={r['id'] for r in json.loads((DATA/'worlds.json').read_text())['worlds']}

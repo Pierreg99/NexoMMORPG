@@ -8,9 +8,10 @@
   {"id": "voltaryn", "name": "Voltaryn", "element": "storm", "breath": "#ffe066", "scale": 1.0, "flightSpeed": 17.0, "cruiseAltitude": 20.0},
   {"id": "astraeon", "name": "Astraeon", "element": "star", "breath": "#d8e4ff", "scale": 1.05, "flightSpeed": 14.5, "cruiseAltitude": 22.0},
   {"id": "terragon", "name": "Terragon", "element": "earth", "breath": "#d9a35b", "scale": 1.15, "flightSpeed": 11.5, "cruiseAltitude": 13.0},
-  {"id": "nyxflame", "name": "Nyxflame", "element": "fire", "breath": "#ff3fd0", "scale": 1.0, "flightSpeed": 16.5, "cruiseAltitude": 17.0}
+  {"id": "nyxflame", "name": "Nyxflame", "element": "fire", "breath": "#ff3fd0", "scale": 1.0, "flightSpeed": 16.5, "cruiseAltitude": 17.0},
+  {"id": "pyrax-blocky", "name": "Jungdrache Pyrax", "element": "fire", "breath": "#ff8a3a", "scale": 0.65, "flightSpeed": 15.5, "cruiseAltitude": 11.0},
+  {"id": "sylvara-blocky", "name": "Jungdrache Sylvara", "element": "nature", "breath": "#9be27a", "scale": 0.65, "flightSpeed": 14.0, "cruiseAltitude": 10.0}
  ],
- "flights": {"perRegion": [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 4, 4]},
- "tyrant": {"scale": 2.6, "healthBase": 900, "healthPerRegion": 150, "breathDamage": 18, "slamDamage": 30, "biteDamage": 22,
-  "enrageBelow": 0.3, "rewardGold": 300, "rewardXp": 400},
+ "flights": {"perRegion": [3, 3, 4, 3, 4, 4, 4, 4, 5, 5, 6, 6]},
+ "tyrant": {"scale": 2.6, "healthBase": 900, "healthPerRegion": 150, "breathDamage": 18, "slamDamage": 30, "biteDamage": 22, "enrageBelow": 0.3, "rewardGold": 300, "rewardXp": 400},
  "riding": {"speed": 18.0, "boost": 1.7, "climb": 7.0, "ceiling": 45.0}}

@@ -30,6 +30,7 @@ const WeaponMesh = preload("res://scripts/weapon_mesh.gd")
 const Aircraft = preload("res://scripts/aircraft.gd")
 const ActorLook = preload("res://scripts/actor_look.gd")
 const Companions = preload("res://scripts/companions.gd")
+const Dungeons = preload("res://scripts/dungeons.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -99,6 +100,7 @@ var vehicles: RefCounted
 var dragons: RefCounted
 var aircraft: RefCounted
 var companions: RefCounted
+var dungeons: RefCounted
 var story: RefCounted
 var gold := 0
 # Per-region open-world progress: opened chests, cleared camps, read shrines and the bounty state.
@@ -108,6 +110,9 @@ var settings := {"look": 1.0, "stick": 1.0, "distance": 5.4, "invert_y": false, 
 var settings_widgets: Dictionary = {}
 var sprint_latched := false
 var phase_until := 0.0
+# Zeitbruch and other time effects slow the traveler until this moment.
+var time_slow_until := 0.0
+var time_slow := .5
 var edge_notice_at := -100.0
 var map_wide := false
 var shop_open := false
@@ -224,6 +229,7 @@ func _ready() -> void:
 	dragons = Dragons.new(self)
 	aircraft = Aircraft.new(self)
 	companions = Companions.new(self)
+	dungeons = Dungeons.new(self)
 	story = Story.new(self)
 	if not test_mode: _load_progress()
 	_create_player()
@@ -564,6 +570,8 @@ func _build_world() -> void:
 	var points: Array = open_world.layout_for(selected_world).duplicate()
 	var outpost: Variant = _outpost_site()
 	if outpost != null: points.append({"kind": "camp", "at": outpost})
+	var rift: Variant = dungeons.site()
+	if rift != null: points.append({"kind": "rift", "at": rift})
 	var rock_body := StaticBody3D.new()
 	rock_body.name = "RockColliders"
 	world_root.add_child(rock_body)
@@ -646,6 +654,7 @@ func _build_world() -> void:
 	vehicles.build()
 	aircraft.build()
 	dragons.build()
+	dungeons.build()
 	companions.build()
 	story.enter_region()
 	_spawn_wildlife()
@@ -804,6 +813,9 @@ func _flora_zones() -> Array:
 	if aircraft != null:
 		var meadow: Variant = aircraft._spot()
 		if meadow != null: zones.append([meadow[0], 7.5, 4.5])
+	if dungeons != null:
+		var rift: Variant = dungeons.site()
+		if rift != null: zones.append([rift, 6.5, 4.0])
 	return zones
 
 ## The region's Nexus Outpost site (cached per region); null when no flat site fits.
@@ -830,6 +842,7 @@ func _extra_markers() -> Array:
 	if aircraft != null: marks.append_array(aircraft.markers())
 	if companions != null: marks.append_array(companions.markers())
 	if dragons != null: marks.append_array(dragons.markers())
+	if dungeons != null: marks.append_array(dungeons.markers())
 	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
@@ -1238,7 +1251,8 @@ func _physics_process(delta: float) -> void:
 			_update_enemies(delta)
 			_update_patrols(delta)
 			open_world.update(delta)
-			dragons.update(delta)
+			if not dungeons.inside(): dragons.update(delta)
+			dungeons.update(delta)
 			story.update()
 		_refresh_ui()
 		return
@@ -1252,14 +1266,14 @@ func _physics_process(delta: float) -> void:
 		sprint = sprint_latched
 	var biome := int(worlds[selected_world].biome)
 	# Shallow water slows the traveler; deep water is not walkable.
-	var wade := .6 if biome in [3, 5] and _ground(player.position.x, player.position.z) < -.9 else 1.0
+	var wade := .6 if biome in [3, 5] and _ground(player.position.x, player.position.z) < -.9 and not dungeons.inside() else 1.0
 	combat.update(delta, moving)
 	if combat.dodging():
 		player.velocity.x = combat.dodge_dir.x * CombatRules.DODGE_SPEED
 		player.velocity.z = combat.dodge_dir.z * CombatRules.DODGE_SPEED
 	elif clock >= dash_until:
 		# Accelerate toward the target speed instead of snapping; actions slow the traveler down.
-		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor() * wade
+		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor() * wade * (time_slow if clock < time_slow_until else 1.0)
 		var planar_velocity := Vector2(player.velocity.x, player.velocity.z).move_toward(Vector2(moving.x, moving.z) * speed, (30.0 if moving.length_squared() > .01 else 38.0) * delta)
 		player.velocity.x = planar_velocity.x
 		player.velocity.z = planar_velocity.y
@@ -1272,7 +1286,7 @@ func _physics_process(delta: float) -> void:
 		"sprint": sprint, "descend": Input.is_action_pressed("descend")})
 	var before_move := player.position
 	player.move_and_slide()
-	if biome in [3, 5] and _ground(player.position.x, player.position.z) < -1.3 and _ground(before_move.x, before_move.z) >= -1.3:
+	if biome in [3, 5] and not dungeons.inside() and _ground(player.position.x, player.position.z) < -1.3 and _ground(before_move.x, before_move.z) >= -1.3:
 		player.position.x = before_move.x
 		player.position.z = before_move.z
 		player.velocity.x = 0
@@ -1322,7 +1336,8 @@ func _physics_process(delta: float) -> void:
 		_update_enemies(delta)
 		_update_patrols(delta)
 		open_world.update(delta)
-		dragons.update(delta)
+		if not dungeons.inside(): dragons.update(delta)
+		dungeons.update(delta)
 		story.update()
 	_refresh_ui()
 
@@ -1346,6 +1361,7 @@ func _process(delta: float) -> void:
 		_place_wildlife(clock)
 		_fly_dragon(clock)
 		dragons.animate(clock)
+		if dungeons != null: dungeons.animate(clock)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -1415,7 +1431,8 @@ func _attack_step(entry: Dictionary, distance: float, damage: float, interval: f
 func _update_patrols(delta: float) -> void:
 	for patrol in patrols:
 		# The Sky Tyrant joins the patrols as a target but runs its own behavior in dragons.gd.
-		if patrol.get("tyrant", false): continue
+		# Dungeon bosses (the Hyperdrache and the Hypergods) run their own behavior in dungeons.gd.
+		if patrol.get("tyrant", false) or patrol.get("scripted", false): continue
 		var body: CharacterBody3D = patrol.body
 		if patrol.health <= 0:
 			patrol.label.text = ""
@@ -1425,7 +1442,7 @@ func _update_patrols(delta: float) -> void:
 				body.collision_layer = 0
 				body.collision_mask = 1
 				_play_animation(patrol.visual, "Death")
-			elif clock >= float(patrol.respawn_at) and not patrol.has("camp"):
+			elif clock >= float(patrol.respawn_at) and not patrol.has("camp") and not patrol.has("dungeon"):
 				# Wild patrols return after a while; camp guards and campaign guardians never do.
 				patrol.dead = false
 				patrol.health = patrol.max_health
@@ -1439,6 +1456,8 @@ func _update_patrols(delta: float) -> void:
 		var home: Vector3 = patrol.home
 		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0)
 		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < leash
+		# Rift guards on the sky arena always fight.
+		if patrol.has("dungeon"): aggro = health > 0
 		# A camp fights together: one guard that sees or is hit by the player alerts the others.
 		if patrol.has("camp"):
 			if aggro: open_world.alert(patrol)
@@ -1482,6 +1501,8 @@ func _respawn() -> void:
 	health = Rules.max_health(_player_level())
 	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
 	player.velocity = Vector3.ZERO
+	time_slow_until = 0.0
+	if dungeons != null: dungeons.on_respawn()
 
 func _progress_for(id: String) -> Dictionary:
 	if not progress.has(id): progress[id] = {"anchors": 0, "claimed": false, "defeated": 0, "boss_defeated": false}
@@ -1571,6 +1592,7 @@ func _interact() -> void:
 	if aircraft.flying():
 		aircraft.try_interact()
 		return
+	if dungeons.interact() or dungeons.inside(): return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -1611,6 +1633,8 @@ func _interact() -> void:
 func _interaction_prompt() -> String:
 	if vehicles.driving(): return vehicles.prompt()
 	if aircraft.flying(): return aircraft.prompt()
+	var rift: String = dungeons.prompt()
+	if not rift.is_empty() or dungeons.inside(): return rift
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]

@@ -27,6 +27,7 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 - `vehicles.json`: vier Hover-Autos mit Maßen, Fahrwerten, Lack und Parkregeln.
 - `superpowers.json`: Nexus-Auge, Bewegungsfähigkeiten, Overdrive-Ladung und vier Ultimates.
 - `dragons.json`: neun Drachenarten, Schwarmgröße je Region, Himmelstyrann, Reitwerte. Das Reiten ist in Godot noch nicht umgesetzt.
+- `dungeons.json`: vier Hypergötter mit Farben und Signatur, fünf Hyperfähigkeiten, Lebens- und Belohnungswerte, Hyperdrache, Wellen, Arena.
 - `story.json`: zwölf Kapitel mit Intro und Abschluss, NPC-Zeilen. Die Liste der Nebenquests ist vorbereitet, aber noch leer.
 
 `abilities.json` erzeugt `unreal/Tools/prepare_assets.py`; nicht von Hand ändern.
@@ -53,10 +54,11 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Anime-Crew: fünf Cel-Shading-Charaktere, Gespräche, Geschenke, Begleiterin mit Heilung | `anime_character.gd`, `companions.gd`, `shaders/anime_*`, Katalog `characters.json` |
 | Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
+| Boss-Dungeons: Hyper-Riss je Region, Himmelsarena auf 420 m, drei Wellen, Hyperdrache, vier Hypergötter mit fünf Hyperfähigkeiten und Hyperform | `dungeons.gd`, `hypergod_mesh.gd`; in `game.gd` `time_slow_until` (Zeitbruch), `scripted`/`dungeon`-Einträge in `patrols` |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
 | Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
 
-**Speicherformat v1**, additive Felder: Fortschritt, Inventar, Gold, `world_state` und `settings`. `world_state` hält pro Region Truhen, Lager, Steine, Kopfgeld, Tyrann und das Flag „erzählt“. Dazu kommen Overdrive, Hotbar und EP.
+**Speicherformat v1**, additive Felder: Fortschritt, Inventar, Gold, `world_state` und `settings`. `world_state` hält pro Region Truhen, Lager, Steine, Kopfgeld, Tyrann, Dungeon und das Flag „erzählt“. Dazu kommen Overdrive, Hotbar und EP.
 
 ## Steuerung
 
@@ -76,6 +78,7 @@ Neue Header in `Public/`:
 - `NexoCombatTuning.h`: Fähigkeitentabelle, Abklingskalierung, Brand, Telegraph, Lageralarm.
 - `NexoVehicles.h` und `Private/NexoVehicles.cpp`: Katalog und `ANexoHoverCar`.
 - `NexoSuperpowers.h`, `NexoStory.h`, `NexoDragonFlight.h`: Strukturen, Lader, reine Funktionen.
+- `NexoDungeons.h`: Boss-Dungeon-Regeln (Leben, Hyperform, Schaden, Belohnung, Trefferprüfungen, Signaturwahl). `Tests/dungeons.cpp` läuft grün und ist in `verify.py` eingetragen.
 
 Werkzeuge und Tests:
 - `test_data.py` prüft die vier neuen Kataloge, sobald sie vorhanden sind.
@@ -115,6 +118,7 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
   - Einen Tyrannenkampf.
 - Fahren nutzt eine Box-Kollision; bei steilem Gelände sind Kanten möglich.
 - Der Tyrann fliegt ohne Hindernisvermeidung.
+- Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
 - Drachenreiten, Nebenquests, Dialogfenster, Wegsteine und Boids-Herden sind noch nicht umgesetzt.
 - Die Fahrzeug-GLBs für Unreal sind noch nicht exportiert; das Unreal-Projekt ist nicht gebaut.
 
