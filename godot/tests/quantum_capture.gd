@@ -43,11 +43,22 @@ func _run() -> void:
 		if not require(game.quantum_panels.size()==2 and game.quantum_fields.size()==2,"Both energy fields exist."):return
 		for panel in game.quantum_panels:
 			if not require(panel.visible==(quality>0),"Performance hides the transparent fields."):return
+		for detail in game.quantum_detail:
+			if not require(detail.visible==(quality>0),"Fine fasteners and vents follow the quality profile."):return
 		await RenderingServer.frame_post_draw
 		var captured: Image = root.get_texture().get_image()
 		var path := output.path_join("quantum-%d.png"%quality)
 		if not require(not captured.is_empty() and captured.save_png(path)==OK,"A real profile frame is captured."):return
 		images.append({"quality":quality,"path":path,"width":captured.get_width(),"height":captured.get_height(),"fieldsVisible":quality>0})
+	game.camera_rig.position=Vector3(24,8,-13)
+	game.camera_rig.rotation.y=-PI/2
+	game.camera_pitch.rotation.x=-.08
+	game.camera.fov=52
+	game.camera_arm.spring_length=2
+	for frame in range(5):await process_frame
+	await RenderingServer.frame_post_draw
+	var closeup := root.get_texture().get_image()
+	if not require(closeup.save_png(output.path_join("quantum-closeup.png"))==OK,"Architectural details are captured close up."):return
 	game.reduced_motion=true
 	game._apply_quality()
 	for node in game.find_children("*","AnimationPlayer",true,false):node.speed_scale=0
@@ -61,7 +72,9 @@ func _run() -> void:
 	for frame in range(4):await process_frame
 	await RenderingServer.frame_post_draw
 	if not require(before==root.get_texture().get_image().get_data(),"Reduced motion holds Quantum pixels still across game times."):return
-	var report := {"status":"pass","engine":Engine.get_version_info().string,"renderer":RenderingServer.get_video_adapter_name(),"images":images,"reducedMotionPixelIdentical":true,"safeCampHealth":game.health,
+	var report := {"status":"pass","engine":Engine.get_version_info().string,"renderer":RenderingServer.get_video_adapter_name(),"images":images,
+		"closeup":{"path":output.path_join("quantum-closeup.png"),"width":closeup.get_width(),"height":closeup.get_height()},
+		"qualityGatedDetailGroups":game.quantum_detail.size(),"reducedMotionPixelIdentical":true,"safeCampHealth":game.health,
 		"scope":"Actual Quantum Realms X11/OpenGL Compatibility frames in all three profiles, field visibility, grounded camp and reduced-motion pixel comparison. Software rendering; no physical tablet or FPS acceptance. Floating structures are decorative landmarks outside the walking radius."}
 	var file := FileAccess.open(report_path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"  "))
