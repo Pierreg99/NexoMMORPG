@@ -7,7 +7,12 @@ class USceneComponent;
 class UAnimSequence;
 
 // Content/Data/dragons.json: species, flights per region, the tyrant boss and riding tuning (metres, seconds).
-struct FNexoDragonSpecies { FString Id, Name, Element, Breath; float Scale = 1.f, FlightSpeed = 12.f, CruiseAltitude = 15.f; };
+// Look: hide, belly and membrane colours (hex) and the base ember glow of the procedural dread dragon.
+struct FNexoDragonSpecies
+{
+    FString Id, Name, Element, Breath = TEXT("#ff6a1a"), Hide = TEXT("#1a1414"), Belly = TEXT("#4a3a30"), Membrane = TEXT("#3a1210");
+    float Scale = 1.f, FlightSpeed = 12.f, CruiseAltitude = 15.f, Ember = .25f;
+};
 struct FNexoTyrantTuning
 {
     float Scale = 2.5f, HealthBase = 1200.f, HealthPerRegion = 150.f, BreathDamage = 30.f, SlamDamage = 40.f, BiteDamage = 25.f, EnrageBelow = .3f;
@@ -72,7 +77,8 @@ namespace NexoDragonFlight
 }
 
 // Drives a dragon visual along NexoDragonFlight::Sample: heading follows the flight, it banks into the circuit
-// and switches between its Fly and Idle clips. Reduced motion freezes it, as in Godot.
+// and switches between its Fly and Idle clips (imported skeletal dragons, or the procedural dread dragon's
+// clips). Reduced motion freezes it, as in Godot.
 UCLASS(ClassGroup=(Nexo), meta=(BlueprintSpawnableComponent))
 class NEXOMMORPG_API UNexoDragonFlightComponent : public UActorComponent
 {

@@ -1,4 +1,5 @@
 #include "NexoEnemy.h"
+#include "NexoBossVisuals.h"
 #include "NexoCharacter.h"
 #include "NexoGameInstance.h"
 #include "NexoPlayerState.h"
@@ -37,8 +38,21 @@ void ANexoEnemy::BeginPlay()
     Super::BeginPlay();
     if(Home.IsNearlyZero()) Home=GetActorLocation();
     const UNexoGameInstance* Catalog=Cast<UNexoGameInstance>(GetGameInstance());
+    if(!bPatrol && GetNetMode()!=NM_DedicatedServer)
+    {
+        // Anchor guardians and the Nexus-Waechter are Nexus Wardens in full plate, as in the Godot client:
+        // guards 2.5 m in the region accent, the boss 1.4x in black plate with ram horns.
+        FLinearColor Accent(1.f,.04f,.06f);
+        for(TActorIterator<ANexoWorldDirector> It(GetWorld());It;++It){if(const FNexoWorldInfo* Info=It->GetWorldInfo())Accent=Info->Accent;break;}
+        Warden=NewObject<UNexoWardenComponent>(this,TEXT("Warden"));
+        Warden->SetupAttachment(GetCapsuleComponent());
+        Warden->RegisterComponent();
+        Warden->Setup(bBoss,Accent,Catalog && Catalog->Quality==0 ? 0 : 1);
+        GetMesh()->SetVisibility(false);
+        FallbackBody->SetVisibility(false);
+    }
     const FString Id=!ModelId.IsEmpty() ? ModelId : FString(bBoss ? TEXT("enemy-bogwraith") : TEXT("enemy-shardling"));
-    const FNexoModelInfo* Model=Catalog ? Catalog->Model(Id) : nullptr;
+    const FNexoModelInfo* Model=Warden ? nullptr : (Catalog ? Catalog->Model(Id) : nullptr);
     if(Model)
     {
         if(USkeletalMesh* Mesh=LoadObject<USkeletalMesh>(nullptr,*Model->ObjectPath()))
@@ -50,7 +64,7 @@ void ANexoEnemy::BeginPlay()
             FallbackBody->SetVisibility(false);
         }
     }
-    if(!GetMesh()->GetSkeletalMeshAsset())
+    if(!GetMesh()->GetSkeletalMeshAsset() && !Warden)
     {
         FallbackBody->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")));
         UE_LOG(LogTemp,Warning,TEXT("NEXO enemy model missing; run Tools/import_assets.py in Unreal Editor."));
@@ -63,12 +77,23 @@ void ANexoEnemy::BeginPlay()
         GetMesh()->SetRelativeLocation(FVector(0,0,-130.f));
         FallbackBody->SetRelativeScale3D(FVector(1.2f,1.2f,2.f));
     }
+    if(!bPatrol)
+    {
+        // Warden capsules from Godot: guards .45 m x 2.5 m, the boss .7 m x 3.6 m at 1.4x scale.
+        GetCapsuleComponent()->SetCapsuleSize(bBoss ? 70.f : 45.f,bBoss ? 180.f : 125.f);
+        if(Warden)
+        {
+            Warden->SetRelativeLocation(FVector(0,0,-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+            Warden->SetRelativeScale3D(FVector(bBoss ? 1.4f : 1.f));
+        }
+    }
     OnRep_Health();
 }
 void ANexoEnemy::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ANexoEnemy,Health);
+    DOREPLIFETIME(ANexoEnemy,MaxHealth);
     DOREPLIFETIME(ANexoEnemy,bBoss);
     DOREPLIFETIME(ANexoEnemy,bPatrol);
     DOREPLIFETIME(ANexoEnemy,ModelId);
@@ -162,6 +187,14 @@ void ANexoEnemy::MulticastAction_Implementation(int32 Action)
 }
 void ANexoEnemy::PlayMotion(int32 Action)
 {
+    if(Warden)
+    {
+        static const TCHAR* Clips[]={TEXT("Idle"),TEXT("Walk"),TEXT("Attack_A"),TEXT("Hit"),TEXT("Death")};
+        if(Action<0 || Action>4 || (CurrentMotion==Action && Action!=2 && Action!=3)) return;
+        Warden->PlayClip(Clips[Action]);
+        if(Action!=3) CurrentMotion=Action;
+        return;
+    }
     if(CurrentMotion==Action || !MotionClips.IsValidIndex(Action) || !MotionClips[Action]) return;
     GetMesh()->PlayAnimation(MotionClips[Action],Action<2);CurrentMotion=Action;
 }
@@ -174,6 +207,8 @@ void ANexoEnemy::Revive()
 }
 void ANexoEnemy::OnRep_Health()
 {
+    // The boss's visor and slam burn hotter below half health.
+    if(Warden) Warden->SetRage(bBoss && Health>0.f && Health<MaxHealth*.5f);
     if(Health>0.f)
     {
         if(!bShownDead) return;
@@ -189,7 +224,8 @@ void ANexoEnemy::OnRep_Health()
     bShownDead=true;
     GetCharacterMovement()->DisableMovement();
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if(MotionClips.IsValidIndex(4) && MotionClips[4]) PlayMotion(4);
+    if(Warden) PlayMotion(4);
+    else if(MotionClips.IsValidIndex(4) && MotionClips[4]) PlayMotion(4);
     else GetMesh()->SetRelativeRotation(FRotator(0,0,70));
     FallbackBody->SetRelativeScale3D(FVector(.7f,.7f,.2f));
 }

@@ -11,6 +11,8 @@
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/InputSettings.h"
+#include "GameFramework/PlayerInput.h"
 
 void ANexoPlayerController::BeginPlay()
 {
@@ -20,6 +22,7 @@ void ANexoPlayerController::BeginPlay()
     SetInputMode(FInputModeGameOnly());bShowMouseCursor=false;
     if(FSlateApplication::IsInitialized())ActivationHandle=FSlateApplication::Get().OnApplicationActivationStateChanged().AddUObject(this,&ANexoPlayerController::OnApplicationActivation);
     if(const auto* GI=GetCatalog())if(!GI->DataError.IsEmpty())NoticeText=GI->DataError;
+    LoadBindings();
 }
 void ANexoPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
@@ -162,3 +165,89 @@ void ANexoPlayerController::ServerSprint_Implementation(bool bEnabled){if(auto* 
 void ANexoPlayerController::Dash(){if(!bMenuOpen&&!bPhoto)ServerCast(4);}
 void ANexoPlayerController::Shield(){if(!bMenuOpen&&!bPhoto)ServerCast(2);}
 void ANexoPlayerController::ClientNotice_Implementation(const FString& Message){NoticeText=Message;}
+
+// ---------------------------------------------------------------- controls
+
+namespace
+{
+    bool IsKeyboardKey(const FKey& Key){return Key.IsValid() && !Key.IsGamepadKey() && !Key.IsMouseButton() && !Key.IsTouch() && !Key.IsAxis1D() && !Key.IsAxis2D();}
+}
+void ANexoPlayerController::LoadBindings()
+{
+    // Saved rebinds live in the user's Input.ini; read the keyboard keys of each rebindable action back.
+    const UInputSettings* Settings=UInputSettings::GetInputSettings();if(!Settings)return;
+    for(const NexoControls::Action& A:NexoControls::Actions())
+    {
+        std::vector<std::string> Keys;
+        if(A.Scale==0.)
+        {
+            TArray<FInputActionKeyMapping> Mappings;Settings->GetActionMappingByName(FName(A.Mapping),Mappings);
+            for(const FInputActionKeyMapping& M:Mappings)if(IsKeyboardKey(M.Key))Keys.push_back(TCHAR_TO_UTF8(*M.Key.GetFName().ToString()));
+        }
+        else
+        {
+            TArray<FInputAxisKeyMapping> Mappings;Settings->GetAxisMappingByName(FName(A.Mapping),Mappings);
+            for(const FInputAxisKeyMapping& M:Mappings)if(IsKeyboardKey(M.Key) && M.Scale*A.Scale>0.f)Keys.push_back(TCHAR_TO_UTF8(*M.Key.GetFName().ToString()));
+        }
+        if(!Keys.empty())Bindings.Keys[A.Id]=Keys;
+    }
+}
+void ANexoPlayerController::ApplyBindings(const TArray<FString>& Actions)
+{
+    UInputSettings* Settings=UInputSettings::GetInputSettings();if(!Settings)return;
+    for(const FString& Id:Actions)
+    {
+        const NexoControls::Action* A=NexoControls::Find(TCHAR_TO_UTF8(*Id));if(!A)continue;
+        const FName Mapping(A->Mapping);
+        // Replace only the keyboard keys of this action (or axis direction); gamepad and mouse stay.
+        if(A->Scale==0.)
+        {
+            TArray<FInputActionKeyMapping> Mappings;Settings->GetActionMappingByName(Mapping,Mappings);
+            for(const FInputActionKeyMapping& M:Mappings)if(IsKeyboardKey(M.Key))Settings->RemoveActionMapping(M,false);
+            for(const std::string& Key:Bindings.KeysOf(A->Id))Settings->AddActionMapping(FInputActionKeyMapping(Mapping,FKey(FName(UTF8_TO_TCHAR(Key.c_str())))),false);
+        }
+        else
+        {
+            TArray<FInputAxisKeyMapping> Mappings;Settings->GetAxisMappingByName(Mapping,Mappings);
+            for(const FInputAxisKeyMapping& M:Mappings)if(IsKeyboardKey(M.Key) && M.Scale*A->Scale>0.f)Settings->RemoveAxisMapping(M,false);
+            for(const std::string& Key:Bindings.KeysOf(A->Id))Settings->AddAxisMapping(FInputAxisKeyMapping(Mapping,FKey(FName(UTF8_TO_TCHAR(Key.c_str()))),float(A->Scale)),false);
+        }
+    }
+    Settings->SaveKeyMappings();Settings->ForceRebuildKeymaps();
+    if(PlayerInput)PlayerInput->ForceRebuildingKeyMaps(true);
+}
+void ANexoPlayerController::BeginCapture(const FString& Action)
+{
+    if(!NexoControls::Find(TCHAR_TO_UTF8(*Action)))return;
+    CaptureAction=Action;NoticeText=TEXT("Neue Taste drücken · Esc bricht ab");
+}
+void ANexoPlayerController::ResetBindings()
+{
+    Bindings=NexoControls::Bindings::Defaults();CaptureAction.Reset();
+    TArray<FString> All;for(const NexoControls::Action& A:NexoControls::Actions())All.Add(UTF8_TO_TCHAR(A.Id));
+    ApplyBindings(All);NoticeText=TEXT("Standardbelegung wiederhergestellt.");
+}
+FString ANexoPlayerController::Glyph(const FString& Action) const
+{
+    return UTF8_TO_TCHAR(NexoControls::Glyph(Bindings,InputDevice,TCHAR_TO_UTF8(*Action)).c_str());
+}
+bool ANexoPlayerController::InputKey(const FInputKeyParams& Params)
+{
+    // Prompts follow the last device used; the left stick's dead zone does not count as gamepad use.
+    if(Params.Event==IE_Pressed || (Params.IsGamepad() && FMath::Abs(Params.Delta.X)>.3))
+        InputDevice=Params.IsGamepad() ? NexoControls::Device::Gamepad : (Params.Key.IsTouch() ? NexoControls::Device::Touch : NexoControls::Device::Keyboard);
+    if(!CaptureAction.IsEmpty() && Params.Event==IE_Pressed && !Params.IsGamepad())
+    {
+        const FString Action=CaptureAction;
+        if(Params.Key==EKeys::Escape){CaptureAction.Reset();NoticeText=TEXT("Belegung unverändert.");return true;}
+        if(!IsKeyboardKey(Params.Key))return Super::InputKey(Params);
+        CaptureAction.Reset();
+        const std::string Key=TCHAR_TO_UTF8(*Params.Key.GetFName().ToString());
+        const std::vector<std::string> Freed=Bindings.Assign(TCHAR_TO_UTF8(*Action),Key);
+        TArray<FString> Changed{Action};for(const std::string& F:Freed)Changed.Add(UTF8_TO_TCHAR(F.c_str()));
+        ApplyBindings(Changed);
+        NoticeText=UTF8_TO_TCHAR(NexoControls::Confirmation(TCHAR_TO_UTF8(*Action),Key,Freed).c_str());
+        return true;
+    }
+    return Super::InputKey(Params);
+}

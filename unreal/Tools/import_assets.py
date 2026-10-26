@@ -316,6 +316,65 @@ def flora_material():
     MAT.connect_material_property(offset,'',unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
     MAT.recompile_material(m);save(m)
 
+def creature_material():
+    """Vertex-coloured PBR master for the procedural bosses (NexoBossVisuals.cpp).
+
+    Vertex colours arrive gamma-encoded: BaseColor = VertexColor.RGB^2.2 * Tint, Emissive = EmissiveColor *
+    VertexColor.A (the dragons' seam glow); Metallic and Roughness per part. Two-sided for wing membranes and capes."""
+    if load('/Game/Nexo/Materials/M_NexoCreature'):return
+    m=asset('M_NexoCreature','/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided',True)
+    color=expression(m,unreal.MaterialExpressionVertexColor,x=-1100,y=0)
+    decode=expression(m,unreal.MaterialExpressionPower,x=-850,y=0);decode.set_editor_property('const_exponent',2.2)
+    link(color,'',decode,'Base')
+    tint=expression(m,unreal.MaterialExpressionVectorParameter,'Tint',-850,150)
+    tint.set_editor_property('default_value',unreal.LinearColor(1,1,1,1))
+    base=expression(m,unreal.MaterialExpressionMultiply,x=-600,y=0)
+    link(decode,'',base,'A');link(tint,'',base,'B')
+    MAT.connect_material_property(base,'',unreal.MaterialProperty.MP_BASE_COLOR)
+    for name,value,prop,y in [('Metallic',.1,unreal.MaterialProperty.MP_METALLIC,250),('Roughness',.55,unreal.MaterialProperty.MP_ROUGHNESS,350)]:
+        node=expression(m,unreal.MaterialExpressionScalarParameter,name,-600,y);node.set_editor_property('default_value',value)
+        MAT.connect_material_property(node,'',prop)
+    emission=expression(m,unreal.MaterialExpressionVectorParameter,'EmissiveColor',-850,500)
+    emission.set_editor_property('default_value',unreal.LinearColor(0,0,0,1))
+    glow=expression(m,unreal.MaterialExpressionMultiply,x=-600,y=500)
+    link(emission,'',glow,'A');link(color,'A',glow,'B')
+    MAT.connect_material_property(glow,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MAT.recompile_material(m);save(m)
+
+def flame_material():
+    """Additive breath cone for the dread dragons: EmissiveColor * VertexColor.A (fades along the cone) *
+    Life * a facing falloff (1 - Fresnel) * a flicker running down the cone at Speed."""
+    if load('/Game/Nexo/Materials/M_NexoFlame'):return
+    m=asset('M_NexoFlame','/Game/Nexo/Materials',unreal.Material,unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided',True)
+    m.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+    m.set_editor_property('blend_mode',unreal.BlendMode.BLEND_ADDITIVE)
+    color=expression(m,unreal.MaterialExpressionVectorParameter,'EmissiveColor',-1200,0)
+    color.set_editor_property('default_value',unreal.LinearColor(2.5,.4,.05,1))
+    vertex=expression(m,unreal.MaterialExpressionVertexColor,x=-1200,y=200)
+    life=expression(m,unreal.MaterialExpressionScalarParameter,'Life',-1200,350);life.set_editor_property('default_value',1.)
+    fresnel=expression(m,unreal.MaterialExpressionFresnel,x=-1200,y=500);fresnel.set_editor_property('exponent',2.2)
+    facing=expression(m,unreal.MaterialExpressionOneMinus,x=-1000,y=500);link(fresnel,'',facing,'')
+    time=expression(m,unreal.MaterialExpressionTime,x=-1400,y=700)
+    speed=expression(m,unreal.MaterialExpressionScalarParameter,'Speed',-1400,850);speed.set_editor_property('default_value',5.)
+    run=expression(m,unreal.MaterialExpressionMultiply,x=-1200,y=750);link(time,'',run,'A');link(speed,'',run,'B')
+    uv=expression(m,unreal.MaterialExpressionTextureCoordinate,x=-1400,y=950)
+    along=expression(m,unreal.MaterialExpressionComponentMask,x=-1200,y=950)
+    for channel,value in [('r',False),('g',True),('b',False),('a',False)]:along.set_editor_property(channel,value)
+    link(uv,'',along,'')
+    waves=expression(m,unreal.MaterialExpressionMultiply,x=-1000,y=950);waves.set_editor_property('const_b',14.);link(along,'',waves,'A')
+    phase=expression(m,unreal.MaterialExpressionSubtract,x=-850,y=850);link(waves,'',phase,'A');link(run,'',phase,'B')
+    sine=expression(m,unreal.MaterialExpressionSine,x=-700,y=850);sine.set_editor_property('period',6.283185);link(phase,'',sine,'')
+    flicker=expression(m,unreal.MaterialExpressionMultiply,x=-550,y=850);flicker.set_editor_property('const_b',.3);link(sine,'',flicker,'A')
+    lift=expression(m,unreal.MaterialExpressionAdd,x=-400,y=850);lift.set_editor_property('const_b',.8);link(flicker,'',lift,'A')
+    fade=expression(m,unreal.MaterialExpressionMultiply,x=-900,y=200);link(vertex,'A',fade,'A');link(life,'',fade,'B')
+    shaped=expression(m,unreal.MaterialExpressionMultiply,x=-700,y=300);link(fade,'',shaped,'A');link(facing,'',shaped,'B')
+    lit=expression(m,unreal.MaterialExpressionMultiply,x=-500,y=300);link(shaped,'',lit,'A');link(lift,'',lit,'B')
+    out=expression(m,unreal.MaterialExpressionMultiply,x=-300,y=100);link(color,'',out,'A');link(lit,'',out,'B')
+    MAT.connect_material_property(out,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MAT.recompile_material(m);save(m)
+
 try:
     for folder in ['Materials','Models','Textures','Maps']:mkdir('/Game/Nexo/'+folder)
     PBR=master_material('M_NexoPBR');GLOW=master_material('M_NexoGlow',glow=True);GLASS=master_material('M_NexoGlass',glass=True)
@@ -323,6 +382,8 @@ try:
     for model in json.loads((DATA/'models.json').read_text())['models']:import_model(model)
     landscapes()
     flora_material()
+    creature_material()
+    flame_material()
     subsystem=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     for world in json.loads((DATA/'worlds.json').read_text())['worlds']:
         path='/Game/Nexo/Maps/'+world['map']

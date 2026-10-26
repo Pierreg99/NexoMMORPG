@@ -84,6 +84,24 @@ Neue Header in `Public/`:
 - `NexoVehicles.h` und `Private/NexoVehicles.cpp`: Katalog und `ANexoHoverCar`.
 - `NexoSuperpowers.h`, `NexoStory.h`, `NexoDragonFlight.h`: Strukturen, Lader, reine Funktionen.
 - `NexoDungeons.h`: Boss-Dungeon-Regeln (Leben, Hyperform, Schaden, Belohnung, Trefferprüfungen, Signaturwahl). `Tests/dungeons.cpp` läuft grün und ist in `verify.py` eingetragen.
+- `NexoProcedural.h`, `NexoDreadDragon.h`, `NexoWarden.h`: portable Ports des prozeduralen Drachen und des Nexus-Wächters.
+  - Drache: 47-Knochen-Rig, Körper, Kopf, Beine und Flügel. Die Dreieckszahlen sind identisch mit Godot (Stufe 1: 14 736 Haut, 6 404 Horn, 1 120 Membran; Elder 6 600 Horn).
+  - Dazu die Clips Lauern, Gehen, Laufen, Fliegen, Biss, Treffer und Tod, der Blick über den Hals und CPU-Skinning.
+  - Wächter: Rüstungsteile pro Gelenk und Material, 16 Gelenke, Clips wie in Godot. `Tests/bosses.cpp` läuft grün.
+- `NexoBossVisuals.h/.cpp`:
+  - `UNexoDreadDragonComponent` ist ein ProceduralMesh, das jedes sichtbare Bild per CPU geskinnt wird; dazu ein Feueratem-Kegel.
+  - `UNexoWardenComponent` legt ein ProceduralMesh pro Gelenk an.
+  - Achsen: Godot (x, y, z) → Unreal (z, −x, y) × 100. Quaternionen werden zu (−qz, qx, −qy, qw).
+- Eingebaut:
+  - Der Regionsdrache ist jetzt ein Dread Dragon auf dem 60-s-Flugzyklus (`UNexoDragonFlightComponent` schaltet Fly/Idle).
+  - Die Besucherdrachen sind Dread Dragons.
+  - Ankerwächter und Boss sind Nexus-Wächter mit Godot-Kapseln (45/125 cm, Boss 70/180 cm, 1,4×). Unter 50 % gerät der Boss in Zorn.
+  - `dragons.json`-Optik (hide, belly, membrane, ember) wird gelesen; `MaxHealth` wird repliziert.
+- `NexoControls.h`: Tastenbelegung mit Konfliktfreigabe, reserviertes Esc, Geräte-Glyphen und die Schadensspur der Bossleiste. `Tests/controls.cpp` läuft grün.
+  - `ANexoPlayerController` belegt über `UInputSettings` um und speichert in der `Input.ini` des Nutzers. `InputKey` erkennt das Gerät.
+  - Im HUD gibt es den Bereich „TASTEN“, die Bossleiste (Name, Leben, Schadensspur, Zorn) und Prompts mit der Taste des aktiven Geräts.
+- `import_assets.py` legt `M_NexoCreature` (Vertex-Farbe, gamma-kodiert) und `M_NexoFlame` (additiv) an.
+- `unreal/Tools/export_bosses.cpp` schreibt gepostete OBJ-Dateien aus den C++-Kernen. `godot/tests/unreal_port_capture.gd` rendert sie: [unreal-port-bosses.jpg](qa/unreal-bosses-2026-10-26/unreal-port-bosses.jpg).
 
 Werkzeuge und Tests:
 - `test_data.py` prüft die vier neuen Kataloge, sobald sie vorhanden sind.
@@ -124,8 +142,8 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
 - Fahren nutzt eine Box-Kollision; bei steilem Gelände sind Kanten möglich.
 - Der Tyrann fliegt ohne Hindernisvermeidung.
 - Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
-- Die Nexus-Wächter ersetzen die Wächter-GLBs ebenfalls nur in Godot. Ihre Kollisionskapseln sind größer (0,45/2,5 m, Boss 0,7/3,6 m).
-- Der prozedurale Drache ersetzt die Drachen-GLBs nur in Godot. Unreal und Unity nutzen weiter die GLBs; sie teilen nur die Farben aus `dragons.json`. Die Füße haben kein IK und können am Hang leicht schweben oder einsinken.
+- Nexus-Wächter und Dread Dragon gibt es jetzt in Godot und Unreal; Unity nutzt weiter die GLBs. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
+- In Unreal fehlen die Schuppen-, Membran- und Gravur-Shader. Haut und Rüstung sind dort Vertex-Farbe plus PBR-Werte. Die neuen Unreal-Komponenten sind nicht kompiliert. Das CPU-Skinning (Stufe 1 ≈ 14 000 Vertizes) ist nicht gemessen.
 - Drachenreiten, Nebenquests, Dialogfenster, Wegsteine und Boids-Herden sind noch nicht umgesetzt.
 - Die Fahrzeug-GLBs für Unreal sind noch nicht exportiert; das Unreal-Projekt ist nicht gebaut.
 

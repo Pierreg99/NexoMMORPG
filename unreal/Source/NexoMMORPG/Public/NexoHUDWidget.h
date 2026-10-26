@@ -12,10 +12,24 @@ class UCheckBox;
 class UEditableTextBox;
 class UGridPanel;
 class UPanelWidget;
+class UProgressBar;
+class UNexoHUDWidget;
 class UScrollBox;
 class USizeBox;
 class UTextBlock;
 class UVerticalBox;
+
+/** One row of the "Tasten" menu: clicking it starts the key capture for its action. */
+UCLASS()
+class NEXOMMORPG_API UNexoKeyRow : public UObject
+{
+    GENERATED_BODY()
+public:
+    FString Action;
+    TWeakObjectPtr<UNexoHUDWidget> Owner;
+    UPROPERTY() TObjectPtr<UButton> Button;
+    UFUNCTION() void Clicked();
+};
 
 /** Asset-free native UMG HUD. Every interactive control also works through touch. */
 UCLASS()
@@ -47,6 +61,13 @@ private:
     UComboBoxString* Field(UVerticalBox* Parent, const FString& Label);
     void Label(UVerticalBox* Parent, const FString& Value, int32 Size = 14);
     void UpdateItemOptions();
+    void BuildKeys(UVerticalBox* Parent);
+    void RefreshKeys();
+    void RefreshBossBar(float Delta);
+    void SetCaption(UButton* Target, const FString& Value);
+public:
+    void CaptureKey(const FString& Action);
+private:
 
     UPROPERTY() TObjectPtr<UCanvasPanel> Root;
     UPROPERTY() TObjectPtr<UBorder> HUDPanel;
@@ -71,6 +92,21 @@ private:
     UPROPERTY() TObjectPtr<UCheckBox> Motion;
     UPROPERTY() TObjectPtr<UEditableTextBox> Address;
     UPROPERTY() TArray<TObjectPtr<USizeBox>> PadSizes;
+    // Device-aware action pad captions and the "Tasten" rows.
+    UPROPERTY() TObjectPtr<UButton> InteractPad;
+    UPROPERTY() TObjectPtr<UButton> CastPad;
+    UPROPERTY() TObjectPtr<UButton> StepPad;
+    UPROPERTY() TObjectPtr<UButton> ShieldPad;
+    UPROPERTY() TArray<TObjectPtr<UNexoKeyRow>> KeyRows;
+    // Boss bar: name, health over a trailing damage ghost, subtitle with the rage tag.
+    UPROPERTY() TObjectPtr<UBorder> BossPanel;
+    UPROPERTY() TObjectPtr<UTextBlock> BossName;
+    UPROPERTY() TObjectPtr<UTextBlock> BossLine;
+    UPROPERTY() TObjectPtr<UProgressBar> BossHealth;
+    UPROPERTY() TObjectPtr<UProgressBar> BossGhost;
+    TWeakObjectPtr<class ANexoEnemy> BossSubject;
+    double BossGhostRatio = 1.;
+    double LastRefreshTime = 0.;
 
     TArray<FString> AvatarIds, PaletteIds, ItemIds;
     FString InventorySignature;
@@ -83,6 +119,7 @@ private:
     FVector2D LastLayoutSize = FVector2D::ZeroVector;
 
     UFUNCTION() void MenuClicked();
+    UFUNCTION() void ResetKeysClicked();
     UFUNCTION() void PhotoClicked();
     UFUNCTION() void InteractClicked();
     UFUNCTION() void CastClicked();

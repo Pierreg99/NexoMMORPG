@@ -1,4 +1,5 @@
 #include "NexoDragonFlight.h"
+#include "NexoBossVisuals.h"
 #include "NexoGameInstance.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SceneComponent.h"
@@ -23,7 +24,14 @@ namespace NexoDragonFlight
             FNexoDragonSpecies S;if(!Row->TryGetStringField(TEXT("id"),S.Id))continue;
             Row->TryGetStringField(TEXT("name"),S.Name);Row->TryGetStringField(TEXT("element"),S.Element);Row->TryGetStringField(TEXT("breath"),S.Breath);
             S.Scale=FMath::Clamp(Field(*Row,TEXT("scale"),1.f),.1f,20.f);S.FlightSpeed=Field(*Row,TEXT("flightSpeed"),S.FlightSpeed);
-            S.CruiseAltitude=Field(*Row,TEXT("cruiseAltitude"),S.CruiseAltitude);Out.Species.Add(S);
+            S.CruiseAltitude=Field(*Row,TEXT("cruiseAltitude"),S.CruiseAltitude);
+            const TSharedPtr<FJsonObject>* Look=nullptr;
+            if(Row->TryGetObjectField(TEXT("look"),Look))
+            {
+                (*Look)->TryGetStringField(TEXT("hide"),S.Hide);(*Look)->TryGetStringField(TEXT("belly"),S.Belly);
+                (*Look)->TryGetStringField(TEXT("membrane"),S.Membrane);S.Ember=FMath::Clamp(Field(**Look,TEXT("ember"),S.Ember),0.f,2.f);
+            }
+            Out.Species.Add(S);
         }
         const TSharedPtr<FJsonObject>* Flights=nullptr;const TArray<TSharedPtr<FJsonValue>>* PerRegion=nullptr;
         if(Data.TryGetObjectField(TEXT("flights"),Flights) && (*Flights)->TryGetArrayField(TEXT("perRegion"),PerRegion))
@@ -80,6 +88,9 @@ void UNexoDragonFlightComponent::TickComponent(float Delta,ELevelTick TickType,F
     {
         bWasAirborne=S.bAirborne;
         if(USkeletalMeshComponent* Mesh=Cast<USkeletalMeshComponent>(Target))
+        {
             if(UAnimSequence* Clip=S.bAirborne ? FlyClip.Get() : IdleClip.Get())Mesh->PlayAnimation(Clip,true);
+        }
+        else if(UNexoDreadDragonComponent* Dragon=Cast<UNexoDreadDragonComponent>(Target))Dragon->PlayClip(S.bAirborne ? TEXT("Fly") : TEXT("Idle"));
     }
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "NexoControls.h"
 #include "NexoPlayerController.generated.h"
 class UNexoHUDWidget;
 class UNexoGameInstance;
@@ -44,7 +45,19 @@ public:
     void Dash();
     void Shield();
     UFUNCTION(Client, Reliable) void ClientNotice(const FString& Message);
+    virtual bool InputKey(const FInputKeyParams& Params) override;
+    // Input comfort (NexoControls.h): rebindable keyboard keys saved to the user's Input.ini, the device in
+    // use for prompts (keyboard and mouse, gamepad or touch) and the key capture of the "Tasten" menu.
+    NexoControls::Bindings Bindings = NexoControls::Bindings::Defaults();
+    NexoControls::Device InputDevice = NexoControls::Device::Keyboard;
+    FString CaptureAction;
+    void BeginCapture(const FString& Action);
+    void ResetBindings();
+    FString Glyph(const FString& Action) const;
+    void UseTouch() { InputDevice = NexoControls::Device::Touch; }
 private:
+    void LoadBindings();
+    void ApplyBindings(const TArray<FString>& Actions);
     FVector2D TouchDirection = FVector2D::ZeroVector;
     FDelegateHandle ActivationHandle;
     void OnApplicationActivation(bool bActive);

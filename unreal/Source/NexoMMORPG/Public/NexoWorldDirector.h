@@ -33,6 +33,8 @@ public:
     FVector GetPortalLocation() const;
     bool CanActivateAnchor(int32 Index) const;
     bool HasLivingBoss() const;
+    // The boss bar's subject: the living boss within 40 m, else the nearest living anchor guardian within 18 m.
+    ANexoEnemy* EngagedFoe(const FVector& From) const;
     void ApplyAreaEffect(ANexoCharacter* Caster, const FNexoAbilityInfo& Skill);
     void SpawnAbilityVisual(const FVector& Location, const FNexoAbilityInfo& Skill);
     void ApplyQuality();
@@ -54,6 +56,9 @@ private:
     TArray<FNexoRoamer> Roamers;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> AnchorMeshes;
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> Companion;
+    // The region's procedural dread dragon and the flight cycle that carries it.
+    UPROPERTY() TObjectPtr<class UNexoDreadDragonComponent> Dread;
+    UPROPERTY() TObjectPtr<class UNexoDragonFlightComponent> DragonFlight;
     UPROPERTY() TObjectPtr<USkeletalMeshComponent> RewardChest;
     TArray<FTransform> RestTransforms;
     UPROPERTY() TArray<TObjectPtr<USceneComponent>> MotionRoots;

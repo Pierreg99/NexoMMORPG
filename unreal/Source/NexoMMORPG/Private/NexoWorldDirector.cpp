@@ -27,6 +27,8 @@
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "ProceduralMeshComponent.h"
+#include "NexoBossVisuals.h"
+#include "NexoDragonFlight.h"
 
 namespace
 {
@@ -129,13 +131,26 @@ bool ANexoWorldDirector::HasLivingBoss() const
     for(const ANexoEnemy* Enemy:Enemies) if(IsValid(Enemy) && Enemy->bBoss && Enemy->IsAlive()) return true;
     return false;
 }
+ANexoEnemy* ANexoWorldDirector::EngagedFoe(const FVector& From) const
+{
+    ANexoEnemy* Best=nullptr;float Nearest=1800.f*1800.f;
+    for(ANexoEnemy* Enemy:Enemies)
+    {
+        if(!IsValid(Enemy) || !Enemy->IsAlive() || Enemy->bPatrol) continue;
+        const float D=FVector::DistSquared(Enemy->GetActorLocation(),From);
+        if(Enemy->bBoss && D<4000.f*4000.f) return Enemy;
+        if(D<Nearest){Nearest=D;Best=Enemy;}
+    }
+    return Best;
+}
 void ANexoWorldDirector::BuildWorld()
 {
     const FNexoWorldInfo* Info=GetWorldInfo();
     if(!Info || BuiltWorldIndex==WorldIndex) return;
     BuiltWorldIndex=WorldIndex;
     for(USceneComponent* C:Generated) if(IsValid(C)) C->DestroyComponent();
-    Generated.Reset();Animated.Reset();RestTransforms.Reset();MotionRoots.Reset();MotionRest.Reset();AnchorMeshes.Reset();Companion=nullptr;RewardChest=nullptr;bChestOpened=false;
+    if(IsValid(DragonFlight)) DragonFlight->DestroyComponent();
+    Generated.Reset();Animated.Reset();RestTransforms.Reset();MotionRoots.Reset();MotionRest.Reset();AnchorMeshes.Reset();Companion=nullptr;RewardChest=nullptr;bChestOpened=false;DragonFlight=nullptr;Dread=nullptr;
     FloraMaterials.Reset();FloraInstances=0;FloraBlockers=0;Roamers.Reset();
     if(HasAuthority())
     {
@@ -333,7 +348,16 @@ void ANexoWorldDirector::BuildWorld()
         if(WorldIndex>=8 && WorldIndex<12)
         {
             const TCHAR* Visitors[]={TEXT("terragon"),TEXT("nyxflame"),TEXT("pyrax-blocky"),TEXT("sylvara-blocky")};
-            PlaceModel(Visitors[WorldIndex-8],FVector(-1700,600,GroundZ(-1700,600)),FRotator(0,-40,0),TEXT("Idle"));
+            const FNexoDragonSpecies* Visitor=Catalog ? Catalog->Dragons.Species.FindByPredicate([&](const FNexoDragonSpecies& S){return S.Id==Visitors[WorldIndex-8];}) : nullptr;
+            if(Visitor)
+            {
+                // Visiting dragons stalk in place as dread dragons, the far detail tier.
+                UNexoDreadDragonComponent* Dragon=NewObject<UNexoDreadDragonComponent>(this);Keep(Dragon);
+                Dragon->Setup(*Visitor,false,0);
+                Dragon->SetRelativeScale3D(FVector(Visitor->Scale));
+                Dragon->SetRelativeLocationAndRotation(FVector(-1700,600,GroundZ(-1700,600)),FRotator(0,-40,0));
+            }
+            else PlaceModel(Visitors[WorldIndex-8],FVector(-1700,600,GroundZ(-1700,600)),FRotator(0,-40,0),TEXT("Idle"));
         }
         // The Worldscale flora replaces these legacy card forests when its shared catalog is present.
         if(!(Catalog && Catalog->Worldscale.IsValid()) && (Info->Biome==0 || Info->Biome==1 || Info->Biome==5))
@@ -444,8 +468,22 @@ void ANexoWorldDirector::BuildWorld()
         }
         if(Catalog)
         {
-            const FNexoModelInfo* Model=Catalog->Model(Info->Dragon);
-            if(Model)
+            // The region's dragon is a procedural dread dragon: it perches, takes off and circles the region
+            // on the shared 60 s flight cycle, watching the traveler. Imported dragon models are the fallback.
+            const FNexoDragonSpecies* Species=Catalog->Dragons.Species.FindByPredicate([&](const FNexoDragonSpecies& S){return S.Id==Info->Dragon;});
+            if(Species)
+            {
+                UNexoDreadDragonComponent* Dragon=NewObject<UNexoDreadDragonComponent>(this);Keep(Dragon);
+                Dragon->Setup(*Species,false,Catalog->Quality==0 ? 0 : 1);
+                Dragon->SetRelativeScale3D(FVector(Species->Scale));
+                const FVector Perch(600,-600,GroundZ(600,-600));
+                Dragon->SetRelativeLocationAndRotation(Perch,FRotator(0,160,0));
+                UNexoDragonFlightComponent* Flight=NewObject<UNexoDragonFlightComponent>(this);
+                Flight->RegisterComponent();
+                Flight->Configure(Dragon,Perch,WorldIndex,GroundZ(0,0),24.f,nullptr,nullptr);
+                DragonFlight=Flight;Dread=Dragon;
+            }
+            else if(const FNexoModelInfo* Model=Catalog->Model(Info->Dragon))
             {
                 USkeletalMesh* Mesh=LoadObject<USkeletalMesh>(nullptr,*Model->ObjectPath());
                 if(Mesh)
@@ -469,11 +507,11 @@ void ANexoWorldDirector::BuildWorld()
         for(int32 I=0;I<Count;++I)
         {
             FVector P=I<3 ? GetAnchorLocation(I)+FVector(0,230,0) : GetPortalLocation()+FVector(-350,0,0);
-            P.Z=GroundZ(P.X,P.Y)+(I<3 ? 89.f : 131.f);
+            P.Z=GroundZ(P.X,P.Y)+(I<3 ? 126.f : 181.f);
             const FTransform Spawn(FRotator::ZeroRotator,P);
             ANexoEnemy* Enemy=GetWorld()->SpawnActorDeferred<ANexoEnemy>(ANexoEnemy::StaticClass(),Spawn,this,nullptr,ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
             if(!Enemy) continue;
-            Enemy->bBoss=I==3;Enemy->Health=I==3 ? 300.f : 70.f;Enemy->Home=P;
+            Enemy->bBoss=I==3;Enemy->Health=I==3 ? 300.f : 70.f;Enemy->MaxHealth=Enemy->Health;Enemy->Home=P;
             // Infernal realms use the Sentinel guardians and the Abyssal Archon boss, as in the Godot client.
             const bool bInfernal=Info->Biome==2 || Info->Biome==9 || Info->Biome==10;
             Enemy->ModelId=bInfernal ? (I==3 ? TEXT("enemy-abyssal-archon") : TEXT("enemy-infernal-sentinel")) : (I==3 ? TEXT("enemy-bogwraith") : TEXT("enemy-shardling"));

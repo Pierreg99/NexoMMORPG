@@ -17,7 +17,9 @@ public:
     UPROPERTY(Replicated) bool bPatrol = false;
     UPROPERTY(Replicated) FString ModelId;
     UPROPERTY(Replicated) float ModelScale = 1.f;
-    float MaxHealth = 70.f, AttackDamage = 12.f, AggroRange = 1200.f, LeashRange = 1600.f, WanderRange = 350.f, RespawnSeconds = 45.f;
+    // Replicated so clients can draw the boss bar.
+    UPROPERTY(Replicated) float MaxHealth = 70.f;
+    float AttackDamage = 12.f, AggroRange = 1200.f, LeashRange = 1600.f, WanderRange = 350.f, RespawnSeconds = 45.f;
     int32 RewardExperience = 0;
     FVector Home;
     bool IsAlive() const { return Health > 0.f; }
@@ -27,6 +29,8 @@ private:
     UFUNCTION(NetMulticast, Unreliable) void MulticastAction(int32 Action);
     void PlayMotion(int32 Action);
     UPROPERTY() TObjectPtr<class UStaticMeshComponent> FallbackBody;
+    // Anchor guardians and the boss wear the procedural Nexus Warden (NexoBossVisuals.h) instead of a model.
+    UPROPERTY() TObjectPtr<class UNexoWardenComponent> Warden;
     UPROPERTY() TArray<TObjectPtr<class UAnimSequence>> MotionClips;
     int32 CurrentMotion = INDEX_NONE;
     double MotionUntil = 0.;

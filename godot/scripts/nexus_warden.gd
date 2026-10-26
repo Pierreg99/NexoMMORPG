@@ -182,7 +182,8 @@ static func _meshes(boss: bool, quality: int) -> Dictionary:
 		var f := (z + .08) / .34
 		var w := lerpf(.07, .045, f) * (1.0 - pow(f, 6.0) * .8)
 		var h := lerpf(.1, .035, f)
-		return Vector3(-sin(a) * w, maxf(cos(a), -.2) * h + .03, z), sides, 2.0, 3.0)
+		# Theta runs from the top toward +X so the shell faces outward along +Z.
+		return Vector3(sin(a) * w, maxf(cos(a), -.2) * h + .03, z), sides, 2.0, 3.0)
 	foot.cap(rings[0], Vector3(0, .04, -.08), true)
 	meshes["sabaton"] = foot.commit()
 	mesh_cache[key] = meshes

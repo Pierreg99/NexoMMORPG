@@ -5,6 +5,8 @@
 #include "NexoPlayerState.h"
 #include "NexoRules.h"
 #include "NexoWorldDirector.h"
+#include "NexoEnemy.h"
+#include "NexoControls.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -17,6 +19,9 @@
 #include "Components/GridSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
+#include "Components/ProgressBar.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
@@ -203,7 +208,7 @@ void UNexoHUDWidget::BuildTree()
     AddressTarget->SetContent(Address); Fields->AddChildToVerticalBox(AddressTarget)->SetPadding(FMargin(0,8));
     UButton* JoinButton = Button(TEXT("Server beitreten"),Fields);
     JoinButton->OnClicked.AddDynamic(this,&UNexoHUDWidget::JoinClicked);
-    Label(Fields,TEXT("WASD / Pfeile: bewegen · Shift: sprinten · Leertaste: springen · E: Anker · Q: Fähigkeit · 1: Phasenschritt · 2: Schild"),12);
+    BuildKeys(Fields);
     MenuPanel->SetVisibility(ESlateVisibility::Collapsed);
 
     MovePad = WidgetTree->ConstructWidget<UGridPanel>(); Root->AddChild(MovePad);
@@ -219,19 +224,110 @@ void UNexoHUDWidget::BuildTree()
     Sprint->OnPressed.AddDynamic(this,&UNexoHUDWidget::SprintPressed); Sprint->OnReleased.AddDynamic(this,&UNexoHUDWidget::SprintReleased);
 
     ActionPad = WidgetTree->ConstructWidget<UGridPanel>(); Root->AddChild(ActionPad);
-    UButton* Interact = PadButton(TEXT("E\nAnker"),ActionPad,0,0);
+    UButton* Interact = PadButton(TEXT("E\nAnker"),ActionPad,0,0); InteractPad = Interact;
     Interact->OnClicked.AddDynamic(this,&UNexoHUDWidget::InteractClicked);
-    UButton* Cast = PadButton(TEXT("Q\nWirken"),ActionPad,0,1);
+    UButton* Cast = PadButton(TEXT("Q\nWirken"),ActionPad,0,1); CastPad = Cast;
     Cast->OnClicked.AddDynamic(this,&UNexoHUDWidget::CastClicked);
-    UButton* Step = PadButton(TEXT("1\nSchritt"),ActionPad,1,0);
+    UButton* Step = PadButton(TEXT("1\nSchritt"),ActionPad,1,0); StepPad = Step;
     Step->OnClicked.AddDynamic(this,&UNexoHUDWidget::DashClicked);
-    UButton* Shield = PadButton(TEXT("2\nSchild"),ActionPad,1,1);
+    UButton* Shield = PadButton(TEXT("2\nSchild"),ActionPad,1,1); ShieldPad = Shield;
     Shield->OnClicked.AddDynamic(this,&UNexoHUDWidget::ShieldClicked);
     UButton* PhotoTouch = PadButton(TEXT("Foto"),ActionPad,2,0);
     PhotoTouch->OnClicked.AddDynamic(this,&UNexoHUDWidget::PhotoClicked);
     UButton* Jump = PadButton(TEXT("Sprung"),ActionPad,2,1);
     Jump->OnPressed.AddDynamic(this,&UNexoHUDWidget::JumpPressed); Jump->OnReleased.AddDynamic(this,&UNexoHUDWidget::JumpReleased);
+
+    // Boss bar at the top centre: the name, a 40-segment-style bar over a pale damage ghost, and a subtitle.
+    BossPanel = WidgetTree->ConstructWidget<UBorder>(); BossPanel->SetBrushColor(FLinearColor(.01f,.03f,.05f,.72f));
+    BossPanel->SetPadding(FMargin(12,6)); Root->AddChild(BossPanel);
+    UVerticalBox* Boss = WidgetTree->ConstructWidget<UVerticalBox>(); BossPanel->SetContent(Boss);
+    BossName = Text(TEXT(""),18); BossName->SetJustification(ETextJustify::Center); Boss->AddChildToVerticalBox(BossName);
+    UOverlay* Bars = WidgetTree->ConstructWidget<UOverlay>();
+    USizeBox* BarHeight = WidgetTree->ConstructWidget<USizeBox>(); BarHeight->SetHeightOverride(14.f); BarHeight->SetContent(Bars);
+    Boss->AddChildToVerticalBox(BarHeight)->SetPadding(FMargin(0,4));
+    BossGhost = WidgetTree->ConstructWidget<UProgressBar>(); BossGhost->SetFillColorAndOpacity(FLinearColor(1.f,.92f,.75f,.55f));
+    BossHealth = WidgetTree->ConstructWidget<UProgressBar>(); BossHealth->SetFillColorAndOpacity(FLinearColor(1.f,.1f,.14f,1.f));
+    FProgressBarStyle Clear = BossHealth->GetWidgetStyle(); Clear.BackgroundImage.TintColor = FSlateColor(FLinearColor::Transparent);
+    BossHealth->SetWidgetStyle(Clear);
+    for (UProgressBar* Bar : {BossGhost.Get(), BossHealth.Get()})
+        if (UOverlaySlot* Slot = Bars->AddChildToOverlay(Bar)) { Slot->SetHorizontalAlignment(HAlign_Fill); Slot->SetVerticalAlignment(VAlign_Fill); }
+    BossLine = Text(TEXT(""),12); BossLine->SetJustification(ETextJustify::Center); Boss->AddChildToVerticalBox(BossLine);
+    BossPanel->SetVisibility(ESlateVisibility::Collapsed);
 }
+
+void UNexoKeyRow::Clicked() { if (Owner.IsValid()) Owner->CaptureKey(Action); }
+
+void UNexoHUDWidget::BuildKeys(UVerticalBox* Parent)
+{
+    // The "Tasten" section: one row per rebindable action; click it, then press the new key.
+    Label(Parent,TEXT("TASTEN"),17);
+    Label(Parent,TEXT("Zeile wählen, dann die neue Taste drücken. Eine doppelt belegte Taste wechselt zur neuen Aktion. Esc bleibt das Menü."),12);
+    KeyRows.Reset();
+    for (const NexoControls::Action& A : NexoControls::Actions())
+    {
+        UNexoKeyRow* Row = NewObject<UNexoKeyRow>(this);
+        Row->Action = UTF8_TO_TCHAR(A.Id); Row->Owner = this;
+        Row->Button = Button(UTF8_TO_TCHAR(A.Name),Parent);
+        Row->Button->OnClicked.AddDynamic(Row,&UNexoKeyRow::Clicked);
+        KeyRows.Add(Row);
+    }
+    UButton* Reset = Button(TEXT("Standardbelegung"),Parent);
+    Reset->OnClicked.AddDynamic(this,&UNexoHUDWidget::ResetKeysClicked);
+}
+
+void UNexoHUDWidget::SetCaption(UButton* Target, const FString& Value)
+{
+    if (Target) SetTextIfChanged(Cast<UTextBlock>(Target->GetContent()),Value);
+}
+
+void UNexoHUDWidget::CaptureKey(const FString& Action)
+{
+    if (ANexoPlayerController* PC = Controller()) PC->BeginCapture(Action);
+    RefreshKeys();
+}
+
+void UNexoHUDWidget::RefreshKeys()
+{
+    ANexoPlayerController* PC = Controller(); if (!PC) return;
+    for (UNexoKeyRow* Row : KeyRows)
+    {
+        if (!Row) continue;
+        const NexoControls::Action* A = NexoControls::Find(TCHAR_TO_UTF8(*Row->Action)); if (!A) continue;
+        FString Keys;
+        for (const std::string& Key : PC->Bindings.KeysOf(A->Id)) Keys += (Keys.IsEmpty() ? TEXT("") : TEXT(" / ")) + FString(UTF8_TO_TCHAR(NexoControls::KeyLabel(Key).c_str()));
+        const FString Value = PC->CaptureAction == Row->Action ? TEXT("Taste drücken …") : (Keys.IsEmpty() ? TEXT("–") : Keys);
+        SetCaption(Row->Button,FString(UTF8_TO_TCHAR(A->Name)) + TEXT("   ·   ") + Value + TEXT("   ·   ") + UTF8_TO_TCHAR(A->Pad));
+    }
+    // Action pad captions name the key or button of the device in use (just the action on touch).
+    const bool bTouch = PC->InputDevice == NexoControls::Device::Touch;
+    const auto Caption = [&](const TCHAR* Action, const TCHAR* Name) { return bTouch ? FString(Name) : PC->Glyph(Action) + TEXT("\n") + Name; };
+    SetCaption(InteractPad,Caption(TEXT("interact"),TEXT("Anker")));
+    SetCaption(CastPad,Caption(TEXT("cast"),TEXT("Wirken")));
+    SetCaption(StepPad,Caption(TEXT("dash"),TEXT("Schritt")));
+    SetCaption(ShieldPad,Caption(TEXT("shield"),TEXT("Schild")));
+}
+
+void UNexoHUDWidget::RefreshBossBar(float Delta)
+{
+    ANexoPlayerController* PC = Controller();
+    ANexoWorldDirector* Director = PC ? PC->GetDirector() : nullptr;
+    const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+    ANexoEnemy* Foe = Director && Pawn && !PC->bPhoto ? Director->EngagedFoe(Pawn->GetActorLocation()) : nullptr;
+    if (!Foe) { BossPanel->SetVisibility(ESlateVisibility::Collapsed); BossSubject.Reset(); return; }
+    const double Ratio = FMath::Clamp(double(Foe->Health / FMath::Max(1.f,Foe->MaxHealth)),0.,1.);
+    if (BossSubject.Get() != Foe) { BossSubject = Foe; BossGhostRatio = Ratio; }
+    BossGhostRatio = NexoControls::Ghost(BossGhostRatio,Ratio,Delta);
+    const bool bRage = Foe->bBoss && Ratio < .5;
+    const FNexoWorldInfo* World = Director->GetWorldInfo();
+    SetTextIfChanged(BossName,Foe->bBoss ? TEXT("Nexus-Wächter") : TEXT("Ankerwächter"));
+    SetTextIfChanged(BossLine,(World ? World->Name : FString()) + (Foe->bBoss ? (bRage ? TEXT("  ·  ZORN · Visier glüht") : TEXT("  ·  Zorn unter 50 %")) : TEXT("  ·  Anker-Hüter")));
+    BossLine->SetColorAndOpacity(FSlateColor(bRage ? FLinearColor(1.f,.6f,.65f) : FLinearColor(.6f,.68f,.72f)));
+    BossHealth->SetPercent(float(Ratio)); BossGhost->SetPercent(float(BossGhostRatio));
+    BossHealth->SetFillColorAndOpacity(bRage ? FLinearColor(1.f,.02f,.06f) : (World && !Foe->bBoss ? World->Accent : FLinearColor(1.f,.1f,.14f)));
+    BossPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
+}
+
+void UNexoHUDWidget::ResetKeysClicked() { if (ANexoPlayerController* PC = Controller()) PC->ResetBindings(); RefreshKeys(); }
 
 void UNexoHUDWidget::NativeConstruct()
 {
@@ -290,6 +386,9 @@ void UNexoHUDWidget::RefreshLayout()
     Place(RestoreButton,FAnchors(1,0),FVector2D(1,0),FVector2D(-16,16),FVector2D(108,44),6);
     Place(MovePad,FAnchors(0,1),FVector2D(0,1),FVector2D(12,-12),FVector2D(3*(ButtonSize+6),PadHeight),3);
     Place(ActionPad,FAnchors(1,1),FVector2D(1,1),FVector2D(-12,-12),FVector2D(2*(ButtonSize+6),PadHeight),3);
+    const float BossWidth = FMath::Clamp(Size.X - HUDWidth - 180.f,220.f,560.f);
+    Place(BossPanel,FAnchors(.5f,0),FVector2D(.5f,0),FVector2D(bCompact ? 0.f : (HUDWidth + 16.f - 124.f) * .5f,16),FVector2D(BossWidth,0),4);
+    if (UCanvasPanelSlot* Slot = Cast<UCanvasPanelSlot>(BossPanel->Slot)) { Slot->SetAutoSize(false); Slot->SetSize(FVector2D(BossWidth,72)); }
     const float MenuWidth = FMath::Min(440.f,Size.X-32.f);
     Place(MenuPanel,FAnchors(1,0),FVector2D(1,0),FVector2D(-16,70),FVector2D(MenuWidth,FMath::Max(140.f,Size.Y-86.f)),8);
 }
@@ -323,8 +422,8 @@ void UNexoHUDWidget::Refresh()
         const int32 Count = ((P.Anchors&1)!=0)+((P.Anchors&2)!=0)+((P.Anchors&4)!=0);
         FString Objective = World->Objective + TEXT("\n");
         if (P.bClaimed) Objective += TEXT("Abgeschlossen · Belohnung erhalten");
-        else if (Count == 3) Objective += (World->Id==TEXT("endworld") && Director->HasLivingBoss()) ? TEXT("Besiege den Nexus-Wächter.") : TEXT("Kehre zum Portal zurück · E");
-        else Objective += FString::Printf(TEXT("Anker %d / 3 · Wächter besiegen und E drücken"),Count);
+        else if (Count == 3) Objective += (World->Id==TEXT("endworld") && Director->HasLivingBoss()) ? FString(TEXT("Besiege den Nexus-Wächter.")) : FString(TEXT("Kehre zum Portal zurück · ")) + PC->Glyph(TEXT("interact"));
+        else Objective += FString::Printf(TEXT("Anker %d / 3 · Wächter besiegen, dann %s"),Count,*PC->Glyph(TEXT("interact")));
         SetTextIfChanged(ObjectiveText,Objective);
         const int32 Level=State->GetLevel();
         const FString Experience=Level>=NexoRules::MaxLevel ? FString(TEXT("max.")) : FString::Printf(TEXT("%d / %d EP"),State->Experience,NexoRules::XpForLevel(Level+1));
@@ -337,7 +436,7 @@ void UNexoHUDWidget::Refresh()
         const double Now = GameState ? GameState->GetServerWorldTimeSeconds() : 0.;
         const double Remaining = State && State->ReadyTimes.IsValidIndex(PC->SelectedAbility) ? FMath::Max(0.,State->ReadyTimes[PC->SelectedAbility]-Now) : 0.;
         const FString Cooldown = Remaining > 0 ? FString::Printf(TEXT("%.1f s"),Remaining) : TEXT("bereit");
-        SetTextIfChanged(SkillText,Ability.Name + TEXT(" · ") + Cooldown + TEXT(" · Q"));
+        SetTextIfChanged(SkillText,Ability.Name + TEXT(" · ") + Cooldown + TEXT(" · ") + PC->Glyph(TEXT("cast")));
     }
     FString Message = PC->NoticeText;
     if (Catalog && !Catalog->DataError.IsEmpty()) Message = Catalog->DataError;
@@ -362,6 +461,9 @@ void UNexoHUDWidget::Refresh()
         }
     }
     UpdateItemOptions();
+    RefreshKeys();
+    const double Now = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.;
+    RefreshBossBar(float(FMath::Clamp(Now - LastRefreshTime,0.,.25))); LastRefreshTime = Now;
     const ESlateVisibility Regular = PC->bPhoto ? ESlateVisibility::Collapsed : ESlateVisibility::Visible;
     HUDPanel->SetVisibility(Regular); MenuButton->SetVisibility(Regular);
     MovePad->SetVisibility(PC->bPhoto || PC->bMenuOpen ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
@@ -401,6 +503,7 @@ void UNexoHUDWidget::ClearHeldInput()
 
 FReply UNexoHUDWidget::NativeOnTouchStarted(const FGeometry& Geometry, const FPointerEvent& Event)
 {
+    if (ANexoPlayerController* PC = Controller()) PC->UseTouch();
     const ANexoPlayerController* PC = Controller();
     if (PC && !PC->bMenuOpen && LookPointer == INDEX_NONE)
     {
