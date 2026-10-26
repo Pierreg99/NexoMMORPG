@@ -132,3 +132,4 @@ Die Nexus-Wächter haben sechs Designs (`nexus_warden.gd`, `STYLES`). Jede Regio
 - Wächter-Designs, Tiere, Feen und Klassen-VFX gibt es bisher nur in Godot; Unreal und Unity zeigen weiter Ritter und Tier-GLBs.
 - Die Tiere haben kein Fuß-IK.
 - Die Balance ist modelliert, nicht in Spielrunden gemessen.
+- Der Bogen zeigt jede Wirkung im Moment des Auslösens. Effekte, die erst danach landen, sind dort nur angedeutet: die Geschosse des Handwerkers, das Netz des Fährtenlesers, der Pfeilhagel und die Landung der Schattenklinge.
