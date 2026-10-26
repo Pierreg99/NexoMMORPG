@@ -95,7 +95,10 @@ Die Erzeugung läuft so:
   - Es gibt Wildnis-Rudel.
   - Die Punkte von Interesse liegen weiter als 300 m verteilt.
   - Die Kollision trägt den Reisenden auch 580 m draußen.
-- **`open_world_test`:** Nahe Ziele werden physisch abgelaufen, ferne über die Erreichbarkeitskarte (10-m-Raster) geprüft.
+- **`open_world_test`:** bestanden, 760 Prüfungen, 0 Fehler.
+  - Nahe Ziele werden physisch abgelaufen, ferne über die Erreichbarkeitskarte (10-m-Raster) geprüft: 22–26 von 22–26 Zielen je Region erreichbar.
+  - Speichern und Laden behält bis zu 5 Lager und 6 Erinnerungssteine (vorher 2 Bits).
+  - Die Erwartungen nach Balance- und Klassen-Pass sind nachgezogen (Brand, Abklingzeit, sieben Menü-Tabs).
 - **`unreal/Tools/verify.py`:** alle portablen Prüfungen bestanden, einschließlich `portable-terrain`.
 - **Aufnahmen:** `godot/tests/landscape_capture.gd` (Luftbild und Wanderblick je Region).
 
