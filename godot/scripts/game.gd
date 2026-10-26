@@ -396,14 +396,7 @@ func _ring(parent: Node3D, position: Vector3, radius: float, material: Material,
 
 func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
 	# Every dragon species is the procedural, rigged dread dragon instead of its imported GLB.
-	if dragons != null and dragons.has_species(id):
-		var dread: Node3D = DreadDragon.new()
-		dread.setup(dragons._species(id), quality)
-		parent.add_child(dread)
-		dread.position = position
-		dread.set_meta("model_id", id)
-		dread.play_clip(clip)
-		return dread
+	if dragons != null and dragons.has_species(id): return _dread(id, parent, position, clip)
 	var path := "res://Assets/Models/" + id + ".glb"
 	var scene: PackedScene = model_cache.get(id)
 	if scene == null and ResourceLoader.exists(path):
@@ -422,6 +415,16 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	_polish_surfaces(node)
 	_play_animation(node, clip)
 	return node
+
+## A procedural dragon of species `id`; `kind` "elder" is the boss form (Sky Tyrant, Hyperdrache).
+func _dread(id: String, parent: Node3D, position: Vector3, clip: String = "Idle", kind: String = "") -> Node3D:
+	var dread: Node3D = DreadDragon.new()
+	dread.setup(dragons._species(id), quality, kind)
+	parent.add_child(dread)
+	dread.position = position
+	dread.set_meta("model_id", id)
+	dread.play_clip(clip)
+	return dread
 
 func _polish_surfaces(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -1365,6 +1368,8 @@ func _process(delta: float) -> void:
 	BiomeFlora.animate(flora, clock)
 	if combat != null and camera != null: combat.animate(delta)
 	if fx != null: fx.update(delta)
+	# Dragons turn their heads to follow the traveler.
+	DreadDragon.watch = player.position + Vector3(0, 1.5, 0) if player != null and health > 0 and not photo else Vector3.INF
 	if vehicles != null: vehicles.update(delta)
 	if aircraft != null: aircraft.update(delta)
 	if companions != null and is_instance_valid(world_root): companions.update(delta)

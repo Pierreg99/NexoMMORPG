@@ -9,6 +9,7 @@ extends Node3D
 
 const HideShader = preload("res://shaders/dragon_hide.gdshader")
 const MembraneShader = preload("res://shaders/dragon_membrane.gdshader")
+const FireShader = preload("res://shaders/dragon_fire.gdshader")
 const PowerFX = preload("res://scripts/power_fx.gd")
 const SCALES := "res://Assets/Models/pyrax_nexo-refined-scales-nor.png"
 const SCALES_ROUGH := "res://Assets/Models/pyrax_nexo-refined-scales-rough.png"
@@ -30,10 +31,10 @@ const STATIONS := [
 	[.29, .32, 0.0, .05, .6]]
 # Skull: z, half width, height above the mouth line, palate depth, mouth line y.
 const SKULL := [[2.16, .23, .25, .12, 3.0], [2.32, .3, .3, .08, 2.99], [2.52, .29, .31, .05, 2.97], [2.72, .22, .22, .045, 2.955],
-	[2.92, .19, .17, .04, 2.94], [3.08, .16, .14, .04, 2.928], [3.2, .12, .1, .035, 2.918], [3.27, .03, .03, .01, 2.912]]
+	[2.92, .175, .17, .04, 2.94], [3.08, .145, .14, .04, 2.928], [3.2, .105, .1, .035, 2.918], [3.25, .065, .065, .02, 2.914], [3.28, .008, .01, .004, 2.912]]
 # Lower jaw: z, half width, depth, top line y.
 const JAW := [[2.28, .2, .12, 2.984], [2.5, .21, .15, 2.964], [2.75, .18, .13, 2.949], [2.96, .15, .11, 2.936],
-	[3.1, .115, .085, 2.924], [3.2, .075, .06, 2.914], [3.25, .02, .02, 2.91]]
+	[3.1, .115, .085, 2.924], [3.2, .075, .06, 2.914], [3.24, .04, .035, 2.911], [3.26, .006, .006, 2.91]]
 # Right wing finger tips at rest (spread); the left side mirrors X.
 const FINGER_TIPS := [Vector3(5.4, 2.95, -.3), Vector3(5.0, 2.55, -1.55), Vector3(4.15, 2.2, -2.45), Vector3(2.95, 1.95, -2.85)]
 # Wing poses for the right side as directions: humerus, forearm, four fingers.
@@ -43,6 +44,8 @@ const WING_MANTLE := [Vector3(.7, .7, -.25), Vector3(.75, .55, .35), Vector3(.85
 const WING_UP := [Vector3(.6, .78, -.15), Vector3(.8, .55, .15), Vector3(.85, .5, -.2), Vector3(.75, .38, -.55), Vector3(.55, .2, -.8), Vector3(.2, -.05, -1.0)]
 const WING_DOWN := [Vector3(.82, -.5, -.12), Vector3(.8, -.55, .22), Vector3(.82, -.55, -.1), Vector3(.78, -.5, -.4), Vector3(.6, -.45, -.66), Vector3(.25, -.4, -.88)]
 
+## Where the dragons look: the traveler's head, set by the game every frame.
+static var watch := Vector3.INF
 static var rig_data := {}
 static var mesh_cache := {}
 static var texture_cache := {}
@@ -61,6 +64,13 @@ var frozen := false
 var rage := false
 var base_ember := .2
 var frame := 0
+var variant := ""
+var look := Vector2.ZERO
+var look_time := 0.0
+var breath_until := -10.0
+var breath_start := -10.0
+var flames: Node3D
+var flame_materials: Array = []
 
 # ---------------------------------------------------------------- rig
 
@@ -239,31 +249,36 @@ static func _table(table: Array, z: float, column: int) -> float:
 		if z <= z1: return lerpf(float(table[i][column]), float(table[i + 1][column]), smoothstep(0.0, 1.0, (z - z0) / (z1 - z0)))
 	return float(table[-1][column])
 
-static func _meshes(quality: int) -> Dictionary:
+static func _meshes(quality: int, kind: String = "") -> Dictionary:
 	var tier := 1 if quality > 0 else 0
-	if mesh_cache.has(tier): return mesh_cache[tier]
+	var key := "%d:%s" % [tier, kind]
+	if mesh_cache.has(key): return mesh_cache[key]
+	var elder := kind == "elder"
 	var rig := _rig()
 	var hide := Surface.new()
 	var horn := Surface.new()
 	var membrane := Surface.new()
 	var eye := Surface.new()
-	_body(hide, horn, rig, tier)
-	_head(hide, horn, eye, rig, tier)
+	_body(hide, horn, rig, tier, elder)
+	_head(hide, horn, eye, rig, tier, elder)
 	for s in [1.0, -1.0]:
 		_legs(hide, horn, rig, s, tier)
 		_wing(hide, horn, membrane, rig, s, tier)
-	mesh_cache[tier] = {"hide": hide.commit(), "horn": horn.commit(), "membrane": membrane.commit(), "eye": eye.commit()}
-	return mesh_cache[tier]
+	mesh_cache[key] = {"hide": hide.commit(), "horn": horn.commit(), "membrane": membrane.commit(), "eye": eye.commit()}
+	return mesh_cache[key]
 
 const HORN_BASE := Color(.11, .09, .08)
 const HORN_TIP := Color(.86, .8, .68)
 const SPIKE_TIP := Color(.36, .31, .27)
 const CLAW := Color(.05, .045, .045)
 const CLAW_TIP := Color(.3, .27, .24)
-const IVORY := Color(.78, .72, .58)
-const IVORY_TIP := Color(.95, .92, .84)
+const IVORY := Color(.62, .55, .42)
+const IVORY_TIP := Color(.86, .82, .72)
 
-static func _body(hide: Surface, horn: Surface, rig: Dictionary, tier: int) -> void:
+static func _gauss(x: float, width: float) -> float:
+	return exp(-x * x / (width * width))
+
+static func _body(hide: Surface, horn: Surface, rig: Dictionary, tier: int, elder: bool) -> void:
 	var points: Array = [TAIL_TIP]
 	for n in SPINE: points.append(rig.pos[n])
 	var count := points.size()
@@ -300,23 +315,32 @@ static func _body(hide: Surface, horn: Surface, rig: Dictionary, tier: int) -> v
 			last = p
 			var weights := {b0: 1.0 - f, b1: f} if b0 != b1 else {b0: 1.0}
 			var torso := i >= 8 and i <= 10
+			# Station parameter: 8 is the pelvis, 10 the chest, 11 the base of the neck.
+			var station := i + f
 			var ring := PackedInt32Array()
 			for j in range(sides + 1):
 				var a := float(j) / sides * TAU
 				var sa := sin(a)
 				var ca := cos(a)
+				var polar := acos(clampf(ca, -1.0, 1.0))
 				var rib := .028 * sin(arc * 15.0) * absf(sa) if torso and ca < .3 else 0.0
 				var x := w * signf(sa) * pow(absf(sa), .85) * (1.0 + rib)
 				var y := h * pow(ca, .9) + crest * pow(ca, 14.0) if ca >= 0.0 else -h * .92 * pow(-ca, .75)
+				# Muscle and bone under the hide: shoulder blades, hip bones and the neck's side muscles.
+				var bulge := .075 * _gauss(station - 10.2, .45) * _gauss(polar - .78, .32)
+				bulge += .06 * _gauss(station - 8.0, .5) * _gauss(polar - .95, .3)
+				bulge += .045 * _gauss(station - 11.6, .8) * _gauss(polar - 1.55, .4)
+				var outward := (right * signf(sa) * absf(sa) + up * ca).normalized()
 				var belly := smoothstep(-.25, -.75, ca)
 				var glow := float(st[4]) * smoothstep(.1, -.5, ca)
-				ring.append(hide.add(p + right * x + up * (y - drop), Vector2(float(j) / sides * 1.6, v), Color(belly, glow, 0, 1), weights))
+				var dorsal := smoothstep(.62, .9, ca)
+				ring.append(hide.add(p + right * x + up * (y - drop) + outward * bulge, Vector2(float(j) / sides * 1.6, v), Color(belly, glow, 0, dorsal), weights))
 			rings.append(ring)
 			# Dorsal spikes from the neck down the tail, tallest over the shoulders and hips.
 			var spacing := .2 if i < 7 else .26
 			if crest > .02 and i < count - 3 and arc - spike_arc >= spacing:
 				spike_arc = arc
-				var tall := clampf(w * .62, .05, .38) * (1.15 if i >= 7 and i <= 10 else 1.0)
+				var tall := clampf(w * .62, .05, .38) * (1.15 if i >= 7 and i <= 10 else 1.0) * (1.35 if elder else 1.0)
 				var base := p + up * (h + crest - drop - .03)
 				var lean := (up * .75 - tangent * .65).normalized()
 				_horn(horn, base, base + lean * tall * .55, base + lean * tall - tangent * tall * .3, tall * .34, weights, HORN_BASE, SPIKE_TIP, 5 if tier == 0 else 6, 4, Vector2(.4, 1.0))
@@ -324,21 +348,22 @@ static func _body(hide: Surface, horn: Surface, rig: Dictionary, tier: int) -> v
 	# Tail blade: a flat arrowhead with two side barbs.
 	var tail: Dictionary = {rig.index["tail7"]: 1.0}
 	var tip := TAIL_TIP
+	var blade := 1.4 if elder else 1.0
 	for s in [1.0, -1.0]:
-		_horn(horn, tip + Vector3(0, 0, .35), tip + Vector3(.22 * s, .02, .05), tip + Vector3(.34 * s, 0, -.3), .07, tail, HORN_BASE, HORN_TIP, 6, 5, Vector2(1.0, .3), Vector3.FORWARD)
-	_horn(horn, tip + Vector3(0, .03, .4), tip + Vector3(0, .25, .05), tip + Vector3(0, .12, -.35), .06, tail, HORN_BASE, HORN_TIP, 6, 5, Vector2(.3, 1.0))
+		_horn(horn, tip + Vector3(0, 0, .35), tip + Vector3(.22 * s, .02, .05) * blade, tip + Vector3(.34 * s, 0, -.3) * blade, .07 * blade, tail, HORN_BASE, HORN_TIP, 6, 5, Vector2(1.0, .3), Vector3.FORWARD)
+	_horn(horn, tip + Vector3(0, .03, .4), tip + Vector3(0, .25, .05) * blade, tip + Vector3(0, .12, -.35) * blade, .06 * blade, tail, HORN_BASE, HORN_TIP, 6, 5, Vector2(.3, 1.0))
 
-static func _head(hide: Surface, horn: Surface, eye: Surface, rig: Dictionary, tier: int) -> void:
+static func _head(hide: Surface, horn: Surface, eye: Surface, rig: Dictionary, tier: int, elder: bool) -> void:
 	var grow := Transform3D(Basis().scaled(Vector3.ONE * HEAD_SCALE), HEAD_AT - HEAD_AT * HEAD_SCALE)
 	hide.xf = grow
 	horn.xf = grow
 	eye.xf = grow
-	_head_parts(hide, horn, eye, rig, tier)
+	_head_parts(hide, horn, eye, rig, tier, elder)
 	hide.xf = Transform3D()
 	horn.xf = Transform3D()
 	eye.xf = Transform3D()
 
-static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Dictionary, tier: int) -> void:
+static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Dictionary, tier: int, elder: bool) -> void:
 	var head: Dictionary = {rig.index["head"]: 1.0}
 	var jaw: Dictionary = {rig.index["jaw"]: 1.0}
 	var sides := 24 if tier > 0 else 12
@@ -347,6 +372,7 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 	var rings: Array = []
 	var z := float(SKULL[0][0])
 	var end_z := float(SKULL[-1][0])
+	var v := 0.0
 	while z <= end_z + .0001:
 		var w := _table(SKULL, z, 1)
 		var top := _table(SKULL, z, 2)
@@ -362,9 +388,12 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 			var ca := cos(a)
 			var side := absf(sa)
 			var polar := acos(clampf(ca, -1.0, 1.0))
-			var x := w * pow(side, .7)
+			# Flat-sided, angular skull planes rather than a round tube.
+			var x := w * pow(side, .55)
 			# Behind the mouth the underside is the throat; in the mouth it vaults up into a palate.
-			var y := mouth_y + top * pow(ca, .85) if ca >= 0.0 else mouth_y + lerpf(palate * ca, .05 * pow(-ca, 1.4), roof)
+			var y := mouth_y + top * pow(ca, .7) if ca >= 0.0 else mouth_y + lerpf(palate * ca, .05 * pow(-ca, 1.4), roof)
+			# A sagittal crest behind the brow.
+			y += .045 * pow(maxf(ca, 0.0), 24.0) * smoothstep(2.18, 2.3, z) * (1.0 - smoothstep(2.45, 2.6, z))
 			if ca > 0.0:
 				y += .11 * brow * smoothstep(.25, .75, side)
 				x += .045 * brow * smoothstep(.3, .8, side)
@@ -378,16 +407,18 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 			x += .012 * nostril
 			var mouth := smoothstep(-.3, -.65, ca)
 			var lip := smoothstep(-.15, -.35, ca) * (1.0 - mouth) * .8
-			ring.append(hide.add(Vector3(signf(sa) * x, y, z), Vector2(float(j) / sides * 3.5, (z - 2.16) * 7.0), Color(0, lip, mouth, 1), head))
+			var plates := smoothstep(.55, .85, ca) * smoothstep(2.25, 2.4, z) * (1.0 - smoothstep(2.85, 3.0, z))
+			ring.append(hide.add(Vector3(signf(sa) * x, y, z), Vector2(float(j) / sides * 3.2, v), Color(0, lip, mouth, plates), head))
 		rings.append(ring)
+		v += dz / maxf(.05, TAU * (w + top) * .5 / 3.2)
 		z += dz
 	for i in range(rings.size() - 1): _stitch(hide, rings[i], rings[i + 1])
-	_cap(hide, rings[0], Vector3(0, 3.02, float(SKULL[0][0])), Color(0, 0, 0, 1), head, true)
-	_cap(hide, rings[-1], Vector3(0, 2.91, end_z + .005), Color(0, 0, 0, 1), head, false)
+	_cap(hide, rings[0], Vector3(0, 3.02, float(SKULL[0][0])), Color(0, 0, 0, 0), head, true)
 	# Lower jaw: flat mouth floor on top, rounded underside.
 	rings = []
 	z = float(JAW[0][0])
 	end_z = float(JAW[-1][0])
+	v = 0.0
 	while z <= end_z + .0001:
 		var w := _table(JAW, z, 1)
 		var depth := _table(JAW, z, 2)
@@ -400,12 +431,12 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 			var trough := smoothstep(2.4, 2.55, z)
 			var y := top_y + lerpf(.008 * ca, -.055 * pow(ca, 1.4), trough) if ca >= 0.0 else top_y - depth * pow(-ca, .8)
 			var mouth := smoothstep(.3, .6, ca)
-			ring.append(hide.add(Vector3(signf(sa) * w * pow(absf(sa), .75), y, z), Vector2(float(j) / sides * 3.5, (z - 2.28) * 7.0), Color(0, 0, mouth, 1), jaw))
+			ring.append(hide.add(Vector3(signf(sa) * w * pow(absf(sa), .6), y, z), Vector2(float(j) / sides * 3.2, v), Color(0, 0, mouth, 0), jaw))
 		rings.append(ring)
+		v += dz / maxf(.05, TAU * (w + depth) * .5 / 3.2)
 		z += dz
 	for i in range(rings.size() - 1): _stitch(hide, rings[i], rings[i + 1])
-	_cap(hide, rings[0], Vector3(0, 2.93, float(JAW[0][0])), Color(0, 0, 0, 1), jaw, true)
-	_cap(hide, rings[-1], Vector3(0, 2.9, end_z + .005), Color(0, 0, 0, 1), jaw, false)
+	_cap(hide, rings[0], Vector3(0, 2.93, float(JAW[0][0])), Color(0, 0, 0, 0), jaw, true)
 	# Tongue in the trough of the jaw, forked at the tip.
 	var tongue_points: Array = []
 	var tongue_sizes: Array = []
@@ -413,18 +444,18 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 		var tz := 2.45 + k * .09
 		tongue_points.append(Vector3(0, _table(JAW, tz, 3) - .035 + sin(k * .9) * .006, tz))
 		tongue_sizes.append(Vector2(.07 * (1.0 - k * .1), .02))
-	var red := Color(0, 0, 1, 1)
+	var red := Color(0, 0, 1, 0)
 	_tube(hide, tongue_points, tongue_sizes, [jaw, jaw, jaw, jaw, jaw, jaw, jaw], [red, red, red, red, red, red, red], 8, Vector3.UP)
 	# Teeth: rows along both lips with long fangs at the front and at the back of the mouth.
-	var tooth_sides := 5 if tier > 0 else 4
+	var tooth_sides := 7 if tier > 0 else 4
 	for s in [1.0, -1.0]:
 		var tz := 2.47
 		while tz <= 3.18:
 			var length := .055
 			var radius := .015
 			if absf(tz - 3.05) < .03:
-				length = .15
-				radius = .026
+				length = .21
+				radius = .03
 			elif absf(tz - 2.58) < .03: length = .09
 			var base := Vector3(s * _table(SKULL, tz, 1) * .84, _table(SKULL, tz, 4) + .012, tz)
 			_horn(horn, base, base + Vector3(0, -length * .55, 0), base + Vector3(0, -length, -length * .28), radius, head, IVORY, IVORY_TIP, tooth_sides, 3)
@@ -434,6 +465,12 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 			var low := Vector3(s * _table(JAW, lz, 1) * .82, _table(JAW, lz, 3) - .012, lz)
 			_horn(horn, low, low + Vector3(0, low_length * .55, 0), low + Vector3(0, low_length, -low_length * .22), radius * .9, jaw, IVORY, IVORY_TIP, tooth_sides, 3)
 			tz += .055
+		# Lower fangs that jut up outside the upper lip even with the jaw closed.
+		var tusk := Vector3(s * _table(SKULL, 2.98, 1) * .97, _table(JAW, 2.98, 3) - .02, 2.98)
+		_horn(horn, tusk, tusk + Vector3(.01 * s, .08, 0), tusk + Vector3(.02 * s, .15, -.04), .026, jaw, IVORY, IVORY_TIP, tooth_sides, 4)
+		# Nostrils: two dark slits on top of the snout.
+		var nose_basis := Basis.looking_at(-Vector3(.3 * s, .7, .65).normalized(), Vector3.UP)
+		_ellipsoid(horn, Vector3(.045 * s, _table(SKULL, 3.17, 4) + _table(SKULL, 3.17, 2) * .9, 3.17), Vector3(.006, .014, .022), nose_basis, head, Color(.06, .02, .02), 3, 8)
 		# Eyes: glowing orbs with a vertical slit pupil, deep under the brow.
 		var center := Vector3(.198 * s, 3.1, 2.64)
 		var out := Vector3(.85 * s, .1, .5).normalized()
@@ -441,9 +478,18 @@ static func _head_parts(hide: Surface, horn: Surface, eye: Surface, rig: Diction
 		_ellipsoid(eye, center, Vector3(.052, .022, .045), basis, head, Color.WHITE, 6, 12)
 		_ellipsoid(horn, center + out * .041, Vector3(.006, .021, .005), basis, head, Color(.01, .01, .01), 3, 6)
 		# Horns: a great swept pair, a lower pair, brow spikes, cheek and jaw frills.
-		_horn(horn, Vector3(.15 * s, 3.2, 2.32), Vector3(.3 * s, 3.45, 2.0), Vector3(.36 * s, 3.36, 1.38), .09, head, HORN_BASE, HORN_TIP, 9 if tier > 0 else 6, 9)
+		var grand := 1.35 if elder else 1.0
+		var root_at := Vector3(.15 * s, 3.2, 2.32)
+		_horn(horn, root_at, root_at + (Vector3(.15 * s, .25, -.32)) * grand, root_at + (Vector3(.21 * s, .16, -.94)) * grand, .09 * grand, head, HORN_BASE, HORN_TIP, 9 if tier > 0 else 6, 9)
 		_horn(horn, Vector3(.22 * s, 3.08, 2.28), Vector3(.42 * s, 3.08, 2.05), Vector3(.52 * s, 2.92, 1.72), .055, head, HORN_BASE, HORN_TIP, 7, 7)
-		_horn(horn, Vector3(.19 * s, 3.2, 2.56), Vector3(.24 * s, 3.31, 2.45), Vector3(.28 * s, 3.33, 2.32), .03, head, HORN_BASE, HORN_TIP, 5, 4)
+		# A row of brow spikes over each eye.
+		for k in range(3):
+			var brow_at := Vector3((.19 + k * .015) * s, 3.2 - k * .01, 2.58 - k * .08)
+			_horn(horn, brow_at, brow_at + Vector3(.05 * s, .1, -.08), brow_at + Vector3(.09 * s, .12, -.2), .03 - k * .005, head, HORN_BASE, HORN_TIP, 5, 4)
+		if elder:
+			# Elders wear a crown: two more horns sweeping up and back from the crest.
+			var crown := Vector3(.07 * s, 3.3, 2.26)
+			_horn(horn, crown, crown + Vector3(.04 * s, .32, -.12), crown + Vector3(.1 * s, .5, -.5), .06, head, HORN_BASE, HORN_TIP, 7, 7)
 		for k in range(3):
 			var cheek := Vector3(.25 * s, 3.0 - k * .06, 2.36 - k * .05)
 			_horn(horn, cheek, cheek + Vector3(.09 * s, -.02, -.08), cheek + Vector3(.14 * s, -.06, -.2 + k * .03), .03 - k * .006, head, HORN_BASE, HORN_TIP, 5, 4)
@@ -476,7 +522,7 @@ static func _limb(hide: Surface, joints: Array, radii: Array, bones: Array, bulg
 			if segment == 0: r *= 1.0 + bulge * sin(f * PI) * (1.0 - f * .4)
 			sizes.append(r)
 			weights.append(_limb_weights(bones, segment, f))
-			colors.append(Color(.15, 0, 0, 1))
+			colors.append(Color(.15, 0, 0, 0))
 	_tube(hide, points, sizes, weights, colors, sides, Vector3.FORWARD, 2.0)
 
 static func _claws(hide: Surface, horn: Surface, at: Vector3, forward: Vector3, w: Dictionary, s: float, toe: float) -> void:
@@ -488,8 +534,12 @@ static func _claws(hide: Surface, horn: Surface, at: Vector3, forward: Vector3, 
 		var length := toe * (1.0 if k == 1 else .85) * (.5 if k == 3 else 1.0)
 		var tip := at + direction * length
 		_tube(hide, [at, at.lerp(tip, .5) + Vector3(0, .02, 0), tip], [Vector2(.045, .04), Vector2(.04, .035), Vector2(.03, .025)], [w, w, w],
-			[Color(.1, 0, 0, 1), Color(.1, 0, 0, 1), Color(.1, 0, 0, 1)], 6, Vector3.UP)
+			[Color(.1, 0, 0, 0), Color(.1, 0, 0, 0), Color(.1, 0, 0, 0)], 6, Vector3.UP)
 		_horn(horn, tip - direction * .02, tip + direction * .07 + Vector3(0, .01, 0), tip + direction * .1 + Vector3(0, -.07, 0), .028, w, CLAW, CLAW_TIP, 6, 4)
+
+static func _muscle(hide: Surface, center: Vector3, along: Vector3, radii: Vector3, w: Dictionary, color: Color, tier: int) -> void:
+	var basis := Basis.looking_at(-along.normalized(), Vector3.FORWARD if absf(along.normalized().dot(Vector3.UP)) > .9 else Vector3.UP)
+	_ellipsoid(hide, center, radii, basis, w, color, 6 if tier > 0 else 4, 12 if tier > 0 else 8)
 
 static func _legs(hide: Surface, horn: Surface, rig: Dictionary, s: float, tier: int) -> void:
 	var n := "r" if s > 0 else "l"
@@ -501,8 +551,22 @@ static func _legs(hide: Surface, horn: Surface, rig: Dictionary, s: float, tier:
 	_claws(hide, horn, rig.pos["foot_" + n], Vector3.BACK, {rig.index["foot_" + n]: 1.0}, s, .26)
 	var front: Array = [rig.index["shoulder_" + n], rig.index["elbow_" + n], rig.index["wrist_" + n], rig.index["hand_" + n]]
 	_limb(hide, [(rig.pos["shoulder_" + n] as Vector3) + Vector3(-.06 * s, .12, 0), rig.pos["elbow_" + n], rig.pos["wrist_" + n], rig.pos["hand_" + n]],
-		[Vector2(.32, .36), Vector2(.19, .2), Vector2(.12, .13), Vector2(.1, .08)], front, .35, sides, samples)
+		[Vector2(.32, .36), Vector2(.21, .22), Vector2(.14, .15), Vector2(.11, .09)], front, .35, sides, samples)
 	_claws(hide, horn, rig.pos["hand_" + n], Vector3.BACK, {rig.index["hand_" + n]: 1.0}, s, .22)
+	# Muscle masses: thigh and calf, knee cap, shoulder and forearm, and a heel pad.
+	var limb := Color(.12, 0, 0, 0)
+	var hip: Vector3 = rig.pos["hip_" + n]
+	var knee: Vector3 = rig.pos["knee_" + n]
+	var ankle: Vector3 = rig.pos["ankle_" + n]
+	_muscle(hide, hip.lerp(knee, .38) + Vector3(.02 * s, 0, .1), knee - hip, Vector3(.3, .34, .5), {rig.index["hip_" + n]: 1.0}, limb, tier)
+	_muscle(hide, knee.lerp(ankle, .3) + Vector3(0, .02, -.08), ankle - knee, Vector3(.16, .17, .28), {rig.index["knee_" + n]: 1.0}, limb, tier)
+	_muscle(hide, knee + Vector3(0, .02, .1), Vector3.UP, Vector3(.13, .12, .14), {rig.index["knee_" + n]: 1.0}, limb, tier)
+	_muscle(hide, ankle + Vector3(0, -.03, -.04), Vector3.UP, Vector3(.11, .1, .12), {rig.index["ankle_" + n]: 1.0}, limb, tier)
+	var shoulder: Vector3 = rig.pos["shoulder_" + n]
+	var elbow_at: Vector3 = rig.pos["elbow_" + n]
+	var wrist: Vector3 = rig.pos["wrist_" + n]
+	_muscle(hide, shoulder.lerp(elbow_at, .3) + Vector3(.04 * s, 0, .06), elbow_at - shoulder, Vector3(.24, .26, .36), {rig.index["shoulder_" + n]: 1.0}, limb, tier)
+	_muscle(hide, elbow_at.lerp(wrist, .3) + Vector3(0, 0, .04), wrist - elbow_at, Vector3(.14, .15, .27), {rig.index["elbow_" + n]: 1.0}, limb, tier)
 	# Elbow spurs on the forelegs.
 	var elbow: Vector3 = rig.pos["elbow_" + n]
 	_horn(horn, elbow + Vector3(0, .03, -.04), elbow + Vector3(.03 * s, .02, -.16), elbow + Vector3(.05 * s, .1, -.26), .045, {rig.index["elbow_" + n]: 1.0}, HORN_BASE, HORN_TIP, 6, 4)
@@ -524,8 +588,8 @@ static func _wing(hide: Surface, horn: Surface, membrane: Surface, rig: Dictiona
 	var samples := 5 if tier > 0 else 3
 	# Arm bones and the knuckle.
 	_limb(hide, [shoulder, elbow, wrist], [Vector2(.14, .16), Vector2(.085, .085), Vector2(.065, .065)], [b_shoulder, b_elbow, b_wrist], .3, sides, samples)
-	_ellipsoid(hide, wrist, Vector3(.085, .085, .1), Basis(), {b_wrist: 1.0}, Color(.1, 0, 0, 1), 5, 8)
-	var dark := Color(.1, 0, 0, 1)
+	_ellipsoid(hide, wrist, Vector3(.085, .085, .1), Basis(), {b_wrist: 1.0}, Color(.1, 0, 0, 0), 5, 8)
+	var dark := Color(.1, 0, 0, 0)
 	for k in range(4):
 		var tip: Vector3 = tips[k]
 		var fw := {fingers[k]: 1.0}
@@ -602,23 +666,26 @@ static func _texture(path: String) -> Texture2D:
 	if not texture_cache.has(path): texture_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return texture_cache[path]
 
-func _make_materials(spec: Dictionary) -> void:
+func _make_materials(spec: Dictionary, quality: int) -> void:
 	var look: Dictionary = spec.get("look", {})
 	var ember := Color(str(spec.get("breath", "#ff6a1a")))
 	hide_material = ShaderMaterial.new()
 	hide_material.shader = HideShader
+	hide_material.set_shader_parameter("procedural", quality > 0)
 	hide_material.set_shader_parameter("hide_color", Color(str(look.get("hide", "#1a1414"))))
 	hide_material.set_shader_parameter("belly_color", Color(str(look.get("belly", "#4a3a30"))))
 	hide_material.set_shader_parameter("ember_color", ember)
 	hide_material.set_shader_parameter("scale_normal", _texture(SCALES))
 	hide_material.set_shader_parameter("scale_rough", _texture(SCALES_ROUGH))
-	base_ember = float(look.get("ember", .25))
+	base_ember = float(look.get("ember", .25)) + (.15 if variant == "elder" else 0.0)
 	hide_material.set_shader_parameter("ember", base_ember)
 	membrane_material = ShaderMaterial.new()
 	membrane_material.shader = MembraneShader
 	membrane_material.set_shader_parameter("membrane_color", Color(str(look.get("membrane", "#3a1210"))))
 	membrane_material.set_shader_parameter("vein_color", Color(str(look.get("membrane", "#3a1210"))).darkened(.65))
 	membrane_material.set_shader_parameter("ember_color", ember)
+	# Elders' wings are torn ragged by old battles.
+	membrane_material.set_shader_parameter("tatter", 1.8 if variant == "elder" else 1.0)
 	eye_material = StandardMaterial3D.new()
 	eye_material.albedo_color = ember
 	eye_material.emission_enabled = true
@@ -642,8 +709,10 @@ static func _horn_material() -> StandardMaterial3D:
 
 # ---------------------------------------------------------------- setup
 
-func setup(spec: Dictionary, quality: int) -> void:
+## `kind` "elder" builds the boss form: a horn crown, larger horns, spikes and tail blade, torn wings.
+func setup(spec: Dictionary, quality: int, kind: String = "") -> void:
 	species = spec
+	variant = kind
 	name = "Dragon_" + str(spec.get("id", "dread"))
 	set_meta("dread_dragon", true)
 	var rig := _rig()
@@ -660,8 +729,8 @@ func setup(spec: Dictionary, quality: int) -> void:
 		skeleton.set_bone_rest(bone, Transform3D(Basis(), origin))
 	skeleton.reset_bone_poses()
 	add_child(skeleton)
-	_make_materials(spec)
-	var meshes := _meshes(quality)
+	_make_materials(spec, quality)
+	var meshes := _meshes(quality, kind)
 	for key in ["hide", "membrane", "horn", "eye"]:
 		var instance := MeshInstance3D.new()
 		instance.name = key.capitalize()
@@ -671,6 +740,18 @@ func setup(spec: Dictionary, quality: int) -> void:
 		if key == "eye": instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skeleton.add_child(instance)
 	if quality > 0: _nostril_smoke(Color(str(spec.get("breath", "#ff6a1a"))))
+	if quality > 1 and kind == "elder":
+		# The eyes light the brow and snout from within.
+		var attach := BoneAttachment3D.new()
+		attach.bone_name = "head"
+		skeleton.add_child(attach)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(str(spec.get("breath", "#ff6a1a")))
+		glow.light_energy = 1.6
+		glow.omni_range = 1.4
+		glow.shadow_enabled = false
+		glow.position = Vector3(0, .1, .55) * HEAD_SCALE
+		attach.add_child(glow)
 	_evaluate()
 
 ## Slow smoke curling from the nostrils, with embers for fire-born dragons.
@@ -724,6 +805,70 @@ func pose_at(next: String, seconds: float) -> void:
 	time = seconds
 	frozen = true
 	_evaluate()
+	_update_flames()
+
+## A roaring cone of fire from the jaws for `seconds`; renewed while the breath goes on.
+func breathe(seconds: float) -> void:
+	if flames == null: _build_flames()
+	if time > breath_until: breath_start = time - (1.0 if frozen else 0.0)
+	breath_until = maxf(breath_until, time + seconds)
+	flare(seconds)
+	if frozen:
+		_evaluate()
+		_update_flames()
+
+static func _flame_mesh(length: float, near: float, far: float) -> ArrayMesh:
+	var key := "flame%.1f" % length
+	if texture_cache.has(key): return texture_cache[key]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 20
+	var rings := 10
+	for i in range(rings):
+		for j in range(sides):
+			for corner in [[0, 0], [0, 1], [1, 0], [0, 1], [1, 1], [1, 0]]:
+				var f := float(i + corner[0]) / rings
+				var a := float(j + corner[1]) / sides * TAU
+				var r := lerpf(near, far, pow(f, .7))
+				tool.set_uv(Vector2(float(j + corner[1]) / sides, f))
+				tool.add_vertex(Vector3(cos(a) * r, sin(a) * r, f * length))
+	tool.generate_normals()
+	var mesh := tool.commit()
+	texture_cache[key] = mesh
+	return mesh
+
+func _build_flames() -> void:
+	var attach := BoneAttachment3D.new()
+	attach.bone_name = "head"
+	skeleton.add_child(attach)
+	flames = Node3D.new()
+	flames.position = Vector3(0, -.12, .92) * HEAD_SCALE
+	# Out of the open jaws and a little downward.
+	flames.rotation.x = .3
+	attach.add_child(flames)
+	var ember := Color(str(species.get("breath", "#ff6a1a")))
+	for layer in range(2):
+		var node := MeshInstance3D.new()
+		node.mesh = _flame_mesh(7.0 if layer == 0 else 5.5, .14 if layer == 0 else .07, 1.6 if layer == 0 else .75)
+		var material := ShaderMaterial.new()
+		material.shader = FireShader
+		material.set_shader_parameter("ember_color", ember)
+		material.set_shader_parameter("speed", 5.0 if layer == 0 else 7.5)
+		material.set_shader_parameter("heat", 1.2 if layer == 0 else 2.2)
+		material.set_shader_parameter("life", 0.0)
+		node.material_override = material
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flames.add_child(node)
+		flame_materials.append(material)
+	flames.visible = false
+
+func _update_flames() -> void:
+	if flames == null: return
+	var life := clampf((time - breath_start) / .12, 0.0, 1.0) if time < breath_until else clampf(1.0 - (time - breath_until) / .25, 0.0, 1.0)
+	flames.visible = life > .001
+	if not flames.visible: return
+	for material in flame_materials: (material as ShaderMaterial).set_shader_parameter("life", life)
+	flames.scale = Vector3(1, 1, lerpf(.3, 1.0, ease(clampf((time - breath_start) / .3, 0.0, 1.0), .5)))
 
 ## Brightens the throat, seams and veins (breath and charges) for `seconds`.
 func flare(seconds: float) -> void:
@@ -745,6 +890,7 @@ func mouth_direction() -> Vector3:
 func _process(delta: float) -> void:
 	if frozen: return
 	time += delta
+	_update_flames()
 	# Far dragons update their pose every third frame.
 	frame += 1
 	var camera := get_viewport().get_camera_3d()
@@ -867,19 +1013,35 @@ func _evaluate() -> void:
 		_:
 			# Idle: breathing, half-mantled wings, a slow head sweep and an occasional growl.
 			_wing_targets(aims, _blend(WING_FOLDED, WING_MANTLE, (.55 if rage else .3) + .05 * breath))
-			root_offset.y = .02 * breath
+			# A stalking crouch: the neck low and forward, the head level and watching.
+			root_offset.y = .02 * breath - .05
 			local["spine1"] = _e(.015 * breath)
 			local["spine2"] = _e(-.02 * breath)
-			local["neck0"] = _e(-.04 + .03 * sin(t * .7))
-			local["neck1"] = _e(0.0, .07 * sin(t * .37))
-			local["neck2"] = _e(.02, .08 * sin(t * .37 - .3))
-			local["neck3"] = _e(.05, .08 * sin(t * .37 - .6))
-			local["neck4"] = _e(.08, .06 * sin(t * .37 - .9))
-			local["head"] = _e(.18 + .03 * breath, .12 * sin(t * .37 - 1.2), .05 * sin(t * .23))
+			local["neck0"] = _e(.34 + .02 * sin(t * .7))
+			local["neck1"] = _e(.2, .05 * sin(t * .37))
+			local["neck2"] = _e(.04, .05 * sin(t * .37 - .3))
+			local["neck3"] = _e(-.12, .05 * sin(t * .37 - .6))
+			local["neck4"] = _e(-.2, .04 * sin(t * .37 - .9))
+			local["head"] = _e(-.12 + .03 * breath, .06 * sin(t * .37 - 1.2), .04 * sin(t * .23))
 			for k in range(1, 8): local["tail%d" % k] = _e(.05, .1 * sin(t * .8 - k * .55))
 			var growl := pow(maxf(0.0, sin(t * .9)), 8.0)
 			jaw = .05 + .22 * growl
 			ember = maxf(ember, base_ember + .5 * growl)
+	# The head tracks the traveler: the turn spreads down the neck, the head takes most of the tilt.
+	var want := Vector2.ZERO
+	if watch != Vector3.INF and clip != "Death" and is_inside_tree() and global_position.distance_to(watch) < 55.0:
+		var target: Vector3 = global_transform.affine_inverse() * watch
+		var to := target - HEAD_AT * SIZE
+		var flat := Vector2(to.x, to.z).length()
+		var yaw := atan2(to.x, to.z)
+		if flat > .3 and absf(yaw) < 1.9: want = Vector2(clampf(yaw, -1.1, 1.1), clampf(atan2(to.y, flat), -.55, .45))
+	look = want if frozen else look.lerp(want, clampf((t - look_time) * 2.5, 0.0, 1.0))
+	look_time = t
+	var shares := {"neck1": .1, "neck2": .15, "neck3": .2, "neck4": .23, "head": .32}
+	for bone_name in shares:
+		local[bone_name] = (local.get(bone_name, Quaternion.IDENTITY) as Quaternion) * _e(0.0, look.x * float(shares[bone_name]), 0.0)
+	local["neck4"] = (local["neck4"] as Quaternion) * _e(-look.y * .35)
+	local["head"] = (local["head"] as Quaternion) * _e(-look.y * .65)
 	# A hit jerks the head back.
 	var hit := clampf(1.0 - (t - hit_at) / .35, 0.0, 1.0)
 	if hit > 0.0:

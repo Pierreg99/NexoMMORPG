@@ -616,7 +616,7 @@ func _spawn_drake() -> void:
 	var tuning: Dictionary = data.hyperdragon
 	var body := _boss_body("Hyperdrache", 1.6, 3.4)
 	body.position = center + Vector3(0, 16, -6)
-	var model: Node3D = game._model(str(species.id), body, Vector3.ZERO, "Fly")
+	var model: Node3D = game._dread(str(species.id), body, Vector3.ZERO, "Fly", "elder") if game.dragons.has_species(str(species.id)) else game._model(str(species.id), body, Vector3.ZERO, "Fly")
 	model.scale = Vector3.ONE * float(tuning.scale) * float(species.get("scale", 1.0))
 	game.ActorLook.apply(game, model, "boss", Color(str(species.breath)))
 	var label := _label("", Color("#ff9ad8"), 5.8, 34)

@@ -42,7 +42,7 @@ func has_species(id: String) -> bool:
 ## Breath origin and direction: the procedural dragon's real mouth, else a point ahead of the body.
 static func mouth(node: Node3D, fallback: Vector3, direction: Vector3) -> Array:
 	if node.has_method("mouth_position"):
-		node.flare(.5)
+		node.breathe(.45)
 		return [node.mouth_position(), node.mouth_direction()]
 	return [fallback, direction]
 
@@ -164,7 +164,7 @@ func _spawn_tyrant() -> void:
 	body.add_child(collider)
 	game.world_root.add_child(body)
 	body.position = arena + Vector3(0, 12, 0)
-	var model: Node3D = game._model(str(species.id), body, Vector3.ZERO, "Fly")
+	var model: Node3D = game._dread(str(species.id), body, Vector3.ZERO, "Fly", "elder") if has_species(str(species.id)) else game._model(str(species.id), body, Vector3.ZERO, "Fly")
 	model.scale = Vector3.ONE * float(tuning.scale) * float(species.get("scale", 1.0))
 	game.ActorLook.apply(game, model, "boss")
 	var label := Label3D.new()
