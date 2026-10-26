@@ -37,6 +37,7 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | System | Dateien |
 |---|---|
 | Welt, Spieler, UI-Verdrahtung | `game.gd` |
+| Heldenklassen (18): Werte, Passiv, Klassenfähigkeit G, Brust-/Rücken-Kits | `heroes.gd`, `class_art.gd`, `Data/heroes.json` |
 | Regeln, Gelände, Stufen | `world_rules.gd` |
 | Flora und Set-Dressing (18 Arten, 12 Kits) | `biome_flora.gd`, `shaders/foliage`, `terrain` |
 | Kampf: Combos, schwere Schläge, Ausweichen, Parade, Ausdauer, Zielerfassung, Brand, Phase, Rüstung | `combat.gd`, `combat_rules.gd`, `combat_pose.gd` |
@@ -69,9 +70,9 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 |---|---|
 | Tastatur und Maus | WASD bewegen · Shift sprinten · Leertaste springen, Doppelsprung, halten zum Gleiten |
 | | Linke Maustaste / F Angriff, halten für schweren Schlag · C / Alt ausweichen, Luftsprint · Strg / V blocken, Parade |
-| | Q und 1–4 Fähigkeiten · 5–8 Overdrive · X Nexus-Auge · E interagieren, einsteigen · Tab Ziel erfassen · T Waffe · R heilen |
+| | Q und 1–4 Fähigkeiten · G Klassenfähigkeit · 5–8 Overdrive · X Nexus-Auge · E interagieren, einsteigen · Tab Ziel erfassen · T Waffe · R heilen |
 | | M Weltkarte · H Fotomodus · Esc Menü · Z sinken im Flug |
-| Gamepad | X Angriff · B ausweichen · A springen · LT blocken · RT Fähigkeit · Y interagieren · R3 Ziel · Steuerkreuz Heilen, Waffe, Slots 3/4 · Touchpad Overdrive-Rad |
+| Gamepad | X Angriff · B ausweichen · A springen · LT blocken · RT Fähigkeit · Share Klassenfähigkeit · Y interagieren · R3 Ziel · Steuerkreuz Heilen, Waffe, Slots 3/4 · Touchpad Overdrive-Rad |
 | Touch | Analogstick links (ganz ausgelenkt = Sprint), Sprint und Sprung daneben, Aktionsfeld rechts; die Aktionstaste nennt, was sie tut. Linkshänder-Layout, Größe und Deckkraft unter Menü › Steuerung. Overdrive-Slots sind antippbar |
 | Belegung | Menü › Tasten: jede Tastaturtaste frei belegbar, gespeichert in `settings.bindings`; Prompts zeigen die Taste des aktiven Geräts (Taste, Gamepad-Knopf oder „Aktion“) |
 | Gamepad im Menü | Fokus beim Öffnen, Steuerkreuz/Stick navigieren, A wählt, LB/RB wechseln Tabs, B schließt |
@@ -100,6 +101,10 @@ Neue Header in `Public/`:
 - `NexoControls.h`: Tastenbelegung mit Konfliktfreigabe, reserviertes Esc, Geräte-Glyphen und die Schadensspur der Bossleiste. `Tests/controls.cpp` läuft grün.
   - `ANexoPlayerController` belegt über `UInputSettings` um und speichert in der `Input.ini` des Nutzers. `InputKey` erkennt das Gerät.
   - Im HUD gibt es den Bereich „TASTEN“, die Bossleiste (Name, Leben, Schadensspur, Zorn) und Prompts mit der Taste des aktiven Geräts.
+- `NexoHeroes.h`: Regeln der Heldenklassen. Dazu gehören Werte, Blutrausch, Hinterhalt, markierte Beute, Rüstung, Standhaft, Gottesschild, Regeneration, Sieg-Heilung, Kegel und Pulse. `Tests/heroes.cpp` läuft grün.
+  - `UNexoGameInstance` liest `heroes.json`. `ANexoPlayerState::HeroClass` wird repliziert und gespeichert; das maximale Leben skaliert mit der Klasse.
+  - `ANexoCharacter` bekommt Tempo, Hast, Regeneration und Gottesschild. `ANexoWorldDirector::ApplyClassSkill` setzt Klassenfähigkeiten mit Kegel, Pulsen, Brand und Lebensraub um. Fähigkeiten skalieren mit der Klasse.
+  - Eingabe: G oder R3 (`ClassSkill`). Das HUD bekommt die Klassenauswahl mit Beschreibung, den Knopf „Klasse“ und die Abklingzeit.
 - `import_assets.py` legt `M_NexoCreature` (Vertex-Farbe, gamma-kodiert) und `M_NexoFlame` (additiv) an.
 - `unreal/Tools/export_bosses.cpp` schreibt gepostete OBJ-Dateien aus den C++-Kernen. `godot/tests/unreal_port_capture.gd` rendert sie: [unreal-port-bosses.jpg](qa/unreal-bosses-2026-10-26/unreal-port-bosses.jpg).
 
@@ -144,6 +149,10 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
 - Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
 - Nexus-Wächter und Dread Dragon gibt es jetzt in Godot und Unreal; Unity nutzt weiter die GLBs. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
 - In Unreal fehlen die Schuppen-, Membran- und Gravur-Shader. Haut und Rüstung sind dort Vertex-Farbe plus PBR-Werte. Die neuen Unreal-Komponenten sind nicht kompiliert. Das CPU-Skinning (Stufe 1 ≈ 14 000 Vertizes) ist nicht gemessen.
+- Heldenklassen in Unreal:
+  - Verlangsamen wird zu kurzem Festhalten; Phase wirkt dort als Schild.
+  - Nahkampf-Passive (Riposte, Drachenblut, Zeitschleppe) und die Brust-Kits fehlen in Unreal, weil der Port keinen Nahkampf und keine prozeduralen Kits hat.
+  - Die Klassenwerte sind nicht balanciert gegen Bosse gemessen.
 - Drachenreiten, Nebenquests, Dialogfenster, Wegsteine und Boids-Herden sind noch nicht umgesetzt.
 - Die Fahrzeug-GLBs für Unreal sind noch nicht exportiert; das Unreal-Projekt ist nicht gebaut.
 

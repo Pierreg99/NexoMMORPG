@@ -8,12 +8,12 @@ void ANexoPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ANexoPlayerState,Progress);DOREPLIFETIME(ANexoPlayerState,Inventory);DOREPLIFETIME(ANexoPlayerState,Essence);DOREPLIFETIME(ANexoPlayerState,Experience);
-    DOREPLIFETIME(ANexoPlayerState,AvatarId);DOREPLIFETIME(ANexoPlayerState,PaletteId);DOREPLIFETIME(ANexoPlayerState,ReadyTimes);
+    DOREPLIFETIME(ANexoPlayerState,AvatarId);DOREPLIFETIME(ANexoPlayerState,PaletteId);DOREPLIFETIME(ANexoPlayerState,ReadyTimes);DOREPLIFETIME(ANexoPlayerState,HeroClass);DOREPLIFETIME(ANexoPlayerState,HeroReadyAt);
 }
 void ANexoPlayerState::CopyProperties(APlayerState* Other)
 {
     Super::CopyProperties(Other);
-    if(auto* N=Cast<ANexoPlayerState>(Other)){N->Progress=Progress;N->Inventory=Inventory;N->Essence=Essence;N->Experience=Experience;N->AvatarId=AvatarId;N->PaletteId=PaletteId;N->ReadyTimes.Init(0.,9);}
+    if(auto* N=Cast<ANexoPlayerState>(Other)){N->Progress=Progress;N->Inventory=Inventory;N->Essence=Essence;N->Experience=Experience;N->AvatarId=AvatarId;N->PaletteId=PaletteId;N->HeroClass=HeroClass;N->ReadyTimes.Init(0.,9);}
 }
 FNexoProgress ANexoPlayerState::GetProgress(const FString& Id) const
 {
@@ -68,7 +68,17 @@ void ANexoPlayerState::SetAppearance(const FString& Avatar,const FString& Palett
     AvatarId=Avatar;PaletteId=Palette;OnRep_Appearance();ForceNetUpdate();Persist();
 }
 int32 ANexoPlayerState::GetLevel() const{return NexoRules::LevelForXp(Experience);}
-float ANexoPlayerState::GetMaxHealth() const{return float(NexoRules::MaxHealth(GetLevel()));}
+float ANexoPlayerState::GetMaxHealth() const{return float(NexoHeroes::MaxHealth(GetHero(),NexoRules::MaxHealth(GetLevel())));}
+const NexoHeroes::HeroClass* ANexoPlayerState::GetHero() const
+{const auto* GI=GetGameInstance<UNexoGameInstance>();return GI?GI->Hero(HeroClass):nullptr;}
+void ANexoPlayerState::SetHeroClass(const FString& Id)
+{
+    const auto* GI=GetGameInstance<UNexoGameInstance>();
+    if(!HasAuthority() || !GI || !GI->Hero(Id) || Id==HeroClass)return;
+    HeroClass=Id;HeroReadyAt=0.;OnRep_Appearance();
+    if(auto* C=Cast<ANexoCharacter>(GetPawn())){C->Health=FMath::Min(C->Health,GetMaxHealth());C->ForceNetUpdate();}
+    ForceNetUpdate();Persist();
+}
 void ANexoPlayerState::GrantExperience(int32 Amount)
 {
     if(!HasAuthority() || Amount<=0)return;

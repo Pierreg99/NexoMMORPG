@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
 #include "NexoTypes.h"
+#include "NexoHeroes.h"
 #include "NexoPlayerState.generated.h"
 UCLASS()
 class NEXOMMORPG_API ANexoPlayerState : public APlayerState
@@ -18,6 +19,12 @@ public:
     UPROPERTY(ReplicatedUsing=OnRep_Appearance) FString AvatarId = TEXT("nexus-scout-full-pilot");
     UPROPERTY(ReplicatedUsing=OnRep_Appearance) FString PaletteId;
     UPROPERTY(Replicated) TArray<double> ReadyTimes;
+    // Hero class (heroes.json id) and when its class skill is ready again (server time).
+    UPROPERTY(ReplicatedUsing=OnRep_Appearance) FString HeroClass = TEXT("Scout");
+    UPROPERTY(Replicated) double HeroReadyAt = 0.;
+    double LastHurtAt = -100., LastStandAt = -1000., HasteUntil = -10.;
+    const NexoHeroes::HeroClass* GetHero() const;
+    void SetHeroClass(const FString& Id);
     FNexoProgress GetProgress(const FString& Id) const;
     bool CanEnterEndworld() const;
     bool Activate(const FString& WorldId, int32 Anchor, double Distance);

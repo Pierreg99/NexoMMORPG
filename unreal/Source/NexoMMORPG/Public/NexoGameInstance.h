@@ -8,6 +8,7 @@
 #include "NexoDragonFlight.h"
 #include "NexoSuperpowers.h"
 #include "NexoStory.h"
+#include "NexoHeroes.h"
 #include "NexoGameInstance.generated.h"
 class ANexoPlayerState;
 
@@ -25,6 +26,7 @@ public:
     UPROPERTY(SaveGame) FString PaletteId;
     UPROPERTY(SaveGame) int32 Quality = 2;
     UPROPERTY(SaveGame) bool bReducedMotion = false;
+    UPROPERTY(SaveGame) FString HeroClass = TEXT("Scout");
 };
 UCLASS()
 class NEXOMMORPG_API UNexoGameInstance : public UGameInstance
@@ -43,6 +45,9 @@ public:
     FNexoSuperpowers Superpowers;
     FNexoDragonCatalog Dragons;
     FNexoStoryCatalog Story;
+    // Hero classes from heroes.json (NexoHeroes.h); empty when the catalog is absent.
+    std::vector<NexoHeroes::HeroClass> Heroes;
+    const NexoHeroes::HeroClass* Hero(const FString& Id) const;
     int32 Quality = 2;
     bool bReducedMotion = false;
     FString DataError;

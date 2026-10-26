@@ -174,7 +174,7 @@ func update(delta: float) -> void:
 			if not moving and distance > .5: root.rotation.y = lerp_angle(root.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 3.0))
 			if now >= heal_at:
 				heal_at = now + float(tuning.healEvery)
-				var top: float = game.Rules.max_health(game._player_level())
+				var top: float = game._max_health(game._player_level())
 				if float(game.health) > 0 and float(game.health) < top:
 					game.health = minf(top, float(game.health) + float(tuning.heal))
 					game.fx.sparks(player + Vector3.UP * 1.2, Color("#ff8fc8"), true)

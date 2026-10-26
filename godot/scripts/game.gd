@@ -9,6 +9,7 @@ const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
+const Heroes = preload("res://scripts/heroes.gd")
 const BiomeFlora = preload("res://scripts/biome_flora.gd")
 const CombatRules = preload("res://scripts/combat_rules.gd")
 const CombatPose = preload("res://scripts/combat_pose.gd")
@@ -60,6 +61,10 @@ var selected_avatar := "nexus-scout-full-pilot"
 var selected_palette := -1
 var selected_class := "Scout"
 var class_styles: Array = []
+## Hero classes (heroes.gd): stats, passive and class skill of the selected class.
+var heroes: RefCounted
+var hero_roles: Dictionary = {}
+var class_text: Label
 var selected_skill := 0
 var equipped := ""
 var quality := 0 if OS.has_feature("android") else 1
@@ -213,13 +218,15 @@ func _ready() -> void:
 	models = _read_catalog("models", "models")
 	palettes = _read_catalog("skins", "skins")
 	skills = _read_catalog("abilities", "abilities")
-	class_styles = _read_catalog("overdrive", "classes")
+	class_styles = _read_catalog("heroes", "classes")
+	var hero_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/heroes.json"))
+	if hero_data is Dictionary: hero_roles = hero_data.get("roles", {})
 	var shared: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/worldscale.json"))
 	if shared is Dictionary: worldscale = shared
 	for model in models:
 		if model.category == "avatar": avatars.append(model)
 		if model.category == "item": items.append(model)
-	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=10 or worldscale.get("kits", {}).size() != 12:
+	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=18 or worldscale.get("kits", {}).size() != 12:
 		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
 		get_tree().quit(2)
 		return
@@ -227,6 +234,9 @@ func _ready() -> void:
 	controls = Controls.new(self)
 	title_cards = not test_mode
 	combat = Combat.new(self)
+	heroes = Heroes.new(self)
+	heroes.classes = class_styles
+	heroes.select(selected_class)
 	open_world = OpenWorld.new(self)
 	fx = PowerFX.new(self)
 	traversal = Traversal.new(self)
@@ -276,7 +286,7 @@ func _bind_inputs() -> void:
 		InputMap.action_add_event(action, trigger)
 	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_Y, "attack": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER,
 		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT,
-		"overdrive": JOY_BUTTON_TOUCHPAD}
+		"overdrive": JOY_BUTTON_TOUCHPAD, "class_skill": JOY_BUTTON_MISC1}
 	if not InputMap.has_action("overdrive"): InputMap.add_action("overdrive", .18)
 	for action in buttons:
 		var event := InputEventJoypadButton.new()
@@ -1291,12 +1301,13 @@ func _physics_process(delta: float) -> void:
 	# Shallow water slows the traveler; deep water is not walkable.
 	var wade := .6 if biome in [3, 5] and _ground(player.position.x, player.position.z) < -.9 and not dungeons.inside() else 1.0
 	combat.update(delta, moving)
+	heroes.update(delta)
 	if combat.dodging():
 		player.velocity.x = combat.dodge_dir.x * CombatRules.DODGE_SPEED
 		player.velocity.z = combat.dodge_dir.z * CombatRules.DODGE_SPEED
 	elif clock >= dash_until:
 		# Accelerate toward the target speed instead of snapping; actions slow the traveler down.
-		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor() * wade * (time_slow if clock < time_slow_until else 1.0)
+		var speed: float = (7.0 if sprint and not combat.blocking else 4.2) * combat.move_factor() * wade * heroes.speed_factor() * (time_slow if clock < time_slow_until else 1.0)
 		var planar_velocity := Vector2(player.velocity.x, player.velocity.z).move_toward(Vector2(moving.x, moving.z) * speed, (30.0 if moving.length_squared() > .01 else 38.0) * delta)
 		player.velocity.x = planar_velocity.x
 		player.velocity.z = planar_velocity.y
@@ -1510,20 +1521,25 @@ func _update_patrols(delta: float) -> void:
 func _player_level() -> int:
 	return Rules.level_for_xp(xp)
 
+## Maximum health at a level, scaled by the hero class.
+func _max_health(level: int) -> float:
+	return heroes.max_health(level) if heroes != null else Rules.max_health(level)
+
 func _grant_xp(amount: int) -> void:
 	if amount <= 0: return
+	if heroes != null: amount = heroes.xp(amount)
 	var before := _player_level()
 	xp = mini(xp + amount, Rules.xp_for_level(Rules.MAX_LEVEL))
 	var after := _player_level()
 	if after > before:
-		health = Rules.max_health(after)
+		health = _max_health(after)
 		notice = "Stufe %d erreicht · mehr Leben und Fähigkeitsschaden" % after
 	_save_progress()
 
 func _respawn() -> void:
 	if health > 0: return
 	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
-	health = Rules.max_health(_player_level())
+	health = _max_health(_player_level())
 	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
 	player.velocity = Vector3.ZERO
 	time_slow_until = 0.0
@@ -1684,7 +1700,7 @@ func _cast(index: int) -> bool:
 	var mode := int(skill.mode)
 	var tuning := CombatRules.ability(mode)
 	var level_scale := Rules.damage_scale(_player_level())
-	cooldowns[skill.id] = clock + float(skill.cooldown) * CombatRules.cooldown_scale(_player_level())
+	cooldowns[skill.id] = clock + heroes.ability_cooldown(float(skill.cooldown), _player_level())
 	if mode == 2: shield_until = clock + float(skill.duration)
 	phase_until = maxf(phase_until, clock + float(tuning.get("phase", 0.0)))
 	var arrival := player.position
@@ -1694,8 +1710,8 @@ func _cast(index: int) -> bool:
 		player.velocity = direction * 16 + Vector3(0, 1, 0)
 		dash_until = clock + .18
 		arrival = player.position + direction * 2.9
-	var damage := float(tuning.damage) * level_scale
-	var radius := float(tuning.radius)
+	var damage: float = float(tuning.damage) * level_scale * heroes.stat("ability")
+	var radius: float = heroes.ability_radius(float(tuning.radius))
 	var earned := 0
 	var struck: Array = []
 	# Coral Surge and Devil Nova push, Star Rift pulls, Rootstrider roots, Magma Forge burns;
@@ -1707,10 +1723,12 @@ func _cast(index: int) -> bool:
 				struck.append(target.body.position)
 				earned += combat.hit_enemy(target, damage, float(tuning.get("root", 0.0)), float(tuning.get("push", 0.0)), mode == 8)
 				if tuning.has("burn") and target.health > 0: combat.ignite(target, float(tuning.burn) * level_scale)
+				heroes.on_ability_hit(target)
 	if tuning.has("slow"):
 		for target in patrols + enemies:
 			if target.health > 0 and target.body.position.distance_to(player.position) <= radius: target.slow_until = clock + float(tuning.slow)
 	if tuning.get("echo", false): combat.queue_pulse(player.position, damage * .5, radius, Color(skill.color))
+	heroes.on_ability_cast(arrival, damage, radius, Color(skill.color))
 	if mode not in [4, 6]: combat.cast_at = clock
 	fx.spawn(mode, player.position, maxf(radius, 1.5), Color(skill.color), arrival, struck)
 	notice = str(skill.name)
@@ -1794,6 +1812,7 @@ func _input(event: InputEvent) -> void:
 					if action == "cast": _cast(selected_skill)
 					if action == "dash": _cast(4)
 					if action == "shield": _cast(2)
+					if action == "class_skill": heroes.cast()
 					get_viewport().set_input_as_handled()
 					return
 		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
@@ -1814,6 +1833,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("cast"): _cast(selected_skill)
 	if event.is_action_pressed("dash"): _cast(4)
 	if event.is_action_pressed("shield"): _cast(2)
+	if event.is_action_pressed("class_skill"): heroes.cast()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
@@ -2002,7 +2022,7 @@ func _build_ui() -> void:
 		hotbar_select.append(slot_select)
 	_label("Fest belegt: 1 / RB Shade Step · 2 / LB Rime Barrier", powers, 12)
 	ability_text = _label("", powers, 12)
-	# Figur: model, cosmetic class style and palette.
+	# Figur: model, hero class (stats, passive, class skill and chest kit) and palette.
 	var figure := _menu_tab("Figur")
 	names = []
 	for avatar in avatars: names.append(_avatar_label(str(avatar.id)))
@@ -2012,10 +2032,13 @@ func _build_ui() -> void:
 	avatar_select.item_selected.connect(func(i: int): selected_avatar = str(avatars[i].id); _apply_avatar(); _save_progress())
 	names.clear()
 	for style in class_styles:names.append(str(style.name))
-	class_select=_selector("Klassenstil · kosmetisch",names,figure)
+	class_select=_selector("Heldenklasse · Werte, Passiv und Klassenfähigkeit (G)",names,figure)
 	for index in range(class_styles.size()):
 		if class_styles[index].id==selected_class:class_select.select(index)
-	class_select.item_selected.connect(func(i: int): selected_class=str(class_styles[i].id); _apply_avatar(); _save_progress())
+	class_text = _label("", figure, 13)
+	class_text.add_theme_color_override("font_color", Color("#cfe9f2"))
+	class_select.item_selected.connect(func(i: int): _select_class(str(class_styles[i].id)))
+	_refresh_class_text()
 	names = ["Originalfarben"]
 	for palette in palettes: names.append(str(palette.name))
 	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, figure)
@@ -2098,10 +2121,26 @@ func _build_ui() -> void:
 	action_pad = GridContainer.new()
 	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "block", "dodge", "attack"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "attack"]: _touch_button(action, action_pad)
 	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
+
+## Switches the hero class: stats, passive, class skill and the chest kit change at once.
+func _select_class(id: String) -> void:
+	selected_class = id
+	heroes.select(id)
+	if class_select != null:
+		for index in range(class_styles.size()):
+			if str(class_styles[index].id) == id and class_select.selected != index: class_select.select(index)
+	health = minf(health, _max_health(_player_level()))
+	_apply_avatar()
+	_refresh_class_text()
+	notice = "Heldenklasse: %s" % heroes.current.get("name", id)
+	_save_progress()
+
+func _refresh_class_text() -> void:
+	if class_text != null: class_text.text = Heroes.describe(heroes.current, hero_roles)
 
 func _menu_tab(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
@@ -2307,7 +2346,7 @@ func _item_hint(id: String) -> String:
 
 func _refresh_menu_details() -> void:
 	var level := _player_level()
-	menu_status.text = "Stufe %d · Gold %d · Essenz %d · Leben %d / %d" % [level, gold, essence, health, Rules.max_health(level)]
+	menu_status.text = "Stufe %d · Gold %d · Essenz %d · Leben %d / %d" % [level, gold, essence, health, _max_health(level)]
 	region_text.text = _region_summary()
 	var arsenal: PackedStringArray = []
 	for id in combat.owned_weapons(): arsenal.append(str(CombatRules.weapon(id).name))
@@ -2317,12 +2356,13 @@ func _refresh_menu_details() -> void:
 
 func _touch_button(action: String, parent: Node) -> void:
 	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
-		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R"}
+		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
 		if action == "cast": _cast(selected_skill)
 		if action == "dash": _cast(4)
 		if action == "shield": _cast(2)
+		if action == "class_skill": heroes.cast()
 	)
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
 	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
@@ -2361,7 +2401,7 @@ func _layout_ui() -> void:
 	prompt_text.position = Vector2(size.x * .5 - 230, size.y - 214)
 	prompt_text.size = Vector2(460, 30)
 	# Hotbar: five 50 px slots with names below; compass between the status module and the menu button.
-	hotbar_view.size = Vector2(5 * 50 + 4 * 10, 50)
+	hotbar_view.size = Vector2(6 * 50 + 5 * 10, 50)
 	hotbar_view.position = Vector2(size.x * .5 - hotbar_view.size.x * .5, size.y - 86)
 	var left := hud.position.x + hud.size.x + 20
 	var right := map_button.position.x - 20
@@ -2410,7 +2450,7 @@ func _refresh_ui() -> void:
 	var level := _player_level()
 	var next_xp := Rules.xp_for_level(level + 1)
 	var xp_text := "max." if level >= Rules.MAX_LEVEL else "%d / %d EP" % [xp, next_xp]
-	var max_health := Rules.max_health(level)
+	var max_health := _max_health(level)
 	hud_title.text = str(world.name).to_upper()
 	hud_text.text = "%s · Stufe %d · Gold %d · Essenz %d" % [status, level, gold, essence]
 	health_bar.set_value(health / max_health)
@@ -2437,6 +2477,11 @@ func _refresh_ui() -> void:
 		parts.append("%s %s%s" % [slot[0], slot_skill.name, " %.0fs" % ceilf(wait) if wait > 0 else ""])
 		entries.append({"key": slot[0], "name": str(slot_skill.name).get_slice(" ", 0), "mode": int(slot_skill.mode), "color": str(slot_skill.color),
 			"wait": snappedf(wait, .1), "total": float(slot_skill.cooldown) * CombatRules.cooldown_scale(level)})
+	if not heroes.current.is_empty():
+		var class_skill: Dictionary = heroes.current.skill
+		entries.append({"key": "G", "name": str(class_skill.name).get_slice(" ", 0), "mode": int(class_skill.fx), "color": str(heroes.current.color),
+			"wait": snappedf(heroes.remaining(), .1), "total": heroes.total()})
+		parts.append("G %s%s" % [class_skill.name, " %.0fs" % ceilf(heroes.remaining()) if heroes.remaining() > 0 else ""])
 	hotbar_view.set_slots(entries)
 	var weapon_name: String = CombatRules.weapon(combat.weapon_id()).name
 	var touch := touch_seen or DisplayServer.is_touchscreen_available()
@@ -2480,6 +2525,10 @@ func _refresh_ui() -> void:
 		var wait := maxf(0, float(cooldowns.get(skills[int(entry[1])].id, 0)) - clock)
 		var caption: String = entry[2] if wait <= 0 else "%s %ds" % [str(entry[2]).get_slice(" ·", 0), ceili(wait)]
 		if touch_buttons[entry[0]].text != caption: touch_buttons[entry[0]].text = caption
+	var class_wait: float = heroes.remaining()
+	var class_caption := "Klasse · G" if class_wait <= 0 else "Klasse %ds" % ceili(class_wait)
+	if touch_buttons["class_skill"].text != class_caption: touch_buttons["class_skill"].text = class_caption
+	touch_buttons["class_skill"].modulate = heroes.color().lerp(Color.WHITE, .55) if class_wait <= 0 else Color.WHITE
 	if menu_open and not shop_open and not world_map.visible:
 		_refresh_inventory()
 		_refresh_journal()
@@ -2717,7 +2766,7 @@ func _use_item(id: String) -> void:
 		notice = "Schriftrolle gelesen · alle Fähigkeiten sind bereit"
 		_save_progress()
 		return
-	var max_health := Rules.max_health(_player_level())
+	var max_health := _max_health(_player_level())
 	if id not in ["item-potion", "item-food"] or int(inventory.get(id, 0)) < 1 or health >= max_health:
 		notice = "Nahrung und Tränke heilen, wenn dir Leben fehlt; Schriftrollen laden Fähigkeiten auf."
 		return
@@ -2750,6 +2799,7 @@ func _load_progress() -> void:
 		selected_class="Scout"
 		for style in class_styles:
 			if style.id==str(data.get("class_style","Scout")):selected_class=style.id
+		if heroes != null: heroes.select(selected_class)
 		selected_world = clampi(int(data.get("world", 0)), 0, worlds.size() - 1)
 		quality = clampi(int(data.get("quality", quality)), 0, 2)
 		reduced_motion = bool(data.get("reduced_motion", false))
@@ -2799,7 +2849,7 @@ func _load_progress() -> void:
 			settings.touch_opacity = clampf(float(saved_settings.get("touch_opacity", .85)), .3, 1.0)
 			var saved_bindings: Variant = saved_settings.get("bindings", {})
 			settings.bindings = saved_bindings if saved_bindings is Dictionary else {}
-		health = Rules.max_health(_player_level())
+		health = _max_health(_player_level())
 	loading = false
 
 func _smoke_test() -> void:
@@ -2878,6 +2928,36 @@ func _smoke_test() -> void:
 		cooldowns.clear()
 		_check(_cast(index), "each offered ability casts")
 		_check(not _cast(index), "each offered ability has a cooldown")
+	# Hero classes: every class has its stats, kit and a working class skill with a cooldown.
+	var hero_ids: Array = []
+	for entry in class_styles: hero_ids.append(str(entry.id))
+	_check(class_styles.size() == 18 and hero_ids.has("Berserker") and hero_ids.has("DragonKnight") and hero_ids.has("Scout"), "18 hero classes load")
+	for entry in class_styles:
+		_select_class(str(entry.id))
+		await get_tree().process_frame
+		var kit := visual.find_child("OverdriveClassKit", true, false) as Node3D
+		_check(kit != null and kit.get_child_count() > 0 and kit.get_meta("class_id") == entry.id, "class kit for " + str(entry.id))
+		_check(_max_health(1) == roundf(Rules.max_health(1) * float(entry.stats.health)), "class health for " + str(entry.id))
+		health = _max_health(_player_level())
+		_check(heroes.cast() and not heroes.cast() and heroes.remaining() > 0, "class skill casts once for " + str(entry.id))
+	_select_class("Paladin")
+	health = 5.0
+	shield_until = 0.0
+	phase_until = 0.0
+	_check(heroes.incoming(50.0) == 4.0 and shield_until > clock, "Gottesschild survives a lethal hit")
+	_select_class("Berserker")
+	var probe := {"health": 100.0, "max_health": 100.0}
+	health = _max_health(_player_level())
+	var calm: float = heroes.outgoing(probe, 10.0)
+	health = 1.0
+	_check(heroes.outgoing(probe, 10.0) > calm * 1.3, "Blutrausch raises damage at low health")
+	_select_class("Shadowblade")
+	health = _max_health(_player_level())
+	var fresh: float = heroes.outgoing(probe, 10.0)
+	probe.health = 50.0
+	_check(fresh > heroes.outgoing(probe, 10.0) * 1.7, "Hinterhalt strikes unhurt targets harder")
+	_select_class("Scout")
+	health = _max_health(_player_level())
 	for item in items:
 		inventory[item.id] = 1
 		equipped = str(item.id)

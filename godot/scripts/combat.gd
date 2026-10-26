@@ -104,7 +104,7 @@ func _spend(amount: float) -> bool:
 # ---------------------------------------------------------------- per-frame update
 
 func update(delta: float, moving: Vector3) -> void:
-	stamina = CombatRules.regen(stamina, game.clock - stamina_spent_at, delta)
+	stamina = CombatRules.regen(stamina, game.clock - stamina_spent_at, delta * game.heroes.stamina_factor())
 	if not lock_target.is_empty() and (lock_target.health <= 0 or not is_instance_valid(lock_target.body) or lock_target.body.position.distance_to(game.player.position) > 20):
 		lock_target = {}
 	if edge("lock") == 1: toggle_lock()
@@ -170,6 +170,7 @@ func _melee_hit() -> void:
 	var heavy: bool = attack.heavy
 	var level_scale: float = Rules.damage_scale(game._player_level())
 	var damage := CombatRules.heavy_damage(str(attack.weapon), float(attack.charge), level_scale) if heavy else CombatRules.light_damage(str(attack.weapon), int(attack.step), level_scale)
+	damage *= game.heroes.stat("melee")
 	var reach := float(profile.reach) * (1.15 if heavy else 1.0)
 	var push := float(profile.push) if heavy or int(attack.step) == 2 else 0.0
 	var facing: Vector3 = game.visual.global_basis.z
@@ -179,6 +180,7 @@ func _melee_hit() -> void:
 		if target.health <= 0: continue
 		if not CombatRules.in_arc(game.player.position, facing, target.body.position, reach, float(profile.arc), .55 if target.get("boss", false) else .4): continue
 		earned += hit_enemy(target, damage, 0.0, push, heavy)
+		game.heroes.on_melee_hit(target)
 		landed += 1
 	hits_landed += landed
 	if landed > 0 and not game.reduced_motion: shake = .18 if heavy else .1
@@ -246,6 +248,8 @@ func hit_enemy(target: Dictionary, amount: float, root: float, push: float, stro
 	if target.health <= 0 or amount <= 0: return 0
 	# A scanned weak point takes more damage; every hit charges the Overdrive meter.
 	if game.eye != null: amount *= game.eye.damage_bonus(target)
+	# The hero class scales every hit and applies its passive (rage, ambush, marked prey, riposte).
+	if game.heroes != null: amount = game.heroes.outgoing(target, amount)
 	target.health = maxf(0, float(target.health) - amount)
 	if game.ultimates != null: game.ultimates.on_damage(amount, target.health <= 0)
 	game.open_world.alert(target)
@@ -262,6 +266,7 @@ func hit_enemy(target: Dictionary, amount: float, root: float, push: float, stro
 	game.fx.sparks(target.body.position + Vector3.UP * (1.8 if target.get("boss", false) else 1.1), Color("#ffb067") if strong else Color("#fff3d6"), strong)
 	damage_number(target.body.position + Vector3.UP * (3.3 if target.get("boss", false) else 2.4), str(int(round(amount))), Color("#ffb067") if strong else Color("#fff3d6"))
 	if target.health > 0: return 0
+	if game.heroes != null: game.heroes.on_kill(target)
 	if target.has("respawn_at"): return game.open_world.defeated(target)
 	var state: Dictionary = game._progress_for(str(game.worlds[game.selected_world].id))
 	if target.boss: state.boss_defeated = true
@@ -304,6 +309,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 		attacker.root_until = game.clock + 1.6
 		game._play_animation(attacker.visual, "Hit")
 		stamina = minf(CombatRules.MAX_STAMINA, stamina + 15)
+		game.heroes.on_parry()
 		game.notice = "Parade! Der Gegner taumelt."
 		damage_number(attacker.body.position + Vector3.UP * 2.4, "Parade", Color("#ffe3aa"))
 		return
@@ -316,6 +322,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 			game.notice = "Deckung durchbrochen!"
 	# Every armor piece carried reduces what still gets through.
 	var damage := float(guard.damage) * (1.0 - OW.armor_reduction(game.inventory))
+	if damage > 0: damage = game.heroes.incoming(damage)
 	game.health = maxf(0, game.health - damage)
 	if damage > 0:
 		flinch_at = game.clock

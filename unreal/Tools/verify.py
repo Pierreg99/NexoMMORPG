@@ -30,7 +30,8 @@ def main():
                                  ('combat','portable-combat-tuning','Ability table, cooldown scale, burns, telegraph, camp alert, melee, guard and dodge rules in standalone C++'),
                                  ('dungeons','portable-boss-dungeons','Hypergod and Hyperdrache health, Hyperform, rewards, hyper-ability hit tests and signature choice in standalone C++'),
                                  ('bosses','portable-procedural-bosses','Dread dragon rig, meshes (triangle counts equal to Godot), CPU skinning and clips; Nexus Warden armor parts, joints and clips in standalone C++; no Unreal rendering'),
-                                 ('controls','portable-controls','Rebindable keys with conflict release, reserved Escape, device glyphs and the boss bar ghost in standalone C++')]:
+                                 ('controls','portable-controls','Rebindable keys with conflict release, reserved Escape, device glyphs and the boss bar ghost in standalone C++'),
+                                 ('heroes','portable-hero-classes','Hero class stats, rage, ambush, armor, last stand, regeneration, cones and pulses in standalone C++')]:
             binary_path=OUT/(('native-'+name+'.exe') if os.name=='nt' else ('native-'+name))
             subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests'/(name+'.cpp')),'-o',str(binary_path)],check=True)
             subprocess.run([str(binary_path)],check=True);report['checks'].append({'check':check,'status':'pass','scope':scope})

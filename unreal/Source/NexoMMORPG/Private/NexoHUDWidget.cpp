@@ -174,6 +174,10 @@ void UNexoHUDWidget::BuildTree()
     Palettes = Field(Fields,TEXT("Farbvariante"));
     Palettes->SetToolTipText(FText::FromString(TEXT("100 Farbvorlagen auf den vorhandenen Modellen; keine 200 separat modellierten Outfits.")));
     Palettes->OnSelectionChanged.AddDynamic(this,&UNexoHUDWidget::PaletteChanged);
+    Heroes = Field(Fields,TEXT("Heldenklasse · Werte, Passiv und Klassenfähigkeit"));
+    Heroes->OnSelectionChanged.AddDynamic(this,&UNexoHUDWidget::HeroChanged);
+    HeroText = Text(TEXT(""),12); HeroText->SetColorAndOpacity(FSlateColor(FLinearColor(.81f,.91f,.95f)));
+    Fields->AddChildToVerticalBox(HeroText)->SetPadding(FMargin(0,2,0,6));
     Abilities = Field(Fields,TEXT("Fähigkeit · Q"));
     Abilities->OnSelectionChanged.AddDynamic(this,&UNexoHUDWidget::AbilityChanged);
     Quality = Field(Fields,TEXT("Grafikprofil"));
@@ -232,6 +236,8 @@ void UNexoHUDWidget::BuildTree()
     Step->OnClicked.AddDynamic(this,&UNexoHUDWidget::DashClicked);
     UButton* Shield = PadButton(TEXT("2\nSchild"),ActionPad,1,1); ShieldPad = Shield;
     Shield->OnClicked.AddDynamic(this,&UNexoHUDWidget::ShieldClicked);
+    ClassPad = PadButton(TEXT("G\nKlasse"),ActionPad,3,1);
+    ClassPad->OnClicked.AddDynamic(this,&UNexoHUDWidget::ClassClicked);
     UButton* PhotoTouch = PadButton(TEXT("Foto"),ActionPad,2,0);
     PhotoTouch->OnClicked.AddDynamic(this,&UNexoHUDWidget::PhotoClicked);
     UButton* Jump = PadButton(TEXT("Sprung"),ActionPad,2,1);
@@ -357,6 +363,12 @@ void UNexoHUDWidget::PopulateOptions()
     PaletteIds.Add(TEXT("")); Palettes->AddOption(TEXT("Originalfarben"));
     for (const FNexoSkinInfo& Skin : Catalog->Skins) { PaletteIds.Add(Skin.Id); Palettes->AddOption(Skin.Name); }
     for (const FNexoAbilityInfo& Ability : Catalog->Abilities) Abilities->AddOption(Ability.Name);
+    Heroes->ClearOptions(); HeroIds.Reset();
+    for (const NexoHeroes::HeroClass& Hero : Catalog->Heroes)
+    {
+        HeroIds.Add(UTF8_TO_TCHAR(Hero.Id.c_str()));
+        Heroes->AddOption(FString(UTF8_TO_TCHAR(Hero.Name.c_str())) + (Hero.New ? TEXT(" · NEU") : TEXT("")));
+    }
     bOptionsReady = true; InventorySignature.Reset(); UpdateItemOptions();
 }
 
@@ -385,7 +397,7 @@ void UNexoHUDWidget::RefreshLayout()
     Place(MenuButton,FAnchors(1,0),FVector2D(1,0),FVector2D(-16,16),FVector2D(108,44),5);
     Place(RestoreButton,FAnchors(1,0),FVector2D(1,0),FVector2D(-16,16),FVector2D(108,44),6);
     Place(MovePad,FAnchors(0,1),FVector2D(0,1),FVector2D(12,-12),FVector2D(3*(ButtonSize+6),PadHeight),3);
-    Place(ActionPad,FAnchors(1,1),FVector2D(1,1),FVector2D(-12,-12),FVector2D(2*(ButtonSize+6),PadHeight),3);
+    Place(ActionPad,FAnchors(1,1),FVector2D(1,1),FVector2D(-12,-12),FVector2D(2*(ButtonSize+6),PadHeight+ButtonSize+6),3);
     const float BossWidth = FMath::Clamp(Size.X - HUDWidth - 180.f,220.f,560.f);
     Place(BossPanel,FAnchors(.5f,0),FVector2D(.5f,0),FVector2D(bCompact ? 0.f : (HUDWidth + 16.f - 124.f) * .5f,16),FVector2D(BossWidth,0),4);
     if (UCanvasPanelSlot* Slot = Cast<UCanvasPanelSlot>(BossPanel->Slot)) { Slot->SetAutoSize(false); Slot->SetSize(FVector2D(BossWidth,72)); }
@@ -436,7 +448,14 @@ void UNexoHUDWidget::Refresh()
         const double Now = GameState ? GameState->GetServerWorldTimeSeconds() : 0.;
         const double Remaining = State && State->ReadyTimes.IsValidIndex(PC->SelectedAbility) ? FMath::Max(0.,State->ReadyTimes[PC->SelectedAbility]-Now) : 0.;
         const FString Cooldown = Remaining > 0 ? FString::Printf(TEXT("%.1f s"),Remaining) : TEXT("bereit");
-        SetTextIfChanged(SkillText,Ability.Name + TEXT(" · ") + Cooldown + TEXT(" · ") + PC->Glyph(TEXT("cast")));
+        FString Line = Ability.Name + TEXT(" · ") + Cooldown + TEXT(" · ") + PC->Glyph(TEXT("cast"));
+        if (const NexoHeroes::HeroClass* Hero = State ? State->GetHero() : nullptr)
+        {
+            const double Wait = FMath::Max(0.,State->HeroReadyAt-Now);
+            Line += TEXT("\n") + FString(UTF8_TO_TCHAR(Hero->Signature.Name.c_str())) + TEXT(" · ") + (Wait > 0 ? FString::Printf(TEXT("%.0f s"),FMath::CeilToDouble(Wait)) : FString(TEXT("bereit"))) + TEXT(" · ") + PC->Glyph(TEXT("classskill"));
+            SetCaption(ClassPad,Wait > 0 ? FString::Printf(TEXT("%d s\nKlasse"),FMath::CeilToInt(Wait)) : (PC->InputDevice == NexoControls::Device::Touch ? FString(TEXT("Klasse")) : PC->Glyph(TEXT("classskill")) + TEXT("\nKlasse")));
+        }
+        SetTextIfChanged(SkillText,Line);
     }
     FString Message = PC->NoticeText;
     if (Catalog && !Catalog->DataError.IsEmpty()) Message = Catalog->DataError;
@@ -454,6 +473,26 @@ void UNexoHUDWidget::Refresh()
             if (Palette != INDEX_NONE && Palettes->GetSelectedIndex()!=Palette) Palettes->SetSelectedIndex(Palette);
         }
         if (Abilities->GetSelectedIndex()!=PC->SelectedAbility) Abilities->SetSelectedIndex(PC->SelectedAbility);
+        if (State && Catalog)
+        {
+            const int32 Hero = HeroIds.IndexOfByKey(State->HeroClass);
+            if (Hero != INDEX_NONE && Heroes->GetSelectedIndex()!=Hero) Heroes->SetSelectedIndex(Hero);
+            if (const NexoHeroes::HeroClass* C = State->GetHero())
+            {
+                const NexoHeroes::Stats& S = C->Stat;
+                FString Stats;
+                const auto Add = [&Stats](const TCHAR* Label, double Value, double Neutral, bool bPercentOfOne)
+                {
+                    if (FMath::Abs(Value-Neutral) < .001) return;
+                    const int32 Percent = FMath::RoundToInt((bPercentOfOne ? Value-1. : Value)*100.);
+                    Stats += (Stats.IsEmpty() ? TEXT("") : TEXT(" · ")) + FString::Printf(TEXT("%s %+d %%"),Label,Percent);
+                };
+                Add(TEXT("Leben"),S.Health,1,true); Add(TEXT("Schaden"),S.Damage,1,true); Add(TEXT("Fähigkeiten"),S.Ability,1,true);
+                Add(TEXT("Tempo"),S.Speed,1,true); Add(TEXT("Abklingzeit"),S.Cooldown,1,true); Add(TEXT("Rüstung"),S.Armor,0,false);
+                SetTextIfChanged(HeroText,FString::Printf(TEXT("%s\n%s\nPassiv · %s: %s\nKlassenfähigkeit · %s: %s · %d s"),UTF8_TO_TCHAR(C->Summary.c_str()),*Stats,
+                    UTF8_TO_TCHAR(C->Trait.Name.c_str()),UTF8_TO_TCHAR(C->Trait.Text.c_str()),UTF8_TO_TCHAR(C->Signature.Name.c_str()),UTF8_TO_TCHAR(C->Signature.Text.c_str()),FMath::RoundToInt(C->Signature.Cooldown)));
+            }
+        }
         if (Catalog)
         {
             if (Quality->GetSelectedIndex()!=Catalog->Quality) Quality->SetSelectedIndex(Catalog->Quality);
@@ -551,6 +590,8 @@ void UNexoHUDWidget::AvatarChanged(FString Value,ESelectInfo::Type Type)
 void UNexoHUDWidget::PaletteChanged(FString Value,ESelectInfo::Type Type) { AvatarChanged(Value,Type); }
 void UNexoHUDWidget::AbilityChanged(FString Value,ESelectInfo::Type Type) { if (!bUpdating) if (ANexoPlayerController* PC=Controller()) PC->SelectAbility(Abilities->GetSelectedIndex()); }
 void UNexoHUDWidget::QualityChanged(FString Value,ESelectInfo::Type Type) { if (!bUpdating) if (ANexoPlayerController* PC=Controller()) PC->SetQuality(Quality->GetSelectedIndex()); }
+void UNexoHUDWidget::HeroChanged(FString Value,ESelectInfo::Type Type) { const int32 I=Heroes->GetSelectedIndex(); if (!bUpdating && HeroIds.IsValidIndex(I)) if (ANexoPlayerController* PC=Controller()) PC->SelectHero(HeroIds[I]); }
+void UNexoHUDWidget::ClassClicked() { if (ANexoPlayerController* PC=Controller()) PC->ClassSkill(); }
 void UNexoHUDWidget::MotionChanged(bool bChecked) { if (!bUpdating) if (ANexoPlayerController* PC=Controller()) PC->SetReducedMotion(bChecked); }
 void UNexoHUDWidget::ForwardPressed() { bForward=true;UpdateMove(); }
 void UNexoHUDWidget::ForwardReleased() { bForward=false;UpdateMove(); }

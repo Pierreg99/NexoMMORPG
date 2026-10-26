@@ -134,7 +134,7 @@ func _run() -> void:
 		game.set_physics_process(false)
 		game.xp = Rules.xp_for_level(2) - 5
 		game._grant_xp(5)
-		_require(game._player_level() == 2 and game.health == Rules.max_health(2), "Reaching a level raises and refills maximum health")
+		_require(game._player_level() == 2 and game.health == game._max_health(2), "Reaching a level raises and refills maximum health")
 		# Isolated disk continuation of experience, and an old save without the field.
 		game.test_mode = false
 		game._save_progress()
@@ -149,7 +149,7 @@ func _run() -> void:
 		file.store_string(JSON.stringify(legacy))
 		file.close()
 		game._load_progress()
-		_require(game.xp == 0 and game.health == 100.0, "Saves without experience load at level 1")
+		_require(game.xp == 0 and game.health == game._max_health(1), "Saves without experience load at level 1")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	var report := {"status": "pass" if failures.is_empty() else "fail", "engine": Engine.get_version_info().string, "failures": failures, "worlds": rows,
 		"scope": "Actual Godot scene builds for all twelve regions: authored flora counts, profile budgets, clearings/trails, collider presence, physical CharacterBody3D walks from camp to every anchor and portal, wild patrol experience/respawn rules and isolated save continuation. Headless: no rendered-frame, FPS, thermal or Android acceptance."}

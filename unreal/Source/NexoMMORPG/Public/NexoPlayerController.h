@@ -44,6 +44,8 @@ public:
     void SprintReleased();
     void Dash();
     void Shield();
+    void ClassSkill();
+    void SelectHero(const FString& Id);
     UFUNCTION(Client, Reliable) void ClientNotice(const FString& Message);
     virtual bool InputKey(const FInputKeyParams& Params) override;
     // Input comfort (NexoControls.h): rebindable keyboard keys saved to the user's Input.ini, the device in
@@ -67,4 +69,6 @@ private:
     UFUNCTION(Server,Reliable) void ServerEquip(const FString& Id);
     UFUNCTION(Server,Reliable) void ServerUseItem(const FString& Id);
     UFUNCTION(Server,Reliable) void ServerSprint(bool bEnabled);
+    UFUNCTION(Server,Reliable) void ServerClassSkill();
+    UFUNCTION(Server,Reliable) void ServerHero(const FString& Id);
 };

@@ -115,6 +115,20 @@ class MigrationData(unittest.TestCase):
   # NexoDungeons.h compiles the same defaults.
   self.assertEqual((data['arena']['altitude'],data['arena']['radius'],data['god']['healthBase'],data['god']['healthPerRegion']),(420.0,19.0,2400,320))
   self.assertEqual((abilities['prismenstrahl']['jumpClear'],abilities['meteorhagel']['count'],abilities['singularitaet']['pull']),(0.6,6,4.5))
+ def test_heroes_if_present(self):
+  data=self.optional('heroes.json')
+  rows=data['classes'];ids=[c['id'] for c in rows]
+  self.assertEqual(len(rows),18);self.assertEqual(len(set(ids)),18);self.assertEqual(sum(1 for c in rows if c['isNew']),8)
+  kinds={'fortify','ability_echo','cooldown_on_kill','regen','riposte','lock_damage','kill_pulse','xp','stamina','low_health_damage','last_stand','kill_heal','ignite','ambush','radius','slow_on_hit','burn_melee'}
+  for c in rows:
+   self.keys(c,['id','name','role','motif','color','summary','stats','passive','skill'],c['id']);self.assertIn(c['role'],data['roles'])
+   self.assertRegex(c['color'],r'^#[0-9a-fA-F]{6}$')
+   self.keys(c['stats'],['health','damage','melee','ability','armor','speed','cooldown','stamina'],c['id'])
+   for k,v in c['stats'].items():self.assertTrue(-.2<=v<=.3 if k=='armor' else .7<=v<=1.4,(c['id'],k,v))
+   self.assertIn(c['passive']['kind'],kinds);self.keys(c['passive'],['name','kind','value','text'],c['id'])
+   self.keys(c['skill'],['name','text','cooldown','fx','radius'],c['id']);self.assertTrue(0<=c['skill']['fx']<=8);self.assertGreater(c['skill']['cooldown'],4)
+  # The ten former style ids keep their saves.
+  for old in ['Guardian','Mage','Support','Artisan','Duelist','Healer','Tracker','Summoner','Collector','Scout']:self.assertIn(old,ids)
  def test_story_if_present(self):
   data=self.optional('story.json')
   worlds={r['id'] for r in json.loads((DATA/'worlds.json').read_text())['worlds']}

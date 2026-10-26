@@ -93,7 +93,7 @@ func _run() -> void:
 			for frame in range(2):await process_frame
 			var kit := game.visual.find_child("OverdriveClassKit",true,false) as Node3D
 			if not require(kit!=null and kit.get_meta("class_id")==style.id and kit.get_child_count()>0,"Class kit exists on "+str(avatar.id)+"/"+str(style.id)):return
-			if not require(kit.get_meta("cosmetic_only",false),"Styles are explicitly cosmetic."):return
+			if not require(kit.get_meta("hero_class",false),"Kits belong to a hero class."):return
 			game._play_animation(game.visual,"Run")
 			var animator: AnimationPlayer = game._animation_player(game.visual)
 			animator.advance(0)

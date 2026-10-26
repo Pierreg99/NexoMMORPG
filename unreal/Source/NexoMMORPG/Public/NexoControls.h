@@ -25,9 +25,9 @@ namespace NexoControls
     };
 
     // Rebindable actions in menu order; Escape stays on the menu so it can always be reached.
-    inline const std::array<Action, 11>& Actions()
+    inline const std::array<Action, 12>& Actions()
     {
-        static const std::array<Action, 11> List{{
+        static const std::array<Action, 12> List{{
             {"forward", "Vorwärts", "MoveForward", 1, {{"W", "Up"}}, "Linker Stick", "Stick"},
             {"back", "Rückwärts", "MoveForward", -1, {{"S", "Down"}}, "Linker Stick", "Stick"},
             {"left", "Links", "MoveRight", -1, {{"A", "Left"}}, "Linker Stick", "Stick"},
@@ -38,6 +38,7 @@ namespace NexoControls
             {"cast", "Gewählte Fähigkeit", "Cast", 0, {{"Q", nullptr}}, "X", "Wirken"},
             {"dash", "Phasenschritt", "Dash", 0, {{"One", nullptr}}, "RB", "Schritt"},
             {"shield", "Schild", "Shield", 0, {{"Two", nullptr}}, "LB", "Schild"},
+            {"classskill", "Klassenfähigkeit", "ClassSkill", 0, {{"G", nullptr}}, "R3", "Klasse"},
             {"photo", "Fotomodus", "Photo", 0, {{"H", nullptr}}, "Back", "Foto"}}};
         return List;
     }

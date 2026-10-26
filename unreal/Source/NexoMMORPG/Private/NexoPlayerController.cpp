@@ -47,6 +47,7 @@ void ANexoPlayerController::SetupInputComponent()
     InputComponent->BindAction(TEXT("Sprint"),IE_Released,this,&ANexoPlayerController::SprintReleased);
     InputComponent->BindAction(TEXT("Dash"),IE_Pressed,this,&ANexoPlayerController::Dash);
     InputComponent->BindAction(TEXT("Shield"),IE_Pressed,this,&ANexoPlayerController::Shield);
+    InputComponent->BindAction(TEXT("ClassSkill"),IE_Pressed,this,&ANexoPlayerController::ClassSkill);
 }
 void ANexoPlayerController::PlayerTick(float Delta)
 {
@@ -96,11 +97,25 @@ void ANexoPlayerController::ServerCast_Implementation(int32 Index)
     if(PS->ReadyTimes.Num()!=GI->Abilities.Num())PS->ReadyTimes.Init(0.,GI->Abilities.Num());
     const auto& Skill=GI->Abilities[Index];const double Now=GetWorld()->GetTimeSeconds();
     if(!NexoRules::CanCast(Now,PS->ReadyTimes[Index])){ClientNotice(TEXT("Die Fähigkeit lädt noch auf."));return;}
-    PS->ReadyTimes[Index]=Now+Skill.Cooldown;
+    PS->ReadyTimes[Index]=Now+NexoHeroes::AbilityCooldown(PS->GetHero(),Skill.Cooldown,1.);
     if(Skill.Mode==2)Character->ShieldUntil=Now+Skill.Duration;
     if(Skill.Mode==4||Skill.Mode==6)Character->PhaseStep();
     Director->ApplyAreaEffect(Character,Skill);Character->MulticastAbility(Index);PS->ForceNetUpdate();
 }
+void ANexoPlayerController::ClassSkill(){if(!bMenuOpen&&!bPhoto)ServerClassSkill();}
+void ANexoPlayerController::ServerClassSkill_Implementation()
+{
+    auto* PS=GetNexoState();auto* Character=Cast<ANexoCharacter>(GetPawn());auto* Director=GetDirector();
+    const NexoHeroes::HeroClass* Hero=PS ? PS->GetHero() : nullptr;
+    if(!PS||!Hero||!Character||!Director||Character->Health<=0)return;
+    const double Now=GetWorld()->GetTimeSeconds();
+    if(!NexoRules::CanCast(Now,PS->HeroReadyAt)){ClientNotice(FString::Printf(TEXT("%s lädt noch: %d s"),UTF8_TO_TCHAR(Hero->Signature.Name.c_str()),FMath::CeilToInt(PS->HeroReadyAt-Now)));return;}
+    PS->HeroReadyAt=Now+NexoHeroes::AbilityCooldown(Hero,Hero->Signature.Cooldown,1.);
+    Director->ApplyClassSkill(Character);PS->ForceNetUpdate();
+    ClientNotice(FString(UTF8_TO_TCHAR(Hero->Name.c_str()))+TEXT(" · ")+UTF8_TO_TCHAR(Hero->Signature.Name.c_str()));
+}
+void ANexoPlayerController::SelectHero(const FString& Id){ServerHero(Id);}
+void ANexoPlayerController::ServerHero_Implementation(const FString& Id){if(auto* PS=GetNexoState())PS->SetHeroClass(Id);}
 void ANexoPlayerController::Interact(){if(!bMenuOpen&&!bPhoto)ServerInteract();}
 void ANexoPlayerController::ServerInteract_Implementation()
 {

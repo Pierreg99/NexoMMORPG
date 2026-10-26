@@ -12,20 +12,20 @@ const DEFAULT_KEYS := {
 	"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "interact": [KEY_E], "cast": [KEY_Q], "dash": [KEY_1], "shield": [KEY_2],
 	"menu": [KEY_ESCAPE], "photo": [KEY_H], "attack": [KEY_F], "dodge": [KEY_C, KEY_ALT], "block": [KEY_CTRL, KEY_V],
 	"lock": [KEY_TAB], "heal": [KEY_R], "weapon": [KEY_T], "skill3": [KEY_3], "skill4": [KEY_4], "map": [KEY_M],
-	"eye": [KEY_X], "descend": [KEY_Z], "ult1": [KEY_5], "ult2": [KEY_6], "ult3": [KEY_7], "ult4": [KEY_8]}
+	"eye": [KEY_X], "descend": [KEY_Z], "ult1": [KEY_5], "ult2": [KEY_6], "ult3": [KEY_7], "ult4": [KEY_8], "class_skill": [KEY_G]}
 ## Rebindable actions in menu order; Esc stays fixed so the menu can always be reached.
 const NAMES := {
 	"forward": "Vorwärts", "back": "Rückwärts", "left": "Links", "right": "Rechts", "jump": "Springen · Doppelsprung · Gleiten",
 	"sprint": "Sprinten", "attack": "Angriff (auch linke Maustaste)", "dodge": "Ausweichen · Luftsprint", "block": "Blocken · Parade",
 	"interact": "Interagieren · Einsteigen", "cast": "Gewählte Fähigkeit", "dash": "Shade Step", "shield": "Rime Barrier",
-	"skill3": "Fähigkeit Slot 3", "skill4": "Fähigkeit Slot 4", "heal": "Heilen", "weapon": "Waffe wechseln", "lock": "Ziel erfassen",
+	"class_skill": "Klassenfähigkeit", "skill3": "Fähigkeit Slot 3", "skill4": "Fähigkeit Slot 4", "heal": "Heilen", "weapon": "Waffe wechseln", "lock": "Ziel erfassen",
 	"eye": "Nexus-Auge", "descend": "Sinken im Flug", "ult1": "Overdrive 1", "ult2": "Overdrive 2", "ult3": "Overdrive 3",
 	"ult4": "Overdrive 4", "map": "Weltkarte", "photo": "Fotomodus"}
 const PAD := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB",
 	JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_START: "Start",
 	JOY_BUTTON_BACK: "Back", JOY_BUTTON_DPAD_UP: "Steuerkreuz ↑", JOY_BUTTON_DPAD_DOWN: "Steuerkreuz ↓",
-	JOY_BUTTON_DPAD_LEFT: "Steuerkreuz ←", JOY_BUTTON_DPAD_RIGHT: "Steuerkreuz →", JOY_BUTTON_TOUCHPAD: "Touchpad"}
-const TOUCH := {"interact": "Aktion", "attack": "Angriff", "dodge": "Ausweichen", "jump": "Sprung", "cast": "Wirken", "lock": "Ziel"}
+	JOY_BUTTON_DPAD_LEFT: "Steuerkreuz ←", JOY_BUTTON_DPAD_RIGHT: "Steuerkreuz →", JOY_BUTTON_TOUCHPAD: "Touchpad", JOY_BUTTON_MISC1: "Share"}
+const TOUCH := {"interact": "Aktion", "attack": "Angriff", "dodge": "Ausweichen", "jump": "Sprung", "cast": "Wirken", "lock": "Ziel", "class_skill": "Klasse"}
 
 ## Analog stick for touch movement: the knob follows the finger inside a ring.
 class Stick extends Control:

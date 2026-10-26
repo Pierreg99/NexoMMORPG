@@ -88,6 +88,9 @@ private:
     UPROPERTY() TObjectPtr<UComboBoxString> Palettes;
     UPROPERTY() TObjectPtr<UComboBoxString> Abilities;
     UPROPERTY() TObjectPtr<UComboBoxString> Quality;
+    UPROPERTY() TObjectPtr<UComboBoxString> Heroes;
+    UPROPERTY() TObjectPtr<UTextBlock> HeroText;
+    UPROPERTY() TObjectPtr<UButton> ClassPad;
     UPROPERTY() TObjectPtr<UComboBoxString> Items;
     UPROPERTY() TObjectPtr<UCheckBox> Motion;
     UPROPERTY() TObjectPtr<UEditableTextBox> Address;
@@ -108,7 +111,7 @@ private:
     double BossGhostRatio = 1.;
     double LastRefreshTime = 0.;
 
-    TArray<FString> AvatarIds, PaletteIds, ItemIds;
+    TArray<FString> AvatarIds, PaletteIds, ItemIds, HeroIds;
     FString InventorySignature;
     bool bUpdating = false;
     bool bOptionsReady = false;
@@ -134,6 +137,8 @@ private:
     UFUNCTION() void PaletteChanged(FString Value, ESelectInfo::Type Type);
     UFUNCTION() void AbilityChanged(FString Value, ESelectInfo::Type Type);
     UFUNCTION() void QualityChanged(FString Value, ESelectInfo::Type Type);
+    UFUNCTION() void HeroChanged(FString Value, ESelectInfo::Type Type);
+    UFUNCTION() void ClassClicked();
     UFUNCTION() void MotionChanged(bool bChecked);
     UFUNCTION() void ForwardPressed();
     UFUNCTION() void ForwardReleased();

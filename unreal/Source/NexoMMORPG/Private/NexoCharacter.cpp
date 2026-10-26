@@ -51,7 +51,7 @@ void ANexoCharacter::OnRep_PlayerState(){Super::OnRep_PlayerState();ApplyAppeara
 void ANexoCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(ANexoCharacter,Health);
-    DOREPLIFETIME(ANexoCharacter,ShieldUntil);DOREPLIFETIME(ANexoCharacter,EquippedId);DOREPLIFETIME(ANexoCharacter,bSprinting);
+    DOREPLIFETIME(ANexoCharacter,ShieldUntil);DOREPLIFETIME(ANexoCharacter,HasteUntil);DOREPLIFETIME(ANexoCharacter,EquippedId);DOREPLIFETIME(ANexoCharacter,bSprinting);
 }
 void ANexoCharacter::ApplyAppearance()
 {
@@ -103,10 +103,24 @@ void ANexoCharacter::TurnRate(float Value){AddControllerYawInput(Value*65.f*GetW
 void ANexoCharacter::LookRate(float Value){AddControllerPitchInput(Value*50.f*GetWorld()->GetDeltaSeconds());}
 void ANexoCharacter::SetSprint(bool bEnabled)
 {bSprinting=bEnabled&&Health>0;OnRep_Sprinting();if(HasAuthority())ForceNetUpdate();}
-void ANexoCharacter::OnRep_Sprinting(){GetCharacterMovement()->MaxWalkSpeed=bSprinting?700.f:420.f;}
+void ANexoCharacter::OnRep_Sprinting(){RefreshSpeed();}
+void ANexoCharacter::RefreshSpeed()
+{
+    const auto* PS=GetPlayerState<ANexoPlayerState>();
+    const double Factor=NexoHeroes::Speed(PS?PS->GetHero():nullptr,GetWorld() && GetWorld()->GetTimeSeconds()<HasteUntil);
+    GetCharacterMovement()->MaxWalkSpeed=float((bSprinting?700.:420.)*Factor);
+}
 void ANexoCharacter::Tick(float Delta)
 {
     Super::Tick(Delta);
+    RefreshSpeed();
+    // Class regeneration (Feldreparatur, Lebensquell) after a few quiet seconds, on the server.
+    if(HasAuthority() && Health>0)
+        if(auto* PS=GetPlayerState<ANexoPlayerState>())
+        {
+            const double Gain=NexoHeroes::Regen(PS->GetHero(),GetWorld()->GetTimeSeconds()-PS->LastHurtAt,Delta);
+            if(Gain>0 && Health<PS->GetMaxHealth())Health=FMath::Min(PS->GetMaxHealth(),Health+float(Gain));
+        }
     ANexoWorldDirector* Director=nullptr;for(TActorIterator<ANexoWorldDirector> It(GetWorld());It;++It){Director=*It;break;}
     if(Director && (HasAuthority()||IsLocallyControlled()))
     {
@@ -130,10 +144,10 @@ void ANexoCharacter::Tick(float Delta)
         {GetMesh()->PlayAnimation(Clip,true);CurrentClip=Desired;}
     }
 }
-void ANexoCharacter::PhaseStep()
+void ANexoCharacter::PhaseStep(float Distance)
 {
     if(!HasAuthority() || Health<=0)return;
-    FVector Target=GetActorLocation()+GetActorForwardVector()*260.f;
+    FVector Target=GetActorLocation()+GetActorForwardVector()*Distance;
     const float Radius=FVector2D(Target.X,Target.Y).Size();if(Radius>2350.f){Target.X*=2350.f/Radius;Target.Y*=2350.f/Radius;}
     for(TActorIterator<ANexoWorldDirector> It(GetWorld());It;++It){Target.Z=It->GroundZ(Target.X,Target.Y)+GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+3.f;break;}
     FHitResult Hit;SetActorLocation(Target,true,&Hit,ETeleportType::None);
@@ -141,8 +155,22 @@ void ANexoCharacter::PhaseStep()
 float ANexoCharacter::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer)
 {
     if(!HasAuthority() || Health<=0 || !FMath::IsFinite(Amount))return 0.f;
-    const auto* Owner=GetPlayerState<ANexoPlayerState>();
-    const float Before=Health;Health=NexoRules::DamagedHealth(Health,Amount,GetWorld()->GetTimeSeconds()<ShieldUntil,Owner?Owner->GetMaxHealth():100.);
+    auto* Owner=GetPlayerState<ANexoPlayerState>();
+    const double Now=GetWorld()->GetTimeSeconds();
+    const bool bShielded=Now<ShieldUntil;
+    // Hero class armor, Standhaft and Gottesschild act on unshielded hits.
+    bool bLastStand=false;
+    if(Owner && !bShielded)
+    {
+        const NexoHeroes::Incoming Hit=NexoHeroes::Receive(Owner->GetHero(),Amount,Health,Owner->GetMaxHealth(),Now,Owner->LastStandAt);
+        Amount=float(Hit.Damage);Owner->LastHurtAt=Now;bLastStand=Hit.LastStand;
+    }
+    const float Before=Health;Health=NexoRules::DamagedHealth(Health,Amount,bShielded,Owner?Owner->GetMaxHealth():100.);
+    if(bLastStand && Health>0)
+    {
+        Owner->LastStandAt=Now;ShieldUntil=Now+Owner->GetHero()->Trait.Value;
+        if(auto* PC=Cast<ANexoPlayerController>(Controller))PC->ClientNotice(TEXT("Gottesschild: Der Tod muss warten."));
+    }
     if(Health<=0)
     {
         SetSprint(false);GetCharacterMovement()->DisableMovement();AController* OldController=Controller;
@@ -174,6 +202,12 @@ void ANexoCharacter::OnRep_Equipment()
     Equipment->SetRelativeLocation(FVector(0,0,Offset));
     AnimatedEquipment->AttachToComponent(GetMesh(),FAttachmentTransformRules::SnapToTargetIncludingScale,FName(*Bone));
     AnimatedEquipment->SetRelativeLocation(FVector(0,0,Offset));
+}
+void ANexoCharacter::MulticastClassSkill_Implementation(int32 Fx,FLinearColor Color,FVector At)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    FNexoAbilityInfo Visual;Visual.Mode=FMath::Clamp(Fx,0,8);Visual.Color=Color;Visual.Duration=1.6f;Visual.Name=TEXT("Klassenfähigkeit");
+    for(TActorIterator<ANexoWorldDirector> It(GetWorld());It;++It){It->SpawnAbilityVisual(At-FVector(0,0,80),Visual);break;}
 }
 void ANexoCharacter::MulticastAbility_Implementation(int32 Index)
 {

@@ -736,7 +736,11 @@ void ANexoWorldDirector::ApplyAreaEffect(ANexoCharacter* Caster,const FNexoAbili
     default: return;
     }
     // Level scaling from the shared experience curve; patrols and campaign guardians take the same hit.
-    if(const ANexoPlayerState* State=Caster->GetPlayerState<ANexoPlayerState>()) Damage*=float(NexoRules::DamageScale(State->GetLevel()));
+    const ANexoPlayerState* State=Caster->GetPlayerState<ANexoPlayerState>();
+    const NexoHeroes::HeroClass* Hero=State ? State->GetHero() : nullptr;
+    if(State) Damage*=float(NexoRules::DamageScale(State->GetLevel()));
+    // Hero classes scale abilities (Fähigkeiten) and their reach (Adlerauge).
+    if(Hero){Damage*=float(Hero->Stat.Ability);Radius=float(NexoHeroes::AbilityRadius(Hero,Radius));}
     TArray<ANexoEnemy*> Targets;
     for(ANexoEnemy* Enemy:Enemies) Targets.Add(Enemy);
     for(ANexoEnemy* Patrol:Patrols) Targets.Add(Patrol);
@@ -744,8 +748,78 @@ void ANexoWorldDirector::ApplyAreaEffect(ANexoCharacter* Caster,const FNexoAbili
     {
         if(!IsValid(Enemy) || !Enemy->IsAlive() || FVector::DistSquared(Enemy->GetActorLocation(),Caster->GetActorLocation())>Radius*Radius) continue;
         const FVector Direction=(Enemy->GetActorLocation()-Caster->GetActorLocation()).GetSafeNormal2D();
-        Enemy->ReceiveAbility(Caster->GetController(),Damage,Root,Direction*Push+FVector(0,0,Push>0 ? 100.f : 0.f));
+        const float Dealt=float(NexoHeroes::Outgoing(Hero,Damage,NexoHeroes::HitContext{Caster->Health,State ? State->GetMaxHealth() : 100.f,Enemy->Health,Enemy->MaxHealth,false,false}));
+        Enemy->ReceiveAbility(Caster->GetController(),Dealt,Root,Direction*Push+FVector(0,0,Push>0 ? 100.f : 0.f));
+        if(!Enemy->IsAlive() && State) Caster->Health=FMath::Min(State->GetMaxHealth(),Caster->Health+float(NexoHeroes::KillHeal(Hero)));
     }
+}
+void ANexoWorldDirector::ApplyClassSkill(ANexoCharacter* Caster)
+{
+    if(!HasAuthority() || !IsValid(Caster) || Caster->Health<=0) return;
+    ANexoPlayerState* State=Caster->GetPlayerState<ANexoPlayerState>();
+    const NexoHeroes::HeroClass* Hero=State ? State->GetHero() : nullptr;
+    if(!Hero) return;
+    const NexoHeroes::Skill& S=Hero->Signature;
+    const double Now=GetWorld()->GetTimeSeconds();
+    const float MaxHealth=State->GetMaxHealth();
+    // Self effects: shield, phase (as a shield), heal, haste and the dash.
+    if(S.Shield>0 || S.Phase>0) Caster->ShieldUntil=FMath::Max(Caster->ShieldUntil,Now+FMath::Max(S.Shield,S.Phase));
+    if(S.Heal>0) Caster->Health=FMath::Min(MaxHealth,Caster->Health+MaxHealth*float(S.Heal));
+    if(S.HasteSeconds>0) Caster->HasteUntil=Now+S.HasteSeconds;
+    const FVector Facing=Caster->GetActorForwardVector().GetSafeNormal2D();
+    const FVector Origin=Caster->GetActorLocation();
+    if(S.Dash>0) Caster->PhaseStep(float(S.Dash*100.));
+    const FVector Center=S.Dash>0 ? Caster->GetActorLocation() : Origin;
+    const float Damage=float(S.Damage*NexoRules::DamageScale(State->GetLevel())*Hero->Stat.Ability);
+    const double Radius=NexoHeroes::AbilityRadius(Hero,S.Radius);
+    // UE enemies have no slow; a slow holds them briefly instead.
+    const float Root=float(FMath::Max(S.Root,S.Slow*.3));
+    const float Burn=float(S.Burn*NexoRules::DamageScale(State->GetLevel()));
+    TWeakObjectPtr<ANexoWorldDirector> WeakThis(this);TWeakObjectPtr<ANexoCharacter> WeakCaster(Caster);
+    const auto Strike=[WeakThis,WeakCaster,Center,Facing,Damage,Radius,Root,Burn,Hero](float Scale)
+    {
+        if(!WeakThis.IsValid() || !WeakCaster.IsValid()) return;
+        ANexoCharacter* Who=WeakCaster.Get();ANexoPlayerState* Owner=Who->GetPlayerState<ANexoPlayerState>();
+        const NexoHeroes::Skill& K=Hero->Signature;
+        TArray<ANexoEnemy*> Targets;
+        for(ANexoEnemy* Enemy:WeakThis->Enemies) Targets.Add(Enemy);
+        for(ANexoEnemy* Patrol:WeakThis->Patrols) Targets.Add(Patrol);
+        for(ANexoEnemy* Enemy:Targets)
+        {
+            if(!IsValid(Enemy) || !Enemy->IsAlive()) continue;
+            const FVector At=Enemy->GetActorLocation();
+            if(!NexoHeroes::Covers(Center.X*.01,Center.Y*.01,Facing.X,Facing.Y,Radius,K.Cone,At.X*.01,At.Y*.01)) continue;
+            const FVector Direction=(At-Center).GetSafeNormal2D();
+            const float Before=Enemy->Health;
+            const float Dealt=float(NexoHeroes::Outgoing(Hero,Damage*Scale,NexoHeroes::HitContext{Who->Health,Owner ? Owner->GetMaxHealth() : 100.f,Enemy->Health,Enemy->MaxHealth,false,false}));
+            Enemy->ReceiveAbility(Who->GetController(),Dealt,Root,Direction*float(K.Push*100.)+FVector(0,0,K.Push>0 ? 100.f : 0.f));
+            if(Owner)
+            {
+                const float Cap=Owner->GetMaxHealth();
+                if(K.Lifesteal>0) Who->Health=FMath::Min(Cap,Who->Health+(Before-Enemy->Health)*float(K.Lifesteal));
+                if(!Enemy->IsAlive()) Who->Health=FMath::Min(Cap,Who->Health+float(NexoHeroes::KillHeal(Hero)));
+            }
+            // Burns tick three times over 1.5 s.
+            if(Burn>0 && Enemy->IsAlive())
+                for(int32 Tick=1;Tick<=3;++Tick)
+                {
+                    FTimerHandle Handle;TWeakObjectPtr<ANexoEnemy> WeakEnemy(Enemy);TWeakObjectPtr<AController> WeakController(Who->GetController());
+                    WeakThis->GetWorldTimerManager().SetTimer(Handle,[WeakEnemy,WeakController,Burn](){if(WeakEnemy.IsValid())WeakEnemy->ReceiveAbility(WeakController.Get(),Burn,0.f,FVector::ZeroVector);},.5f*Tick,false);
+                }
+        }
+        Who->ForceNetUpdate();
+    };
+    const std::vector<double> Times=NexoHeroes::PulseTimes(S);
+    for(std::size_t I=0;I<Times.size();++I)
+    {
+        const float Scale=S.Echo && I+1==Times.size() ? .5f : 1.f;
+        if(Times[I]<=0.){Strike(Scale);continue;}
+        FTimerHandle Handle;
+        GetWorldTimerManager().SetTimer(Handle,[Strike,Scale](){Strike(Scale);},float(Times[I]),false);
+    }
+    const FLinearColor Color=FLinearColor(FColor::FromHex(UTF8_TO_TCHAR(Hero->Color.c_str())));
+    Caster->MulticastClassSkill(S.Fx,Color,S.Cone>0 ? Center+Facing*float(Radius*55.) : Center);
+    Caster->ForceNetUpdate();
 }
 void ANexoWorldDirector::SpawnAbilityVisual(const FVector& Location,const FNexoAbilityInfo& Skill)
 {

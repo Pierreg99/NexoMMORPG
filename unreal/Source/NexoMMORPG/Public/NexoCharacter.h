@@ -21,15 +21,19 @@ public:
     virtual float TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer) override;
     UPROPERTY(Replicated) float Health = 100.f;
     UPROPERTY(Replicated) double ShieldUntil = 0.;
+    // Class skill haste (Relaisfeld, Sprintimpuls); walk speed also follows the hero class.
+    UPROPERTY(Replicated) double HasteUntil = 0.;
     UPROPERTY(ReplicatedUsing=OnRep_Sprinting) bool bSprinting = false;
     UPROPERTY(ReplicatedUsing=OnRep_Equipment) FString EquippedId;
     void ApplyAppearance();
     void SetSprint(bool bEnabled);
-    void PhaseStep();
+    void PhaseStep(float Distance = 260.f);
     void EquipItem(const FString& Id);
     void MoveForward(float Value);
     void MoveRight(float Value);
     UFUNCTION(NetMulticast,Unreliable) void MulticastAbility(int32 Index);
+    UFUNCTION(NetMulticast,Unreliable) void MulticastClassSkill(int32 Fx,FLinearColor Color,FVector At);
+    void RefreshSpeed();
 private:
     UPROPERTY() TObjectPtr<USpringArmComponent> CameraBoom;
     UPROPERTY() TObjectPtr<UCameraComponent> FollowCamera;

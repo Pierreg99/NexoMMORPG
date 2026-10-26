@@ -36,6 +36,8 @@ public:
     // The boss bar's subject: the living boss within 40 m, else the nearest living anchor guardian within 18 m.
     ANexoEnemy* EngagedFoe(const FVector& From) const;
     void ApplyAreaEffect(ANexoCharacter* Caster, const FNexoAbilityInfo& Skill);
+    // The caster's hero class skill (NexoHeroes.h): self effects, then hits in a circle or cone, pulses and burns.
+    void ApplyClassSkill(ANexoCharacter* Caster);
     void SpawnAbilityVisual(const FVector& Location, const FNexoAbilityInfo& Skill);
     void ApplyQuality();
     // Worldscale evidence for HUD/QA: authored flora instances and physical blockers in this region.
