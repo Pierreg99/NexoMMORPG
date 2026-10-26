@@ -37,6 +37,7 @@ var plan: Dictionary = {}
 var last_ability := ""
 var echo_at := 0.0
 var random := RandomNumberGenerator.new()
+var mood_saved: Dictionary = {}
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -208,6 +209,7 @@ func site() -> Variant:
 
 ## Called before the region is rebuilt; every node lives under world_root and goes with it.
 func reset() -> void:
+	mood_saved = {}
 	active = false
 	gate = null
 	gate_parts = {}
@@ -440,6 +442,37 @@ func _enter() -> void:
 	_banner("HYPER-RISS", "%s · %s · DREI WELLEN" % [str(god_spec.name).to_upper(), str(god_spec.title).to_upper()])
 	game.notice = "Der Riss trägt dich in die Himmelsarena über %s." % game.worlds[game.selected_world].name
 	game.fx._shockwave(game.player.position, 4.0, Color(str(god_spec.halo)), .7, .2)
+	_mood(true, Color(str(god_spec.halo)))
+
+## Inside the rift the sky darkens to a storm in the god's colour under a low, hard sun.
+func _mood(on: bool, halo: Color = Color.WHITE) -> void:
+	if not is_instance_valid(game.env) or not is_instance_valid(game.sunlight): return
+	var environment: Environment = game.env.environment
+	var sky: ShaderMaterial = environment.sky.sky_material
+	if on:
+		if mood_saved.is_empty():
+			mood_saved = {"zenith": sky.get_shader_parameter("zenith"), "horizon": sky.get_shader_parameter("horizon"),
+				"ambient": environment.ambient_light_energy, "fog": environment.fog_light_color, "contrast": environment.adjustment_contrast,
+				"sun_rotation": game.sunlight.rotation_degrees, "sun_color": game.sunlight.light_color, "sun_energy": game.sunlight.light_energy}
+		sky.set_shader_parameter("zenith", Color("#0b0814").lerp(halo, .08))
+		sky.set_shader_parameter("horizon", halo.darkened(.55))
+		environment.ambient_light_energy = .35
+		environment.fog_light_color = halo.darkened(.6)
+		environment.adjustment_contrast = 1.18
+		game.sunlight.rotation_degrees = Vector3(-14, 150, 0)
+		game.sunlight.light_color = halo.lightened(.2)
+		game.sunlight.light_energy = 1.7
+	elif not mood_saved.is_empty():
+		sky.set_shader_parameter("zenith", mood_saved.zenith)
+		sky.set_shader_parameter("horizon", mood_saved.horizon)
+		environment.ambient_light_energy = mood_saved.ambient
+		environment.fog_light_color = mood_saved.fog
+		environment.adjustment_contrast = mood_saved.contrast
+		game.sunlight.rotation_degrees = mood_saved.sun_rotation
+		game.sunlight.light_color = mood_saved.sun_color
+		game.sunlight.light_energy = mood_saved.sun_energy
+		mood_saved = {}
+	sky.set_shader_parameter("sun_direction", game.sunlight.transform.basis.z)
 
 func _leave(text: String, move_player: bool) -> void:
 	if not game.combat.lock_target.is_empty() and game.combat.lock_target.get("dungeon", false): game.combat.lock_target = {}
@@ -461,6 +494,7 @@ func _leave(text: String, move_player: bool) -> void:
 	wave_at = -1.0
 	phase = ""
 	game.time_slow_until = 0.0
+	_mood(false)
 	if move_player and is_instance_valid(gate):
 		var out: Vector3 = gate.position + gate.global_basis.z * 3.8
 		game.player.position = Vector3(out.x, game._ground(out.x, out.z) + .3, out.z)
@@ -496,8 +530,8 @@ func _minion(at: Vector3, elite: bool, title: String) -> Dictionary:
 	var entry: Dictionary = game._spawn_creature(at, elite, -1)
 	# Rift guards are humanoid regardless of the region's wildlife.
 	(entry.visual as Node3D).queue_free()
-	var model: Node3D = game._model("enemy-infernal-sentinel" if elite else "enemy-shardling", entry.body, Vector3.ZERO)
-	model.scale = Vector3.ONE * (1.25 if elite else .95)
+	var model: Node3D = game._warden(entry.body, {"boss": elite, "accent": halo, "metal": Color("#1e2230"), "trim": halo.darkened(.2), "cape": halo.darkened(.7), "engraving": .8})
+	model.scale = Vector3.ONE * (.92 if elite else .78)
 	game.ActorLook.apply(game, model, "elite" if elite else "enemy", halo)
 	entry.visual = model
 	entry.dungeon = true

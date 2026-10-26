@@ -35,8 +35,11 @@ float ornament(vec2 uv) {
 	float b = abs(sin(uv.y * 9.0 + sin(uv.x * 6.0 + 1.3) * 1.8));
 	vec2 cell = fract(uv * 1.5) - .5;
 	float rosette = abs(sin(length(cell) * 30.0 + atan(cell.y, cell.x) * 2.0));
-	float panel = step(.45, noise(floor(uv * 1.5) + .37));
-	return min(min(a, b), mix(1.0, rosette, panel));
+	// Only some plates carry ornament; the rest stay plain polished steel.
+	float panel = step(.55, noise(floor(uv * 1.5) + .37));
+	float border = abs(fract(uv.y * .75) - .5) * 2.0;
+	border = abs(border - .92) * 6.0;
+	return mix(min(1.0, border), min(min(min(a, b), rosette), border), panel);
 }
 
 void fragment() {
@@ -51,7 +54,7 @@ void fragment() {
 	vec3 groove = normalize(vec3(-fx / e * .012 * engraving, -fy / e * .012 * engraving, 1.0));
 	vec3 plate = texture(plate_normal, uv * 1.6).rgb * 2.0 - 1.0;
 	vec3 hammer = vec3(noise(uv * 46.0) - .5, noise(uv * 46.0 + 9.1) - .5, 6.0);
-	vec3 n = normalize(vec3(plate.xy * .55 + groove.xy + hammer.xy * .08, 1.0));
+	vec3 n = normalize(vec3(plate.xy * .08 + groove.xy + hammer.xy * .1, 1.0));
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float edge = pow(1.0 - facing, 3.0);
 	vec3 base = metal_color.rgb * (.82 + .32 * noise(uv * 2.5));

@@ -854,7 +854,7 @@ func _build_flames() -> void:
 		material.shader = FireShader
 		material.set_shader_parameter("ember_color", ember)
 		material.set_shader_parameter("speed", 5.0 if layer == 0 else 7.5)
-		material.set_shader_parameter("heat", 1.2 if layer == 0 else 2.2)
+		material.set_shader_parameter("heat", .9 if layer == 0 else 1.3)
 		material.set_shader_parameter("life", 0.0)
 		node.material_override = material
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1025,7 +1025,7 @@ func _evaluate() -> void:
 			local["head"] = _e(-.12 + .03 * breath, .06 * sin(t * .37 - 1.2), .04 * sin(t * .23))
 			for k in range(1, 8): local["tail%d" % k] = _e(.05, .1 * sin(t * .8 - k * .55))
 			var growl := pow(maxf(0.0, sin(t * .9)), 8.0)
-			jaw = .05 + .22 * growl
+			jaw = .015 + .22 * growl
 			ember = maxf(ember, base_ember + .5 * growl)
 	# The head tracks the traveler: the turn spreads down the neck, the head takes most of the tilt.
 	var want := Vector2.ZERO

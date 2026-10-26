@@ -38,9 +38,10 @@ void fragment() {
 	float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	vec2 q = vec2(UV.x * 7.0, along * 4.0 - TIME * speed);
 	float tongues = fbm(q + vec2(fbm(q * .7 + TIME * .6) * 1.5, 0.0));
-	float flame = smoothstep(.32, .85, tongues + (1.0 - along) * .45) * pow(facing, 1.3);
-	vec3 hot = mix(vec3(1.0, .96, .85), ember_color.rgb, smoothstep(.04, .4, along));
-	vec3 color = mix(hot, ember_color.rgb * .18, smoothstep(.55, 1.0, along));
-	float tail = 1.0 - smoothstep(.8, 1.0, along);
+	// Separate tongues of flame, soft at the silhouette, white-hot only right at the jaws.
+	float flame = smoothstep(.48, .92, tongues + (1.0 - along) * .28) * pow(facing, 2.2);
+	vec3 hot = mix(vec3(1.0, .9, .7), ember_color.rgb, smoothstep(.0, .14, along));
+	vec3 color = mix(hot, ember_color.rgb * .15, smoothstep(.5, 1.0, along));
+	float tail = (1.0 - smoothstep(.75, 1.0, along)) * smoothstep(0.0, .05, along);
 	ALBEDO = color * flame * life * heat * tail;
 }

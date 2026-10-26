@@ -32,6 +32,7 @@ const ActorLook = preload("res://scripts/actor_look.gd")
 const Companions = preload("res://scripts/companions.gd")
 const Dungeons = preload("res://scripts/dungeons.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
+const NexusWarden = preload("res://scripts/nexus_warden.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
@@ -415,6 +416,12 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	_polish_surfaces(node)
 	_play_animation(node, clip)
 	return node
+
+func _warden(parent: Node3D, look: Dictionary) -> Node3D:
+	var warden: Node3D = NexusWarden.new()
+	warden.setup(look, quality)
+	parent.add_child(warden)
+	return warden
 
 ## A procedural dragon of species `id`; `kind` "elder" is the boss form (Sky Tyrant, Hyperdrache).
 func _dread(id: String, parent: Node3D, position: Vector3, clip: String = "Idle", kind: String = "") -> Node3D:
@@ -1221,22 +1228,23 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	body.floor_snap_length = .4
 	var collider := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = .55 if boss else .36
-	capsule.height = 2.5 if boss else 1.6
+	capsule.radius = .7 if boss else .45
+	capsule.height = 3.6 if boss else 2.5
 	collider.shape = capsule
 	collider.position.y = capsule.height * .5
 	body.add_child(collider)
 	world_root.add_child(body)
 	body.position = position
 	var infernal: bool = int(worlds[selected_world].biome) in [2,9,10]
-	var model_id := ("enemy-abyssal-archon" if boss else "enemy-infernal-sentinel") if infernal else ("enemy-bogwraith" if boss else "enemy-shardling")
-	var model := _model(model_id, body, Vector3.ZERO)
-	if boss and not infernal: model.scale = Vector3.ONE * 1.5
-	elif not boss: model.scale = Vector3.ONE * 1.12
+	# Guardians and the Nexus-Wächter are procedural knights in full plate; infernal regions blacken the steel.
+	var model := _warden(body, {"boss": boss, "accent": Color(worlds[selected_world].accent) if not boss else Color("#ff3a4a"),
+		"metal": Color("#2e2522") if infernal else (Color("#2b2c33") if boss else Color("#7d8691")),
+		"trim": Color("#b8743a") if infernal else (Color("#c9a24e") if boss else Color("#a8874a"))})
+	model.scale = Vector3.ONE * (1.4 if boss else 1.0)
 	ActorLook.apply(self, model, "boss" if boss else "guardian")
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position.y = 3.0 if boss else 2.0
+	label.position.y = 4.3 if boss else 3.0
 	label.font_size = 28
 	label.pixel_size = .006
 	label.font = Holo.body_font

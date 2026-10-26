@@ -55,6 +55,7 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
 | Drachen: prozedural geriggt (47 Knochen), Schuppen- und Membran-Shader, prozedurale Clips; ersetzt alle Drachen-GLBs über `_model` | `dread_dragon.gd`, `shaders/dragon_hide`, `shaders/dragon_membrane`; Farben in `dragons.json` (`look`) |
+| Nexus-Wächter: prozedurale Plattenritter (starre Teile an Gelenken, prozedurale Clips) für Ankerwächter, Boss und Risswächter | `nexus_warden.gd`, `shaders/god_armor` (auch Hypergötter); `game._warden` |
 | Boss-Dungeons: Hyper-Riss je Region, Himmelsarena auf 420 m, drei Wellen, Hyperdrache, vier Hypergötter mit fünf Hyperfähigkeiten und Hyperform | `dungeons.gd`, `hypergod_mesh.gd`; in `game.gd` `time_slow_until` (Zeitbruch), `scripted`/`dungeon`-Einträge in `patrols` |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
 | Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
@@ -120,6 +121,7 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
 - Fahren nutzt eine Box-Kollision; bei steilem Gelände sind Kanten möglich.
 - Der Tyrann fliegt ohne Hindernisvermeidung.
 - Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
+- Die Nexus-Wächter ersetzen die Wächter-GLBs ebenfalls nur in Godot. Ihre Kollisionskapseln sind größer (0,45/2,5 m, Boss 0,7/3,6 m).
 - Der prozedurale Drache ersetzt die Drachen-GLBs nur in Godot. Unreal und Unity nutzen weiter die GLBs; sie teilen nur die Farben aus `dragons.json`. Die Füße haben kein IK und können am Hang leicht schweben oder einsinken.
 - Drachenreiten, Nebenquests, Dialogfenster, Wegsteine und Boids-Herden sind noch nicht umgesetzt.
 - Die Fahrzeug-GLBs für Unreal sind noch nicht exportiert; das Unreal-Projekt ist nicht gebaut.

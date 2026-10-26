@@ -99,6 +99,9 @@ func _run() -> void:
 		_pose(tyrant, "Idle", 1.0, mouth + forward * 12.0 + Vector3(0, -2, 0))
 		tyrant.breathe(5.0)
 		await _shot("tyrant-fire")
+		tyrant.free()
+		tyrant = _dragon("nocthyr", stage, float(game.dragons.data.tyrant.scale) * float(species.scale), "elder")
+		game.ActorLook.apply(game, tyrant, "boss")
 		tyrant.position.y += 9.0
 		eye = _look(tyrant.position + Vector3(0, 4.0, 0), .6 + 1.4, .12, 20.0, 60.0)
 		_pose(tyrant, "Fly", .2, eye)

@@ -23,10 +23,9 @@ static func apply(game: Node3D, node: Node3D, role: String, color: Color = Color
 	if not is_instance_valid(node) or not ROLES.has(role): return
 	var spec: Dictionary = ROLES[role]
 	# The procedural dragons carry their own rim and ember light; bosses only add rage and presence.
-	if node.has_meta("dread_dragon"):
-		if role == "boss":
-			node.set_rage(true)
-			_presence(game, node, Color(str(spec.tint)), true)
+	if node.has_meta("dread_dragon") or node.has_meta("procedural_actor"):
+		if role == "boss": node.set_rage(true)
+		if role in ["boss", "guardian", "elite"]: _presence(game, node, Color(str(spec.tint)), role == "boss")
 		return
 	if int(game.quality) < int(spec.min_quality): return
 	var material := ShaderMaterial.new()

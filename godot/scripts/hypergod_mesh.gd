@@ -121,6 +121,20 @@ static func _steps(from: float, to: float, step: float) -> Array:
 static func _tex(name: String) -> Texture2D:
 	return load(TEX + name) if ResourceLoader.exists(TEX + name) else null
 
+static func _engraved(color: Color, trim: Color, glow: Color, roughness_bias: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/god_armor.gdshader")
+	material.set_shader_parameter("metal_color", color)
+	material.set_shader_parameter("inlay_color", trim)
+	material.set_shader_parameter("glow_color", glow)
+	material.set_shader_parameter("roughness", clampf(.28 + roughness_bias, .08, .9))
+	material.set_shader_parameter("engraving", 1.0)
+	material.set_shader_parameter("glow", .35)
+	material.set_shader_parameter("uv_scale", Vector2(.8, .8))
+	material.set_shader_parameter("plate_normal", _tex("metal_plate-nor_gl.jpg"))
+	material.set_shader_parameter("plate_rough", _tex("metal_plate-rough.jpg"))
+	return material
+
 static func _armor(color: Color, roughness_bias: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
@@ -231,21 +245,23 @@ static func _torso(m: Mesher) -> void:
 	m.cap(rings[0], Vector3(0, 4.04, 0), true)
 
 static func _helm(m: Mesher) -> void:
-	var rings := _vloft(m, _steps(6.9, 8.07, .03), func(y: float, a: float) -> Vector3:
+	var rings := _vloft(m, _steps(6.9, 8.07, .018), func(y: float, a: float) -> Vector3:
 		var w := _lerp_table(HELM, y, 1)
 		var d := _lerp_table(HELM, y, 2)
 		var x := -sin(a) * w
 		var front := maxf(cos(a), 0.0)
 		var z := cos(a) * d
 		# A sculpted face plate: brow ridge, eye sockets, nose ridge, cheekbones, mouth line and chin.
-		var face := .05 * _gauss(absf(x), .045) * smoothstep(7.2, 7.32, y) * (1.0 - smoothstep(7.5, 7.58, y))
-		face += .045 * _gauss(y - 7.56, .035) * smoothstep(.34, .2, absf(x))
-		face -= .05 * _gauss(absf(x) - .13, .06) * _gauss(y - 7.46, .05)
-		face += .03 * _gauss(absf(x) - .22, .07) * _gauss(y - 7.3, .07)
-		face -= .022 * _gauss(absf(x), .1) * _gauss(y - 7.16, .015)
-		face += .02 * _gauss(absf(x), .09) * _gauss(y - 6.98, .05)
+		var face := .07 * _gauss(absf(x), .04) * smoothstep(7.18, 7.3, y) * (1.0 - smoothstep(7.5, 7.58, y))
+		face += .055 * _gauss(y - 7.56, .035) * smoothstep(.34, .2, absf(x))
+		face -= .075 * _gauss(absf(x) - .13, .065) * _gauss(y - 7.46, .055)
+		face += .04 * _gauss(absf(x) - .22, .07) * _gauss(y - 7.3, .07)
+		face += .025 * _gauss(absf(x), .075) * _gauss(y - 7.2, .018)
+		face -= .03 * _gauss(absf(x), .1) * _gauss(y - 7.165, .012)
+		face += .03 * _gauss(absf(x), .07) * _gauss(y - 7.13, .02)
+		face += .035 * _gauss(absf(x), .09) * _gauss(y - 6.98, .05)
 		z += face * pow(front, 2.0)
-		return Vector3(x, y, z), 40, 2.0, 2.0)
+		return Vector3(x, y, z), 56, 2.0, 2.0)
 	m.cap(rings[0], Vector3(0, 6.9, 0), true)
 
 static func _arm(s: float, skin: Material, armor: Material, gold: Material) -> Dictionary:
@@ -349,7 +365,7 @@ static func build(spec: Dictionary) -> Dictionary:
 	var body := Node3D.new()
 	body.position.y = 2.2
 	root.add_child(body)
-	var armor := _armor(armor_color, float(spec.get("roughness", 0.0)))
+	var armor := _engraved(armor_color, trim_color, halo_color, float(spec.get("roughness", 0.0)))
 	var gold := _gold(trim_color)
 	var skin := _skin(Color(str(spec.get("skin", "#d9d2c3"))))
 	var core_glow := _emissive(core_color.lerp(halo_color, .5), 1.2)
@@ -376,6 +392,12 @@ static func build(spec: Dictionary) -> Dictionary:
 	var torso := Mesher.new()
 	_torso(torso)
 	_instance(body, torso.commit(), armor)
+	for k in range(3):
+		var lame := TorusMesh.new()
+		lame.inner_radius = .8 + k * .015
+		lame.outer_radius = .875 + k * .015
+		lame.rings = 48
+		_instance(body, lame, armor, Vector3(0, 4.3 + k * .2, 0)).scale = Vector3(1, .55, .74)
 	var core := Node3D.new()
 	core.position = Vector3(0, 5.42, .74)
 	body.add_child(core)
@@ -416,10 +438,13 @@ static func build(spec: Dictionary) -> Dictionary:
 		var temple := Vector3(.31 * s, 7.6, -.05)
 		_spike(ornaments, temple, temple + Vector3(.2 * s, .25, -.25), temple + Vector3(.28 * s, .65, -.62), .09, 6, Vector2(.35, 1.0))
 	_instance(head, ornaments.commit(), gold)
+	# Eyes burn deep in the sockets of the mask.
 	for s in [-1.0, 1.0]:
-		var slit := _instance(head, BoxMesh.new(), eye_glow, Vector3(.13 * s, 7.465, .37))
-		slit.scale = Vector3(.12, .022, .03)
-		slit.rotation = Vector3(0, .35 * s, -.12 * s)
+		var orb := SphereMesh.new()
+		orb.radius = .045
+		orb.height = .09
+		var eye_node := _instance(head, orb, eye_glow, Vector3(.13 * s, 7.46, .33))
+		eye_node.scale = Vector3(1.3, .6, .5)
 	# Pauldrons: three overlapping plates per shoulder with gold rims, and a horn fin on top.
 	var plates := Mesher.new()
 	var rims := Mesher.new()
