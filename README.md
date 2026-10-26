@@ -26,16 +26,45 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 </div>
 
+## Neu im Godot-Client
+
+**Drachen, Wächter, Helden, Tiere und Feen sind jetzt prozedural gebaut, geriggt und animiert.** Jede Fähigkeit hat ihre eigene Animation und ihren eigenen Effekt. Die Werte sind mit einem gemeinsamen Modell über alle Clients abgestimmt.
+
+| Bereich | Was es gibt |
+|---|---|
+| **Drachen** | Rig mit 47 Knochen, Schuppen- und Membran-Shader, Lauern, Blick zum Spieler, Feueratem; Elder-Form als Boss. [Design-Bilder](docs/qa/DESIGN_2026-10-25.md) |
+| **Nexus-Wächter** | Plattenritter mit gravierter Rüstung in **sechs Designs**: Ritter, Templer, Samurai, Gotik, Kristall und Infernal. Das Design wechselt je Region. |
+| **18 Heldenklassen** | Von Wächter bis Drachenritter. Jede Klasse hat eigene Werte, ein Passiv, eine Klassenfähigkeit (G / Share) und ein eigenes Rüstungskit. |
+| **Fähigkeiten** | 31 eigene Wirk-Animationen für 9 Fähigkeiten, 18 Klassenfähigkeiten und 4 Overdrives. Die 18 Klassenfähigkeiten haben außerdem eigene Effekte, zum Beispiel Hex-Wände, Arkannova, Klingentornado, Lichtlanze, Knochenklauen, Pfeilhagel, Zeitkuppel und Drachenfeuer. |
+| **Balance** | `scripts/balance.py` bewertet Schaden, Reichweite, Kontrolle, Schutz und Bewegung pro Sekunde Abklingzeit. Alle Fähigkeiten liegen innerhalb von ±12 %, alle Klassen innerhalb von ±8 %. Die Werte gelten gleich in Godot, Unreal und Unity. |
+| **Tiere** | Fuchs, Hirsch-Herde (neu), Greiffalke, Juwelfrosch, Hornkäfer, Glutläufer und Gezeitenläufer. Alle haben ein Skelett, Fell-, Schuppen- oder Chitin-Shader und laufen, galoppieren, hüpfen oder fliegen. |
+| **Feen** | Je Region ein leuchtender Pilzring mit vier tanzenden Feen. Der **Feensegen** (E / Y) gibt volles Leben und 20 s mehr Tempo. |
+
+[![Prozedurale Tiere – tatsächliche Godot-Aufnahmen](docs/qa/creatures-2026-10-26/animals.jpg)](docs/qa/SKILLS_CREATURES_2026-10-26.md)
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/qa/SKILLS_CREATURES_2026-10-26.md"><img src="docs/qa/creatures-2026-10-26/wardens.jpg" width="100%" alt="Sechs Wächter-Designs"></a></td>
+    <td width="50%"><a href="docs/qa/SKILLS_CREATURES_2026-10-26.md"><img src="docs/qa/creatures-2026-10-26/fairies.jpg" width="100%" alt="Feenkreis und Fee"></a></td>
+  </tr>
+</table>
+
+[![Alle 27 Wirkungen im Moment des Auslösens](docs/qa/skills-2026-10-26/skills.jpg)](docs/qa/SKILLS_CREATURES_2026-10-26.md)
+
+[![18 Heldenklassen](docs/qa/heroes-2026-10-26/new-classes.jpg)](docs/HANDOVER.md)
+
+<sub>Echte Godot-4.6.3-Aufnahmen (GL Compatibility, Mesa-Software-Rendering). Es gibt keine Tablet-Aufnahme und keine Bildratenzusage. Tiere, Feen, Wächter-Designs und Klasseneffekte gibt es bisher nur in Godot. Unreal hat Drachen, Ritter-Wächter, Klassen und die Balance-Werte. [Bericht: Fähigkeiten, Balance, Tiere, Feen, Wächter](docs/qa/SKILLS_CREATURES_2026-10-26.md) · [Übergabe](docs/HANDOVER.md)</sub>
+
 ## Clients und schneller Deploy
 
 **Gebaut und geprüft:** signierte ARM64-Entwicklungs-APK, zwei MJS-Webpakete und SHA256-Prüfsummen im Arbeitsbereich unter `build/android-godot/` und `build/release/`. Der Release-Dateiupload zu GitHub wurde mit HTTP 401 abgewiesen; ein öffentlicher Paketdownload wird deshalb noch nicht angeboten. [Android selbst bauen](docs/GODOT_ANDROID.md) · [MJS selbst bauen](docs/WEB_DEPLOY.md). Der Lauf auf dem physischen Xiaomi Pad 7 ist noch offen.
 
 | Client | Umfang | Start / Distribution |
 |---|---|---|
-| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen mit Worldscale-Vegetation, vier Spieler-Modelle, Fähigkeiten, wilde Patrouillen mit 30 Stufen, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
+| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen mit Worldscale-Vegetation, 18 Heldenklassen, Fähigkeiten mit eigenen Animationen und Effekten, prozedurale Drachen, Wächter, Tiere und Feen, wilde Patrouillen mit 30 Stufen, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unity 6** | Neuer Client: zwölf Regionen mit Worldscale-Flora, Kampagne, Fähigkeiten, Patrouillen, 30 Stufen, Touch und Godot-kompatiblem Speicherstand; Kern und Typprüfung ohne Editor bestanden, Editor-/Gerätelauf offen | [Einrichtung und Prüfstand](unity/README.md) |
-| **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme, jetzt mit Worldscale-Flora, geschichtetem Boden, Patrouillen, Stufen und Wildtieren aus derselben Datenquelle; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
+| **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme mit Worldscale-Flora, Patrouillen, Stufen, prozeduralen Drachen und Wächtern, 18 Heldenklassen, Bossleiste, frei belegbaren Tasten und denselben Balance-Werten; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
 
 Die zusätzliche MJS-Distribution benötigt keinen npm-Build und kein CDN. `play` enthält 25 Modellquellen mit rund **61,9 MB**, `full` alle 46 mit rund **80,7 MB**. Das sind Größen des gesamten Pakets; beim Start werden die benötigten Dateien nachgeladen. Der Kopier-/Prüfbuild dauerte hier etwa 0,1–0,6 Sekunden. Upload und tatsächliche Ladezeiten kommen hinzu.
 
@@ -175,7 +204,7 @@ Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktua
 - **Offene Welt:** bis zu 72 m erkundbar je Region, mit Händlerin, Kopfgeld-Geberin, Feindlagern mit Hauptmann, Truhen und Erinnerungssteinen.
 - **Kampf:** Combos, schwere Schläge, Ausweichen, Parade, Zielerfassung und telegraphierte Gegnerangriffe.
 - **Holo-Interface:** Glaspaneele, Neonbalken, Fähigkeitsleiste, Kompass und Minikarte, ein Menü mit sechs Tabs und Steuerungsoptionen.
-- **Superkräfte und Welt:** neun Superkräfte mit eigenen Effekten, ein fliegender Regionsdrache und fliehende Tiere.
+- **Superkräfte und Welt:** neun Superkräfte und 18 Klassenfähigkeiten mit eigenen Animationen und Effekten, ein fliegender Regionsdrache, prozedurale Tiere, die fliehen, und Feenkreise.
 
 - **Fahrzeuge und Waffen:** vier Hover-Autos, zwei fliegbare Hyperplanes und drei Hyperfuture-Waffen mit Spezialangriffen.
 

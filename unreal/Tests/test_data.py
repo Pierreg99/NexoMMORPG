@@ -129,6 +129,10 @@ class MigrationData(unittest.TestCase):
    self.keys(c['skill'],['name','text','cooldown','fx','radius'],c['id']);self.assertTrue(0<=c['skill']['fx']<=8);self.assertGreater(c['skill']['cooldown'],4)
   # The ten former style ids keep their saves.
   for old in ['Guardian','Mage','Support','Artisan','Duelist','Healer','Tracker','Summoner','Collector','Scout']:self.assertIn(old,ids)
+ def test_balance(self):
+  import subprocess
+  result=subprocess.run([sys.executable,str(ROOT/'scripts/balance.py'),'--quiet'],capture_output=True,text=True)
+  self.assertEqual(result.returncode,0,result.stdout)
  def test_story_if_present(self):
   data=self.optional('story.json')
   worlds={r['id'] for r in json.loads((DATA/'worlds.json').read_text())['worlds']}

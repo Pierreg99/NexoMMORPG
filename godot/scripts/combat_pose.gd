@@ -30,6 +30,75 @@ const ATTACKS := {
 	"heavy": [{"spine": Vector3(-.1, -.3, 0), "chest": Vector3(-.25, -.7, 0), "arm_r": Vector3(-2.4, 0, -.5), "fore_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-1.9, 0, -.3)},
 		{"spine": Vector3(.3, .3, 0), "chest": Vector3(.4, .6, 0), "arm_r": Vector3(-.8, 0, .4), "fore_r": Vector3(-.1, 0, 0), "arm_l": Vector3(-.7, 0, .3)}],
 }
+# Cast animations, one per ability, class skill and Overdrive: wind-up and release key poses, timings
+# (wind-up end, release, end in seconds), how far the body drops (negative rises) and whole-body spins.
+const CASTS := {
+	# The nine abilities.
+	"ability_0": {"t": [.25, .45, 1.0], "drop": [0.0, .35], "keys": [{"spine": Vector3(-.15, 0, 0), "chest": Vector3(-.2, 0, 0), "arm_r": Vector3(-2.8, 0, -.2), "fore_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-2.8, 0, .2), "fore_l": Vector3(-.6, 0, 0)},
+		{"spine": Vector3(.5, 0, 0), "chest": Vector3(.35, 0, 0), "head": Vector3(.2, 0, 0), "arm_r": Vector3(-.9, 0, .1), "fore_r": Vector3(-.2, 0, 0), "arm_l": Vector3(-.9, 0, -.1), "fore_l": Vector3(-.2, 0, 0), "thigh_l": Vector3(-1.2, 0, 0), "shin_l": Vector3(1.3, 0, 0), "thigh_r": Vector3(.2, 0, 0), "shin_r": Vector3(1.5, 0, 0)}]},
+	"ability_1": {"t": [.3, .45, .95], "drop": [.05, .1], "keys": [{"chest": Vector3(0, .7, 0), "spine": Vector3(0, .3, 0), "arm_r": Vector3(-.8, 0, .9), "fore_r": Vector3(-.4, 0, 0), "arm_l": Vector3(-.6, 0, 1.1), "fore_l": Vector3(-.3, 0, 0)},
+		{"chest": Vector3(.1, -.3, 0), "arm_r": Vector3(-1.55, 0, .15), "arm_l": Vector3(-1.55, 0, -.15), "thigh_l": Vector3(-.5, 0, 0), "shin_l": Vector3(.5, 0, 0)}]},
+	"ability_2": {"t": [.3, .5, 1.1], "drop": [.05, 0.0], "keys": [{"chest": Vector3(.2, 0, 0), "head": Vector3(.25, 0, 0), "arm_r": Vector3(-1.4, 0, .6), "fore_r": Vector3(-1.2, 0, 0), "arm_l": Vector3(-1.4, 0, -.6), "fore_l": Vector3(-1.2, 0, 0)},
+		{"chest": Vector3(-.25, 0, 0), "head": Vector3(-.2, 0, 0), "arm_r": Vector3(-.3, 0, -1.4), "arm_l": Vector3(-.3, 0, 1.4)}]},
+	"ability_3": {"t": [.3, .5, 1.1], "drop": [0.0, .45], "keys": [{"chest": Vector3(-.2, 0, 0), "arm_r": Vector3(-2.6, 0, -.1), "fore_r": Vector3(-.2, 0, 0)},
+		{"spine": Vector3(.6, 0, 0), "chest": Vector3(.4, 0, 0), "arm_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-.2, 0, .4), "thigh_r": Vector3(-1.4, 0, 0), "shin_r": Vector3(1.5, 0, 0), "thigh_l": Vector3(.4, 0, 0), "shin_l": Vector3(1.9, 0, 0)}]},
+	"ability_4": {"t": [.06, .16, .45], "drop": [.15, .2], "keys": [{"spine": Vector3(.6, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(.6, 0, -.2), "arm_l": Vector3(.6, 0, .2), "thigh_l": Vector3(-.8, 0, 0), "shin_l": Vector3(.9, 0, 0)},
+		{"spine": Vector3(.7, 0, 0), "chest": Vector3(.2, 0, 0), "arm_r": Vector3(.9, 0, -.3), "arm_l": Vector3(.9, 0, .3), "thigh_l": Vector3(-1.2, 0, 0), "shin_l": Vector3(.6, 0, 0), "thigh_r": Vector3(.6, 0, 0)}]},
+	"ability_5": {"t": [.3, .55, 1.1], "drop": [0.0, .05], "keys": [{"chest": Vector3(.1, 0, 0), "arm_r": Vector3(-1.6, 0, -.3), "arm_l": Vector3(-1.6, 0, .3)},
+		{"chest": Vector3(-.3, 0, 0), "spine": Vector3(-.2, 0, 0), "arm_r": Vector3(-.5, 0, -.2), "fore_r": Vector3(-2.0, 0, 0), "arm_l": Vector3(-.5, 0, .2), "fore_l": Vector3(-2.0, 0, 0)}]},
+	"ability_6": {"t": [.12, .3, .7], "drop": [.25, -.3], "keys": [{"spine": Vector3(.4, 0, 0), "arm_r": Vector3(.7, 0, 0), "arm_l": Vector3(.7, 0, 0), "thigh_l": Vector3(-.6, 0, 0), "thigh_r": Vector3(-.6, 0, 0), "shin_l": Vector3(1.0, 0, 0), "shin_r": Vector3(1.0, 0, 0)},
+		{"spine": Vector3(.3, 0, 0), "arm_r": Vector3(-1.2, 0, 0), "fore_r": Vector3(-1.0, 0, 0), "arm_l": Vector3(-1.2, 0, 0), "fore_l": Vector3(-1.0, 0, 0), "thigh_l": Vector3(-1.4, 0, 0), "thigh_r": Vector3(-1.4, 0, 0), "shin_l": Vector3(1.8, 0, 0), "shin_r": Vector3(1.8, 0, 0)}]},
+	"ability_7": {"t": [.2, .3, .8], "drop": [0.0, 0.0], "keys": [{"head": Vector3(-.2, 0, 0), "arm_r": Vector3(-2.9, 0, -.1), "fore_r": Vector3(-.3, 0, 0)},
+		{"chest": Vector3(.15, -.2, 0), "arm_r": Vector3(-1.2, 0, -.2), "fore_r": Vector3(-.2, 0, 0)}]},
+	"ability_8": {"t": [.35, .45, 1.1], "drop": [.3, -.05], "keys": [{"spine": Vector3(.5, 0, 0), "chest": Vector3(.4, 0, 0), "arm_r": Vector3(-1.0, 0, .9), "fore_r": Vector3(-1.6, 0, 0), "arm_l": Vector3(-1.0, 0, -.9), "fore_l": Vector3(-1.6, 0, 0), "thigh_l": Vector3(-.7, 0, 0), "thigh_r": Vector3(-.7, 0, 0), "shin_l": Vector3(1.3, 0, 0), "shin_r": Vector3(1.3, 0, 0)},
+		{"spine": Vector3(-.3, 0, 0), "chest": Vector3(-.35, 0, 0), "head": Vector3(-.3, 0, 0), "arm_r": Vector3(-.6, 0, -1.6), "arm_l": Vector3(-.6, 0, 1.6), "thigh_l": Vector3(0, 0, .35), "thigh_r": Vector3(0, 0, -.35)}]},
+	# The eighteen class skills.
+	"class_Guardian": {"t": [.25, .4, .9], "drop": [.05, .15], "keys": [{"chest": Vector3(0, -.4, 0), "arm_l": Vector3(-1.35, 0, .25), "fore_l": Vector3(-1.3, 0, 0), "thigh_r": Vector3(.3, 0, 0)},
+		{"spine": Vector3(.25, 0, 0), "chest": Vector3(.2, .3, 0), "arm_l": Vector3(-1.6, 0, -.1), "fore_l": Vector3(-.5, 0, 0), "thigh_l": Vector3(-.9, 0, 0), "shin_l": Vector3(.6, 0, 0)}]},
+	"class_Mage": {"t": [.45, .6, 1.2], "drop": [0.0, .2], "keys": [{"chest": Vector3(-.25, 0, 0), "head": Vector3(-.4, 0, 0), "arm_r": Vector3(-2.9, 0, .35), "fore_r": Vector3(-.9, 0, 0), "arm_l": Vector3(-2.9, 0, -.35), "fore_l": Vector3(-.9, 0, 0)},
+		{"spine": Vector3(.35, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(-.7, 0, .2), "arm_l": Vector3(-.7, 0, -.2)}]},
+	"class_Support": {"t": [.3, .45, 1.0], "drop": [0.0, 0.0], "keys": [{"head": Vector3(-.3, 0, 0), "arm_r": Vector3(-2.4, 0, -.5), "arm_l": Vector3(-.3, 0, 1.2)},
+		{"chest": Vector3(-.3, 0, 0), "arm_r": Vector3(-2.6, 0, -.9), "arm_l": Vector3(-2.6, 0, .9)}]},
+	"class_Artisan": {"t": [.25, .35, .9], "drop": [0.0, 0.0], "keys": [{"arm_r": Vector3(-2.0, 0, -.9), "fore_r": Vector3(-2.2, 0, 0), "chest": Vector3(0, -.2, 0)},
+		{"chest": Vector3(0, .25, 0), "arm_r": Vector3(-1.6, 0, 0), "arm_l": Vector3(-.3, 0, .6), "fore_l": Vector3(-1.8, 0, 0)}]},
+	"class_Duelist": {"t": [.15, .4, .75], "drop": [.15, .2], "spin": 1.0, "keys": [{"chest": Vector3(0, -.8, 0), "arm_r": Vector3(-.4, 0, -1.4), "thigh_l": Vector3(-.7, 0, 0), "shin_l": Vector3(.8, 0, 0)},
+		{"chest": Vector3(.1, .5, 0), "arm_r": Vector3(-1.5, 0, .4), "thigh_l": Vector3(-1.1, 0, 0), "thigh_r": Vector3(.5, 0, 0)}]},
+	"class_Healer": {"t": [.4, .6, 1.2], "drop": [0.0, -.05], "keys": [{"chest": Vector3(.1, 0, 0), "head": Vector3(.3, 0, 0), "arm_r": Vector3(-1.2, 0, .7), "fore_r": Vector3(-1.7, 0, 0), "arm_l": Vector3(-1.2, 0, -.7), "fore_l": Vector3(-1.7, 0, 0)},
+		{"chest": Vector3(-.3, 0, 0), "head": Vector3(-.35, 0, 0), "arm_r": Vector3(-2.6, 0, -.6), "fore_r": Vector3(-.1, 0, 0), "arm_l": Vector3(-2.6, 0, .6), "fore_l": Vector3(-.1, 0, 0)}]},
+	"class_Tracker": {"t": [.3, .42, .9], "drop": [0.0, .08], "keys": [{"spine": Vector3(-.1, 0, 0), "chest": Vector3(0, -.7, 0), "arm_r": Vector3(-2.3, 0, -1.1), "fore_r": Vector3(-1.2, 0, 0), "arm_l": Vector3(-1.3, 0, .3)},
+		{"spine": Vector3(.25, 0, 0), "chest": Vector3(.2, .5, 0), "arm_r": Vector3(-1.1, 0, .6), "fore_r": Vector3(-.1, 0, 0), "thigh_l": Vector3(-.6, 0, 0)}]},
+	"class_Summoner": {"t": [.35, .6, 1.3], "drop": [0.0, -.05], "keys": [{"arm_r": Vector3(-.5, 0, -.9), "fore_r": Vector3(-.8, 0, 0), "arm_l": Vector3(-.5, 0, .9), "fore_l": Vector3(-.8, 0, 0)},
+		{"chest": Vector3(-.2, 0, 0), "head": Vector3(-.25, 0, 0), "arm_r": Vector3(-2.2, 0, -.3), "fore_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-1.9, 0, .5)}]},
+	"class_Collector": {"t": [.3, .5, 1.0], "drop": [0.0, .05], "keys": [{"arm_r": Vector3(-1.5, 0, -.6), "arm_l": Vector3(-1.5, 0, .6)},
+		{"chest": Vector3(-.2, 0, 0), "spine": Vector3(-.15, 0, 0), "arm_r": Vector3(-1.0, 0, .3), "fore_r": Vector3(-1.6, 0, 0), "arm_l": Vector3(-1.0, 0, -.3), "fore_l": Vector3(-1.6, 0, 0), "thigh_r": Vector3(.3, 0, 0)}]},
+	"class_Scout": {"t": [.15, .25, .6], "drop": [.35, .1], "keys": [{"spine": Vector3(.7, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(.5, 0, 0), "arm_l": Vector3(-.8, 0, 0), "thigh_l": Vector3(-1.0, 0, 0), "shin_l": Vector3(1.2, 0, 0), "thigh_r": Vector3(.3, 0, 0), "shin_r": Vector3(1.0, 0, 0)},
+		{"spine": Vector3(.5, 0, 0), "arm_r": Vector3(-1.2, 0, 0), "arm_l": Vector3(.8, 0, 0), "thigh_l": Vector3(.5, 0, 0), "thigh_r": Vector3(-1.1, 0, 0), "shin_r": Vector3(.6, 0, 0)}]},
+	"class_Berserker": {"t": [.2, .3, 1.3], "drop": [.1, .05], "spin": 3.0, "keys": [{"chest": Vector3(0, .9, 0), "arm_r": Vector3(-.8, 0, -1.5), "arm_l": Vector3(-.8, 0, 1.5)},
+		{"spine": Vector3(.15, 0, 0), "arm_r": Vector3(-.2, 0, -1.5), "arm_l": Vector3(-.2, 0, 1.5)}]},
+	"class_Paladin": {"t": [.45, .6, 1.3], "drop": [.45, .5], "keys": [{"head": Vector3(-.4, 0, 0), "arm_r": Vector3(-3.0, 0, -.1), "fore_r": Vector3(-.1, 0, 0), "arm_l": Vector3(-1.2, 0, -.6), "fore_l": Vector3(-1.6, 0, 0), "thigh_r": Vector3(-1.5, 0, 0), "shin_r": Vector3(1.6, 0, 0), "thigh_l": Vector3(.3, 0, 0), "shin_l": Vector3(1.9, 0, 0)},
+		{"spine": Vector3(.5, 0, 0), "chest": Vector3(.4, 0, 0), "head": Vector3(.2, 0, 0), "arm_r": Vector3(-.8, 0, .1), "arm_l": Vector3(-1.2, 0, -.6), "fore_l": Vector3(-1.6, 0, 0), "thigh_r": Vector3(-1.5, 0, 0), "shin_r": Vector3(1.6, 0, 0), "thigh_l": Vector3(.3, 0, 0), "shin_l": Vector3(1.9, 0, 0)}]},
+	"class_Necromancer": {"t": [.3, .45, 1.0], "drop": [0.0, -.05], "keys": [{"chest": Vector3(.15, 0, 0), "head": Vector3(.1, 0, 0), "arm_r": Vector3(-1.6, 0, -.1), "fore_r": Vector3(-.4, 0, 0), "arm_l": Vector3(-1.2, 0, .4)},
+		{"spine": Vector3(-.25, 0, 0), "chest": Vector3(-.35, 0, 0), "head": Vector3(-.3, 0, 0), "arm_r": Vector3(-2.4, 0, -.6), "fore_r": Vector3(-1.4, 0, 0)}]},
+	"class_Elementarist": {"t": [.35, .6, 1.2], "drop": [0.0, 0.0], "spin": .25, "keys": [{"chest": Vector3(0, -.4, 0), "arm_r": Vector3(-2.8, 0, -.5), "arm_l": Vector3(-.4, 0, 1.0)},
+		{"spine": Vector3(.1, 0, 0), "chest": Vector3(0, .4, 0), "arm_r": Vector3(-.4, 0, -1.0), "arm_l": Vector3(-2.8, 0, .5)}]},
+	"class_Shadowblade": {"t": [.2, .3, .7], "drop": [.35, .15], "keys": [{"spine": Vector3(.6, 0, 0), "chest": Vector3(.4, 0, 0), "arm_r": Vector3(-1.4, 0, .8), "fore_r": Vector3(-1.3, 0, 0), "arm_l": Vector3(-1.4, 0, -.8), "fore_l": Vector3(-1.3, 0, 0), "thigh_l": Vector3(-.9, 0, 0), "thigh_r": Vector3(-.9, 0, 0), "shin_l": Vector3(1.4, 0, 0), "shin_r": Vector3(1.4, 0, 0)},
+		{"spine": Vector3(.2, 0, 0), "arm_r": Vector3(-.6, 0, -1.2), "arm_l": Vector3(-.6, 0, 1.2), "thigh_l": Vector3(-1.2, 0, 0), "thigh_r": Vector3(.5, 0, 0)}]},
+	"class_Ranger": {"t": [.5, .6, 1.1], "drop": [0.0, 0.0], "keys": [{"chest": Vector3(-.35, -.6, 0), "head": Vector3(-.5, 0, 0), "arm_l": Vector3(-2.6, 0, .2), "arm_r": Vector3(-2.2, 0, -.6), "fore_r": Vector3(-2.2, 0, 0)},
+		{"chest": Vector3(-.35, -.6, 0), "head": Vector3(-.5, 0, 0), "arm_l": Vector3(-2.6, 0, .2), "arm_r": Vector3(-2.0, 0, -1.2), "fore_r": Vector3(-.6, 0, 0)}]},
+	"class_Chronomancer": {"t": [.3, .6, 1.2], "drop": [0.0, 0.0], "keys": [{"head": Vector3(.1, 0, 0), "arm_r": Vector3(-1.6, 0, 0), "fore_r": Vector3(-.3, 0, 0), "arm_l": Vector3(-.5, 0, .4)},
+		{"chest": Vector3(0, .9, 0), "arm_r": Vector3(-1.6, 0, -1.0), "arm_l": Vector3(-2.3, 0, .8), "fore_l": Vector3(-.8, 0, 0)}]},
+	"class_DragonKnight": {"t": [.35, .5, 1.4], "drop": [0.0, .1], "keys": [{"spine": Vector3(-.3, 0, 0), "chest": Vector3(-.45, 0, 0), "head": Vector3(-.5, 0, 0), "arm_r": Vector3(-.4, 0, -1.2), "arm_l": Vector3(-.4, 0, 1.2), "thigh_r": Vector3(.3, 0, 0)},
+		{"spine": Vector3(.3, 0, 0), "chest": Vector3(.35, 0, 0), "head": Vector3(.25, 0, 0), "arm_r": Vector3(-1.7, 0, -.4), "arm_l": Vector3(-1.7, 0, .4), "thigh_l": Vector3(-.8, 0, 0), "shin_l": Vector3(.6, 0, 0)}]},
+	# The four Overdrives.
+	"ult_gravityWell": {"t": [.45, .6, 1.3], "drop": [-.1, .3], "keys": [{"head": Vector3(-.4, 0, 0), "arm_r": Vector3(-3.0, 0, .3), "fore_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-3.0, 0, -.3), "fore_l": Vector3(-.6, 0, 0)},
+		{"spine": Vector3(.5, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(-.5, 0, .1), "fore_r": Vector3(-.3, 0, 0), "arm_l": Vector3(-.5, 0, -.1), "fore_l": Vector3(-.3, 0, 0), "thigh_l": Vector3(-.8, 0, 0), "shin_l": Vector3(1.0, 0, 0), "thigh_r": Vector3(-.3, 0, 0), "shin_r": Vector3(1.3, 0, 0)}]},
+	"ult_chronoStasis": {"t": [.4, .6, 1.3], "drop": [0.0, .05], "keys": [{"chest": Vector3(-.2, 0, 0), "arm_r": Vector3(-1.5, 0, -1.4), "arm_l": Vector3(-1.5, 0, 1.4)},
+		{"chest": Vector3(.15, 0, 0), "head": Vector3(.2, 0, 0), "arm_r": Vector3(-1.3, 0, .8), "fore_r": Vector3(-1.6, 0, 0), "arm_l": Vector3(-1.3, 0, -.8), "fore_l": Vector3(-1.6, 0, 0)}]},
+	"ult_orbitalLance": {"t": [.5, .65, 1.3], "drop": [0.0, 0.0], "keys": [{"head": Vector3(-.6, 0, 0), "chest": Vector3(-.3, 0, 0), "arm_r": Vector3(-3.0, 0, 0), "arm_l": Vector3(-2.6, 0, .4), "fore_l": Vector3(-1.0, 0, 0)},
+		{"chest": Vector3(.2, .2, 0), "arm_r": Vector3(-1.4, 0, -.1), "arm_l": Vector3(-1.0, 0, .3), "fore_l": Vector3(-1.4, 0, 0)}]},
+	"ult_nexusWings": {"t": [.35, .55, 1.4], "drop": [.2, -.35], "keys": [{"spine": Vector3(.4, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(-.8, 0, .9), "fore_r": Vector3(-1.4, 0, 0), "arm_l": Vector3(-.8, 0, -.9), "fore_l": Vector3(-1.4, 0, 0), "thigh_l": Vector3(-.6, 0, 0), "thigh_r": Vector3(-.6, 0, 0), "shin_l": Vector3(1.0, 0, 0), "shin_r": Vector3(1.0, 0, 0)},
+		{"spine": Vector3(-.25, 0, 0), "chest": Vector3(-.4, 0, 0), "head": Vector3(-.45, 0, 0), "arm_r": Vector3(-1.2, 0, -1.6), "arm_l": Vector3(-1.2, 0, 1.6)}]},
+}
 const GUARD := {"chest": Vector3(.1, -.15, 0), "arm_l": Vector3(-1.35, 0, .25), "fore_l": Vector3(-1.3, 0, 0), "arm_r": Vector3(-.9, 0, -.2), "fore_r": Vector3(-1.2, 0, 0)}
 const CAST := {"chest": Vector3(-.15, 0, 0), "head": Vector3(-.2, 0, 0), "arm_r": Vector3(-1.7, 0, .2), "fore_r": Vector3(-.3, 0, 0), "arm_l": Vector3(-1.7, 0, -.2), "fore_l": Vector3(-.3, 0, 0)}
 const DODGE := {"spine": Vector3(.5, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r": Vector3(-.6, 0, -.3), "arm_l": Vector3(-.6, 0, .3),
@@ -46,6 +115,9 @@ var strike := .55
 var charge := 0.0
 var guard := 0.0
 var cast := 0.0
+## Named cast animation (CASTS) and seconds since it began; empty plays the plain CAST blend.
+var cast_style := ""
+var cast_time := 99.0
 var dodge := 0.0
 var flinch := 0.0
 var air := 0.0
@@ -83,11 +155,42 @@ func current_pose() -> Dictionary:
 		else:
 			_add(pose, hit, 1 - ease((phase - strike) / maxf(.001, 1 - strike), 1.6))
 	_add(pose, GUARD, guard)
-	_add(pose, CAST, cast)
+	if CASTS.has(cast_style) and cast_time < float(CASTS[cast_style].t[2]): _cast_pose(pose, CASTS[cast_style], cast_time)
+	else: _add(pose, CAST, cast)
 	_add(pose, DODGE, dodge)
 	_add(pose, FLINCH, flinch)
 	_add(pose, AIR, air * (1 - dodge))
 	return pose
+
+## Wind-up, release and recovery weights of a cast at `t` seconds: [wind-up key, release key, progress].
+static func cast_weights(spec: Dictionary, t: float) -> Vector3:
+	var times: Array = spec.t
+	var wind := float(times[0])
+	var release := float(times[1])
+	var finish := float(times[2])
+	if t < 0.0 or t >= finish: return Vector3.ZERO
+	if t < wind: return Vector3(ease(t / wind, .6), 0, 0)
+	if t < release:
+		var k := ease((t - wind) / (release - wind), .4)
+		return Vector3(1.0 - k, k, (t - wind) / (finish - wind))
+	# Hold the release a moment, then recover to the locomotion clip.
+	var hold := release + (finish - release) * .35
+	var fade := 1.0 if t < hold else 1.0 - ease((t - hold) / (finish - hold), 1.6)
+	return Vector3(0, fade, (t - wind) / (finish - wind))
+
+func _cast_pose(pose: Dictionary, spec: Dictionary, t: float) -> void:
+	var w := cast_weights(spec, t)
+	_add(pose, spec.keys[0], w.x)
+	_add(pose, spec.keys[1], w.y)
+	var spin := float(spec.get("spin", 0.0))
+	if spin != 0.0 and w.z > 0.0: pose["hips"] = pose.get("hips", Vector3.ZERO) + Vector3(0, TAU * spin * ease(clampf(w.z, 0, 1), -1.4), 0)
+
+## How far the avatar sinks (positive) or rises during the current cast, in metres.
+func cast_drop() -> float:
+	if not CASTS.has(cast_style): return 0.0
+	var spec: Dictionary = CASTS[cast_style]
+	var w := cast_weights(spec, cast_time)
+	return float(spec.drop[0]) * w.x + float(spec.drop[1]) * w.y
 
 static func _add(pose: Dictionary, source: Dictionary, weight: float) -> void:
 	if weight <= .001: return

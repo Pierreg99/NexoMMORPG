@@ -6,9 +6,9 @@ int main()
 {
     using namespace NexoCombatTuning;
     const auto Near = [](double A, double B) { return std::abs(A - B) < 1e-9; };
-    assert(Abilities().size() == 9 && AbilityFor(-3).Damage == 40 && AbilityFor(42).Damage == 55);
-    assert(AbilityFor(0).Burn == 4 && AbilityFor(1).Push == 3 && AbilityFor(2).Slow == 3 && AbilityFor(3).Root == 4);
-    assert(AbilityFor(4).Phase == .35 && AbilityFor(5).Push == -2 && AbilityFor(6).Arrive && AbilityFor(7).Echo && AbilityFor(7).Root == 1);
+    assert(Abilities().size() == 9 && AbilityFor(-3).Damage == 24 && AbilityFor(42).Damage == 48);
+    assert(AbilityFor(0).Burn == 2.5 && AbilityFor(1).Push == 3 && AbilityFor(2).Slow == 3 && AbilityFor(3).Root == 4);
+    assert(AbilityFor(4).Phase == .55 && AbilityFor(5).Push == -2 && AbilityFor(6).Arrive && AbilityFor(7).Echo && AbilityFor(7).Root == 1);
     assert(Near(CooldownScale(1), 1) && Near(CooldownScale(11), .9) && Near(CooldownScale(30), .75) && Near(CooldownScale(99), .75));
     // Burns: six ticks, one per update, refilled by a new ignite.
     assert(BurnTicks() == 6);

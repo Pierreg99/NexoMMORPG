@@ -10,6 +10,8 @@ const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const Heroes = preload("res://scripts/heroes.gd")
+const SkillFX = preload("res://scripts/skill_fx.gd")
+const Fairies = preload("res://scripts/fairies.gd")
 const BiomeFlora = preload("res://scripts/biome_flora.gd")
 const CombatRules = preload("res://scripts/combat_rules.gd")
 const CombatPose = preload("res://scripts/combat_pose.gd")
@@ -34,6 +36,7 @@ const Companions = preload("res://scripts/companions.gd")
 const Dungeons = preload("res://scripts/dungeons.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const NexusWarden = preload("res://scripts/nexus_warden.gd")
+const Beast = preload("res://scripts/beast.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -101,6 +104,10 @@ var touch_seen := false
 var hotbar_select: Array = []
 var open_world: RefCounted
 var fx: RefCounted
+## Class skill set pieces (skill_fx.gd), one per hero class.
+var skill_fx: RefCounted
+## Fairy ring of the region (fairies.gd).
+var fairy_ring: RefCounted
 var eye: RefCounted
 var ultimates: RefCounted
 var traversal: RefCounted
@@ -239,6 +246,8 @@ func _ready() -> void:
 	heroes.select(selected_class)
 	open_world = OpenWorld.new(self)
 	fx = PowerFX.new(self)
+	skill_fx = SkillFX.new(self, fx)
+	fairy_ring = Fairies.new(self)
 	traversal = Traversal.new(self)
 	eye = NexusEye.new(self)
 	ultimates = Ultimates.new(self, traversal, eye)
@@ -406,6 +415,8 @@ func _ring(parent: Node3D, position: Vector3, radius: float, material: Material,
 func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
 	# Every dragon species is the procedural, rigged dread dragon instead of its imported GLB.
 	if dragons != null and dragons.has_species(id): return _dread(id, parent, position, clip)
+	# Fox, raptor, frog, beetle, stag and both mounts are procedural, rigged animals (beast.gd).
+	if Beast.has_species(id): return _beast(id, parent, position, clip)
 	var path := "res://Assets/Models/" + id + ".glb"
 	var scene: PackedScene = model_cache.get(id)
 	if scene == null and ResourceLoader.exists(path):
@@ -424,6 +435,15 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	_polish_surfaces(node)
 	_play_animation(node, clip)
 	return node
+
+func _beast(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
+	var beast: Node3D = Beast.new()
+	beast.setup(id, quality)
+	parent.add_child(beast)
+	beast.position = position
+	beast.set_meta("model_id", id)
+	beast.play_clip(clip)
+	return beast
 
 func _warden(parent: Node3D, look: Dictionary) -> Node3D:
 	var warden: Node3D = NexusWarden.new()
@@ -689,6 +709,7 @@ func _build_world() -> void:
 	companions.build()
 	story.enter_region()
 	_spawn_wildlife()
+	fairy_ring.build()
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
 	camera_rig.rotation.y = -PI / 2
@@ -1003,7 +1024,15 @@ func _spawn_wildlife() -> void:
 			if _ground(center.x, center.y) > -.2 and not (biome in [2, 9] and center.x > 20) and not (biome >= 6 and center.x > 22): break
 		var node := _model(ground_kind, world_root, Vector3(center.x, _ground(center.x, center.y), center.y), clip)
 		ActorLook.apply(self, node, "animal")
-		wildlife.append({"node": node, "center": center, "phase": random.randf() * TAU, "radius": random.randf_range(3, 6), "speed": random.randf_range(.12, .2), "flying": false})
+		wildlife.append({"node": node, "center": center, "phase": random.randf() * TAU, "radius": random.randf_range(3, 6), "speed": random.randf_range(.12, .2), "flying": false, "clip": clip})
+	# A small herd of red deer grazes in the green and frozen regions, away from the camp.
+	if biome in [0, 1, 4, 6, 7, 8]:
+		var meadow := Vector2(-30, -22).rotated(selected_world * .7)
+		if _ground(meadow.x, meadow.y) < -.2: meadow = Vector2(-24, 18)
+		for i in range(3):
+			var node := _model("fauna-stag", world_root, Vector3(meadow.x, _ground(meadow.x, meadow.y), meadow.y), "Walk")
+			node.scale = Vector3.ONE * (1.0 if i == 0 else .85)
+			wildlife.append({"node": node, "center": meadow, "phase": i * 1.9, "radius": 4.0 + i * 1.5, "speed": .07 + i * .015, "flying": false, "clip": "Walk"})
 	for i in range(3):
 		var node := _model("fauna-bird", world_root, Vector3.ZERO, "Fly")
 		wildlife.append({"node": node, "center": Vector2(random.randf_range(-10, 10), random.randf_range(-10, 10)), "phase": i * 2.1, "radius": 14.0 + i * 6.0, "speed": .22 - i * .04, "flying": true, "height": 9.0 + i * 2.5})
@@ -1031,6 +1060,12 @@ func _wildlife_react(delta: float) -> void:
 		else: offset = offset.move_toward(Vector2.ZERO, delta * 1.2)
 		entry.offset = offset.limit_length(16.0)
 		entry.away = away.normalized() if fleeing else Vector2.ZERO
+		if entry.node.has_method("set_pace"):
+			# Procedural animals break into a gallop (frogs hop faster) and settle back to their walk.
+			var calm := str(entry.get("clip", "Walk"))
+			entry.node.play_clip(calm if calm == "Hop" else ("Run" if fleeing else calm))
+			entry.node.set_pace(1.8 if fleeing and calm == "Hop" else 1.0)
+			continue
 		var animator := _animation_player(entry.node)
 		if animator != null: animator.speed_scale = 2.2 if fleeing else 1.0
 
@@ -1243,11 +1278,10 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	body.add_child(collider)
 	world_root.add_child(body)
 	body.position = position
-	var infernal: bool = int(worlds[selected_world].biome) in [2,9,10]
-	# Guardians and the Nexus-Wächter are procedural knights in full plate; infernal regions blacken the steel.
-	var model := _warden(body, {"boss": boss, "accent": Color(worlds[selected_world].accent) if not boss else Color("#ff3a4a"),
-		"metal": Color("#2e2522") if infernal else (Color("#2b2c33") if boss else Color("#7d8691")),
-		"trim": Color("#b8743a") if infernal else (Color("#c9a24e") if boss else Color("#a8874a"))})
+	# Guardians wear their region's armor design (nexus_warden.gd REGION_STYLES); the Nexus-Wächter is the horned knight.
+	var look := {"boss": boss, "accent": Color(worlds[selected_world].accent) if not boss else Color("#ff3a4a"),
+		"style": NexusWarden.REGION_STYLES[selected_world % NexusWarden.REGION_STYLES.size()]}
+	var model := _warden(body, look)
 	model.scale = Vector3.ONE * (1.4 if boss else 1.0)
 	ActorLook.apply(self, model, "boss" if boss else "guardian")
 	var label := Label3D.new()
@@ -1386,6 +1420,7 @@ func _process(delta: float) -> void:
 	BiomeFlora.animate(flora, clock)
 	if combat != null and camera != null: combat.animate(delta)
 	if fx != null: fx.update(delta)
+	if fairy_ring != null: fairy_ring.update(delta)
 	# Dragons turn their heads to follow the traveler.
 	DreadDragon.watch = player.position + Vector3(0, 1.5, 0) if player != null and health > 0 and not photo else Vector3.INF
 	if vehicles != null: vehicles.update(delta)
@@ -1664,6 +1699,7 @@ func _interact() -> void:
 			_save_progress()
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
+	if fairy_ring.interact(): return
 	if open_world.interact(): return
 	if companions.interact(): return
 	if vehicles.try_interact(): return
@@ -1684,6 +1720,8 @@ func _interaction_prompt() -> String:
 		return "Anker %d · aktiv" % (i + 1) if int(state.anchors) & (1 << i) else "E / Y · Anker %d aktivieren" % (i + 1)
 	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
+	var blessing: String = fairy_ring.prompt()
+	if not blessing.is_empty(): return blessing
 	var place: String = open_world.prompt()
 	if not place.is_empty(): return place
 	var friend: String = companions.prompt()
@@ -1729,7 +1767,8 @@ func _cast(index: int) -> bool:
 			if target.health > 0 and target.body.position.distance_to(player.position) <= radius: target.slow_until = clock + float(tuning.slow)
 	if tuning.get("echo", false): combat.queue_pulse(player.position, damage * .5, radius, Color(skill.color))
 	heroes.on_ability_cast(arrival, damage, radius, Color(skill.color))
-	if mode not in [4, 6]: combat.cast_at = clock
+	combat.cast_at = clock
+	combat.cast_style = "ability_%d" % mode
 	fx.spawn(mode, player.position, maxf(radius, 1.5), Color(skill.color), arrival, struck)
 	notice = str(skill.name)
 	_grant_xp(earned)
@@ -2927,6 +2966,7 @@ func _smoke_test() -> void:
 	for index in range(skills.size()):
 		cooldowns.clear()
 		_check(_cast(index), "each offered ability casts")
+		_check(CombatPose.CASTS.has(combat.cast_style), "own cast animation for ability %d" % index)
 		_check(not _cast(index), "each offered ability has a cooldown")
 	# Hero classes: every class has its stats, kit and a working class skill with a cooldown.
 	var hero_ids: Array = []
@@ -2940,6 +2980,7 @@ func _smoke_test() -> void:
 		_check(_max_health(1) == roundf(Rules.max_health(1) * float(entry.stats.health)), "class health for " + str(entry.id))
 		health = _max_health(_player_level())
 		_check(heroes.cast() and not heroes.cast() and heroes.remaining() > 0, "class skill casts once for " + str(entry.id))
+		_check(CombatPose.CASTS.has(combat.cast_style) and combat.cast_style == "class_" + str(entry.id), "own cast animation for " + str(entry.id))
 	_select_class("Paladin")
 	health = 5.0
 	shield_until = 0.0
@@ -2958,6 +2999,29 @@ func _smoke_test() -> void:
 	_check(fresh > heroes.outgoing(probe, 10.0) * 1.7, "Hinterhalt strikes unhurt targets harder")
 	_select_class("Scout")
 	health = _max_health(_player_level())
+	# Fairy ring: four fairies dance over it and the blessing heals and hastes once per cooldown.
+	_check(fairy_ring.fairies.size() == 4 and is_instance_valid(fairy_ring.root), "fairy ring with four fairies")
+	var before_ring := player.position
+	player.position = fairy_ring.center
+	health = 10.0
+	_check(fairy_ring.prompt().begins_with("E / Y") and fairy_ring.interact() and health == _max_health(_player_level()) and heroes.speed_factor() > heroes.stat("speed"), "Feensegen heals and hastens")
+	_check(not fairy_ring.prompt().begins_with("E / Y"), "Feensegen has a cooldown")
+	player.position = before_ring
+	# Wildlife is procedural and rigged: every species builds, and a fleeing animal breaks into a run.
+	var procedural_animals := wildlife.filter(func(entry: Dictionary) -> bool: return is_instance_valid(entry.node) and entry.node.has_meta("beast"))
+	_check(procedural_animals.size() == wildlife.size() and wildlife.size() >= 8, "wildlife is procedural and rigged")
+	for key in Beast.SPECIES:
+		var probe_beast := _beast(str(key), world_root, Vector3(0, -50, 0), "Walk")
+		_check((probe_beast.get_node("Skeleton3D") as Skeleton3D).get_bone_count() >= 8 and probe_beast.get_node("Skeleton3D").get_child_count() >= 2, "procedural %s builds" % key)
+		probe_beast.free()
+	var runner: Dictionary = procedural_animals.filter(func(entry: Dictionary) -> bool: return not entry.flying and entry.get("clip") == "Walk")[0] if not procedural_animals.is_empty() else {}
+	if not runner.is_empty():
+		var before_flee := player.position
+		player.position = runner.node.position + Vector3(1, 0, 0)
+		_wildlife_react(.1)
+		_check(runner.node.clip == "Run", "a startled animal runs")
+		player.position = before_flee
+		_wildlife_react(.1)
 	for item in items:
 		inventory[item.id] = 1
 		equipped = str(item.id)

@@ -47,6 +47,9 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Weltkarte mit Relief, Legende, Gegnern | `world_map.gd` |
 | Nexus-Außenposten je Region | `neo_outpost.gd`, `shaders/holo_billboard` |
 | Effekte der neun Fähigkeiten, Trefferfunken | `power_fx.gd`, `shaders/power_fx` |
+| Eigene Wirk-Animation je Fähigkeit, Klassenfähigkeit und Overdrive (31 Posen: Ausholen, Auslösen, Absinken, Drehung) | `combat_pose.gd` (`CASTS`), `combat.gd` (`cast_style`) |
+| Eigene VFX je Klassenfähigkeit (18 Effekte: Bollwerk, Arkanschlag, Seelenernte, Elementarsturm, Drachenstoß …) | `skill_fx.gd` (`play`), aufgerufen aus `heroes.cast` |
+| Balance-Modell: Wert pro Sekunde Abklingzeit, Reichweite, Klassen-Score; Band ±12 % / ±8 % | `scripts/balance.py` (in `unreal/Tests/test_data.py`) |
 | Nexus-Auge (X): Scan-Sicht, Sonar, Markierungen durch Gelände, Schwachpunkt-Bonus | `nexus_eye.gd`, `shaders/nexus_eye` |
 | Overdrive (5–8, Gamepad-Rad über Touchpad): Gravity Well, Chrono Stasis, Orbital Lance, Nexus Wings | `ultimates.gd`, `ultimate_fx.gd`, `hud_overdrive.gd`, `superpower_data.gd` |
 | Doppelsprung, Coyote-Sprung, Luftsprint, Gleiten, Flug | `traversal.gd` |
@@ -56,11 +59,12 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Hyperfuture-Waffen: Plasmaklinge, Gravhammer, Pulsspeer mit Spezialangriffen | `weapon_mesh.gd`, `combat_rules.gd` (`SPECIALS`), `combat.gd` (`_special`) |
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
 | Drachen: prozedural geriggt (47 Knochen), Schuppen- und Membran-Shader, prozedurale Clips; ersetzt alle Drachen-GLBs über `_model` | `dread_dragon.gd`, `shaders/dragon_hide`, `shaders/dragon_membrane`; Farben in `dragons.json` (`look`) |
-| Nexus-Wächter: prozedurale Plattenritter (starre Teile an Gelenken, prozedurale Clips) für Ankerwächter, Boss und Risswächter | `nexus_warden.gd`, `shaders/god_armor` (auch Hypergötter); `game._warden` |
+| Nexus-Wächter: prozedurale Plattenritter (starre Teile an Gelenken, prozedurale Clips) für Ankerwächter, Boss und Risswächter; sechs Designs (Ritter, Templer, Samurai, Gotik, Kristall, Infernal) je Region über `REGION_STYLES` | `nexus_warden.gd` (`STYLES`), `shaders/god_armor` (auch Hypergötter); `game._warden` |
 | Steuerung und Menüs: frei belegbare Tasten, Prompts passend zum Gerät, Touch-Analogstick mit Auto-Sprint, Kontext-Aktionstaste, Touch-Größe/-Deckkraft/Linkshänder, Gamepad-Menüführung (LB/RB, B), Komfort (Zielhilfe, Wackeln, Schadenszahlen, HUD-Größe), Boss-Leiste, Schnellreise auf der Karte | `controls.gd`, `boss_bar.gd`, `world_map.gd`; in `game.gd` `_boss_status`, `_travel_rows`, `_fast_travel` |
 | Boss-Dungeons: Hyper-Riss je Region, Himmelsarena auf 420 m, drei Wellen, Hyperdrache, vier Hypergötter mit fünf Hyperfähigkeiten und Hyperform | `dungeons.gd`, `hypergod_mesh.gd`; in `game.gd` `time_slow_until` (Zeitbruch), `scripted`/`dungeon`-Einträge in `patrols` |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
-| Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
+| Tiere: prozedural geriggt wie die Drachen; Fuchs, Hirsch (neu, Herde), Greiffalke, Juwelfrosch, Hornkäfer, Glutläufer und Gezeitenläufer ersetzen die Tier-GLBs über `_model`; Clips Idle, Walk, Run, Hop, Fly, Attack_A, Hit, Death; Blick zum Spieler; fliehen im Galopp | `beast.gd`, `shaders/beast`, `shaders/beast_feather`; `game._beast`, `_wildlife_react` |
+| Feenkreise: je Region ein Pilzring mit vier Feen (Libellenflügel-Shader, Glühen, Funkenspur); Feensegen E/Y = volles Leben und 20 s Tempo 1,2, alle 90 s | `fairies.gd`, `fairy.gd`, `shaders/fairy_wing` |
 
 **Speicherformat v1**, additive Felder: Fortschritt, Inventar, Gold, `world_state` und `settings` (inklusive Komfortoptionen, Touch-Layout und Tastenbelegung). `world_state` hält pro Region Truhen, Lager, Steine, Kopfgeld, Tyrann, Dungeon und das Flag „erzählt“. Dazu kommen Overdrive, Hotbar und EP.
 
@@ -147,7 +151,8 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
 - Fahren nutzt eine Box-Kollision; bei steilem Gelände sind Kanten möglich.
 - Der Tyrann fliegt ohne Hindernisvermeidung.
 - Hypergötter und Hyperdrache laufen ohne Navigation direkt über die Arena. Die Begleiterin wartet unten, solange du im Riss bist.
-- Nexus-Wächter und Dread Dragon gibt es jetzt in Godot und Unreal; Unity nutzt weiter die GLBs. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
+- Nexus-Wächter und Dread Dragon gibt es jetzt in Godot und Unreal; Unity nutzt weiter die GLBs. Die sechs Wächter-Designs, die prozeduralen Tiere, die Feen und die Klassen-VFX gibt es bisher nur in Godot; Unreal zeigt weiter den Ritter und die Tier-GLBs.
+- Die Balance ist ein Modell (`scripts/balance.py`), keine Messung aus Spielrunden. Die Tiere haben kein Fuß-IK. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
 - In Unreal fehlen die Schuppen-, Membran- und Gravur-Shader. Haut und Rüstung sind dort Vertex-Farbe plus PBR-Werte. Die neuen Unreal-Komponenten sind nicht kompiliert. Das CPU-Skinning (Stufe 1 ≈ 14 000 Vertizes) ist nicht gemessen.
 - Heldenklassen in Unreal:
   - Verlangsamen wird zu kurzem Festhalten; Phase wirkt dort als Schild.

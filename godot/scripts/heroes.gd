@@ -200,10 +200,10 @@ func cast() -> bool:
 			elif skill.has("root"): target.root_until = maxf(float(target.get("root_until", 0.0)), game.clock + float(skill.root))
 			if skill.has("slow") and target.health > 0: target.slow_until = game.clock + float(skill.slow)
 	if skill.get("echo", false): game.combat.queue_pulse(center, damage * .5, radius, tint)
-	if dash <= 0: game.combat.cast_at = game.clock
-	# Cones show their blast in front of the traveler; everything else rings the caster or the landing point.
-	var fx_at := origin + facing * radius * .55 if cone > 0 else origin
-	game.fx.spawn(int(skill.fx), fx_at, maxf(radius * (.45 if cone > 0 else 1.0), 1.5), tint, center, struck)
+	game.combat.cast_at = game.clock
+	game.combat.cast_style = "class_" + str(current.id)
+	# Every class has its own set piece (skill_fx.gd).
+	game.skill_fx.play(str(current.id), origin, center, facing, maxf(radius, 1.5), tint, struck)
 	game.notice = "%s · %s" % [current.name, skill.name]
 	game._grant_xp(earned)
 	return true

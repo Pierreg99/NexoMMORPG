@@ -530,7 +530,7 @@ func _minion(at: Vector3, elite: bool, title: String) -> Dictionary:
 	var entry: Dictionary = game._spawn_creature(at, elite, -1)
 	# Rift guards are humanoid regardless of the region's wildlife.
 	(entry.visual as Node3D).queue_free()
-	var model: Node3D = game._warden(entry.body, {"boss": elite, "accent": halo, "metal": Color("#1e2230"), "trim": halo.darkened(.2), "cape": halo.darkened(.7), "engraving": .8})
+	var model: Node3D = game._warden(entry.body, {"boss": elite, "style": "gothic", "accent": halo, "metal": Color("#1e2230"), "trim": halo.darkened(.2), "cape": halo.darkened(.7), "engraving": .8})
 	model.scale = Vector3.ONE * (.92 if elite else .78)
 	game.ActorLook.apply(game, model, "elite" if elite else "enemy", halo)
 	entry.visual = model

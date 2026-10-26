@@ -16,6 +16,23 @@ const God = preload("res://scripts/hypergod_mesh.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 
 static var mesh_cache := {}
+## Six armor designs. Each region's guardians wear one (REGION_STYLES); the boss keeps the horned knight.
+## knight: great helm with T-visor, layered pauldrons, greatsword and cape
+## templar: flat-topped great helm with a cross visor, round pauldron, white tabard, longsword and kite shield
+## samurai: lacquered kabuto with crescent crest, menpo mask, o-sode plates, skirt lames and a katana
+## gothic: fluted sallet with a spike, fluted spiked pauldrons, black cape and a halberd
+## crystal: faceted crystal head and shoulder shards, orbiting crystals and a crystal warhammer
+## infernal: horned skull helm, spiked pauldrons smouldering with embers and a greataxe
+const STYLES := {
+	"knight": {"metal": "#7d8691", "trim": "#a8874a", "engraving": .45, "roughness": .32},
+	"templar": {"metal": "#c3c9d2", "trim": "#d6b25a", "engraving": .3, "roughness": .28, "cape": "#ece6d8", "cross": "#b3202a"},
+	"samurai": {"metal": "#1d2633", "trim": "#c9a24e", "engraving": .2, "roughness": .22, "lacquer": "#8a1c22"},
+	"gothic": {"metal": "#3a3f48", "trim": "#9aa1ab", "engraving": .7, "roughness": .3, "cape": "#17181d"},
+	"crystal": {"metal": "#34405e", "trim": "#9fd8ff", "engraving": .2, "roughness": .2, "crystal": "#7fe9ff"},
+	"infernal": {"metal": "#2e2522", "trim": "#b8743a", "engraving": .8, "roughness": .36, "cape": "#3a0d08"}}
+const REGION_STYLES := ["knight", "gothic", "infernal", "samurai", "templar", "gothic", "samurai", "templar", "crystal", "crystal", "infernal", "knight"]
+var style := "knight"
+var orbit: Node3D
 
 var joints := {}
 var clip := "Idle"
@@ -164,6 +181,161 @@ static func _cape() -> ArrayMesh:
 			m.tri(grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
 	return m.commit()
 
+# ---------------------------------------------------------------- style parts
+
+## Flat-topped great helm of the templar (cross visor added as parts).
+static func _helm_templar() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var table := [[0.0, .13, .14], [.1, .16, .17], [.3, .165, .175], [.4, .16, .17], [.42, .155, .165]]
+	var rings := God._vloft(m, God._steps(0.0, .42, .03), func(y: float, a: float) -> Vector3:
+		var w := God._lerp_table(table, y, 1)
+		var d := God._lerp_table(table, y, 2)
+		var front := maxf(cos(a), 0.0)
+		# A vertical ridge down the face and breaths holes as small dents.
+		return Vector3(-sin(a) * w, y, cos(a) * d + .012 * God._gauss(sin(a) * w, .02) * pow(front, 6.0)), 28, 2.0, 3.0)
+	m.cap(rings[0], Vector3.ZERO, true)
+	m.cap(rings[-1], Vector3(0, .42, 0), false)
+	return m.commit()
+
+## Kabuto bowl with a flared neck guard (the menpo mask and crest are separate parts).
+static func _helm_samurai() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var rings := God._vloft(m, God._steps(0.0, 1.0, .08), func(f: float, a: float) -> Vector3:
+		var polar := lerpf(1.62, .03, f)
+		# Ridged bowl: vertical plates show as soft ribs.
+		var rib := 1.0 + .03 * pow(absf(cos(a * 12.0)), 6.0)
+		return Vector3(-sin(a) * .17 * sin(polar) * rib, .2 + .2 * cos(polar), cos(a) * .18 * sin(polar) * rib), 36, 2.0, 2.0)
+	m.cap(rings[-1], Vector3(0, .4, 0), false)
+	# Shikoro: three flaring lames around the back and sides of the neck.
+	for k in range(3):
+		var lame := God._vloft(m, [.0, 1.0], func(f: float, a: float) -> Vector3:
+			var spread := (a - PI) * .78 + PI
+			var r := .19 + k * .035 + f * .06
+			return Vector3(-sin(spread) * r, .2 - k * .06 - f * .06, cos(spread) * r * .95), 20, 2.0, 2.0)
+		m.stitch(lame[1], lame[0])
+	return m.commit()
+
+## Sallet: a rounded skull that sweeps into a long tail over the nape, with a narrow eye slit and a spike.
+static func _helm_gothic() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var rings := God._vloft(m, God._steps(0.0, 1.0, .07), func(f: float, a: float) -> Vector3:
+		var polar := lerpf(1.7, .03, f)
+		var back := maxf(-cos(a), 0.0)
+		var tail := pow(back, 2.0) * smoothstep(.45, 0.0, f) * .14
+		var flute := 1.0 + .04 * pow(absf(sin(a * 7.0)), 8.0)
+		return Vector3(-sin(a) * .165 * sin(polar) * flute, .16 + .27 * cos(polar) - tail * .4, cos(a) * .18 * sin(polar) * flute - tail), 32, 2.0, 2.0)
+	m.cap(rings[-1], Vector3(0, .43, 0), false)
+	God._spike(m, Vector3(0, .42, 0), Vector3(0, .5, -.01), Vector3(0, .62, -.04), .03, 6)
+	return m.commit()
+
+## Faceted crystal head: a six-sided gem shell with a crown of shards.
+static func _helm_crystal() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var table := [[0.0, .1, .1], [.12, .16, .17], [.3, .15, .16], [.42, .06, .07], [.47, .005, .005]]
+	var rings := God._vloft(m, God._steps(0.0, .47, .06), func(y: float, a: float) -> Vector3:
+		return Vector3(-sin(a) * God._lerp_table(table, y, 1), y, cos(a) * God._lerp_table(table, y, 2)), 6, 1.0, 2.0)
+	m.cap(rings[0], Vector3.ZERO, true)
+	for k in range(5):
+		var a := (k - 2) * .45
+		var base := Vector3(sin(a) * .1, .36, -cos(a) * .04)
+		God._spike(m, base, base + Vector3(sin(a) * .06, .14, -.03), base + Vector3(sin(a) * .12, .3 - absf(k - 2) * .05, -.06), .045, 4)
+	return m.commit()
+
+## Horned skull helm: the knight's helm with great curling horns and jaw spikes.
+static func _helm_infernal() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var table := [[0.0, .13, .15], [.1, .16, .18], [.25, .165, .19], [.36, .13, .15], [.42, .05, .06], [.435, .005, .005]]
+	var rings := God._vloft(m, God._steps(0.0, .435, .025), func(y: float, a: float) -> Vector3:
+		var front := maxf(cos(a), 0.0)
+		var x := -sin(a) * God._lerp_table(table, y, 1)
+		var z := cos(a) * God._lerp_table(table, y, 2) * (1.0 - .2 * pow(front, 3.0)) + .03 * God._gauss(x, .03) * pow(front, 4.0)
+		return Vector3(x, y, z), 30, 2.0, 3.0)
+	m.cap(rings[0], Vector3.ZERO, true)
+	for s in [-1.0, 1.0]:
+		var points: Array = []
+		var sizes: Array = []
+		for k in range(12):
+			var f := k / 11.0
+			points.append(Vector3(s * (.14 + f * .32), .32 + sin(f * 2.4) * .26, -.02 - f * .12))
+			sizes.append(Vector2.ONE * .06 * (1.0 - f * .9))
+		God._tube(m, points, sizes, 8, Vector3.FORWARD)
+		God._spike(m, Vector3(s * .1, .03, .1), Vector3(s * .14, -.05, .14), Vector3(s * .15, -.12, .12), .025, 5)
+	return m.commit()
+
+static func _katana() -> Dictionary:
+	var blade := God.Mesher.new()
+	var rings: Array = []
+	for k in range(13):
+		var f := k / 12.0
+		var y := .2 + f * 1.15
+		var curve := f * f * .1
+		var half := .028 * (1.0 - pow(f, 3.0) * .7)
+		var ring := PackedInt32Array()
+		# Single edge forward (+Z), thick spine behind.
+		for p in [Vector2(0, -half), Vector2(-.008, -half * .5), Vector2(-.006, half * .6), Vector2(0, half * 1.05), Vector2(.006, half * .6), Vector2(.008, -half * .5), Vector2(0, -half)]:
+			ring.append(blade.add(Vector3(p.x, y, p.y - curve), Vector2(float(ring.size()) / 6.0, f * 6.0)))
+		rings.append(ring)
+	for k in range(rings.size() - 1): blade.stitch(rings[k], rings[k + 1])
+	var tip := blade.add(Vector3(0, 1.4, -.1), Vector2(.5, 6.0))
+	for j in range(6): blade.tri(rings[-1][j], tip, rings[-1][j + 1])
+	var hilt := God.Mesher.new()
+	God._tube(hilt, [Vector3(0, -.32, 0), Vector3(0, .15, 0)], [Vector2(.022, .026), Vector2(.022, .026)], 8, Vector3.FORWARD)
+	God._tube(hilt, [Vector3(0, .15, 0), Vector3(0, .19, 0)], [Vector2(.07, .06), Vector2(.07, .06)], 12, Vector3.FORWARD)
+	return {"blade": blade.commit(), "hilt": hilt.commit()}
+
+## Pole weapons along +Y from the grip: a halberd, a crystal warhammer or a greataxe.
+static func _polearm(kind: String) -> Dictionary:
+	var shaft := God.Mesher.new()
+	var length := 1.9 if kind == "halberd" else 1.25
+	God._tube(shaft, [Vector3(0, -.55, 0), Vector3(0, length - .55, 0)], [Vector2(.025, .025), Vector2(.022, .022)], 8, Vector3.FORWARD)
+	var head := God.Mesher.new()
+	var top := length - .55
+	match kind:
+		"halberd":
+			# Axe blade forward, a hook behind and a long spike on top.
+			for side in [0, 1]:
+				var face := God._vloft(head, [top - .32, top - .05], func(y: float, a: float) -> Vector3:
+					var f := (y - top + .32) / .27
+					var reach := .24 * sin(f * PI) + .04
+					return Vector3((-.008 if side == 0 else .008) * cos(a), y + (f - .5) * .06 * absf(sin(a)), .02 + reach * (.5 + .5 * sin(a))), 8, 1.0, 1.0)
+			God._spike(head, Vector3(0, top - .2, -.02), Vector3(0, top - .2, -.12), Vector3(0, top - .28, -.2), .03, 5)
+			God._spike(head, Vector3(0, top - .05, 0), Vector3(0, top + .15, 0), Vector3(0, top + .35, 0), .03, 6)
+		"hammer":
+			# A metal socket holds the two crystal heads.
+			God._tube(head, [Vector3(0, top - .14, 0), Vector3(0, top + .04, 0)], [Vector2(.06, .06), Vector2(.06, .06)], 8, Vector3.FORWARD)
+			var crystal := God.Mesher.new()
+			God._spike(crystal, Vector3(0, top - .05, 0), Vector3(0, top - .05, .14), Vector3(0, top - .05, .3), .11, 4)
+			God._spike(crystal, Vector3(0, top - .05, 0), Vector3(0, top - .05, -.1), Vector3(0, top - .05, -.22), .1, 4)
+			return {"shaft": shaft.commit(), "head": head.commit(), "crystal": crystal.commit()}
+		_:
+			# Greataxe: a broad crescent forward and a smaller one behind.
+			for spec in [[.36, .02, 1.0], [.2, -.02, -.7]]:
+				God._vloft(head, God._steps(top - .45, top - .02, .05), func(y: float, a: float) -> Vector3:
+					var f := (y - top + .45) / .43
+					var reach := float(spec[0]) * pow(sin(f * PI), .7)
+					return Vector3(-.01 * cos(a), y, float(spec[1]) + float(spec[2]) * reach * (.5 + .5 * sin(a))), 6, 1.0, 1.0)
+	return {"shaft": shaft.commit(), "head": head.commit()}
+
+## Kite shield, a flat extruded outline worn on the left forearm.
+static func _kite() -> ArrayMesh:
+	var m := God.Mesher.new()
+	var outline: Array = []
+	for k in range(20):
+		var a := k / 19.0 * PI
+		outline.append(Vector2(cos(a) * .24, .12 + sin(a) * .1))
+	outline.append(Vector2(-.24, .1))
+	outline.append(Vector2(0, -.55))
+	outline.append(Vector2(.24, .1))
+	for side in [.025, -.025]:
+		var center := m.add(Vector3(0, -.05, side), Vector2(.5, .5))
+		var ring := PackedInt32Array()
+		for p in outline: ring.append(m.add(Vector3(p.x, p.y, side + (.02 if side > 0 else -.0) * (1.0 - absf(p.x) / .24)), Vector2(p.x + .5, p.y + .5)))
+		ring.append(ring[0])
+		for j in range(ring.size() - 1):
+			if side > 0: m.tri(center, ring[j], ring[j + 1])
+			else: m.tri(center, ring[j + 1], ring[j])
+	return m.commit()
+
 static func _meshes(boss: bool, quality: int) -> Dictionary:
 	var key := "%s:%d" % ["boss" if boss else "guard", 1 if quality > 0 else 0]
 	if mesh_cache.has(key): return mesh_cache[key]
@@ -221,15 +393,39 @@ static func _armor(metal: Color, inlay: Color, glow: Color, engraving: float, ro
 	material.set_shader_parameter("plate_rough", God._tex("metal_plate-rough.jpg"))
 	return material
 
-## `look`: boss (bool), accent (Color glow), metal, trim and cape (Colors), engraving (0..1).
+static func _style_meshes(kind: String) -> Dictionary:
+	var key := "style:" + kind
+	if mesh_cache.has(key): return mesh_cache[key]
+	var meshes := {}
+	match kind:
+		"templar": meshes = {"helm": _helm_templar(), "shield": _kite()}
+		"samurai": meshes = {"helm": _helm_samurai(), "katana": _katana()}
+		"gothic": meshes = {"helm": _helm_gothic(), "pole": _polearm("halberd")}
+		"crystal": meshes = {"helm": _helm_crystal(), "pole": _polearm("hammer")}
+		"infernal": meshes = {"helm": _helm_infernal(), "pole": _polearm("axe")}
+	mesh_cache[key] = meshes
+	return meshes
+
+func _box(parent: Node3D, material: Material, at: Vector3, size: Vector3, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var node := _part(parent, BoxMesh.new(), material, at, rotation, size)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if material == visor else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return node
+
+## `look`: boss (bool), style (STYLES key), accent (Color glow), metal, trim and cape (Colors), engraving (0..1).
 func setup(spec: Dictionary, quality: int) -> void:
 	var boss: bool = spec.get("boss", false)
+	style = "knight" if boss else str(spec.get("style", "knight"))
+	if not STYLES.has(style): style = "knight"
+	var look: Dictionary = STYLES[style]
 	name = "NexusWarden" if boss else "AnchorWarden"
 	set_meta("procedural_actor", true)
+	set_meta("warden_style", style)
 	var accent: Color = spec.get("accent", Color("#ff3a4a"))
-	var metal: Color = spec.get("metal", Color("#2b2c33") if boss else Color("#7d8691"))
-	var trim: Color = spec.get("trim", Color("#c9a24e") if boss else Color("#a8874a"))
-	var armor := _armor(metal, trim, accent, float(spec.get("engraving", 1.0 if boss else .45)), .26 if boss else .32)
+	var metal: Color = spec.get("metal", Color("#2b2c33") if boss else Color(str(look.metal)))
+	var trim: Color = spec.get("trim", Color("#c9a24e") if boss else Color(str(look.trim)))
+	var armor := _armor(metal, trim, accent, float(spec.get("engraving", 1.0 if boss else float(look.engraving))), .26 if boss else float(look.roughness))
+	if style in ["crystal", "infernal"]: armor.set_shader_parameter("glow", .9)
+	var parts := _style_meshes(style)
 	var plain := _armor(metal.darkened(.15), trim, accent, 0.0, .38)
 	var gold := God._gold(trim)
 	var leather := God._skin(Color("#3a2618"))
@@ -255,16 +451,93 @@ func setup(spec: Dictionary, quality: int) -> void:
 	gorget.height = .16
 	_part(spine, gorget, armor, Vector3(0, .88, 0))
 	var neck := _joint("neck", spine, Vector3(0, .93, 0))
-	_part(neck, meshes.helm, armor)
-	# T-visor: a horizontal eye slit and a vertical breath slit, glowing from within.
-	var slit := _part(neck, BoxMesh.new(), visor, Vector3(0, .22, .175), Vector3.ZERO, Vector3(.2, .022, .02))
-	slit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_part(neck, BoxMesh.new(), visor, Vector3(0, .15, .182), Vector3.ZERO, Vector3(.02, .12, .02)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_part(spine, meshes.cape, God._cloth(spec.get("cape", Color("#4a0d14") if boss else accent.darkened(.6)), trim, .6))
+	var crystal_glow := God._emissive(Color(str(look.get("crystal", "#7fe9ff"))), 1.6)
+	match style:
+		"templar":
+			# Flat-topped helm with a cross-shaped visor and a gilded brow band.
+			_part(neck, parts.helm, armor)
+			_box(neck, visor, Vector3(0, .24, .172), Vector3(.22, .024, .02))
+			_box(neck, visor, Vector3(0, .17, .18), Vector3(.024, .16, .02))
+			_part(neck, TorusMesh.new(), gold, Vector3(0, .33, 0), Vector3.ZERO, Vector3(.33, .25, .35))
+		"samurai":
+			# Kabuto, a lacquered menpo with glowing eyes and a golden crescent crest.
+			_part(neck, parts.helm, armor)
+			var lacquer := God._skin(Color(str(look.lacquer)))
+			_part(neck, _shell(.12, .7, 1.2, 14), lacquer, Vector3(0, .12, .1), Vector3(-1.55, 0, 0), Vector3(1.1, 1, .9))
+			for s in [-1.0, 1.0]:
+				_box(neck, visor, Vector3(s * .055, .23, .165), Vector3(.05, .016, .02), Vector3(0, 0, s * .2))
+				var crest := God.Mesher.new()
+				God._spike(crest, Vector3(s * .02, .36, .15), Vector3(s * .16, .46, .2), Vector3(s * .24, .64, .16), .028, 5, Vector2(1.0, .4))
+				_part(neck, crest.commit(), gold)
+		"gothic":
+			_part(neck, parts.helm, armor)
+			_box(neck, visor, Vector3(0, .25, .17), Vector3(.24, .014, .02))
+		"crystal":
+			_part(neck, parts.helm, crystal_glow)
+			_box(neck, visor, Vector3(0, .24, .16), Vector3(.16, .03, .03))
+		"infernal":
+			_part(neck, parts.helm, armor)
+			for s in [-1.0, 1.0]: _box(neck, visor, Vector3(s * .06, .23, .175), Vector3(.05, .025, .02), Vector3(0, 0, -s * .3))
+			_box(neck, visor, Vector3(0, .12, .18), Vector3(.1, .014, .02))
+		_:
+			_part(neck, meshes.helm, armor)
+			# T-visor: a horizontal eye slit and a vertical breath slit, glowing from within.
+			_box(neck, visor, Vector3(0, .22, .175), Vector3(.2, .022, .02))
+			_box(neck, visor, Vector3(0, .15, .182), Vector3(.02, .12, .02))
+	# Capes for knights, templars, gothic and infernal wardens; templars add a tabard, samurai skirt lames.
+	if style in ["knight", "templar", "gothic", "infernal"]:
+		var cape_color: Color = spec.get("cape", Color("#4a0d14") if boss else (Color(str(look.cape)) if look.has("cape") else accent.darkened(.6)))
+		_part(spine, meshes.cape, God._cloth(cape_color, trim, .6))
+	if style == "templar":
+		var cloth := God._cloth(Color(str(look.cape)), trim, .2)
+		var cross := God._emissive(Color(str(look.cross)), .4)
+		_part(hips, BoxMesh.new(), cloth, Vector3(0, -.2, .27), Vector3(.12, 0, 0), Vector3(.36, .62, .02))
+		_box(hips, cross, Vector3(0, -.12, .31), Vector3(.06, .34, .02), Vector3(.12, 0, 0))
+		_box(hips, cross, Vector3(0, -.03, .3), Vector3(.24, .06, .02), Vector3(.12, 0, 0))
+		_box(spine, cross, Vector3(0, .5, .33), Vector3(.07, .3, .02))
+		_box(spine, cross, Vector3(0, .55, .33), Vector3(.24, .07, .02))
+	if style == "samurai":
+		var lacquer_skirt := God._skin(Color(str(look.lacquer)))
+		for k in range(5):
+			var a := (k - 2) * .62
+			_box(hips, lacquer_skirt if k % 2 == 0 else plain, Vector3(sin(a) * .3, -.12, cos(a) * .27), Vector3(.2, .34, .03), Vector3(-.15, a, 0))
+	if style == "crystal":
+		# Three shards orbit the warden.
+		orbit = Node3D.new()
+		orbit.position = Vector3(0, 1.0, 0)
+		spine.add_child(orbit)
+		for k in range(3):
+			var shard := God.Mesher.new()
+			God._spike(shard, Vector3(0, -.15, 0), Vector3(0, .05, 0), Vector3(0, .3, 0), .07, 4)
+			var a := TAU * k / 3.0
+			_part(orbit, shard.commit(), crystal_glow, Vector3(sin(a) * .75, sin(a * 2.0) * .15, cos(a) * .75))
+	if style == "infernal" and quality > 0:
+		var embers := CPUParticles3D.new()
+		embers.amount = 18
+		embers.lifetime = 1.6
+		embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		embers.emission_sphere_radius = .45
+		embers.direction = Vector3.UP
+		embers.spread = 25
+		embers.initial_velocity_min = .3
+		embers.initial_velocity_max = .9
+		embers.gravity = Vector3(0, .6, 0)
+		embers.color = Color("#ff7a2a")
+		var dot := QuadMesh.new()
+		dot.size = Vector2(.05, .05)
+		var ember_material := StandardMaterial3D.new()
+		ember_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ember_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		ember_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		ember_material.albedo_color = Color("#ff7a2a")
+		embers.mesh = dot
+		embers.material_override = ember_material
+		embers.position = Vector3(0, .7, 0)
+		spine.add_child(embers)
 	for s in [-1.0, 1.0]:
 		var side := "r" if s > 0 else "l"
-		# Pauldron: four lames stepping down the shoulder, with spikes on the boss.
-		for k in range(4):
+		# Pauldron: four lames stepping down the shoulder, with spikes on the boss; other styles differ below.
+		for k in range({"templar": 1, "samurai": 0, "crystal": 1}.get(style, 4)):
 			var lame := _part(spine, meshes.pauldron, armor if k == 0 else plain, Vector3(s * (.42 + k * .035), .74 - k * .085, 0),
 				Vector3(0, 0, -s * (.35 + k * .2)), Vector3.ONE * (1.0 - k * .1))
 			if k == 0:
@@ -272,6 +545,25 @@ func setup(spec: Dictionary, quality: int) -> void:
 				rim.inner_radius = .21
 				rim.outer_radius = .24
 				_part(lame, rim, gold, Vector3(0, .02, 0), Vector3.ZERO, Vector3(1, .4, 1))
+		if style == "samurai":
+			# O-sode: broad lacquered plates hanging from the shoulder, laced in gold.
+			var lacquer_plate := God._skin(Color(str(look.lacquer)))
+			for k in range(4):
+				_box(spine, lacquer_plate if k % 2 == 0 else plain, Vector3(s * (.5 + k * .012), .74 - k * .07, 0), Vector3(.05, .07, .28), Vector3(0, 0, -s * .22))
+				_box(spine, gold, Vector3(s * (.53 + k * .012), .74 - k * .07, 0), Vector3(.012, .012, .29), Vector3(0, 0, -s * .22))
+		if style == "crystal":
+			for k in range(3):
+				var shard := God.Mesher.new()
+				var base := Vector3(s * (.4 + k * .05), .78 - k * .05, -.05 + k * .05)
+				God._spike(shard, base, base + Vector3(s * .1, .12, 0), base + Vector3(s * .2, .3 - k * .06, -.04), .06, 4)
+				_part(spine, shard.commit(), crystal_glow)
+		if style in ["gothic", "infernal"]:
+			var barbs := God.Mesher.new()
+			for k in range(2 if style == "gothic" else 3):
+				var base := Vector3(s * (.4 + k * .07), .88 - k * .05, -.04 + k * .04)
+				var length := .18 if style == "gothic" else .3
+				God._spike(barbs, base, base + Vector3(s * .05, length * .5, -.02), base + Vector3(s * .12, length, -.08), .04, 6)
+			_part(spine, barbs.commit(), armor if style == "gothic" else gold)
 		if boss:
 			var spikes := God.Mesher.new()
 			for k in range(3):
@@ -290,14 +582,29 @@ func setup(spec: Dictionary, quality: int) -> void:
 		cuff.outer_radius = .1
 		_part(wrist, cuff, gold, Vector3(0, .01, 0))
 		if s > 0:
-			# The greatsword sits in the right fist, blade forward.
+			# The weapon sits in the right fist, blade forward: greatsword, longsword, katana or a pole weapon.
 			var grip := _joint("weapon", wrist, Vector3(0, -.17, .07))
 			grip.rotation.x = PI / 2
-			var sword: Dictionary = meshes.sword
-			_part(grip, sword.blade, _armor(Color("#b9c2cc"), trim, accent, 0.0, .15))
-			_part(grip, sword.hilt, gold)
-			_part(grip, sword.pommel, gold, Vector3(0, -.18, 0))
-			_part(grip, sword.rune, visor).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var steel := _armor(Color("#b9c2cc"), trim, accent, 0.0, .15)
+			match style:
+				"samurai":
+					_part(grip, parts.katana.blade, steel)
+					_part(grip, parts.katana.hilt, gold)
+				"gothic", "infernal", "crystal":
+					_part(grip, parts.pole.shaft, God._skin(Color("#2a1d14")) if style != "crystal" else plain)
+					_part(grip, parts.pole.head, armor if style != "infernal" else _armor(Color("#3a2a24"), trim, accent, .4, .3))
+					if parts.pole.has("crystal"): _part(grip, parts.pole.crystal, crystal_glow)
+				_:
+					var sword: Dictionary = meshes.sword
+					_part(grip, sword.blade, steel, Vector3.ZERO, Vector3.ZERO, Vector3(.85, .85, .85) if style == "templar" else Vector3.ONE)
+					_part(grip, sword.hilt, gold)
+					_part(grip, sword.pommel, gold, Vector3(0, -.18, 0))
+					_part(grip, sword.rune, visor).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif style == "templar":
+			# The kite shield rides the left forearm, its cross facing out.
+			var shield := _part(elbow, parts.shield, armor, Vector3(-.09, -.22, .06), Vector3(0, -1.35, 0))
+			_box(shield, God._emissive(Color(str(look.cross)), .5), Vector3(0, -.1, .05), Vector3(.05, .5, .01))
+			_box(shield, God._emissive(Color(str(look.cross)), .5), Vector3(0, .02, .05), Vector3(.32, .05, .01))
 		var hip := _joint("hip_" + side, hips, Vector3(s * .15, -.04, 0))
 		_part(hip, meshes.cuisse, plain)
 		# Tassets hang from the waist over the thigh and swing with it.
@@ -349,6 +656,7 @@ func _turn(joint: String, rotation: Vector3) -> void:
 func _evaluate() -> void:
 	if joints.is_empty(): return
 	var t := time
+	if orbit != null: orbit.rotation.y = t * 1.3
 	var ct := time - clip_start
 	var pose := {}
 	var hips_y := 1.25

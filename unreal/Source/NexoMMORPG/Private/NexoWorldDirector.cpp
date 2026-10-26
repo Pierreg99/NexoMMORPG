@@ -722,17 +722,18 @@ void ANexoWorldDirector::ApplyAreaEffect(ANexoCharacter* Caster,const FNexoAbili
 {
     if(!HasAuthority() || !IsValid(Caster) || Caster->Health<=0) return;
     float Damage=0,Radius=550,Root=0,Push=0;
+    // Values follow NexoCombatTuning.h (balanced by scripts/balance.py).
     switch(Skill.Mode)
     {
-    case 0: Damage=40;break;
-    case 1: Damage=28;Radius=700;Push=450;break;
-    case 2: return;
-    case 3: Damage=20;Root=4;break;
+    case 0: Damage=24;break;
+    case 1: Damage=22;Radius=700;Push=450;break;
+    case 2: Damage=10;Radius=600;break;
+    case 3: Damage=26;Root=4;break;
     case 4: return;
     case 5: Damage=32;Radius=700;break;
-    case 6: Damage=30;Radius=450;break;
-    case 7: Damage=25;Radius=750;Root=1;break;
-    case 8: Damage=55;Radius=550;Push=250;break;
+    case 6: Damage=36;Radius=450;break;
+    case 7: Damage=18;Radius=750;Root=1;break;
+    case 8: Damage=48;Radius=550;Push=250;break;
     default: return;
     }
     // Level scaling from the shared experience curve; patrols and campaign guardians take the same hit.

@@ -22,6 +22,8 @@ var block_start := -100.0
 var guard_broken_until := -100.0
 var flinch_at := -100.0
 var cast_at := -100.0
+## Which cast animation plays (combat_pose.gd CASTS): ability_N, class_<id> or ult_<id>.
+var cast_style := ""
 var lock_target: Dictionary = {}
 var lock_marker: Label3D
 var shake := 0.0
@@ -500,8 +502,10 @@ func update_pose(pose: Object, delta: float) -> void:
 		pose.strike = float(attack.strike) / float(attack.duration)
 	pose.guard = move_toward(pose.guard, 1.0 if blocking else 0.0, delta * 8)
 	pose.cast = clampf(1.0 - (game.clock - cast_at) / .5, 0, 1) * (1.0 if game.clock - cast_at > .08 else (game.clock - cast_at) / .08)
+	pose.cast_style = cast_style
+	pose.cast_time = game.clock - cast_at
 	var dodge_t: float = (game.clock - dodge_start) / CombatRules.DODGE_DURATION
 	pose.dodge = sin(clampf(dodge_t, 0, 1) * PI) if dodge_t < 1 else 0.0
 	pose.flinch = clampf(1.0 - (game.clock - flinch_at) / .35, 0, 1)
 	pose.air = move_toward(pose.air, 0.0 if game.player.is_on_floor() else 1.0, delta * 6)
-	game.visual.position.y = -.32 * pose.dodge
+	game.visual.position.y = -.32 * pose.dodge - pose.cast_drop()

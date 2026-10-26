@@ -21,8 +21,8 @@
       "id": "rimeBarrier",
       "name": "Rime Barrier",
       "mode": 2,
-      "duration": 2,
-      "cooldown": 10,
+      "duration": 2.5,
+      "cooldown": 7,
       "color": "#80f0ff"
     },
     {
@@ -38,7 +38,7 @@
       "name": "Shade Step",
       "mode": 4,
       "duration": 0.9,
-      "cooldown": 4,
+      "cooldown": 3,
       "color": "#cc66ff"
     },
     {

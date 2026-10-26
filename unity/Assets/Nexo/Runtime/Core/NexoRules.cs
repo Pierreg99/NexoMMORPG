@@ -89,8 +89,8 @@ namespace Nexo.Core
         public static int PatrolCount(int world) => world >= 8 ? 5 : world >= 4 ? 4 : 3;
         public static double PatrolHealth(int world) => 40.0 + 12.0 * Clamp(world, 0, 11);
         public static double PatrolDamage(int world) => 6.0 + Clamp(world, 0, 11);
-        // Ability damage by mode (0-8) and area radius in metres, matching the Godot client.
-        public static readonly int[] AbilityDamage = { 40, 28, 0, 20, 0, 32, 30, 25, 55 };
+        // Ability damage by mode (0-8) and area radius in metres, matching the Godot client (scripts/balance.py).
+        public static readonly int[] AbilityDamage = { 24, 22, 10, 26, 0, 32, 36, 18, 48 };
         public static double AbilityRadius(int mode) => mode == 1 || mode == 5 || mode == 7 ? 7.5 : 5.5;
     }
 }

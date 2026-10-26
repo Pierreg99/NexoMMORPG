@@ -22,15 +22,15 @@ namespace NexoCombatTuning
     inline const std::array<Ability, 9>& Abilities()
     {
         static const std::array<Ability, 9> Table{{
-            {40, 5.5, 0, 0, 4, 0, 0, false, false, "Glutstoß um dich herum; setzt Gegner 3 s in Brand."},
-            {28, 7.5, 0, 3, 0, 0, 0, false, false, "Flutwelle; stößt alle Gegner im Umkreis zurück."},
-            {0, 6, 0, 0, 0, 3, 0, false, false, "Eisschild: 2 s ohne Schaden; verlangsamt nahe Gegner 3 s."},
-            {20, 5.5, 4, 0, 0, 0, 0, false, false, "Wurzeln halten Gegner 4 s fest."},
-            {0, 0, 0, 0, 0, 0, .35, false, false, "Schattenschritt nach vorn; kurz unberührbar."},
+            {24, 5.5, 0, 0, 2.5, 0, 0, false, false, "Glutstoß um dich herum; setzt Gegner 3 s in Brand."},
+            {22, 7.5, 0, 3, 0, 0, 0, false, false, "Flutwelle; stößt alle Gegner im Umkreis zurück."},
+            {10, 6, 0, 0, 0, 3, 0, false, false, "Eisschild: 2,5 s ohne Schaden; Frost trifft und verlangsamt nahe Gegner 3 s."},
+            {26, 5.5, 4, 0, 0, 0, 0, false, false, "Wurzeln halten Gegner 4 s fest."},
+            {0, 0, 0, 0, 0, 0, .55, false, false, "Schattenschritt nach vorn; kurz unberührbar."},
             {32, 7.5, 0, -2, 0, 0, 0, false, false, "Sternenriss; zieht Gegner zu dir heran."},
-            {30, 4, 0, 0, 0, 0, .45, true, false, "Faltsprung nach vorn; Schaden am Zielpunkt, kurz unberührbar."},
-            {25, 7.5, 1, 0, 0, 0, 0, false, true, "Quantenimpuls; wiederholt sich nach 0,6 s mit halber Kraft."},
-            {55, 5.5, 0, 3, 0, 0, 0, false, false, "Höllennova mit Rückstoß; die stärkste Fähigkeit."}}};
+            {36, 4, 0, 0, 0, 0, .45, true, false, "Faltsprung nach vorn; Schaden am Zielpunkt, kurz unberührbar."},
+            {18, 7.5, 1, 0, 0, 0, 0, false, true, "Quantenimpuls; wiederholt sich nach 0,6 s mit halber Kraft."},
+            {48, 5.5, 0, 3, 0, 0, 0, false, false, "Höllennova mit Rückstoß; der stärkste Einzelschlag."}}};
         return Table;
     }
     inline const Ability& AbilityFor(int Mode) { return Abilities()[static_cast<std::size_t>(std::clamp(Mode, 0, 8))]; }

@@ -126,7 +126,9 @@ func cast(index: int) -> bool:
 	meter -= float(spec.cost)
 	was_full = false
 	ready_at[index] = now + float(spec.cooldown)
-	if game.combat != null: game.combat.cast_at = now
+	if game.combat != null:
+		game.combat.cast_at = now
+		game.combat.cast_style = "ult_" + str(spec.id)
 	game.notice = "OVERDRIVE · " + str(spec.name)
 	return true
 
