@@ -44,6 +44,13 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Wildnis: gestreamte Vegetation aus dem Regions-Kit (Wälder, Wiesen, Baumgrenze, Ufer), Kollision, Waldsilhouetten bis 1,8 km | `wild_flora.gd`, `shaders/far_tree`; `BiomeFlora.build` liefert `state.kit` |
 | Wetter je Region: Schnee, Regen, Glühwürmchen, Asche, Glut, Flugsand, Pollen, Laub, Funkeln | `weather.gd` |
 | Erreichbarkeitskarte (10-m-Raster) für Lager, Truhen, Steine, Rudel und Riss | `open_world_rules.gd` (`connected`, `_reach_map`) |
+| Animationslogik für importierte Modelle | `game._play_animation` |
+| | Schleifen (Idle, Walk, Run, Fly …) laufen weiter; Einmal-Clips (Hit, Attack_A) halten die Fortbewegung an, bis sie gespielt sind; ein zweiter Treffer startet neu |
+| | Fehlendes Run wird zu schnellerem Walk |
+| | Ruhende und angehaltene Gegner stehen (`_hold_actors`) |
+| | Bei reduzierter Bewegung frieren nur Requisiten ein |
+| Spieler-Clips | In der Luft Idle plus Luft-Pose; Lauf/Gehen-Schwelle und Abspieltempo folgen Klassentempo und Hast |
+| Tiere | Schrittfrequenz folgt der echten Bodengeschwindigkeit (`beast.natural_speed`); Fluchttempo höchstens das Dreifache des Galopps |
 | Flora und Set-Dressing (18 Arten, 12 Kits) | `biome_flora.gd`, `shaders/foliage`, `terrain` |
 | Kampf: Combos, schwere Schläge, Ausweichen, Parade, Ausdauer, Zielerfassung, Brand, Phase, Rüstung | `combat.gd`, `combat_rules.gd`, `combat_pose.gd` |
 | Offene Welt: Radius aus dem Gelände, Händlerin, Kopfgeld, Feindlager mit Hauptmann, Truhen, Erinnerungssteine, Lava, Wasser | `open_world.gd`, `open_world_rules.gd` |

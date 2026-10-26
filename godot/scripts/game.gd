@@ -528,19 +528,46 @@ func _animation_player(node: Node) -> AnimationPlayer:
 		if found != null: return found
 	return null
 
+## Looping clips (locomotion and ambient); everything else is a one-shot.
+const LOOPING_CLIPS := ["Idle", "Walk", "Run", "Fly", "Hop", "Wave", "Loop", "Spin"]
+## A model without the requested clip plays the nearest one it has (several creatures have no Run).
+const CLIP_FALLBACK := {"Run": "Walk", "Hop": "Walk", "Jump": "Idle", "Fly": "Idle"}
+
+func _clip_name(animator: AnimationPlayer, clip: String) -> String:
+	for name in animator.get_animation_list():
+		if name == clip or str(name).ends_with("/" + clip): return name
+	return ""
+
+## Plays `clip` on an imported model (procedural actors take it through play_clip).
+## - Locomotion requested every frame keeps playing.
+## - A reaction or attack (Hit, Attack_A) plays out before locomotion takes over again; a second hit or
+##   the next attack restarts it.
+## - A missing clip falls back (Run -> faster Walk).
 func _play_animation(node: Node, clip: String) -> void:
 	if node.has_method("play_clip"):
 		node.play_clip(clip)
 		return
 	var animator := _animation_player(node)
-	if animator == null or node.get_meta("clip", "") == clip: return
-	for name in animator.get_animation_list():
-		if name == clip or str(name).ends_with("/" + clip):
-			var animation := animator.get_animation(name)
-			animation.loop_mode = Animation.LOOP_LINEAR if clip in ["Idle", "Walk", "Run", "Fly", "Wave", "Loop", "Spin"] else Animation.LOOP_NONE
-			animator.play(name, .15)
-			node.set_meta("clip", clip)
-			return
+	if animator == null: return
+	var name := _clip_name(animator, clip)
+	var rate := 1.0
+	if name.is_empty() and CLIP_FALLBACK.has(clip):
+		name = _clip_name(animator, str(CLIP_FALLBACK[clip]))
+		rate = 1.6 if clip == "Run" else 1.0
+	if name.is_empty(): return
+	var looping: bool = clip in LOOPING_CLIPS
+	if looping and clock < float(node.get_meta("hold_until", -1.0)): return
+	var current := str(node.get_meta("clip", ""))
+	if current == clip and (looping or clock - float(node.get_meta("clip_at", -10.0)) < .25): return
+	var animation := animator.get_animation(name)
+	animation.loop_mode = Animation.LOOP_LINEAR if looping else Animation.LOOP_NONE
+	animator.play(name, .12 if looping else .06)
+	if not looping: animator.seek(0.0, true)
+	animator.speed_scale = rate
+	node.set_meta("clip", clip)
+	node.set_meta("clip_at", clock)
+	# Hits and attacks hold off locomotion until they have played; death is final until a new clip.
+	node.set_meta("hold_until", clock + minf(animation.length, .55 if clip == "Hit" else 1.0) if clip in ["Hit", "Attack_A"] else -1.0)
 
 func _apply_avatar() -> void:
 	if is_instance_valid(visual): visual.queue_free()
@@ -1137,6 +1164,16 @@ func _place_wildlife(seconds: float) -> void:
 		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
 		var at: Vector2 = entry.center + Vector2(cos(a), sin(a)) * float(entry.radius) + offset
 		var y := _ground(at.x, at.y) + (float(entry.height) if entry.flying else 0.0)
+		# Procedural animals step at the rate their actual ground speed needs, so the feet never slide.
+		var since := seconds - float(entry.get("placed_at", seconds))
+		if since > .001 and not entry.flying and entry.node.has_method("natural_speed"):
+			var running: bool = entry.node.clip == "Run"
+			var natural: float = entry.node.natural_speed(running) * entry.node.scale.x
+			if natural > 0.0:
+				var ground_speed := Vector2(entry.node.position.x - at.x, entry.node.position.z - at.y).length() / since
+				var want := clampf(ground_speed / natural, .35, 3.0)
+				entry.node.set_pace(lerpf(float(entry.node.pace), want, clampf(since * 6.0, 0, 1)))
+		entry.placed_at = seconds
 		entry.node.position = Vector3(at.x, y, at.y)
 		var away: Vector2 = entry.get("away", Vector2.ZERO)
 		entry.node.rotation.y = atan2(away.x, away.y) if away != Vector2.ZERO else -a + (0.0 if entry.speed > 0 else PI)
@@ -1148,15 +1185,18 @@ func _wildlife_react(delta: float) -> void:
 		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
 		var away := Vector2(entry.node.position.x - player.position.x, entry.node.position.z - player.position.z)
 		var fleeing := away.length() < 7.0 and health > 0
-		if fleeing: offset += away.normalized() * delta * 9.0
+		# A startled animal bolts as fast as its gallop carries it (at most 9 m/s).
+		if fleeing: offset += away.normalized() * delta * float(entry.get("flee", 9.0))
 		else: offset = offset.move_toward(Vector2.ZERO, delta * 1.2)
 		entry.offset = offset.limit_length(16.0)
 		entry.away = away.normalized() if fleeing else Vector2.ZERO
 		if entry.node.has_method("set_pace"):
-			# Procedural animals break into a gallop (frogs hop faster) and settle back to their walk.
+			# Procedural animals break into a gallop (frogs hop faster) and settle back to their walk;
+			# _place_wildlife matches the step rate to the ground speed.
 			var calm := str(entry.get("clip", "Walk"))
 			entry.node.play_clip(calm if calm == "Hop" else ("Run" if fleeing else calm))
-			entry.node.set_pace(1.8 if fleeing and calm == "Hop" else 1.0)
+			if not entry.has("flee") and entry.node.has_method("natural_speed"):
+				entry.flee = minf(9.0, maxf(entry.node.natural_speed(true) * entry.node.scale.x * 3.0, 2.5))
 			continue
 		var animator := _animation_player(entry.node)
 		if animator != null: animator.speed_scale = 2.2 if fleeing else 1.0
@@ -1422,6 +1462,7 @@ func _physics_process(delta: float) -> void:
 			if not dungeons.inside(): dragons.update(delta)
 			dungeons.update(delta)
 			story.update()
+		else: _hold_actors()
 		_refresh_ui()
 		return
 	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
@@ -1490,10 +1531,14 @@ func _physics_process(delta: float) -> void:
 		if photo_orbit and not reduced_motion: camera_rig.rotation.y += delta * .14
 	else:
 		# Clip choice and playback rate follow the actual ground speed, so feet do not slide while accelerating.
-		var clip := "Run" if planar_speed > 5.3 else "Walk" if planar_speed > .35 else "Idle"
+		# Class tempo and haste scale the walk and run speeds, and with them the switch between the clips.
+		# In the air the legs stop running: the airborne tuck of the pose layer carries the jump.
+		var tempo := maxf(heroes.speed_factor(), .5)
+		var airborne: bool = not player.is_on_floor() and float(pose.air) > .5
+		var clip := "Idle" if airborne else ("Run" if planar_speed > 5.3 * tempo else "Walk" if planar_speed > .35 else "Idle")
 		_play_animation(visual, clip)
 		var animator := _animation_player(visual)
-		if animator != null: animator.speed_scale = 1.0 if clip == "Idle" else clampf(planar_speed / (7.0 if clip == "Run" else 4.2), .65, 1.3)
+		if animator != null: animator.speed_scale = 1.0 if clip == "Idle" else clampf(planar_speed / ((7.0 if clip == "Run" else 4.2) * tempo), .65, 1.3)
 		camera_rig.position = player.position + Vector3(0, 1.5, 0)
 		if not combat.lock_target.is_empty() and not menu_open:
 			var to_lock: Vector3 = combat.lock_target.body.position - player.position
@@ -1508,6 +1553,7 @@ func _physics_process(delta: float) -> void:
 		if not dungeons.inside(): dragons.update(delta)
 		dungeons.update(delta)
 		story.update()
+	else: _hold_actors()
 	_refresh_ui()
 
 ## True where water stands more than `depth` metres deep (the region's water level; never in lava regions).
@@ -1518,6 +1564,13 @@ func _deep(x: float, z: float, depth: float) -> bool:
 		level = terrain_field.water_level
 	elif not int(worlds[selected_world].biome) in [3, 5]: return false
 	return _ground(x, z) < level - depth
+
+## While the menu or photo mode holds the world, guardians and patrols stand still: their walk cycles stop
+## too, instead of walking in place. Flying and scripted bosses keep their own clips.
+func _hold_actors() -> void:
+	for target in enemies + patrols:
+		if target.health <= 0 or target.get("tyrant", false) or target.get("scripted", false) or target.has("dungeon"): continue
+		if is_instance_valid(target.get("visual")): _play_animation(target.visual, "Idle")
 
 func _edge_notice(text: String) -> void:
 	if clock - edge_notice_at < 3: return
@@ -1540,6 +1593,10 @@ func _process(delta: float) -> void:
 	if aircraft != null: aircraft.update(delta)
 	if companions != null and is_instance_valid(world_root): companions.update(delta)
 	if eye != null: eye.update(delta)
+	if reduced_motion:
+		# Reduced motion parks the animals: they stand instead of walking in place.
+		for entry in wildlife:
+			if is_instance_valid(entry.node) and not entry.flying and entry.node.has_method("play_clip"): entry.node.play_clip("Idle")
 	if not reduced_motion:
 		_wildlife_react(delta)
 		_place_wildlife(clock)
@@ -1641,6 +1698,7 @@ func _update_patrols(delta: float) -> void:
 		if distance > 150.0 and not patrol.has("dungeon"):
 			body.velocity = Vector3.ZERO
 			body.position.y = _ground(body.position.x, body.position.z) + .05
+			_play_animation(patrol.visual, "Idle")
 			continue
 		var home: Vector3 = patrol.home
 		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0)
@@ -1938,7 +1996,10 @@ func _apply_quality() -> void:
 	if is_instance_valid(world_root): _set_ambient_animation(world_root)
 	_save_progress()
 
+## Reduced motion stills ambient props (banners, fires); characters and creatures keep their walk cycles
+## so they never slide.
 func _set_ambient_animation(node: Node) -> void:
+	if node.has_meta("model_id") and not str(node.get_meta("model_id")).begins_with("prop-"): return
 	if node is AnimationPlayer: node.speed_scale = 0.0 if reduced_motion else 1.0
 	for child in node.get_children(): _set_ambient_animation(child)
 
@@ -3172,8 +3233,44 @@ func _smoke_test() -> void:
 		player.position = runner.node.position + Vector3(1, 0, 0)
 		_wildlife_react(.1)
 		_check(runner.node.clip == "Run", "a startled animal runs")
+		# The gallop's step rate follows the actual ground speed (no sliding feet).
+		runner.placed_at = clock
+		runner.node.set_pace(1.0)
+		_wildlife_react(.1)
+		_place_wildlife(clock + .1)
+		_check(float(runner.node.pace) > 1.0, "a fleeing animal steps faster to match its speed")
 		player.position = before_flee
 		_wildlife_react(.1)
+	# Imported creatures: a missing Run falls back to a faster Walk; a hit plays out before locomotion
+	# takes over; a second hit restarts it.
+	var glb: Dictionary = {}
+	for target in patrols:
+		if target.health > 0 and not target.visual.has_method("play_clip") and _animation_player(target.visual) != null: glb = target
+	_check(not glb.is_empty(), "an imported creature patrols Auralis")
+	if not glb.is_empty():
+		var creature: Node3D = glb.visual
+		var animator := _animation_player(creature)
+		_play_animation(creature, "Run")
+		_check(creature.get_meta("clip") == "Run" and str(animator.current_animation).ends_with("Walk") and animator.speed_scale > 1.2, "a creature without Run runs with a faster Walk")
+		_play_animation(creature, "Hit")
+		var first_hit := float(creature.get_meta("clip_at"))
+		_play_animation(creature, "Idle")
+		_check(creature.get_meta("clip") == "Hit", "a hit reaction is not cut off by locomotion")
+		clock += .3
+		_play_animation(creature, "Hit")
+		_check(float(creature.get_meta("clip_at")) > first_hit and animator.current_animation_position < .1, "a second hit restarts the reaction")
+		clock += 1.0
+		_play_animation(creature, "Idle")
+		_check(creature.get_meta("clip") == "Idle", "locomotion resumes after the reaction")
+	# The traveler's legs stop running in the air; the airborne tuck carries the jump.
+	pose.air = 1.0
+	player.position.y += 3.0
+	player.velocity = Vector3(6.5, 3.0, 0)
+	_physics_process(1.0 / 60.0)
+	_check(visual.get_meta("clip", "") == "Idle", "no running legs in mid-air")
+	player.position.y = _ground(player.position.x, player.position.z) + .1
+	player.velocity = Vector3.ZERO
+	pose.air = 0.0
 	for item in items:
 		inventory[item.id] = 1
 		equipped = str(item.id)

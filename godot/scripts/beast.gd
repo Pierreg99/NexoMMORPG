@@ -723,6 +723,15 @@ func pose_at(next: String, seconds: float) -> void:
 func set_pace(value: float) -> void:
 	pace = value
 
+## Ground speed in m/s at which the walk (or run) cycle at pace 1 keeps the feet planted: each foot
+## sweeps 2 * leg * sin(swing) back during its half-cycle stance. Zero for the bird.
+func natural_speed(running: bool) -> float:
+	if str(spec.kind) != "quad":
+		return .55 if str(spec.kind) == "frog" else (.25 if str(spec.kind) == "beetle" else 0.0)
+	var leg: float = spec.hips
+	var period := (.55 if running else 1.0) * sqrt(float(spec.withers) / .6)
+	return 2.0 * leg * sin(.38 * (1.35 if running else 1.0)) * 2.0 / period
+
 func _process(delta: float) -> void:
 	if frozen: return
 	time += delta * pace

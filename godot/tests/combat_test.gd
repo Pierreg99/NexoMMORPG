@@ -85,7 +85,10 @@ func _run() -> void:
 	_advance(.5)
 	_require(combat.attack.is_empty() and is_equal_approx(guardian.health, start_health - 22), "second hit lands and the swing ends")
 	_require(combat.stamina < CombatRules.MAX_STAMINA, "attacks spend stamina")
-	# Behind the player: no damage.
+	# Behind the player: no damage. The earlier hits locked the guardian through aim assist, and a locked
+	# swing turns to its target by design, so the lock is released for this check.
+	combat.lock_target = {}
+	game.settings.auto_lock = false
 	game.player.position = guardian.body.position + Vector3(0, 0, 1.2)
 	game.visual.rotation.y = 0.0
 	var before: float = guardian.health
@@ -93,6 +96,7 @@ func _run() -> void:
 	combat.start_attack(false)
 	_advance(.6)
 	_require(guardian.health == before, "a swing never hits a target behind the player")
+	game.settings.auto_lock = true
 	# Weapons: only owned weapons cycle; the Riftblade finishes the guardian with its damage table.
 	game.inventory["item-riftblade"] = 1
 	combat.cycle_weapon()
