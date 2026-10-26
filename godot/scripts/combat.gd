@@ -249,6 +249,8 @@ func hit_enemy(target: Dictionary, amount: float, root: float, push: float, stro
 	target.health = maxf(0, float(target.health) - amount)
 	if game.ultimates != null: game.ultimates.on_damage(amount, target.health <= 0)
 	game.open_world.alert(target)
+	# Aim assist: whatever the traveler hits becomes the lock target when nothing is locked.
+	if lock_target.is_empty() and bool(game.settings.get("auto_lock", true)) and target.health > 0: lock_target = target
 	if root > 0: target.root_until = maxf(float(target.root_until), game.clock + root)
 	# Positive push knocks back; negative pulls toward the player but never closer than 1.3 m.
 	if push != 0 and not target.get("boss", false):
@@ -400,6 +402,7 @@ func _update_pulses() -> void:
 
 func damage_number(at: Vector3, text: String, color: Color) -> void:
 	if not is_instance_valid(game.world_root): return
+	if text.is_valid_int() and not bool(game.settings.get("numbers", true)): return
 	var label := Label3D.new()
 	label.text = text
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -469,8 +472,9 @@ func animate(delta: float) -> void:
 			lock_marker.visible = not game.photo
 			lock_marker.position = lock_target.body.position + Vector3.UP * (3.7 if lock_target.get("boss", false) else 2.85)
 	shake = maxf(0, shake - delta * .9)
-	game.camera.h_offset = randf_range(-1, 1) * shake * .25
-	game.camera.v_offset = randf_range(-1, 1) * shake * .18
+	var felt := shake if bool(game.settings.get("shake", true)) else 0.0
+	game.camera.h_offset = randf_range(-1, 1) * felt * .25
+	game.camera.v_offset = randf_range(-1, 1) * felt * .18
 
 ## Feeds the procedural pose layer and the crouch/lean of the avatar.
 func update_pose(pose: Object, delta: float) -> void:

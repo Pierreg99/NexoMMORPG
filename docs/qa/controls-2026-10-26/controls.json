@@ -1,0 +1,12 @@
+{
+  "images": [
+    "touch-layout",
+    "touch-left-handed",
+    "menu-controls",
+    "menu-keys",
+    "map-fast-travel",
+    "boss-bar"
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "status": "rendered"
+}

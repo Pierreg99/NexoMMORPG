@@ -1,7 +1,8 @@
 extends Control
 ## Full-screen holo world map: a shaded relief of the region generated from the terrain rules
 ## (contours, water, lava), the explorable boundary, every point of interest with a legend,
-## living enemies and the traveler's position and facing. North is up.
+## living enemies and the traveler's position and facing. North is up. Fast-travel buttons under
+## the legend jump to the camp, the outpost, the merchant, the rift gate or the portal.
 
 const Holo = preload("res://scripts/holo_theme.gd")
 const Rules = preload("res://scripts/world_rules.gd")
@@ -17,10 +18,37 @@ var enemies: Array = []
 var player := Vector3.ZERO
 var facing := Vector3.FORWARD
 var legend: Array = []
+var travel: VBoxContainer
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	travel = VBoxContainer.new()
+	travel.add_theme_constant_override("separation", 6)
+	add_child(travel)
+
+## Fast-travel destinations as [label, Vector3]; `jump` is called with the chosen row.
+func set_travel(rows: Array, jump: Callable) -> void:
+	for child in travel.get_children(): child.queue_free()
+	var caption := Label.new()
+	caption.text = "SCHNELLREISE"
+	caption.add_theme_color_override("font_color", Holo.GOLD)
+	travel.add_child(caption)
+	for row in rows:
+		var button := Button.new()
+		button.text = str(row[0])
+		button.custom_minimum_size = Vector2(230, 40)
+		button.pressed.connect(func() -> void: jump.call(row))
+		travel.add_child(button)
+
+func first_travel_button() -> Button:
+	for child in travel.get_children():
+		if child is Button and not child.is_queued_for_deletion(): return child
+	return null
+
+func _place_travel() -> void:
+	var rect := _map_rect()
+	travel.position = Vector2(rect.end.x + 28, rect.position.y + 96 + legend.size() * 26)
 
 ## Opens the map for the current region. `markers` rows are [Vector3, Color, size, label].
 func show_region(world: Dictionary, explorable: float, markers: Array, foes: Array, at: Vector3, look: Vector3, rows: Array) -> void:
@@ -36,6 +64,7 @@ func show_region(world: Dictionary, explorable: float, markers: Array, foes: Arr
 	facing = look
 	legend = rows
 	visible = true
+	_place_travel()
 	queue_redraw()
 
 ## Shaded relief, one pixel per metre: height ramp tinted by the region accent, hillshade from the
@@ -114,4 +143,4 @@ func _draw() -> void:
 		draw_circle(Vector2(x + 7, y - 5), 6, row[0])
 		draw_string(font, Vector2(x + 22, y), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Holo.TEXT)
 		y += 26
-	draw_string(font, Vector2(x, rect.end.y - 6), "M / Esc · Karte schließen", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)
+	draw_string(font, Vector2(x, rect.end.y - 6), "M / Esc / B · Karte schließen", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)

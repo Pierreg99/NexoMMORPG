@@ -56,11 +56,12 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Drachenschwärme, Himmelstyrann-Boss nach drei Ankern | `dragons.gd` (Regionsdrache weiter in `game.gd`, `_fly_dragon`) |
 | Drachen: prozedural geriggt (47 Knochen), Schuppen- und Membran-Shader, prozedurale Clips; ersetzt alle Drachen-GLBs über `_model` | `dread_dragon.gd`, `shaders/dragon_hide`, `shaders/dragon_membrane`; Farben in `dragons.json` (`look`) |
 | Nexus-Wächter: prozedurale Plattenritter (starre Teile an Gelenken, prozedurale Clips) für Ankerwächter, Boss und Risswächter | `nexus_warden.gd`, `shaders/god_armor` (auch Hypergötter); `game._warden` |
+| Steuerung und Menüs: frei belegbare Tasten, Prompts passend zum Gerät, Touch-Analogstick mit Auto-Sprint, Kontext-Aktionstaste, Touch-Größe/-Deckkraft/Linkshänder, Gamepad-Menüführung (LB/RB, B), Komfort (Zielhilfe, Wackeln, Schadenszahlen, HUD-Größe), Boss-Leiste, Schnellreise auf der Karte | `controls.gd`, `boss_bar.gd`, `world_map.gd`; in `game.gd` `_boss_status`, `_travel_rows`, `_fast_travel` |
 | Boss-Dungeons: Hyper-Riss je Region, Himmelsarena auf 420 m, drei Wellen, Hyperdrache, vier Hypergötter mit fünf Hyperfähigkeiten und Hyperform | `dungeons.gd`, `hypergod_mesh.gd`; in `game.gd` `time_slow_until` (Zeitbruch), `scripted`/`dungeon`-Einträge in `patrols` |
 | Kapitel, Intro und Abschluss, Journal | `story.gd` |
 | Fliehende Tiere, Vögel | `game.gd` (`_wildlife_react`) |
 
-**Speicherformat v1**, additive Felder: Fortschritt, Inventar, Gold, `world_state` und `settings`. `world_state` hält pro Region Truhen, Lager, Steine, Kopfgeld, Tyrann, Dungeon und das Flag „erzählt“. Dazu kommen Overdrive, Hotbar und EP.
+**Speicherformat v1**, additive Felder: Fortschritt, Inventar, Gold, `world_state` und `settings` (inklusive Komfortoptionen, Touch-Layout und Tastenbelegung). `world_state` hält pro Region Truhen, Lager, Steine, Kopfgeld, Tyrann, Dungeon und das Flag „erzählt“. Dazu kommen Overdrive, Hotbar und EP.
 
 ## Steuerung
 
@@ -71,7 +72,9 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | | Q und 1–4 Fähigkeiten · 5–8 Overdrive · X Nexus-Auge · E interagieren, einsteigen · Tab Ziel erfassen · T Waffe · R heilen |
 | | M Weltkarte · H Fotomodus · Esc Menü · Z sinken im Flug |
 | Gamepad | X Angriff · B ausweichen · A springen · LT blocken · RT Fähigkeit · Y interagieren · R3 Ziel · Steuerkreuz Heilen, Waffe, Slots 3/4 · Touchpad Overdrive-Rad |
-| Touch | Pads erscheinen auf Touch-Geräten; die Overdrive-Slots sind antippbar |
+| Touch | Analogstick links (ganz ausgelenkt = Sprint), Sprint und Sprung daneben, Aktionsfeld rechts; die Aktionstaste nennt, was sie tut. Linkshänder-Layout, Größe und Deckkraft unter Menü › Steuerung. Overdrive-Slots sind antippbar |
+| Belegung | Menü › Tasten: jede Tastaturtaste frei belegbar, gespeichert in `settings.bindings`; Prompts zeigen die Taste des aktiven Geräts (Taste, Gamepad-Knopf oder „Aktion“) |
+| Gamepad im Menü | Fokus beim Öffnen, Steuerkreuz/Stick navigieren, A wählt, LB/RB wechseln Tabs, B schließt |
 
 ## Unreal-Abgleich
 
