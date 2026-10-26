@@ -28,10 +28,11 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 ## Neu im Godot-Client
 
-**Drachen, Wächter, Helden, Tiere und Feen sind jetzt prozedural gebaut, geriggt und animiert.** Jede Fähigkeit hat ihre eigene Animation und ihren eigenen Effekt. Die Werte sind mit einem gemeinsamen Modell über alle Clients abgestimmt.
+**Jede Region ist jetzt eine Großlandschaft von 2 km Durchmesser mit Horizont bis 5 km.** Drachen, Wächter, Helden, Tiere und Feen sind prozedural gebaut, geriggt und animiert. Jede Fähigkeit hat ihre eigene Animation und ihren eigenen Effekt. Die Werte sind mit einem gemeinsamen Modell über alle Clients abgestimmt.
 
 | Bereich | Was es gibt |
 |---|---|
+| **Großlandschaften** | Je Region ein erodiertes Höhenfeld: 1 km erkundbarer Radius (etwa 190-mal so viel Fläche wie vorher) und bis 1160 m hohe Gipfel. Dazu Seen, Flüsse, Vulkane, Archipele, Dünen, Canyons und Kraterfelder. Das Gelände wird mit Detailstufen gestreamt, Wälder reichen bis zum Horizont, und jede Region hat ihr eigenes Wetter. [Bericht](docs/qa/LANDSCAPES_2026-10-26.md) |
 | **Drachen** | Rig mit 47 Knochen, Schuppen- und Membran-Shader, Lauern, Blick zum Spieler, Feueratem; Elder-Form als Boss. [Design-Bilder](docs/qa/DESIGN_2026-10-25.md) |
 | **Nexus-Wächter** | Plattenritter mit gravierter Rüstung in **sechs Designs**: Ritter, Templer, Samurai, Gotik, Kristall und Infernal. Das Design wechselt je Region. |
 | **18 Heldenklassen** | Von Wächter bis Drachenritter. Jede Klasse hat eigene Werte, ein Passiv, eine Klassenfähigkeit (G / Share) und ein eigenes Rüstungskit. |
@@ -39,6 +40,8 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **Balance** | `scripts/balance.py` bewertet Schaden, Reichweite, Kontrolle, Schutz und Bewegung pro Sekunde Abklingzeit. Alle Fähigkeiten liegen innerhalb von ±12 %, alle Klassen innerhalb von ±8 %. Die Werte gelten gleich in Godot, Unreal und Unity. |
 | **Tiere** | Fuchs, Hirsch-Herde (neu), Greiffalke, Juwelfrosch, Hornkäfer, Glutläufer und Gezeitenläufer. Alle haben ein Skelett, Fell-, Schuppen- oder Chitin-Shader und laufen, galoppieren, hüpfen oder fliegen. |
 | **Feen** | Je Region ein leuchtender Pilzring mit vier tanzenden Feen. Der **Feensegen** (E / Y) gibt volles Leben und 20 s mehr Tempo. |
+
+[![Großlandschaften – Luftbild und Wanderblick, tatsächliche Godot-Aufnahmen](docs/qa/landscapes-2026-10-26/vistas-1.jpg)](docs/qa/LANDSCAPES_2026-10-26.md)
 
 [![Prozedurale Tiere – tatsächliche Godot-Aufnahmen](docs/qa/creatures-2026-10-26/animals.jpg)](docs/qa/SKILLS_CREATURES_2026-10-26.md)
 
@@ -61,7 +64,7 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 | Client | Umfang | Start / Distribution |
 |---|---|---|
-| **Godot 4.6.3 / Android ARM64** | Zwölf native Regionen mit Worldscale-Vegetation, 18 Heldenklassen, Fähigkeiten mit eigenen Animationen und Effekten, prozedurale Drachen, Wächter, Tiere und Feen, wilde Patrouillen mit 30 Stufen, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
+| **Godot 4.6.3 / Android ARM64** | Zwölf native Großlandschaften (1 km Radius, Horizont 5 km) mit gestreamtem Gelände, Vegetation und Wetter, 18 Heldenklassen, Fähigkeiten mit eigenen Animationen und Effekten, prozedurale Drachen, Wächter, Tiere und Feen, wilde Patrouillen mit 30 Stufen, Kampagnenjournal mit Zielhilfe, Items, Touch und lokale Spielstände; Offline-Prototyp | [Android-Export und Prüfstand](docs/GODOT_ANDROID.md) · [Godot-Projekt](godot/README.md) |
 | **MJS / Three.js** | Acht Browser-Regionen, lokale Auralis-Quest, vier Spieler-Modelle und vorhandene Grafikprofile | [Lokal spielen](http://localhost:8080/) · [Deploy-Anleitung](docs/WEB_DEPLOY.md) |
 | **Unity 6** | Neuer Client: zwölf Regionen mit Worldscale-Flora, Kampagne, Fähigkeiten, Patrouillen, 30 Stufen, Touch und Godot-kompatiblem Speicherstand; Kern und Typprüfung ohne Editor bestanden, Editor-/Gerätelauf offen | [Einrichtung und Prüfstand](unity/README.md) |
 | **Unreal Engine 5.6** | Zwölf Weltdefinitionen und native C++-Spielsysteme mit Worldscale-Flora, Patrouillen, Stufen, prozeduralen Drachen und Wächtern, 18 Heldenklassen, Bossleiste, frei belegbaren Tasten und denselben Balance-Werten; Engine-Build und Mehrclient-Abnahme offen | [Einrichtung](unreal/README.md) · [Prüfstand](docs/qa/UNREAL_MIGRATION.md) |
@@ -201,7 +204,7 @@ Die Datenzahlen oben werden mit `python3 scripts/update-project-status.py` aktua
 
 [![Holo-HUD in Auralis Basin – tatsächliche Godot-Aufnahme](docs/qa/hyperfuture-2026-10-25/hud-title.jpg)](docs/qa/HYPERFUTURE_2026-10-25.md)
 
-- **Offene Welt:** bis zu 72 m erkundbar je Region, mit Händlerin, Kopfgeld-Geberin, Feindlagern mit Hauptmann, Truhen und Erinnerungssteinen.
+- **Offene Welt:** 1 km erkundbar je Region. Dazu kommen Händlerin, Kopfgeld-Geberin, 3–5 Feindlager mit Hauptmann, 10 Truhen, 6 Erinnerungssteine als Wegsteine der Schnellreise und Wildnis-Rudel, die weiter draußen stärker werden.
 - **Kampf:** Combos, schwere Schläge, Ausweichen, Parade, Zielerfassung und telegraphierte Gegnerangriffe.
 - **Holo-Interface:** Glaspaneele, Neonbalken, Fähigkeitsleiste, Kompass und Minikarte, ein Menü mit sechs Tabs und Steuerungsoptionen.
 - **Superkräfte und Welt:** neun Superkräfte und 18 Klassenfähigkeiten mit eigenen Animationen und Effekten, ein fliegender Regionsdrache, prozedurale Tiere, die fliehen, und Feenkreise.

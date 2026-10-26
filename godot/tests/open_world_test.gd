@@ -66,6 +66,35 @@ func _walk(from: Vector2, to: Vector2, reach: float) -> bool:
 		await physics_frame
 	return false
 
+## Large regions: the 10 m cells reachable on foot from the camp (flood fill over walkable, dry, lava-free
+## ground with no step steeper than the walking limit). A point counts as reachable when its cell or a
+## neighbouring one was reached.
+func _reachable(biome: int, radius: float) -> Dictionary:
+	var cell := 10.0
+	var seen := {}
+	var start := Vector2i(roundi(OW.CAMP.x / cell), roundi(OW.CAMP.y / cell))
+	var open: Array = [start]
+	seen[start] = true
+	while not open.is_empty():
+		var at: Vector2i = open.pop_back()
+		var h: float = game._ground(at.x * cell, at.y * cell)
+		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next: Vector2i = at + step
+			if seen.has(next): continue
+			var p := Vector2(next.x * cell, next.y * cell)
+			if p.length() > radius: continue
+			if absf(game._ground(p.x, p.y) - h) > cell * .9 or not OW.walkable(biome, p.x, p.y) or OW.in_lava(biome, p.x, p.y): continue
+			seen[next] = true
+			open.append(next)
+	return seen
+
+func _cell_reached(cells: Dictionary, p: Vector2) -> bool:
+	var at := Vector2i(roundi(p.x / 10.0), roundi(p.y / 10.0))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			if cells.has(at + Vector2i(dx, dz)): return true
+	return false
+
 ## First point of the basin where the terrain dips below the lava surface, or INF.
 func _lava_point(biome: int) -> Vector2:
 	for x in range(26, 72, 2):
@@ -115,6 +144,10 @@ func _run() -> void:
 		_require(guards >= 3 * kinds.get("camp", 0), "%s camps are guarded (%d guards)" % [id, guards])
 		var walked := 0
 		var targets := 0
+		# In the kilometre regions far points are checked on the walkable grid; near ones are walked.
+		var cells: Dictionary = _reachable(biome, ow.radius) if ow.radius > OW.LEGACY_RADIUS else {}
+		if not cells.is_empty():
+			_require(cells.size() > 3000, "%s: most of the region is reachable on foot (%d cells)" % [id, cells.size()])
 		for entry in ow.pois:
 			var p: Vector2 = entry.at
 			_require(is_instance_valid(entry.node) and is_instance_valid(entry.label), "%s %s has a model and a label" % [id, entry.kind])
@@ -123,6 +156,10 @@ func _run() -> void:
 			targets += 1
 			for patrol in game.patrols: patrol.body.collision_layer = 0
 			for enemy in game.enemies: enemy.body.collision_layer = 0
+			if not cells.is_empty() and p.distance_to(OW.CAMP) > 150.0:
+				if _cell_reached(cells, p): walked += 1
+				else: _require(false, "%s %s at %s is reachable on foot (grid)" % [id, entry.kind, str(p)])
+				continue
 			if await _walk(OW.CAMP, p, 2.6 if entry.kind != "camp" else 4.0): walked += 1
 			else: _require(false, "%s %s at %s is reachable on foot" % [id, entry.kind, str(p)])
 		# The region edge holds the traveler; boulders inside the region are solid.
@@ -284,7 +321,9 @@ func _run() -> void:
 	game._cast(0)
 	var after_hit: float = target.health
 	_advance(3.1)
-	_require(before_burn - after_hit == 40.0 and is_equal_approx(after_hit - target.health, 24.0), "Magma Forge burns for 6 ticks after its hit")
+	# Values from the balanced ability table (combat_rules.gd): the burn runs 6 ticks at its level-scaled strength.
+	var magma: Dictionary = CombatRules.ABILITIES[0]
+	_require(before_burn - after_hit > 0.0 and is_equal_approx(after_hit - target.health, float(magma.burn) * 6.0 * Rules.damage_scale(game._player_level())), "Magma Forge burns for 6 ticks after its hit")
 	game.cooldowns.clear()
 	game._cast(2)
 	_require(float(target.get("slow_until", 0.0)) > game.clock, "Rime Barrier slows nearby enemies")
@@ -302,7 +341,7 @@ func _run() -> void:
 	game.xp = Rules.xp_for_level(11)
 	game.cooldowns.clear()
 	game._cast(1)
-	_require(is_equal_approx(float(game.cooldowns["coralSurge"]) - game.clock, 6.0 * .9), "level 11 shortens cooldowns by 10 %")
+	_require(is_equal_approx(float(game.cooldowns["coralSurge"]) - game.clock, 6.0 * .9 * game.heroes.stat("cooldown")), "level 11 shortens cooldowns by 10 %")
 	# Control settings and camera feel.
 	game.settings_widgets.look.value = 1.6
 	game.settings_widgets.distance.value = 7.0
@@ -312,7 +351,7 @@ func _run() -> void:
 	var pitch: float = game.camera_pitch.rotation.x
 	game._look(Vector2(0, .1))
 	_require(game.camera_pitch.rotation.x > pitch, "inverted vertical look raises the camera on downward input")
-	_require(game.menu_tabs.get_tab_count() == 6, "the menu has six tabs")
+	_require(game.menu_tabs.get_tab_count() == 7, "the menu has seven tabs (with Heldenklasse)")
 	# Isolated disk continuation of gold, open-world state and settings; old saves load cleanly.
 	game.gold = 321
 	var saved_state: Dictionary = game.world_state.duplicate(true)

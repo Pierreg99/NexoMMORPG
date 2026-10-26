@@ -198,7 +198,7 @@ func site() -> Variant:
 	for r in [reach * .55, reach * .7, reach * .42, reach * .82]:
 		for k in range(32):
 			var p: Vector2 = Vector2.from_angle(PI * 1.15 + k * TAU / 32) * float(r)
-			var clear: bool = OW.walkable(biome, p.x, p.y) and not OW.in_lava(biome, p.x, p.y) and game._ground(p.x, p.y) > -.8
+			var clear: bool = OW.walkable(biome, p.x, p.y) and not OW.in_lava(biome, p.x, p.y) and game._ground(p.x, p.y) > -.8 and OW.connected(biome, p)
 			for row in blocked: clear = clear and p.distance_to(row[0]) > float(row[1])
 			if clear:
 				found = p

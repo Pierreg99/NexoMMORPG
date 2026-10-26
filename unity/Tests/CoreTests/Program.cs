@@ -36,6 +36,7 @@ static class Program
         Catalogs(catalog, summary);
         Worldscale(catalog, summary);
         Campaign(catalog, summary);
+        Terrain(data, summary);
         Json();
         summary["status"] = Failures.Count == 0 ? "pass" : "fail";
         summary["checks"] = checks;
@@ -198,6 +199,31 @@ static class Program
         old.Load(NexoJson.Write(legacy));
         Check(old.Xp == 0 && old.Level == 1 && old.Essence == 600 && old.For("endworld").BossDefeated && old.For("auralis").Defeated == 7, "legacy v1 save migration");
         summary["campaign"] = new Dictionary<string, object> { ["essence"] = game.Essence, ["experience"] = game.Xp, ["level"] = game.Level };
+    }
+
+    /// <summary>Every region's shared heightfield matches the reference probes in terrain.json (1 mm).</summary>
+    static void Terrain(string data, Dictionary<string, object> summary)
+    {
+        string metaPath = Path.Combine(data, "terrain.json");
+        if (!File.Exists(metaPath)) return;
+        var regions = NexoJson.Obj(NexoJson.Parse(File.ReadAllText(metaPath))).Obj("regions");
+        int sampled = 0;
+        foreach (var pair in regions)
+        {
+            var info = NexoJson.Obj(pair.Value);
+            var field = NexoTerrainField.Load(Path.Combine(data, "terrain", pair.Key + ".bin.gz"), info);
+            Check(field.Valid, "terrain payload size: " + pair.Key);
+            if (!field.Valid) continue;
+            foreach (var probe in info.Arr("probes"))
+            {
+                var p = NexoJson.Arr(probe);
+                double x = (double)p[0], z = (double)p[1], h = (double)p[2];
+                Check(Math.Abs(field.Height(x, z) - h) <= 1e-3, $"terrain probe {pair.Key} ({x}, {z})");
+                sampled++;
+            }
+            Check(!field.Deep(-6, 0, .6) && !field.InLava(-6, 0), "the clearing stays dry: " + pair.Key);
+        }
+        summary["terrainProbes"] = sampled;
     }
 
     static void Json()

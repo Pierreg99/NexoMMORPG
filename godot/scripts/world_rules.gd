@@ -1,6 +1,7 @@
 extends RefCounted
 ## Engine-light terrain and once-only progression rules, in metres and seconds.
 
+const TerrainField = preload("res://scripts/terrain_field.gd")
 const WALK_RADIUS := 24.0
 
 static func hash_value(x: float, y: float) -> float:
@@ -15,7 +16,13 @@ static func noise(x: float, y: float) -> float:
 	var v := fy * fy * (3.0 - 2.0 * fy)
 	return lerpf(lerpf(hash_value(ix, iy), hash_value(ix + 1, iy), u), lerpf(hash_value(ix, iy + 1), hash_value(ix + 1, iy + 1), u), v)
 
+## Ground height in metres: the region's shared heightfield when staged, else the former analytic terrain.
 static func height(biome: int, x: float, y: float) -> float:
+	var field: TerrainField.Field = TerrainField.for_biome(biome)
+	if field != null: return field.height(x, y)
+	return legacy_height(biome, x, y)
+
+static func legacy_height(biome: int, x: float, y: float) -> float:
 	var radius := Vector2(x, y).length()
 	var n := noise(x * .055 + 17, y * .055 + 9)
 	var f := noise(x * .22, y * .22) * .17

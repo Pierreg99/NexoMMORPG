@@ -6,13 +6,14 @@ extends Control
 
 const Holo = preload("res://scripts/holo_theme.gd")
 const Rules = preload("res://scripts/world_rules.gd")
-const SPAN := 160.0
-const PIXELS := 160
+const PIXELS := 220
 
 var relief: ImageTexture
 var relief_key := ""
 var title := ""
 var radius := 24.0
+## Metres across the map: 160 m for the former small regions, the whole kilometre region otherwise.
+var span := 160.0
 var marks: Array = []
 var enemies: Array = []
 var player := Vector3.ZERO
@@ -53,6 +54,7 @@ func _place_travel() -> void:
 ## Opens the map for the current region. `markers` rows are [Vector3, Color, size, label].
 func show_region(world: Dictionary, explorable: float, markers: Array, foes: Array, at: Vector3, look: Vector3, rows: Array) -> void:
 	var key := "%s:%d" % [world.id, int(explorable)]
+	span = 160.0 if explorable <= 72.0 else ceilf(explorable * 2.25 / 100.0) * 100.0
 	if key != relief_key:
 		relief = _relief(int(world.biome), Color(world.accent))
 		relief_key = key
@@ -67,26 +69,39 @@ func show_region(world: Dictionary, explorable: float, markers: Array, foes: Arr
 	_place_travel()
 	queue_redraw()
 
-## Shaded relief, one pixel per metre: height ramp tinted by the region accent, hillshade from the
-## north-west, contour lines every 1.5 m, water below the shoreline and the infernal lava basin.
+## Shaded relief: height ramp tinted by the region accent, hillshade from the north-west, contour lines
+## (every 1.5 m on the small maps, every 20 m on the kilometre maps), seas, lakes and rivers, and lava.
 func _relief(biome: int, accent: Color) -> ImageTexture:
 	var image := Image.create(PIXELS, PIXELS, false, Image.FORMAT_RGB8)
 	var low := Color("#18323a").lerp(accent, .15)
 	var high := Color("#c9d8cf").lerp(accent, .22)
 	var light := Vector3(-.6, .7, -.4).normalized()
+	var field: Rules.TerrainField.Field = Rules.TerrainField.for_biome(biome)
+	var pixel := span / PIXELS
+	var bottom := -3.0
+	var range_m := 12.0
+	var contour := 1.5
+	if field != null:
+		bottom = -10.0
+		range_m = 420.0
+		contour = 20.0
 	for j in range(PIXELS):
 		for i in range(PIXELS):
-			var x := -SPAN * .5 + (i + .5) * SPAN / PIXELS
-			var z := -SPAN * .5 + (j + .5) * SPAN / PIXELS
+			var x := -span * .5 + (i + .5) * pixel
+			var z := -span * .5 + (j + .5) * pixel
 			var h := Rules.height(biome, x, z)
-			var dx := Rules.height(biome, x + 1, z) - Rules.height(biome, x - 1, z)
-			var dz := Rules.height(biome, x, z + 1) - Rules.height(biome, x, z - 1)
-			var normal := Vector3(-dx, 2.0, -dz).normalized()
+			var dx := Rules.height(biome, x + pixel * .5, z) - Rules.height(biome, x - pixel * .5, z)
+			var dz := Rules.height(biome, x, z + pixel * .5) - Rules.height(biome, x, z - pixel * .5)
+			var normal := Vector3(-dx, 2.0 * maxf(pixel * .5, 1.0), -dz).normalized()
 			var shade := clampf(normal.dot(light) * .65 + .45, .25, 1.15)
-			var color := low.lerp(high, clampf((h + 3.0) / 12.0, 0, 1)) * shade
-			if absf(fposmod(h, 1.5)) < .1: color = color.darkened(.25)
-			if biome in [3, 5] and h < -.7: color = Color("#0f4a5c").lerp(Color("#1d7a8c"), clampf((h + 3.0) / 2.3, 0, 1))
-			if biome in [2, 9] and x >= 26 and h < .65: color = Color("#ff5a1a").lerp(Color("#ffb347"), clampf(h + .5, 0, 1))
+			var color := low.lerp(high, clampf(sqrt(maxf(h - bottom, 0.0) / range_m), 0, 1)) * shade
+			if absf(fposmod(h, contour)) < contour * .07: color = color.darkened(.25)
+			if field != null:
+				if field.water_kind == "water" and h < field.water_level: color = Color("#0f4a5c").lerp(Color("#1d7a8c"), clampf((h - field.water_level + 6.0) / 6.0, 0, 1))
+				elif field.water_kind == "lava" and h < field.water_level + .25: color = Color("#ff5a1a").lerp(Color("#ffb347"), clampf(h - field.water_level + 1.0, 0, 1))
+			else:
+				if biome in [3, 5] and h < -.7: color = Color("#0f4a5c").lerp(Color("#1d7a8c"), clampf((h + 3.0) / 2.3, 0, 1))
+				if biome in [2, 9] and x >= 26 and h < .65: color = Color("#ff5a1a").lerp(Color("#ffb347"), clampf(h + .5, 0, 1))
 			image.set_pixel(i, j, Color(color.r, color.g, color.b))
 	return ImageTexture.create_from_image(image)
 
@@ -96,7 +111,7 @@ func _map_rect() -> Rect2:
 	return Rect2(Vector2(40, (size.y - side) * .5), Vector2(side, side))
 
 func _to_map(at: Vector3, rect: Rect2) -> Vector2:
-	return rect.position + (Vector2(at.x, at.z) + Vector2.ONE * SPAN * .5) / SPAN * rect.size.x
+	return rect.position + (Vector2(at.x, at.z) + Vector2.ONE * span * .5) / span * rect.size.x
 
 func _draw() -> void:
 	var font := Holo.body_font if Holo.body_font != null else ThemeDB.fallback_font
@@ -113,7 +128,7 @@ func _draw() -> void:
 		var t := k / 8.0
 		draw_line(rect.position + Vector2(rect.size.x * t, 0), rect.position + Vector2(rect.size.x * t, rect.size.y), Color(Holo.CYAN, .08), 1)
 		draw_line(rect.position + Vector2(0, rect.size.y * t), rect.position + Vector2(rect.size.x, rect.size.y * t), Color(Holo.CYAN, .08), 1)
-	var scale := rect.size.x / SPAN
+	var scale := rect.size.x / span
 	var center := _to_map(Vector3.ZERO, rect)
 	draw_arc(center, radius * scale, 0, TAU, 96, Color("#ff8c5a"), 2.0)
 	draw_arc(center, 24.0 * scale, 0, TAU, 64, Color(Holo.GOLD, .45), 1.0)
@@ -137,7 +152,7 @@ func _draw() -> void:
 	# Side panel: title, scale, legend and controls.
 	var x := rect.end.x + 28
 	draw_string(title_font, Vector2(x, rect.position.y + 24), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 20, 22, Color.WHITE)
-	draw_string(font, Vector2(x, rect.position.y + 50), "Erkundbar bis %d m · Raster 20 m" % int(radius), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)
+	draw_string(font, Vector2(x, rect.position.y + 50), "Erkundbar bis %d m · Raster %d m" % [int(radius), int(span / 8.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)
 	var y := rect.position.y + 86
 	for row in legend:
 		draw_circle(Vector2(x + 7, y - 5), 6, row[0])

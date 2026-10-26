@@ -35,6 +35,20 @@ def main():
             binary_path=OUT/(('native-'+name+'.exe') if os.name=='nt' else ('native-'+name))
             subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests'/(name+'.cpp')),'-o',str(binary_path)],check=True)
             subprocess.run([str(binary_path)],check=True);report['checks'].append({'check':check,'status':'pass','scope':scope})
+        # Shared heightfields: decompress here (the engine uses FCompression) and check the reference probes.
+        terrain_meta=ROOT/'unreal/Content/Data/terrain.json'
+        if terrain_meta.is_file():
+            import gzip
+            meta=json.loads(terrain_meta.read_text());(OUT/'terrain').mkdir(exist_ok=True);lines=[str(len(meta['regions']))]
+            for region,info in meta['regions'].items():
+                raw=OUT/'terrain'/(region+'.raw');raw.write_bytes(gzip.decompress((ROOT/'unreal/Content/Data/terrain'/(region+'.bin.gz')).read_bytes()))
+                water=info.get('water',{});level=water.get('level');probes=info.get('probes',[])
+                lines.append('%s %s %r %r %s %r %d'%(region,raw,info['min'],info['max'],water.get('kind','none'),0.0 if level is None else level,len(probes)))
+                lines.extend('%r %r %r'%tuple(p) for p in probes)
+            listing=OUT/'terrain'/'probes.txt';listing.write_text('\n'.join(lines)+'\n')
+            binary_path=OUT/('native-terrain.exe' if os.name=='nt' else 'native-terrain')
+            subprocess.run([compiler,'-std=c++17','-Wall','-Wextra','-Werror','-Wshadow','-I'+str(ROOT/'unreal/Source/NexoMMORPG/Public'),str(ROOT/'unreal/Tests/terrain.cpp'),'-o',str(binary_path)],check=True)
+            subprocess.run([str(binary_path),str(listing)],check=True);report['checks'].append({'check':'portable-terrain','status':'pass','scope':'Shared region heightfields sampled in standalone C++ against terrain.json probes; no Unreal landscape build'})
         command=[sys.executable,str(ROOT/'unreal/Tests/test_data.py')]
         if args.require_prepared:command.append('--require-prepared')
         subprocess.run(command,check=True);report['checks'].append({'check':'migration-data','status':'pass','preparedRequired':args.require_prepared})

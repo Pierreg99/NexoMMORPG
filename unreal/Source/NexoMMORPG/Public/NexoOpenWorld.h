@@ -269,7 +269,8 @@ namespace NexoOpenWorld
     }
     // Saved per region (game.gd world_state): chest bits (16), cleared camps (2), read stones (2), quest 0-3.
     struct RegionState { int Chests = 0, Camps = 0, Lore = 0, Quest = 0; };
-    inline RegionState Sanitize(RegionState S) { return {S.Chests & 0xFFFF, S.Camps & 3, S.Lore & 3, std::clamp(S.Quest, 0, 3)}; }
+    // Godot's large regions save up to 5 camps and 6 memory stones; the masks keep them across clients.
+    inline RegionState Sanitize(RegionState S) { return {S.Chests & 0xFFFF, S.Camps & 63, S.Lore & 63, std::clamp(S.Quest, 0, 3)}; }
     inline bool Bit(int Mask, int Index) { return Index >= 0 && Index < 31 && (Mask & (1 << Index)) != 0; }
     // Godot settings block with the same clamps as its loader.
     struct Settings { double Look = 1, Stick = 1, Distance = 5.4; bool InvertY = false, SprintToggle = false; };

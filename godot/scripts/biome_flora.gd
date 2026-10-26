@@ -592,7 +592,7 @@ static func _clear(x: float, z: float, zones: Array, paths: Array, small: bool) 
 static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index: int, zones: Array, paths: Array, boxes: Array, water: Dictionary, collider_radius: float = 0.0) -> Dictionary:
 	var span: float = data.spanMetres
 	var chunk_size: float = data.chunkMetres
-	var state := {"chunks": [], "materials": [], "solids": 0, "instances": 0, "triangles": 0, "kinds": {}, "positions": [],
+	var state := {"chunks": [], "materials": [], "solids": 0, "instances": 0, "triangles": 0, "kinds": {}, "positions": [], "kit": [],
 		"density": data.densityByProfile, "ranges": data.rangesMetres, "small_kinds": data.smallKinds}
 	var root := Node3D.new()
 	root.name = "Flora"
@@ -630,10 +630,13 @@ static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index
 		var small: bool = kind in data.smallKinds
 		var meshes := _variants(entry, random.randi(), game)
 		for mesh in meshes: _assign_materials(mesh, kind, entry, materials, state)
+		# The streamed wilds (wild_flora.gd) reuse the kit at the same density per square metre.
+		var min_r: float = entry.get("min", 0.0)
+		state.kit.append({"entry": entry, "meshes": meshes, "kind": kind, "solid": solid, "small": small,
+			"density": float(entry.count) / (PI * maxf(span * span - min_r * min_r, 1.0))})
 		var target: int = int(entry.count)
 		var placed: Array = []
 		var attempts := 0
-		var min_r: float = entry.get("min", 0.0)
 		while placed.size() < target and attempts < target * 14:
 			attempts += 1
 			var r := sqrt(random.randf_range(min_r * min_r, span * span))

@@ -32,7 +32,14 @@ func _capture() -> void:
 			await process_frame
 			if not _require(game.health == 100, "The expedition camp must remain safe while viewing or loading."): return
 		if not _require(game.player.is_on_floor(), "Player must contact the actual terrain collision."): return
-		var terrain: MeshInstance3D = game.world_root.get_child(0)
+		# The large regions stream their terrain as patches; the first patch stands for all of them.
+		var terrain: MeshInstance3D = null
+		if game.terrain_stream != null:
+			for child in game.terrain_stream.get_children():
+				if child is MeshInstance3D:
+					terrain = child
+					break
+		else: terrain = game.world_root.get_child(0)
 		var normal: Vector3 = terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL][0]
 		if not _require(normal.y > 0, "Terrain normals must face above the surface."): return
 		var ray := PhysicsRayQueryParameters3D.create(game.player.global_position + Vector3.UP * 4, game.player.global_position + Vector3.DOWN * 8, 1)

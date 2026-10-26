@@ -37,6 +37,10 @@ const Dungeons = preload("res://scripts/dungeons.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const NexusWarden = preload("res://scripts/nexus_warden.gd")
 const Beast = preload("res://scripts/beast.gd")
+const TerrainField = preload("res://scripts/terrain_field.gd")
+const TerrainStream = preload("res://scripts/terrain_stream.gd")
+const WildFlora = preload("res://scripts/wild_flora.gd")
+const Weather = preload("res://scripts/weather.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -185,6 +189,10 @@ var quantum_fields: Array[ShaderMaterial] = []
 var quantum_panels: Array[MeshInstance3D] = []
 var quantum_detail: Array[Node3D] = []
 var terrain_material: ShaderMaterial
+var terrain_field: TerrainField.Field
+var terrain_stream: Node3D
+var wild_flora: Node3D
+var weather: Node3D
 var enemies: Array = []
 var animated: Array = []
 var decorative: Array = []
@@ -382,6 +390,31 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 	# Snowfields are naturally bumpy: rock only shows through on genuinely steep mountain faces.
 	material.set_shader_parameter("slope_start", .3 if int(world.biome) == 1 else .18)
 	material.set_shader_parameter("slope_end", .5 if int(world.biome) == 1 else .36)
+	if terrain_field != null:
+		# Large-region layers: [far colour, flow tint, sediment tint, shore sand, shore band, snow line].
+		var looks := {
+			"auralis": ["#6f8a4e", "#4f7040", "#9c8f6a", "#b8a77e", 1.2, 330.0], "verdant": ["#4f7a3a", "#3f6a34", "#8f8466", "#a99a74", 1.0, 360.0],
+			"frostspire": ["#aab6c2", "#7f93a6", "#9da3aa", "#8f8a82", .8, 45.0], "emberforge": ["#4a3a34", "#2b201c", "#5a4a42", "#3a2c26", 0.0, 100000.0],
+			"tideglass": ["#8f9f6c", "#6f8f62", "#c9b98f", "#e2d2a6", 1.3, 100000.0], "umbral": ["#4b5a40", "#3c4a34", "#6e6a52", "#6b6450", .6, 100000.0],
+			"sunscar": ["#d1a56c", "#a07850", "#e3c690", "#e3c690", 0.0, 100000.0], "celestial": ["#8f88b8", "#6f6a98", "#b4aed0", "#b4aed0", 0.0, 240.0],
+			"hyper-dimension": ["#3a3456", "#2c2846", "#4a4466", "#4a4466", 0.0, 100000.0], "quantum-realms": ["#2e4b55", "#22404a", "#3e5c66", "#3e5c66", 0.0, 100000.0],
+			"devil-haze-sky": ["#5a2c2e", "#3a1c1e", "#6a3a36", "#4a2a28", 0.0, 100000.0], "endworld": ["#2a2436", "#1e1a2a", "#3a3448", "#3a3448", 0.0, 100000.0]}
+		var look: Array = looks.get(str(world.id), looks.auralis)
+		material.set_shader_parameter("far_tint", Color(look[0]))
+		material.set_shader_parameter("flow_tint", Color(look[1]))
+		material.set_shader_parameter("sediment_tint", Color(look[2]))
+		material.set_shader_parameter("shore_tint", Color(look[3]))
+		material.set_shader_parameter("shore_band", float(look[4]) if terrain_field.water_kind == "water" else 0.0)
+		material.set_shader_parameter("snow_line", float(look[5]))
+		material.set_shader_parameter("wet_level", terrain_field.water_level if terrain_field.water_kind == "water" else -100.0)
+		# Bright snow would blow out under the midday sun; mountain faces show their rock.
+		material.set_shader_parameter("snow_tint", Color("#c9d2dc"))
+		if int(world.biome) == 1:
+			material.set_shader_parameter("ground_tint", Color("#8f9aa6"))
+			material.set_shader_parameter("tint_amount", .5)
+			material.set_shader_parameter("albedo_scale", .66)
+			material.set_shader_parameter("slope_start", .14)
+			material.set_shader_parameter("slope_end", .3)
 	return material
 
 func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
@@ -607,12 +640,20 @@ func _build_world() -> void:
 	if eye != null: eye.reset()
 	if ultimates != null: ultimates.reset()
 	var world: Dictionary = worlds[selected_world]
+	# The region's shared heightfield; every _ground() call below reads it.
+	terrain_field = TerrainField.activate(str(world.id))
+	terrain_stream = null
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
 	var rock := _texture_material("dark_rock_02")
 	terrain_material = _terrain_material(world)
 	_create_terrain(world_root, terrain_material)
 	_create_lighting(world)
+	weather = null
+	if terrain_field != null:
+		weather = Weather.new()
+		world_root.add_child(weather)
+		weather.setup(str(world.id), accent, quality)
 	var random := RandomNumberGenerator.new()
 	random.seed = 8171 + selected_world * 137
 	var rock_shapes: Array[ArrayMesh] = []
@@ -648,7 +689,9 @@ func _build_world() -> void:
 		collider.shape = shape
 		collider.position = stone.position
 		rock_body.add_child(collider)
-	if int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
+	if terrain_field != null:
+		if terrain_field.has_water(): _create_water(terrain_field.water_kind == "lava", terrain_field.water_level)
+	elif int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
 	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
 	_ring(world_root, portal_at, 1.9, glow, PI / 2)
 	_ring(world_root, portal_at, 2.2, glow, PI / 2)
@@ -699,6 +742,11 @@ func _build_world() -> void:
 	_create_landmarks(int(world.biome), glow, rock, random)
 	_solidify(world_root.get_node_or_null("RealmArchitecture"))
 	_create_flora(world)
+	wild_flora = null
+	if terrain_field != null:
+		wild_flora = WildFlora.new()
+		world_root.add_child(wild_flora)
+		wild_flora.setup(self, flora, world, selected_world, terrain_field, quality)
 	_spawn_patrols()
 	open_world.build()
 	if outpost != null: NeoOutpost.build(self, outpost)
@@ -713,13 +761,20 @@ func _build_world() -> void:
 	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
 	player.velocity = Vector3.ZERO
 	camera_rig.rotation.y = -PI / 2
+	if terrain_stream != null: terrain_stream.complete(player.position + Vector3(6, 3, 0), player.position)
+	if wild_flora != null: wild_flora.complete(player.position)
 	_apply_quality()
 	_show_title()
 	_refresh_ui()
 
 func _create_terrain(parent: Node3D, material: Material) -> void:
-	# Indexed 128 x 128 grid (1.25 m cells): four times the triangles of the former
-	# 64-cell mesh with shared vertices and smooth normals.
+	if terrain_field != null:
+		# The kilometre-scale region: a streamed quadtree of patches with collision windows.
+		terrain_stream = TerrainStream.new()
+		parent.add_child(terrain_stream)
+		terrain_stream.setup(terrain_field, material, quality)
+		return
+	# Without staged heightfields: the former 160 m mesh, an indexed 128 x 128 grid (1.25 m cells).
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const SEGMENTS := 128
@@ -803,6 +858,15 @@ func _create_lighting(world: Dictionary) -> void:
 	environment.fog_density = .005 if biome in [5, 9] else .002
 	environment.fog_sky_affect = .10
 	environment.fog_sun_scatter = .15
+	if terrain_field != null:
+		# Kilometre views: thin haze that hides the 5 km horizon, mist pooling in the valleys and
+		# distant ground taking on the sky colour.
+		environment.fog_density = {5: .0016, 9: .0013, 10: .0009, 7: .0008, 8: .0008, 1: .0006}.get(biome, .00055)
+		environment.fog_height = (terrain_field.water_level if terrain_field.has_water() else 0.0) + 16.0
+		environment.fog_height_density = .02 if biome in [5, 9] else .008
+		environment.fog_aerial_perspective = .45
+		environment.fog_sky_affect = .3
+		environment.fog_sun_scatter = .25
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Bloom lifts energy, lights and effects above 1.0; a light grade per region keeps colours rich.
 	environment.glow_enabled = quality > 0
@@ -820,6 +884,8 @@ func _create_lighting(world: Dictionary) -> void:
 	sunlight = DirectionalLight3D.new()
 	sunlight.rotation_degrees = Vector3(-28 if biome >= 6 else -38, -35, 0)
 	sunlight.light_energy = 1.0 if biome >= 6 else 1.4
+	# Snowfields under the full sun read as blank white; the high valleys get a softer light.
+	if biome == 1 and terrain_field != null: sunlight.light_energy = 1.05
 	sunlight.light_color = Color("#ffad7a") if biome in [2, 9] else Color("#f5e7cf")
 	sunlight.directional_shadow_max_distance = 45
 	world_root.add_child(sunlight)
@@ -959,6 +1025,32 @@ func _spawn_patrols() -> void:
 	for i in range(int(worldscale.patrol.countByRegion[selected_world])):
 		var home2: Vector2 = homes[i]
 		_spawn_creature(Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y), false, -1)
+	if terrain_field == null: return
+	# Large regions: eight packs roam the open country. Packs further out are stronger and richer
+	# (tier 1 to 3: higher level, more health and damage, more experience).
+	var random := RandomNumberGenerator.new()
+	random.seed = 6113 + selected_world * 71
+	var biome := int(worlds[selected_world].biome)
+	var reach := OW.explorable_radius(biome)
+	var pois: Array = open_world.layout_for(selected_world)
+	var packs := 0
+	for attempt in range(400):
+		if packs >= 8: break
+		var angle := random.randf() * TAU
+		var distance := random.randf_range(140.0, reach - 60.0)
+		var at := Vector2(cos(angle), sin(angle)) * distance
+		if not OW.walkable(biome, at.x, at.y) or OW.in_lava(biome, at.x, at.y) or not OW.dry(biome, at.x, at.y) or not OW.connected(biome, at) or _near_poi(pois, at, 45.0): continue
+		var tier := 1 + mini(2, int(distance / 330.0))
+		for k in range(2 + (1 if tier >= 2 else 0)):
+			var spot := at + Vector2(random.randf_range(-4, 4), random.randf_range(-4, 4))
+			var patrol := _spawn_creature(Vector3(spot.x, _ground(spot.x, spot.y) + .1, spot.y), false, -1)
+			patrol.tier = tier
+			patrol.level = int(patrol.level) + tier * 3
+			patrol.max_health = float(patrol.max_health) * (1.0 + .35 * tier)
+			patrol.health = patrol.max_health
+			patrol.damage = float(patrol.damage) * (1.0 + .2 * tier)
+			patrol.name = "%s · Wildnis" % patrol.name
+		packs += 1
 
 ## One hostile creature. Wild patrols use the region's kind and respawn; camp guards (camp >= 0) and
 ## their leader (elite) are humanoid enemies that stay defeated.
@@ -1098,7 +1190,7 @@ func _fly_dragon(seconds: float) -> void:
 	dragon.rotation.z = lerpf(dragon.rotation.z, -.32 if airborne and cycle >= 21.0 and cycle < 51.0 else 0.0, .05)
 	_play_animation(dragon, "Fly" if airborne else "Idle")
 
-func _create_water(lava: bool) -> void:
+func _create_water(lava: bool, level: float = NAN) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = WaterShader
 	material.set_shader_parameter("tint", Color(1, .23, .025, 1) if lava else Color(.035, .24, .29, .82))
@@ -1108,6 +1200,15 @@ func _create_water(lava: bool) -> void:
 		material.set_shader_parameter("crust_normal", load("res://Assets/Textures/dark_rock_02-nor_gl.jpg"))
 	water_materials.append(material)
 	var mesh := PlaneMesh.new()
+	if not is_nan(level):
+		# Seas, lakes, rivers and lava fields of the large region share one level out to the horizon.
+		mesh.size = Vector2(40000, 40000)
+		mesh.subdivide_width = 128
+		mesh.subdivide_depth = 128
+		var sheet := _mesh(world_root, mesh, Vector3(0, level, 0), Vector3.ONE, material)
+		sheet.name = "Lava" if lava else "Water"
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
 	mesh.size = Vector2(70, 140) if lava else Vector2(4000, 4000)
 	mesh.subdivide_width = 24
 	mesh.subdivide_depth = 24
@@ -1333,7 +1434,7 @@ func _physics_process(delta: float) -> void:
 		sprint = sprint_latched
 	var biome := int(worlds[selected_world].biome)
 	# Shallow water slows the traveler; deep water is not walkable.
-	var wade := .6 if biome in [3, 5] and _ground(player.position.x, player.position.z) < -.9 and not dungeons.inside() else 1.0
+	var wade := .6 if _deep(player.position.x, player.position.z, .2) and not dungeons.inside() else 1.0
 	combat.update(delta, moving)
 	heroes.update(delta)
 	if combat.dodging():
@@ -1354,7 +1455,7 @@ func _physics_process(delta: float) -> void:
 		"sprint": sprint, "descend": Input.is_action_pressed("descend")})
 	var before_move := player.position
 	player.move_and_slide()
-	if biome in [3, 5] and not dungeons.inside() and _ground(player.position.x, player.position.z) < -1.3 and _ground(before_move.x, before_move.z) >= -1.3:
+	if not dungeons.inside() and _deep(player.position.x, player.position.z, .6) and not _deep(before_move.x, before_move.z, .6):
 		player.position.x = before_move.x
 		player.position.z = before_move.z
 		player.velocity.x = 0
@@ -1409,12 +1510,24 @@ func _physics_process(delta: float) -> void:
 		story.update()
 	_refresh_ui()
 
+## True where water stands more than `depth` metres deep (the region's water level; never in lava regions).
+func _deep(x: float, z: float, depth: float) -> bool:
+	var level := -.7
+	if terrain_field != null:
+		if terrain_field.water_kind != "water": return false
+		level = terrain_field.water_level
+	elif not int(worlds[selected_world].biome) in [3, 5]: return false
+	return _ground(x, z) < level - depth
+
 func _edge_notice(text: String) -> void:
 	if clock - edge_notice_at < 3: return
 	edge_notice_at = clock
 	notice = text
 
 func _process(delta: float) -> void:
+	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
+	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
+	if weather != null and camera != null: weather.follow(camera.global_position)
 	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	BiomeFlora.animate(flora, clock)
@@ -1524,6 +1637,11 @@ func _update_patrols(delta: float) -> void:
 			continue
 		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
 		var distance := body.position.distance_to(player.position)
+		# Out past the collision window a patrol rests on the ground until the traveler comes near.
+		if distance > 150.0 and not patrol.has("dungeon"):
+			body.velocity = Vector3.ZERO
+			body.position.y = _ground(body.position.x, body.position.z) + .05
+			continue
 		var home: Vector3 = patrol.home
 		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0)
 		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < leash
@@ -1795,6 +1913,14 @@ func _apply_quality() -> void:
 	if fill_light != null: fill_light.visible = quality > 0
 	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
 	if terrain_material != null: terrain_material.set_shader_parameter("detail_enabled", quality > 0)
+	# The large regions are seen to the horizon: far plane, shadow reach and terrain detail follow the profile.
+	if camera != null: camera.far = [2600.0, 5000.0, 8000.0][quality] if terrain_field != null else 4000.0
+	if sunlight != null:
+		sunlight.directional_shadow_max_distance = [45.0, 90.0, 140.0][quality] if terrain_field != null else 45.0
+		sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality == 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if terrain_stream != null: terrain_stream.set_quality(quality)
+	if wild_flora != null: wild_flora.set_quality(quality)
+	if weather != null: weather.set_quality(quality, reduced_motion)
 	for material in water_materials:
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
@@ -2310,7 +2436,7 @@ func _draw_minimap() -> void:
 	if player == null or open_world == null or not is_instance_valid(visual): return
 	var center := minimap.size * .5
 	var radius := minf(minimap.size.x, minimap.size.y) * .5 - 2.0
-	var scale := radius / (75.0 if map_wide else 32.0)
+	var scale := radius / ((75.0 if map_wide else 32.0) * (3.0 if terrain_field != null else 1.0))
 	minimap.draw_circle(center, radius, Color(.02, .05, .07, .8))
 	var previous := Vector2.INF
 	for k in range(73):
@@ -2655,6 +2781,10 @@ func _travel_rows() -> Array:
 	var rift: Variant = dungeons.site()
 	if rift != null: rows.append(["Hyper-Riss", Vector3(rift.x, 0, rift.y)])
 	rows.append(["Portal", Vector3(PORTAL.x, 0, PORTAL.y)])
+	# Every memory stone the traveler has read becomes a waypoint across the large region.
+	var lore := int(open_world.state().get("lore", 0))
+	for entry in open_world.pois:
+		if str(entry.kind) == "shrine" and lore & (1 << int(entry.id)): rows.append(["Wegstein %d" % (int(entry.id) + 1), entry.position])
 	return rows
 
 ## Jumps to a destination on foot, out of combat and outside the rift; lands a few metres short.
@@ -2869,8 +2999,9 @@ func _load_progress() -> void:
 			for world in worlds:
 				var entry: Variant = saved_world.get(world.id, {})
 				if entry is Dictionary and not entry.is_empty():
-					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 3,
-						"lore": int(entry.get("lore", 0)) & 3, "quest": clampi(int(entry.get("quest", 0)), 0, 3),
+					# Large regions: up to 10 chests plus 5 camp chests, 5 camps and 6 memory stones.
+					world_state[world.id] = {"chests": int(entry.get("chests", 0)) & 0xFFFF, "camps": int(entry.get("camps", 0)) & 63,
+						"lore": int(entry.get("lore", 0)) & 63, "quest": clampi(int(entry.get("quest", 0)), 0, 3),
 						"tyrant": bool(entry.get("tyrant", false)), "told": bool(entry.get("told", false)), "gifts": int(entry.get("gifts", 0)) & 31}
 		if companions != null: companions.companion_id = str(data.get("companion", ""))
 		var saved_overdrive: Variant = data.get("overdrive", {})
@@ -2921,8 +3052,29 @@ func _smoke_test() -> void:
 		_check(player.is_on_floor(), "player stands on actual terrain collision: " + str(worlds[index].id))
 		_check(enemies.size() == (4 if index == 11 else 3), "guardian count")
 		_check(anchor_nodes.size() == 3, "three native anchors")
+		if terrain_field != null:
+			# The kilometre region: streamed terrain to the horizon, wilds, roaming packs, spread points of interest.
+			_check(open_world.radius >= 900.0 and terrain_stream.patches.size() > 40, "large region streams its terrain: " + str(worlds[index].id))
+			var horizon := false
+			for key in terrain_stream.patches: horizon = horizon or int(str(key).get_slice(":", 2)) >= 1280
+			_check(horizon, "terrain reaches the horizon: " + str(worlds[index].id))
+			_check(wild_flora.instances > 0, "the wilds carry vegetation: " + str(worlds[index].id))
+			_check(patrols.any(func(p: Dictionary) -> bool: return int(p.get("tier", 0)) >= 1), "roaming packs in the wide region: " + str(worlds[index].id))
+			var spread := 0.0
+			for poi in open_world.layout_for(index): spread = maxf(spread, (poi.at as Vector2).length())
+			_check(spread > 300.0, "points of interest spread across the region: " + str(worlds[index].id))
 		checked.append(worlds[index].id)
 	_check(_switch_world(0), "return to Auralis")
+	if terrain_field != null:
+		# Far out in Auralis the moving collision window carries the traveler.
+		var far := Vector2(520, -260)
+		player.position = Vector3(far.x, _ground(far.x, far.y) + 1.0, far.y)
+		player.velocity = Vector3.ZERO
+		terrain_stream.update(player.position + Vector3(0, 3, 6), player.position, 0.0)
+		for frame in range(30): await get_tree().physics_frame
+		_check(player.is_on_floor() and absf(player.position.y - _ground(player.position.x, player.position.z)) < .6, "collision follows the traveler 580 m out")
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
+		terrain_stream.update(player.position + Vector3(0, 3, 6), player.position, 0.0)
 	for i in range(3):
 		enemies[i].health = 0.0
 		var point: Vector2 = ANCHORS[i]

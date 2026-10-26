@@ -18,7 +18,8 @@ func _init(owner: Node3D) -> void:
 
 func state() -> Dictionary:
 	var id := str(game.worlds[game.selected_world].id)
-	if not game.world_state.has(id): game.world_state[id] = {"chests": 0, "camps": 0, "lore": 0, "quest": 0}
+	# Every field the save format knows, so a region round-trips through save and load unchanged.
+	if not game.world_state.has(id): game.world_state[id] = {"chests": 0, "camps": 0, "lore": 0, "quest": 0, "tyrant": false, "told": false, "gifts": 0}
 	return game.world_state[id]
 
 func _boxes(biome: int) -> Array:
@@ -277,7 +278,7 @@ func defeated(target: Dictionary) -> int:
 			if camp == 0: s.quest = OW.quest_advance(int(s.quest), true, false)
 			game.notice = "Feindlager befreit! Die Lagertruhe ist jetzt zugänglich."
 			game._save_progress()
-	return Rules.patrol_reward(game.selected_world) * (3 if elite else 1)
+	return Rules.patrol_reward(game.selected_world) * (3 if elite else 1) * (1 + int(target.get("tier", 0)))
 
 func update(delta: float) -> void:
 	var biome := int(game.worlds[game.selected_world].biome)

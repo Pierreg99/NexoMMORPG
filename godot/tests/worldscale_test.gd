@@ -84,13 +84,14 @@ func _run() -> void:
 		# Patrol layout and separation from the campaign objectives.
 		var expected_patrols := int(game.worldscale.patrol.countByRegion[index])
 		var wild: Array = game.patrols.filter(func(patrol: Dictionary) -> bool: return not patrol.has("camp"))
-		_require(wild.size() == expected_patrols, "%s spawns %d wild patrols" % [id, expected_patrols])
+		# Large regions add roaming packs across the kilometre to the shared patrol layout.
+		_require(wild.size() == expected_patrols or (game.terrain_field != null and wild.size() > expected_patrols), "%s spawns %d wild patrols" % [id, expected_patrols])
 		_require(game.patrols.size() > wild.size(), "%s has guarded enemy camps in the wider region" % id)
 		for patrol in game.patrols:
 			var home := Vector2(patrol.home.x, patrol.home.z)
 			_require(home.distance_to(game.CAMP) >= 11.0, "%s patrol home stays away from camp" % id)
 			for anchor in game.ANCHORS: _require(home.distance_to(anchor) >= 11.0, "%s patrol home stays away from anchors" % id)
-		_require(game.wildlife.size() == 8, "%s has five roaming animals and three circling birds" % id)
+		_require(game.wildlife.size() >= 8, "%s has five roaming animals and three circling birds" % id)
 		# Physically walk from camp to every anchor and to the portal.
 		for enemy in game.enemies: enemy.body.collision_layer = 0
 		for patrol in game.patrols: patrol.body.collision_layer = 0

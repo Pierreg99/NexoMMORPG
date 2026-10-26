@@ -36,6 +36,7 @@ void sky() {
 	}
 	float sun = max(dot(direction, normalize(sun_direction)), 0.0);
 	color += cloud_tint.rgb * (pow(sun, 64.0) * 0.08 + smoothstep(0.9994, 0.9998, sun) * 0.35);
-	if (direction.y < 0.0) color = mix(horizon.rgb * 0.65, zenith.rgb * 0.35, clamp(-direction.y * 3.0, 0.0, 1.0));
+	// Below the horizon (seen past the far plane over open sea) the haze continues instead of a dark band.
+	if (direction.y < 0.0) color = mix(horizon.rgb, horizon.rgb * 0.82, clamp(-direction.y * 2.5, 0.0, 1.0));
 	COLOR = color;
 }

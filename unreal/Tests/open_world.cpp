@@ -87,8 +87,9 @@ int main()
     bool Lava = false;
     for (int X = 26; X < 72 && !Lava; X += 2) for (int Z = -40; Z <= 40; Z += 4) Lava = Lava || InLava(2, X, Z);
     assert(Lava && !InLava(0, 40, 0) && !InLava(2, -6, 0));
-    const RegionState S = Sanitize(RegionState{0x1FFFF, 7, 5, 9});
-    assert(S.Chests == 0xFFFF && S.Camps == 3 && S.Lore == 1 && S.Quest == 3);
+    // Six bits for camps and memory stones (Godot's large regions), sixteen for chests.
+    const RegionState S = Sanitize(RegionState{0x1FFFF, 0x47, 0x45, 9});
+    assert(S.Chests == 0xFFFF && S.Camps == 7 && S.Lore == 5 && S.Quest == 3);
     const Settings Clamped = Sanitize(Settings{9, .1, 1, true, false});
     assert(Clamped.Look == 2.5 && Clamped.Stick == .3 && Clamped.Distance == 2.5 && Clamped.InvertY);
     assert(std::string(LoreLine("auralis", 3)).find("Anker") != std::string::npos && std::string(LoreLine("unknown", 0)) == "…");
