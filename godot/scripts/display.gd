@@ -7,6 +7,10 @@ extends RefCounted
 ##   On the first start the profile follows the device (CPU cores and memory).
 ## - Controller: stick dead zone, vibration (the phone vibrates on touch) and button labels in
 ##   Xbox, PlayStation or Nintendo style, chosen automatically from the controller's name.
+## - Immersion: the picture fills any screen shape (stretch aspect "expand", edge to edge under the
+##   notch on Android) while the interface keeps out of cutouts and rounded corners (safe area). In
+##   the immersive HUD modes the instruments fade away while all is calm and return at once in a
+##   fight, near enemies, on a button press, at low health or near something to interact with.
 
 const PROFILES := [
 	{"name": "Akku · Android", "quality": 0, "render_scale": .6, "fps_limit": 0, "msaa": 0},
@@ -31,8 +35,18 @@ const PAD_LABELS := {
 		JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_START: "+", JOY_BUTTON_BACK: "−", "LT": "ZL", "RT": "ZR"},
 }
 const STICK_ACTIONS := ["forward", "back", "left", "right", "ui_up", "ui_down", "ui_left", "ui_right"]
+const HUD_MODES := ["Immer sichtbar", "Immersiv · blendet in Ruhe aus", "Kino · nur im Kampf"]
+## Seconds of calm before the interface fades, and how long a button press keeps it up.
+const CALM := 4.0
 
 var game: Node3D
+## Interface visibility (1 shown, 0 faded) for the instruments and the touch pads.
+var fade := 1.0
+var pad_fade := 1.0
+var busy_checked_at := -1.0
+var busy_cached := true
+## Tests set safe-area insets here (left, top, right, bottom) to lay out as on a notched phone.
+var test_insets := Vector4.ZERO
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -46,7 +60,7 @@ static func window_names() -> Array:
 ## Default settings this module owns.
 static func defaults() -> Dictionary:
 	return {"profile": -1, "window_mode": 1 if mobile() else 0, "render_scale": 1.0, "fps_limit": 0 if mobile() else 2, "vsync": true, "msaa": 0 if mobile() else 1,
-		"show_fps": false, "pad_deadzone": .2, "vibration": true, "vibration_strength": .7, "pad_style": 0}
+		"show_fps": false, "pad_deadzone": .2, "vibration": true, "vibration_strength": .7, "pad_style": 0, "hud_mode": 1}
 
 ## Reads saved values, clamped.
 static func load_into(settings: Dictionary, saved: Dictionary) -> void:
@@ -61,6 +75,7 @@ static func load_into(settings: Dictionary, saved: Dictionary) -> void:
 	settings.vibration = bool(saved.get("vibration", settings.vibration))
 	settings.vibration_strength = clampf(float(saved.get("vibration_strength", settings.vibration_strength)), .1, 1.0)
 	settings.pad_style = clampi(int(saved.get("pad_style", settings.pad_style)), 0, PAD_STYLES.size() - 1)
+	settings.hud_mode = clampi(int(saved.get("hud_mode", settings.hud_mode)), 0, HUD_MODES.size() - 1)
 
 ## The device's memory in GiB (0 when unknown).
 static func memory_gib() -> float:
@@ -172,3 +187,57 @@ func rumble(weak: float, strong: float, seconds: float) -> void:
 		for pad in Input.get_connected_joypads(): Input.start_joy_vibration(pad, clampf(weak * strength, 0, 1), clampf(strong * strength, 0, 1), seconds)
 	elif game.controls.device == "touch" and OS.has_feature("android"):
 		Input.vibrate_handheld(int(seconds * 1000.0), clampf(maxf(weak, strong) * strength, .1, 1.0))
+
+# ---------------------------------------------------------------- immersion
+
+## Cutout and rounded-corner insets (left, top, right, bottom) in interface units; zero off mobile.
+func safe_insets() -> Vector4:
+	if test_insets != Vector4.ZERO: return test_insets
+	if not mobile() or DisplayServer.get_name() == "headless": return Vector4.ZERO
+	var window := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if window.x <= 0 or window.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0: return Vector4.ZERO
+	var k: Vector2 = game.get_viewport().get_visible_rect().size / window
+	return Vector4(maxf(0, safe.position.x * k.x), maxf(0, safe.position.y * k.y),
+		maxf(0, (window.x - safe.end.x) * k.x), maxf(0, (window.y - safe.end.y) * k.y))
+
+## Whether the interface must be up: a fight, enemies close, a recent press, low health, the menu,
+## something to interact with or a boss.
+func busy() -> bool:
+	if int(game.settings.hud_mode) == 0 or game.menu_open or game.shop_open or game.photo: return true
+	var now: float = game.clock
+	if now - float(game.immersion_wake) < CALM or now - float(game.combat.flinch_at) < CALM * 1.5: return true
+	if game.combat.attacking() or game.combat.blocking or not game.combat.lock_target.is_empty(): return true
+	if game.health < game._max_health(game._player_level()) * .5 or game.prompt_text.visible: return true
+	if now - busy_checked_at < .25: return busy_cached
+	busy_checked_at = now
+	busy_cached = false
+	var here: Vector3 = game.player.position
+	for foe in game.patrols + game.enemies:
+		if float(foe.health) > 0 and (foe.body as Node3D).position.distance_squared_to(here) < 324.0:
+			busy_cached = true
+			break
+	return busy_cached
+
+## Fades the instruments and touch pads toward their calm or busy visibility; run every frame.
+func immersion(delta: float) -> void:
+	var mode := int(game.settings.hud_mode)
+	var up := busy()
+	var target := 1.0 if up else 0.0
+	var pad_target := 1.0 if up else (.15 if mode == 2 else .4)
+	# Fade out over about a second, come back almost at once.
+	fade = move_toward(fade, target, delta * (7.0 if target > fade else 1.1))
+	pad_fade = move_toward(pad_fade, pad_target, delta * (7.0 if pad_target > pad_fade else 1.1))
+	var calm := 1.0 - fade
+	var looks := {game.hud: 0.0, game.minimap: 0.0, game.hotbar_view: 0.0, game.boss_bar: 0.0, game.hud_overdrive: .3 if mode == 1 else 0.0,
+		game.compass: .4 if mode == 1 else 0.0, game.map_button: .45 if mode == 1 else 0.0, game.menu_button: .45 if mode == 1 else .25}
+	for node: CanvasItem in looks:
+		if is_instance_valid(node): node.modulate.a = lerpf(1.0, float(looks[node]), calm)
+	var pads: float = float(game.settings.touch_opacity) * pad_fade
+	for pad: CanvasItem in [game.action_pad, game.movement_pad, game.controls.stick]:
+		if is_instance_valid(pad): pad.modulate.a = pads
+	# Held touch buttons show pressed.
+	for action in game.touch_buttons:
+		var button: Button = game.touch_buttons[action]
+		var held: bool = game._touch_held(action)
+		if button.button_pressed != held: button.set_pressed_no_signal(held)

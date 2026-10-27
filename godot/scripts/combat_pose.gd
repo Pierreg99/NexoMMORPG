@@ -7,8 +7,9 @@ extends SkeletonModifier3D
 const BONES := {
 	"hips": ["Hips", "pelvis"], "spine": ["Spine", "spine"], "chest": ["Chest", "chest"], "head": ["Head", "head"],
 	"arm_r": ["Shoulder_R", "upperarm_r"], "fore_r": ["Arm_R", "lowerarm_r"], "arm_l": ["Shoulder_L", "upperarm_l"], "fore_l": ["Arm_L", "lowerarm_l"],
-	"thigh_l": ["Leg_L", "thigh_l"], "thigh_r": ["Leg_R", "thigh_r"], "shin_l": ["Shin_L", "calf_l"], "shin_r": ["Shin_R", "calf_r"]}
-const ORDER := ["hips", "spine", "chest", "head", "arm_r", "fore_r", "arm_l", "fore_l", "thigh_l", "thigh_r", "shin_l", "shin_r"]
+	"thigh_l": ["Leg_L", "thigh_l"], "thigh_r": ["Leg_R", "thigh_r"], "shin_l": ["Shin_L", "calf_l"], "shin_r": ["Shin_R", "calf_r"],
+	"hand_r": ["Hand_R", "hand_r"]}
+const ORDER := ["hips", "spine", "chest", "head", "arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "thigh_l", "thigh_r", "shin_l", "shin_r"]
 # Wind-up and strike key poses: bone -> model-space euler (x: pitch forward, y: yaw toward the left, z: roll toward the left).
 const ATTACKS := {
 	"punch_r": [{"chest": Vector3(0, -.35, 0), "arm_r": Vector3(-.35, 0, -.15), "fore_r": Vector3(-1.6, 0, 0)},
@@ -25,8 +26,8 @@ const ATTACKS := {
 		{"spine": Vector3(.25, 0, 0), "chest": Vector3(.35, 0, 0), "arm_r": Vector3(-.7, 0, 0), "fore_r": Vector3(-.1, 0, 0), "arm_l": Vector3(-.6, 0, 0)}],
 	"sweep": [{"chest": Vector3(0, -.8, 0), "spine": Vector3(.1, -.25, 0), "arm_r": Vector3(-.7, 0, -1.2), "arm_l": Vector3(-.9, 0, -.3), "fore_l": Vector3(-1.0, 0, 0)},
 		{"chest": Vector3(.1, .75, 0), "spine": Vector3(.1, .25, 0), "arm_r": Vector3(-1.3, 0, .6), "arm_l": Vector3(-1.2, 0, .9), "fore_l": Vector3(-.4, 0, 0)}],
-	"thrust": [{"chest": Vector3(-.1, -.4, 0), "arm_r": Vector3(-.6, 0, -.3), "fore_r": Vector3(-1.5, 0, 0), "arm_l": Vector3(-.9, 0, 0), "fore_l": Vector3(-1.2, 0, 0)},
-		{"spine": Vector3(.2, 0, 0), "chest": Vector3(.2, .2, 0), "arm_r": Vector3(-1.55, 0, 0), "fore_r": Vector3(0, 0, 0), "arm_l": Vector3(-1.4, 0, 0), "fore_l": Vector3(-.2, 0, 0)}],
+	"thrust": [{"chest": Vector3(-.1, -.4, 0), "arm_r": Vector3(-.6, 0, -.3), "fore_r": Vector3(-1.5, 0, 0), "hand_r": Vector3(1.35, 0, 0), "arm_l": Vector3(-.9, 0, 0), "fore_l": Vector3(-1.2, 0, 0)},
+		{"spine": Vector3(.2, 0, 0), "chest": Vector3(.2, .2, 0), "arm_r": Vector3(-1.55, 0, 0), "fore_r": Vector3(0, 0, 0), "hand_r": Vector3(1.4, 0, 0), "arm_l": Vector3(-1.4, 0, 0), "fore_l": Vector3(-.2, 0, 0)}],
 	"heavy": [{"spine": Vector3(-.1, -.3, 0), "chest": Vector3(-.25, -.7, 0), "arm_r": Vector3(-2.4, 0, -.5), "fore_r": Vector3(-.6, 0, 0), "arm_l": Vector3(-1.9, 0, -.3)},
 		{"spine": Vector3(.3, .3, 0), "chest": Vector3(.4, .6, 0), "arm_r": Vector3(-.8, 0, .4), "fore_r": Vector3(-.1, 0, 0), "arm_l": Vector3(-.7, 0, .3)}],
 }

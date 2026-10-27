@@ -3,7 +3,8 @@ extends RefCounted
 ## - rebindable keyboard controls, saved with the settings
 ## - button prompts that match the device in use (keyboard and mouse, gamepad or touch)
 ## - the analog touch joystick, auto-sprint at full tilt, and touch layout options (size, opacity,
-##   left-handed mirror)
+##   left-handed mirror); the stick floats: a thumb anywhere in the lower movement side of the
+##   screen centres it under the finger, and it returns home on release
 ## - gamepad navigation in the menu: focus on open, LB/RB switch tabs, B closes
 
 const Holo = preload("res://scripts/holo_theme.gd")
@@ -26,13 +27,16 @@ const PAD := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTO
 	JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_START: "Start",
 	JOY_BUTTON_BACK: "Back", JOY_BUTTON_DPAD_UP: "Steuerkreuz ↑", JOY_BUTTON_DPAD_DOWN: "Steuerkreuz ↓",
 	JOY_BUTTON_DPAD_LEFT: "Steuerkreuz ←", JOY_BUTTON_DPAD_RIGHT: "Steuerkreuz →", JOY_BUTTON_TOUCHPAD: "Touchpad", JOY_BUTTON_MISC1: "Share"}
-const TOUCH := {"interact": "Aktion", "attack": "Angriff", "dodge": "Ausweichen", "jump": "Sprung", "cast": "Wirken", "lock": "Ziel", "class_skill": "Klasse", "dragon": "Drache", "grapple": "Haken", "vehicle": "Gleiter", "aircraft": "Flieger"}
+const TOUCH := {"interact": "Aktion", "attack": "Angriff", "dodge": "Ausweichen", "jump": "Sprung", "cast": "Wirken", "lock": "Ziel", "class_skill": "Klasse", "dragon": "Drache", "grapple": "Haken", "vehicle": "Gleiter", "aircraft": "Flieger", "weapon": "Waffe"}
 
 ## Analog stick for touch movement: the knob follows the finger inside a ring.
 class Stick extends Control:
 	var index := -1
 	var value := Vector2.ZERO
 	var radius := 70.0
+	## Where the stick rests, and the screen area in which a thumb picks it up.
+	var home := Vector2.ZERO
+	var zone := Rect2()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,8 +44,12 @@ class Stick extends Control:
 		size = custom_minimum_size
 
 	func begin(finger: int, at: Vector2) -> bool:
-		if index >= 0 or not is_visible_in_tree() or not get_global_rect().grow(28).has_point(at): return false
+		if index >= 0 or not is_visible_in_tree(): return false
+		var on_ring := get_global_rect().grow(28).has_point(at)
+		if not on_ring and not zone.has_point(at): return false
 		index = finger
+		# Picked up away from its ring, the stick centres itself under the thumb.
+		if not on_ring: position = at - size * scale * .5
 		follow(at)
 		return true
 
@@ -55,6 +63,7 @@ class Stick extends Control:
 	func release() -> void:
 		index = -1
 		value = Vector2.ZERO
+		position = home
 		queue_redraw()
 
 	func _draw() -> void:

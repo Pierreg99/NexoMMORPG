@@ -176,6 +176,7 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
   - Gestreamtes Gelände, Wildnis-Vegetation und Wetter gibt es nur in Godot. Unreal (`NexoTerrainField.h`, Test `terrain.cpp`) und Unity (`NexoTerrainField.cs`) lesen dieselben Höhenfelder und prüfen die Referenzpunkte, rendern aber noch die kleine Region.
   - Bildrate und Speicher auf dem Tablet sind nicht gemessen. Flüsse liegen auf der Spiegelhöhe ihrer Region.
   - Die Höhenfelder (37 MB, 20 Welten) erzeugt `python3 scripts/generate-terrain.py` neu. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
+- Touch-Steuerung, Waffengriff und immersives Vollbild sind nicht auf einem echten Gerät geprüft (edge to edge, Notch-Abstände, Sensordrehung). [Bericht](qa/CONTROLS_IMMERSION_2026-10-27.md)
 - Reiche, Planeten, Sternentor, ihre Gebäude, Gegner-Varianten, Waffen und Drachen gibt es nur in Godot; Unreal und Unity bleiben bei zwölf Regionen. Gebäude sind Grundformen ohne Innenräume. Schwerkraft wirkt nur auf den Reisenden. [Bericht](qa/REALMS_2026-10-27.md)
 - Mythische Wesen und die neuen Fahrzeug- und Flugzeugformen gibt es nur in Godot. Fliegende Gargoyles haben keine Kollision. [Bericht](qa/MYTHIC_FLEET_2026-10-27.md)
 - Gegnerrollen, Fahrzeugkanone und Hit-Stop gibt es nur in Godot; Unreal und Unity lesen `enemies.json` noch nicht. [Bericht](qa/ROLES_VEHICLES_2026-10-27.md)

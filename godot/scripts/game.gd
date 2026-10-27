@@ -218,6 +218,10 @@ var decorative: Array = []
 var anchor_nodes: Array = []
 var active_effects: Array = []
 var touch_points: Dictionary = {}
+## Touch pad presses handled (tests count them: one per finger, never two).
+var touch_fired := 0
+## Last button press or touch-pad press; the immersive HUD stays up for a while after it.
+var immersion_wake := -100.0
 var look_pointer := -1
 var touch_buttons: Dictionary = {}
 var ui: Control
@@ -684,6 +688,68 @@ func _apply_palette(node: Node) -> void:
 				node.set_surface_override_material(surface, material)
 	for child in node.get_children(): _apply_palette(child)
 
+## The right fist's grip on any rig: a node on the hand bone whose +Y points where a blade leaves a
+## closed fist (the thumb side, model-forward with the arm at rest) and whose X runs along the forearm.
+## It is derived from the rest pose, so all avatars hold weapons alike whatever their bone axes; the
+## weapon keeps the avatar's size.
+func _weapon_grip() -> Node3D:
+	for skeleton: Skeleton3D in visual.find_children("*", "Skeleton3D", true, false):
+		var hand := -1
+		var fore := -1
+		for bone in ["Hand_R", "hand_r"]: hand = skeleton.find_bone(bone) if hand < 0 else hand
+		for bone in ["Arm_R", "lowerarm_r"]: fore = skeleton.find_bone(bone) if fore < 0 else fore
+		if hand < 0: continue
+		if fore < 0: fore = skeleton.get_bone_parent(hand)
+		var existing := skeleton.find_child("weapon_grip", true, false) as Node3D
+		if existing != null: return existing
+		var hand_rest := skeleton.get_bone_global_rest(hand)
+		var reach := hand_rest.origin - skeleton.get_bone_global_rest(fore).origin
+		var along := reach.normalized()
+		var to_skeleton := skeleton.global_basis.orthonormalized().inverse() * visual.global_basis.orthonormalized()
+		var forward := (to_skeleton * Vector3.BACK).normalized()
+		var thumb := forward - along * forward.dot(along)
+		if thumb.length() < .2:
+			var up := (to_skeleton * Vector3.UP).normalized()
+			thumb = up - along * up.dot(along)
+		thumb = thumb.normalized()
+		var size := visual.global_basis.get_scale().x / maxf(skeleton.global_basis.get_scale().x, .0001)
+		var frame := Basis(along, thumb, along.cross(thumb).normalized()).scaled(Vector3.ONE * size)
+		var mount := BoneAttachment3D.new()
+		mount.bone_name = skeleton.get_bone_name(hand)
+		skeleton.add_child(mount)
+		var grip := Node3D.new()
+		grip.name = "weapon_grip"
+		mount.add_child(grip)
+		# The fist closes a third of a forearm beyond the wrist.
+		grip.transform = hand_rest.affine_inverse() * Transform3D(frame, hand_rest.origin + reach * .32)
+		return grip
+	return _weapon_socket()
+
+## Seats an imported weapon in the grip: its longest side becomes the blade axis, pointing away from
+## its own grip marker (socket_attach), the second-longest side the edges.
+static func _seat_weapon(model: Node3D) -> void:
+	var bounds := AABB()
+	var first := true
+	var inverse := model.global_transform.affine_inverse()
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = (inverse * mesh.global_transform) * mesh.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	if first: return
+	var marker := model.find_child("socket_attach", true, false) as Node3D
+	var hold: Vector3 = inverse * marker.global_position if marker != null else bounds.get_center()
+	var axis := bounds.get_longest_axis_index()
+	var along := Vector3.ZERO
+	along[axis] = 1.0
+	if (bounds.get_center() - hold).dot(along) < 0: along = -along
+	if marker == null: hold = bounds.get_center() - along * bounds.size[axis] * .42
+	var sides := bounds.size
+	sides[axis] = -1.0
+	var edge := Vector3.ZERO
+	edge[sides.max_axis_index()] = 1.0
+	var turn := Basis(edge, along, edge.cross(along)).transposed()
+	model.transform = Transform3D(turn, -(turn * hold))
+
 func _weapon_socket() -> Node3D:
 	var sockets := visual.find_children("socket_hand_r","Node3D",true,false)
 	if not sockets.is_empty():return sockets[0]
@@ -704,18 +770,18 @@ func _apply_equipment() -> void:
 	if is_instance_valid(equipment): equipment.queue_free()
 	if equipped.is_empty(): return
 	if equipped in ["item-riftblade","item-hellglaive"]:
-		var socket := _weapon_socket()
+		var socket := _weapon_grip()
 		if socket!=null:
 			equipment=_model(equipped,socket,Vector3.ZERO,"")
-			var grip := equipment.find_child("socket_attach",true,false) as Node3D
-			if grip!=null:equipment.position=-equipment.to_local(grip.global_position)
+			_seat_weapon(equipment)
 			return
 	if CombatRules.is_weapon(equipped):
-		# Procedural hyperfuture weapons share the imported weapons' grip-at-origin convention.
-		var hand := _weapon_socket()
+		# Procedural weapons: grip at the origin, the weapon along +Y; the fist sits a little up the handle.
+		var hand := _weapon_grip()
 		if hand != null:
 			equipment = WeaponMesh.build(equipped)
 			hand.add_child(equipment)
+			equipment.position = Vector3(0, -.12, 0)
 			equipment.set_meta("model_id", equipped)
 			return
 	equipment = _model(equipped, player, Vector3(.42, 1.0, -.15), "Spin")
@@ -1753,6 +1819,7 @@ func _edge_notice(text: String) -> void:
 
 func _process(delta: float) -> void:
 	if warp != null: warp.update()
+	if display != null and hud != null: display.immersion(delta)
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
 	if weather != null and camera != null: weather.follow(camera.global_position)
@@ -2219,6 +2286,11 @@ func _touch_held(action: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	controls.observe(event)
+	# Any press except walking, looking and jumping brings the immersive HUD back.
+	if (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo():
+		var quiet := event is InputEventMouseButton and (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT
+		for action in ["forward", "back", "left", "right", "sprint", "jump"]: quiet = quiet or event.is_action(action)
+		if not quiet: immersion_wake = clock
 	if event is InputEventKey and event.pressed and not event.echo and not Display.mobile():
 		var key := event as InputEventKey
 		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
@@ -2230,6 +2302,16 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenTouch and not touch_seen: _reveal_touch()
+	if event is InputEventScreenTouch and event.pressed and not menu_open and not photo:
+		# Buttons first: the floating stick's zone must not swallow Sprint and Jump beside it.
+		for action in touch_buttons:
+			var button: Control = touch_buttons[action]
+			if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
+				touch_points[event.index] = {"action": action}
+				_touch_action(action)
+				immersion_wake = clock
+				get_viewport().set_input_as_handled()
+				return
 	if not menu_open and not photo and controls.touch(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -2240,23 +2322,6 @@ func _input(event: InputEvent) -> void:
 			if look_pointer == event.index: look_pointer = -1
 			return
 		if photo and photo_panel.get_global_rect().has_point(event.position): return
-		if not menu_open and not photo:
-			for action in touch_buttons:
-				var button: Control = touch_buttons[action]
-				if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
-					touch_points[event.index] = {"action": action}
-					combat.press(action)
-					if action == "interact": _interact()
-					if action == "cast": _cast(selected_skill)
-					if action == "dash": _cast(4)
-					if action == "shield": _cast(2)
-					if action == "class_skill": heroes.cast()
-					if action == "dragon": riding.summon()
-					if action == "grapple": traversal.grapple()
-					if action == "vehicle": vehicles.summon()
-					if action == "aircraft": aircraft.summon()
-					get_viewport().set_input_as_handled()
-					return
 		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
 			look_pointer = event.index
 			get_viewport().set_input_as_handled()
@@ -2547,6 +2612,7 @@ func _build_ui() -> void:
 	# Grafik: profile, motion and photo mode.
 	var graphics := _menu_tab("Grafik")
 	_setting_select("window_mode", "Anzeige" + ("" if Display.mobile() else " · F11 oder Alt+Enter wechselt"), Display.window_names(), graphics, func(_i: int) -> void: display.apply_window())
+	_setting_select("hud_mode", "Oberfläche · blendet sich in Ruhe aus und kommt im Kampf zurück", Display.HUD_MODES, graphics, func(_i: int) -> void: immersion_wake = clock)
 	var profile_names: Array = []
 	for profile in Display.PROFILES: profile_names.append(str(profile.name))
 	profile_names.append("Benutzerdefiniert")
@@ -2616,7 +2682,7 @@ func _build_ui() -> void:
 	action_pad = GridContainer.new()
 	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "vehicle", "aircraft", "attack"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "weapon", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "vehicle", "aircraft", "attack"]: _touch_button(action, action_pad)
 	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
@@ -2927,25 +2993,36 @@ func _refresh_menu_details() -> void:
 	if inventory_select.selected >= 0 and inventory_select.selected < inventory_ids.size(): item_text.text = _item_hint(str(inventory_ids[inventory_select.selected]))
 	ability_text.text = _ability_summary()
 
+## A touch pad button. Only the finger itself (_input → _touch_action) triggers it: the button ignores
+## the mouse events Android emulates from the same touch, which used to fire every button twice
+## (a car entered and left at once, a summon cycling past the wanted model). Held buttons show pressed.
 func _touch_button(action: String, parent: Node) -> void:
 	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
 		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G",
-		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J", "aircraft": "Flugzeug · K"}
-	var button := _button(names[action], parent, func():
-		if action == "interact": _interact()
-		if action == "cast": _cast(selected_skill)
-		if action == "dash": _cast(4)
-		if action == "shield": _cast(2)
-		if action == "class_skill": heroes.cast()
-		if action == "dragon": riding.summon()
-		if action == "grapple": traversal.grapple()
-		if action == "vehicle": vehicles.summon()
-		if action == "aircraft": aircraft.summon()
-	)
+		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J", "aircraft": "Flugzeug · K", "weapon": "Waffe · T"}
+	var button := Button.new()
+	button.text = names[action]
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
-	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
-	button.button_up.connect(func(): touch_points.erase(-int(button.get_instance_id())))
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.focus_mode = Control.FOCUS_NONE
+	button.toggle_mode = true
+	parent.add_child(button)
 	touch_buttons[action] = button
+
+## What a touch pad button does the moment the finger lands on it.
+func _touch_action(action: String) -> void:
+	touch_fired += 1
+	combat.press(action)
+	match action:
+		"interact": _interact()
+		"cast": _cast(selected_skill)
+		"dash": _cast(4)
+		"shield": _cast(2)
+		"class_skill": heroes.cast()
+		"dragon": riding.summon()
+		"grapple": traversal.grapple()
+		"vehicle": vehicles.summon()
+		"aircraft": aircraft.summon()
 
 ## Shows the touch pads and lays them out at once; hidden containers skip their children's layout.
 func _reveal_touch() -> void:
@@ -2957,64 +3034,75 @@ func _reveal_touch() -> void:
 func _layout_ui() -> void:
 	if ui == null: return
 	var size := get_viewport().get_visible_rect().size
-	hud.position = Vector2(16, 16)
+	# Notch and rounded corners: everything keeps inside the safe area; the picture fills the screen.
+	var inset: Vector4 = display.safe_insets() if display != null else Vector4.ZERO
+	var left_edge := 16.0 + inset.x
+	var top_edge := 16.0 + inset.y
+	var right_edge := size.x - 16.0 - inset.z
+	var bottom_edge := size.y - 16.0 - inset.w
+	hud.position = Vector2(left_edge, top_edge)
 	hud.size.x = minf(372, size.x * .42)
 	hud.custom_minimum_size.x = hud.size.x
 	hud_text.custom_minimum_size.x = hud.size.x - 28
 	objective_text.custom_minimum_size.x = hud.size.x - 28
 	message_text.custom_minimum_size.x = hud.size.x - 28
-	menu_button.position = Vector2(size.x - 140, 16)
+	menu_button.position = Vector2(right_edge - 124, top_edge)
 	menu_button.size = Vector2(124, 44)
-	map_button.position = Vector2(size.x - 252, 16)
+	map_button.position = Vector2(right_edge - 236, top_edge)
 	map_button.size = Vector2(104, 44)
 	restore_button.position = menu_button.position
 	restore_button.size = menu_button.size
-	menu.position = Vector2(maxf(16, size.x - 476), 76)
-	menu.size = Vector2(minf(460, size.x - 32), maxf(140, size.y - 92))
+	menu.position = Vector2(maxf(left_edge, right_edge - 460), top_edge + 60)
+	menu.size = Vector2(minf(460, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
 	shop.position = menu.position
 	shop.size = menu.size
 	var map_size := clampf(size.y * .26, 96, 160)
-	minimap.position = Vector2(size.x - 16 - map_size, 72)
+	minimap.position = Vector2(right_edge - map_size, top_edge + 56)
 	minimap.size = Vector2(map_size, map_size)
-	prompt_text.position = Vector2(size.x * .5 - 230, size.y - 214)
+	prompt_text.position = Vector2(size.x * .5 - 230, bottom_edge - 198)
 	prompt_text.size = Vector2(460, 30)
 	# Hotbar: five 50 px slots with names below; compass between the status module and the menu button.
 	hotbar_view.size = Vector2(6 * 50 + 5 * 10, 50)
-	hotbar_view.position = Vector2(size.x * .5 - hotbar_view.size.x * .5, size.y - 86)
+	hotbar_view.position = Vector2(size.x * .5 - hotbar_view.size.x * .5, bottom_edge - 70)
 	var left := hud.position.x + hud.size.x + 20
 	var right := map_button.position.x - 20
 	var span := minf(380, right - left)
 	compass.size = Vector2(maxf(0, span), 30)
-	compass.position = Vector2(left + (right - left - span) * .5, 16)
-	hud_overdrive.place(size, touch_seen or DisplayServer.is_touchscreen_available(), action_pad.get_combined_minimum_size().y)
+	compass.position = Vector2(left + (right - left - span) * .5, top_edge)
+	hud_overdrive.place(size, touch_seen or DisplayServer.is_touchscreen_available(), action_pad.get_combined_minimum_size().y * float(settings.touch_scale))
+	hud_overdrive.position -= Vector2(inset.z, inset.w)
 	title_card.size = Vector2(minf(720, size.x - 32), 90)
 	title_card.position = Vector2(size.x * .5 - title_card.size.x * .5, size.y * .24)
 	# Touch: stick and action pad scale and fade together; left-handed mirrors them.
 	var touch_scale := float(settings.touch_scale)
-	var stick: Control = controls.stick
+	var stick: Controls.Stick = controls.stick
 	stick.scale = Vector2.ONE * touch_scale
 	action_pad.scale = stick.scale
 	movement_pad.scale = stick.scale
-	for pad in [stick, action_pad, movement_pad]: (pad as Control).modulate.a = float(settings.touch_opacity)
 	var pad_size := action_pad.get_combined_minimum_size() * touch_scale
 	var stick_size := stick.size * touch_scale
 	var side_pad := movement_pad.get_combined_minimum_size() * touch_scale
 	if settings.left_handed:
-		action_pad.position = Vector2(16, size.y - 16 - pad_size.y)
-		stick.position = Vector2(size.x - 24 - stick_size.x, size.y - 24 - stick_size.y)
-		movement_pad.position = stick.position - Vector2(side_pad.x + 14, 0)
+		action_pad.position = Vector2(left_edge, bottom_edge - pad_size.y)
+		stick.home = Vector2(right_edge - 8 - stick_size.x, bottom_edge - 8 - stick_size.y)
+		movement_pad.position = stick.home - Vector2(side_pad.x + 14, 0)
 	else:
-		action_pad.position = Vector2(size.x - 16 - pad_size.x, size.y - 16 - pad_size.y)
-		stick.position = Vector2(24, size.y - 24 - stick_size.y)
-		movement_pad.position = stick.position + Vector2(stick_size.x + 14, stick_size.y - side_pad.y)
+		action_pad.position = Vector2(right_edge - pad_size.x, bottom_edge - pad_size.y)
+		stick.home = Vector2(left_edge + 8, bottom_edge - 8 - stick_size.y)
+		movement_pad.position = stick.home + Vector2(stick_size.x + 14, stick_size.y - side_pad.y)
+	if stick.index < 0: stick.position = stick.home
+	# A thumb anywhere in the lower part of the movement side picks the stick up.
+	var zone_width := size.x * .4
+	var zone_top := size.y * .36
+	stick.zone = Rect2(Vector2(right_edge - zone_width if settings.left_handed else left_edge - 16.0, zone_top), Vector2(zone_width + 16.0, size.y - zone_top))
 	hud.scale = Vector2.ONE * float(settings.hud_scale)
 	# The boss bar spans the gap between the status module and the minimap, below the compass.
 	var bar_left := hud.position.x + hud.size.x * float(settings.hud_scale) + 18
 	var bar_right := minimap.position.x - 18
 	boss_bar.size = Vector2(clampf(bar_right - bar_left, 200, 560), 70)
 	boss_bar.position = Vector2((bar_left + bar_right) * .5 - boss_bar.size.x * .5, 58)
-	photo_panel.position = Vector2(maxf(16, size.x - 370), 76)
-	photo_panel.size = Vector2(minf(354, size.x - 32), maxf(140, size.y - 92))
+	photo_panel.position = Vector2(maxf(left_edge, right_edge - 354), top_edge + 60)
+	photo_panel.size = Vector2(minf(354, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
 
 func _refresh_ui() -> void:
 	if hud_text == null or worlds.is_empty(): return
@@ -3336,6 +3424,9 @@ func _refresh_inventory() -> void:
 	for item in items: inventory_ids.append(str(item.id))
 	for id in realm_items:
 		if int(inventory.get(id, 0)) > 0: inventory_ids.append(str(id))
+	# Weapons from the merchants that are not catalog items can be chosen and worn here too.
+	for id in CombatRules.WEAPONS:
+		if id != CombatRules.UNARMED and not inventory_ids.has(id) and int(inventory.get(id, 0)) > 0: inventory_ids.append(str(id))
 	for id in inventory_ids: inventory_select.add_item("%s · %d" % [_item_label(str(id)), int(inventory.get(id, 0))])
 	inventory_select.select(mini(previous, inventory_ids.size() - 1))
 
@@ -3414,6 +3505,9 @@ func _load_progress() -> void:
 				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 999)
 			for id in DragonRiding.ITEMS:
 				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 99)
+			# Bought weapons outside the item catalog (Plasmaklinge, Gravhammer, Pulsspeer) used to vanish here.
+			for id in CombatRules.WEAPONS:
+				if id != CombatRules.UNARMED and saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 999)
 		var saved_equipped := str(data.get("equipped", ""))
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
@@ -3579,6 +3673,104 @@ func _smoke_test() -> void:
 	_check(controls.movement().y < -.5 and _touch_held("sprint") and look_pointer == 12, "multitouch keeps independent stick/sprint/look pointers")
 	_touch_event(10, false, Vector2.ZERO)
 	_check(controls.movement() == Vector2.ZERO and _touch_held("sprint"), "releasing the stick preserves the other held finger")
+	_touch_event(11, false, Vector2.ZERO)
+	_touch_event(12, false, Vector2.ZERO)
+	# Touch pad buttons fire once per finger: they ignore the mouse clicks Android emulates from it.
+	var fired_before := touch_fired
+	var lock_at: Vector2 = touch_buttons.lock.get_global_rect().get_center()
+	var finger := InputEventScreenTouch.new()
+	finger.index = 3
+	# Real input arrives in window pixels; the stretch maps it onto the interface.
+	finger.position = get_viewport().get_final_transform() * lock_at
+	finger.pressed = true
+	Input.parse_input_event(finger)
+	for frame in range(3): await get_tree().process_frame
+	var lift := finger.duplicate() as InputEventScreenTouch
+	lift.pressed = false
+	Input.parse_input_event(lift)
+	for frame in range(3): await get_tree().process_frame
+	_check(touch_fired == fired_before + 1 and (touch_buttons.vehicle as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE and not _touch_held("lock"), "a touch button fires exactly once per press")
+	# The stick floats: a thumb in the movement zone centres it, a drag steers, release sends it home.
+	var stick_home: Vector2 = controls.stick.home
+	var thumb_at := Vector2(controls.stick.zone.position.x + controls.stick.zone.size.x * .55, controls.stick.zone.end.y - 120)
+	_touch_event(20, true, thumb_at)
+	_check(controls.stick.index == 20 and controls.stick.get_global_rect().get_center().distance_to(thumb_at) < 2.0, "the floating stick appears under the thumb")
+	var drag := InputEventScreenDrag.new()
+	drag.index = 20
+	drag.position = thumb_at + Vector2(90, 0)
+	_input(drag)
+	_check(controls.movement().x > .5, "dragging the floating stick steers")
+	_touch_event(20, false, Vector2.ZERO)
+	_check(controls.stick.position == stick_home and controls.movement() == Vector2.ZERO, "the stick returns home on release")
+	# The weapon button cycles weapons on touch.
+	inventory["item-plasmablade"] = 1
+	inventory["item-starlance"] = 1
+	equipped = "item-plasmablade"
+	_apply_equipment()
+	_touch_action("weapon")
+	combat.update(.016, Vector3.ZERO)
+	_check(touch_buttons.has("weapon") and equipped != "item-plasmablade", "the touch weapon button switches weapons")
+	# Every avatar holds weapons in the same rig-independent grip: across the forearm, out of the fist.
+	var keep_avatar := selected_avatar
+	for avatar in avatars:
+		selected_avatar = str(avatar.id)
+		for weapon in ["item-plasmablade", "item-riftblade"]:
+			inventory[weapon] = 1
+			equipped = weapon
+			_apply_avatar()
+			await get_tree().process_frame
+			var held_ok := is_instance_valid(equipment) and equipment.get_parent() != null and equipment.get_parent().name == "weapon_grip"
+			if held_ok:
+				var grip_node: Node3D = equipment.get_parent()
+				var rig: Skeleton3D = grip_node.get_parent().get_parent()
+				var hand_bone := -1
+				for bone_name in ["Hand_R", "hand_r"]: hand_bone = rig.find_bone(bone_name) if hand_bone < 0 else hand_bone
+				var fore_bone := rig.get_bone_parent(hand_bone)
+				var forearm := (rig.global_transform * rig.get_bone_global_pose(hand_bone).origin - rig.global_transform * rig.get_bone_global_pose(fore_bone).origin).normalized()
+				var blade := grip_node.global_basis.y.normalized()
+				held_ok = absf(blade.dot(forearm)) < .55
+			_check(held_ok, "%s holds %s across the fist" % [avatar.id, weapon])
+		pose.resolve()
+		_check(pose.bones.has("hand_r"), "%s bends its wrist in a thrust" % avatar.id)
+	selected_avatar = keep_avatar
+	equipped = ""
+	_apply_avatar()
+	# Immersion: the picture fills the screen, the interface keeps to the safe area and fades in calm.
+	_check(str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "expand", "the picture fills any screen shape")
+	display.test_insets = Vector4(80, 20, 40, 30)
+	_layout_ui()
+	var view_size := get_viewport().get_visible_rect().size
+	_check(hud.position.x >= 96 and menu_button.get_global_rect().end.x <= view_size.x - 56 and action_pad.position.y + action_pad.get_combined_minimum_size().y * float(settings.touch_scale) <= view_size.y - 46 and controls.stick.zone.position.x >= 80, "the interface keeps out of the notch and the rounded corners")
+	display.test_insets = Vector4.ZERO
+	_layout_ui()
+	var stash_patrols := patrols
+	var stash_enemies := enemies
+	patrols = []
+	enemies = []
+	settings.hud_mode = 1
+	# Headless has no touchscreen, so the emulated mouse of the test finger started a swing; end it.
+	combat.attack = {}
+	combat.mouse_attack = false
+	immersion_wake = -100.0
+	combat.flinch_at = -100.0
+	combat.lock_target = {}
+	prompt_text.visible = false
+	display.busy_checked_at = -1.0
+	for step in range(4): display.immersion(.5)
+	_check(display.fade < .05 and hud.modulate.a < .05 and action_pad.modulate.a < float(settings.touch_opacity) * .5 and action_pad.modulate.a > 0.0, "in calm the HUD fades and the touch pads dim")
+	immersion_wake = clock
+	display.immersion(.2)
+	_check(display.fade > .9 and hud.modulate.a > .9, "a press brings the HUD straight back")
+	settings.hud_mode = 0
+	immersion_wake = -100.0
+	display.immersion(.5)
+	_check(display.fade > .9, "\"Immer sichtbar\" keeps the HUD")
+	settings.hud_mode = 1
+	patrols = stash_patrols
+	enemies = stash_enemies
+	display.busy_checked_at = -1.0
+	immersion_wake = clock
+	display.immersion(1.0)
 	# Rebinding moves a key and frees it on the action that held it; prompts follow the device.
 	controls._assign("jump", KEY_E)
 	_check(Controls.keys_of("jump") == [KEY_E] and not Controls.keys_of("interact").has(KEY_E), "rebinding frees the key elsewhere")
