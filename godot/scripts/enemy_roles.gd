@@ -9,6 +9,7 @@ extends RefCounted
 ##   charger     lowers its antlers and charges along a red line; a miss leaves it dazed and exposed
 ##   shaman      stays back and heals wounded allies, otherwise fires slow bolts
 ## Affixes: armored (less damage taken), swift, vampiric (heals on hits), volatile (explodes on death).
+## The mythic creatures (gargoyle, vampire lord, hydra, chimera) behave in mythic_ai.gd.
 
 const ActorLook = preload("res://scripts/actor_look.gd")
 const STAGED := "res://Data/enemies.json"
@@ -42,6 +43,7 @@ func reset() -> void:
 	bolts.clear()
 	blasts.clear()
 	random.seed = 9151 + int(game.selected_world) * 37
+	if game.mythic_ai != null: game.mythic_ai.reset()
 
 func role(id: String) -> Dictionary:
 	var roles: Dictionary = data.roles
@@ -112,6 +114,7 @@ func assign(patrol: Dictionary, id: String, affix_id: String = "") -> void:
 	(patrol.visual as Node3D).scale *= size
 	patrol.size = size
 	if not affix_id.is_empty(): add_affix(patrol, affix_id)
+	if game.mythic_ai != null and game.mythic_ai.handles(id): game.mythic_ai.prepare(patrol)
 
 func add_affix(patrol: Dictionary, id: String) -> void:
 	var spec := affix(id)
@@ -152,7 +155,7 @@ func drive(patrol: Dictionary, move: Vector3, speed: float, delta: float, face: 
 	look.y = 0
 	var visual: Node3D = patrol.visual
 	if look.length_squared() > .0001:
-		visual.rotation.y = rotate_toward(visual.rotation.y, atan2(look.x, look.z), _anim("turnRate", 7.0) * delta)
+		visual.rotation.y = rotate_toward(visual.rotation.y, atan2(look.x, look.z), float(patrol.get("turn_rate", _anim("turnRate", 7.0))) * delta)
 	var moved := Vector2(body.velocity.x, body.velocity.z).length() if speed > 0 or knock.length_squared() > .01 else 0.0
 	stride(patrol, moved)
 
@@ -215,6 +218,7 @@ func strike(patrol: Dictionary, damage: float) -> bool:
 
 func on_death(patrol: Dictionary) -> void:
 	patrol.died_at = game.clock
+	if game.mythic_ai != null and game.mythic_ai.handles(str(patrol.get("role", ""))): game.mythic_ai.on_death(patrol)
 	patrol.state = ""
 	patrol.knock = Vector3.ZERO
 	if str(patrol.get("affix", "")) != "volatile": return
@@ -247,6 +251,7 @@ func revive(patrol: Dictionary) -> void:
 	patrol.state = ""
 	patrol.knock = Vector3.ZERO
 	var at: Vector3 = (patrol.body as Node3D).position
+	if game.mythic_ai != null and game.mythic_ai.handles(str(patrol.get("role", ""))): game.mythic_ai.prepare(patrol)
 	game.fx._shockwave(at, 1.8, Color("#ff8a6a"), .6, .2, false)
 	game.fx.sparks(at + Vector3.UP * .8, Color("#ffb79a"), false)
 
@@ -257,6 +262,7 @@ func step(patrol: Dictionary, delta: float, distance: float, aggro: bool) -> boo
 	var id := str(patrol.get("role", "grunt"))
 	if id == "grunt" or not data.roles.has(id): return false
 	var spec := role(id)
+	if game.mythic_ai != null and game.mythic_ai.handles(id): return game.mythic_ai.step(patrol, spec, delta, distance, aggro)
 	var body: CharacterBody3D = patrol.body
 	var now := float(game.clock)
 	var to: Vector3 = game.player.position - body.position
@@ -509,6 +515,7 @@ func _fire(patrol: Dictionary, spec: Dictionary) -> void:
 
 ## Bolts in flight and volatile blasts; called once per physics frame.
 func update(delta: float) -> void:
+	if game.mythic_ai != null: game.mythic_ai.update(delta)
 	for bolt in bolts.duplicate():
 		var node: Node3D = bolt.node
 		if not is_instance_valid(node):

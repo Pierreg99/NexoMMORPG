@@ -17,7 +17,22 @@
    "text": "Senkt das Geweih und rennt entlang der roten Linie. Weicht man aus, taumelt er und nimmt mehr Schaden."},
   "shaman": {"name": "Rufer", "short": "Rufer", "model": "enemy-infernal-sentinel", "scale": 0.85, "health": 0.9, "damage": 0.6, "speed": 1.05,
    "interval": 5.5, "windup": 0.8, "heal": 0.22, "radius": 10.0, "keep": [8.0, 14.0], "aggro": 16.0, "boltSpeed": 9.0, "boltRadius": 0.9, "boltColor": "#8dff6a", "xp": 1.6,
-   "text": "Bleibt hinter dem Rudel und heilt Verbündete. Zuerst ausschalten."}
+   "text": "Bleibt hinter dem Rudel und heilt Verbündete. Zuerst ausschalten."},
+  "gargoyle": {"name": "Gargoyle", "short": "Gargoyle", "model": "mythic-gargoyle", "scale": 1.15, "health": 1.6, "damage": 1.3, "speed": 1.0,
+   "interval": 3.4, "windup": 0.6, "wake": 9.0, "hover": 5.5, "dive": 14.0, "rest": 1.6, "stone": 0.25, "aggro": 14.0, "capsule": [0.42, 1.5], "xp": 1.8, "color": "#ff6a2a",
+   "text": "Sitzt als Steinfigur auf Anhöhen (Steinhaut: nur 25 % Schaden). Erwacht, kreist und stürzt auf eine markierte Stelle; am Boden ist er verwundbar."},
+  "vampire": {"name": "Vampirfürst", "short": "Vampir", "model": "mythic-vampire", "scale": 1.0, "health": 2.8, "damage": 1.4, "speed": 1.15,
+   "interval": 2.0, "windup": 0.45, "blink": 8.0, "drain": 0.3, "drainSeconds": 1.8, "drainCooldown": 7.0, "drainBreak": 11.0, "aggro": 16.0, "elite": true,
+   "capsule": [0.38, 1.9], "xp": 2.5, "color": "#ff1a3a",
+   "text": "Zerfällt in Fledermäuse und erscheint hinter dir; der Blutbann heilt ihn. Abstand über 11 m bricht ihn."},
+  "hydra": {"name": "Hydra", "short": "Hydra", "model": "mythic-hydra", "scale": 1.15, "health": 6.0, "damage": 1.6, "speed": 0.45,
+   "interval": 1.2, "turn": 1.0, "reach": 6.5, "breathCooldown": 9.0, "breathRange": 11.0, "breathDamage": 0.35, "regrow": 9.0, "regrowHeal": 0.06,
+   "aggro": 22.0, "poise": true, "elite": true, "capsule": [1.4, 2.9], "xp": 4.0, "color": "#9dff5a",
+   "text": "Fünf Köpfe schlagen nacheinander auf markierte Stellen, der mittlere speit Gift. Abgeschlagene Köpfe wachsen nach, außer der Stumpf brennt."},
+  "chimera": {"name": "Chimäre", "short": "Chimäre", "model": "mythic-chimera", "scale": 1.2, "health": 3.0, "damage": 1.5, "speed": 1.5,
+   "interval": 2.8, "windup": 0.45, "pounce": 11.0, "breathCooldown": 7.0, "breathRange": 8.0, "breathDamage": 0.3, "tailCooldown": 3.0,
+   "aggro": 16.0, "poise": true, "capsule": [0.55, 1.4], "xp": 2.5, "color": "#ff8a2a",
+   "text": "Umkreist dich und springt an, der Löwe speit Feuer, der Schlangenschwanz beißt nach hinten."}
  },
  "affixes": {
   "armored": {"name": "Gepanzert", "taken": 0.6, "color": "#9fc4ff", "text": "Nimmt 40 % weniger Schaden."},
@@ -30,6 +45,12 @@
   "2": [["brute", "ranged", "grunt"], ["charger", "skirmisher", "grunt"], ["grunt", "ranged", "shaman"]],
   "3": [["brute", "ranged", "shaman"], ["charger", "brute", "ranged"], ["skirmisher", "skirmisher", "shaman"]]
  },
+ "lairs": [
+  {"role": "gargoyle", "count": 3, "members": 2, "near": 110.0, "far": 520.0, "tier": 2, "perch": true},
+  {"role": "vampire", "count": 2, "members": 1, "near": 200.0, "far": 700.0, "tier": 3},
+  {"role": "chimera", "count": 2, "members": 1, "near": 220.0, "far": 760.0, "tier": 2},
+  {"role": "hydra", "count": 1, "members": 1, "near": 280.0, "far": 800.0, "tier": 3, "water": true}
+ ],
  "patrolRoles": ["grunt", "skirmisher", "ranged", "grunt", "charger"],
  "campRoles": ["grunt", "ranged", "grunt", "ranged"],
  "affixChance": {"pack1": 0.0, "pack2": 0.3, "pack3": 0.65, "elite": 1.0},

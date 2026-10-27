@@ -33,6 +33,58 @@ const DESIGNS := {
 		"fins": [[0.0, -5.1, -3.2, 1.9, -5.3, -4.6, 0.0]],
 		"engines": [[0.0, 1.15, .45]],
 		"tone": "none", "stripes": .0, "seams": [-3.4, .8, 3.6, 99.0], "seam_u": .6},
+	# Flying wing: a short pod blended into a broad swept delta, no tail.
+	"manta-wing": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .5], [.3, .72], [.6, .7], [.9, .4], [1, .1]],
+			"top": [[0, 1.3], [.4, 1.5], [.7, 1.5], [1, 1.1]],
+			"bottom": [[0, .95], [.5, .85], [1, 1.05]],
+			"belt": [[0, 1.12], [1, 1.1]],
+			"power": [[0, 2.4], [1, 2.2]]}],
+		"canopy": {"hull": 0, "from": .6, "to": .86, "width": .4, "height": .3, "power": 2.0},
+		"wings": [[.6, -3.6, 2.4, 6.2, -3.5, -2.3, 1.05, .05]],
+		"fins": [],
+		"engines": [[.95, 1.08, .3]],
+		"tone": "none", "stripes": .05, "seams": [-2.6, .8, 2.8, 99.0], "seam_u": .5},
+	# Heavy VTOL lifter: a deep fuselage, a high straight wing, T-tail and pusher engines.
+	"atlas-lifter": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .8], [.15, 1.35], [.5, 1.45], [.85, 1.25], [1, .65]],
+			"top": [[0, 2.2], [.2, 2.75], [.6, 2.85], [.85, 2.55], [1, 1.8]],
+			"bottom": [[0, 1.25], [.3, .75], [.8, .8], [1, 1.2]],
+			"belt": [[0, 1.8], [1, 1.7]],
+			"power": [[0, 3.2], [1, 2.6]]}],
+		"canopy": {"hull": 0, "from": .82, "to": .96, "width": .9, "height": .34, "power": 2.4},
+		"wings": [[1.3, -1.3, 1.5, 7.2, -.7, .7, 2.65, -.02], [.4, -6.4, -5.0, 3.0, -6.4, -5.6, 2.3, 0.0]],
+		"fins": [[0.0, -6.6, -4.6, 2.4, -6.8, -6.0, 0.0]],
+		"engines": [[1.6, 2.1, .55]],
+		"tone": "lower", "stripes": .0, "seams": [-4.5, 1.0, 4.8, 99.0], "seam_u": 1.0},
+	# Gunship: a stubby armoured body, stub wings and canted twin fins.
+	"hornet-gunship": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .4], [.2, .7], [.6, .85], [.85, .7], [1, .35]],
+			"top": [[0, 1.5], [.3, 1.9], [.7, 2.0], [.9, 1.75], [1, 1.3]],
+			"bottom": [[0, 1.1], [.5, .8], [1, 1.0]],
+			"belt": [[0, 1.3], [1, 1.35]],
+			"power": [[0, 2.8], [1, 2.4]]}],
+		"canopy": {"hull": 0, "from": .7, "to": .95, "width": .6, "height": .38, "power": 2.0},
+		"wings": [[.8, -.6, .9, 3.1, -.4, .45, 1.25, -.08]],
+		"fins": [[.5, -4.2, -2.8, 1.4, -4.4, -3.8, .45]],
+		"engines": [[.7, 1.32, .4]],
+		"tone": "nose", "stripes": .07, "seams": [-2.8, .6, 3.0, 99.0], "seam_u": .7},
+	# Needle racer with canards and a single fin.
+	"comet-racer": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .35], [.3, .5], [.6, .5], [.85, .3], [1, .03]],
+			"top": [[0, 1.35], [.4, 1.55], [.7, 1.5], [1, 1.1]],
+			"bottom": [[0, .95], [.5, .88], [1, 1.06]],
+			"belt": [[0, 1.12], [1, 1.1]],
+			"power": [[0, 2.2], [1, 2.0]]}],
+		"canopy": {"hull": 0, "from": .62, "to": .82, "width": .36, "height": .3, "power": 2.0},
+		"wings": [[.5, -4.8, -1.0, 3.4, -5.2, -4.0, 1.0, .0], [.4, 2.8, 3.8, 1.6, 3.0, 3.5, 1.15, .0]],
+		"fins": [[0.0, -5.5, -3.8, 1.6, -5.7, -5.0, 0.0]],
+		"engines": [[.45, 1.1, .3]],
+		"tone": "none", "stripes": .06, "seams": [-3.8, .9, 4.0, 99.0], "seam_u": .45},
 }
 
 ## Thin lifting surface on both sides: diamond section with chamfered leading and trailing edges.

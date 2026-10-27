@@ -90,9 +90,11 @@ func _spots() -> Array:
 	var blockers: Array = CAMP_OBJECTS + OW.ANCHORS + [OW.PORTAL]
 	for poi in game.open_world.layout_for(game.selected_world): blockers.append(poi.at)
 	var spots: Array = []
-	for radius in [9.0, 11.0, 13.0]:
-		if not spots.is_empty(): break
+	# A small motor pool: up to three cars around the camp, a few metres apart.
+	for radius in [9.0, 11.0, 13.0, 15.0]:
+		if spots.size() >= 3: break
 		for k in range(16):
+			if spots.size() >= 3: break
 			var a: float = k * TAU / 16 + game.selected_world * .37
 			var at: Vector2 = OW.CAMP + Vector2.from_angle(a) * radius
 			var clear := true
@@ -100,9 +102,9 @@ func _spots() -> Array:
 			# Keep the paths from the camp to the anchors and the portal free.
 			for goal in OW.ANCHORS + [OW.PORTAL]:
 				clear = clear and at.distance_to(Geometry2D.get_closest_point_to_segment(at, OW.CAMP, goal)) >= 3.6
+			for other in spots: clear = clear and at.distance_to(other[0]) >= 6.0
 			if not clear or not _flat(biome, at, 2.6): continue
 			spots.append([at, a + PI * .5])
-			break
 	var outpost: Variant = game._outpost_site()
 	if outpost != null:
 		var pad := Vector3.FORWARD.rotated(Vector3.UP, .3) * 13.0
@@ -113,7 +115,7 @@ func build() -> void:
 	reset()
 	var spots := _spots()
 	for i in range(spots.size()):
-		var data: Dictionary = catalog[(int(game.selected_world) + i) % catalog.size()]
+		var data: Dictionary = catalog[(int(game.selected_world) * 3 + i) % catalog.size()]
 		var at: Vector2 = spots[i][0]
 		_spawn(data, Vector3(at.x, _surface(at.x, at.y), at.y), float(spots[i][1]))
 
@@ -382,21 +384,30 @@ func _fire(car: Dictionary) -> void:
 	var lateral := Vector3(cos(float(car.yaw)), 0, -sin(float(car.yaw)))
 	car.gun_side = -float(car.gun_side)
 	var from := body.position + forward * float(car.data.length) * .5 + lateral * float(car.built.width) * .34 * float(car.gun_side) + Vector3.UP * float(car.built.height) * .45
+	var direction := aim(from, forward)
+	spawn_bolt(from, direction, Color(str(car.data.get("glow", "#4ff3ff"))))
+
+## The closest living enemy in a narrow cone ahead of `from`, as an aim direction; `forward` otherwise.
+func aim(from: Vector3, forward: Vector3, reach: float = CANNON_RANGE) -> Vector3:
 	var direction := forward
-	var best := CANNON_RANGE
+	var best := reach
 	for target in game.patrols + game.enemies:
 		if float(target.health) <= 0 or not is_instance_valid(target.get("body")): continue
 		var to: Vector3 = (target.body as Node3D).position + Vector3.UP - from
-		if to.length() < best and to.normalized().dot(forward) > CANNON_CONE:
+		if to.length() < best and to.normalized().dot(forward.normalized()) > CANNON_CONE:
 			best = to.length()
 			direction = to.normalized()
-	var color := Color(str(car.data.get("glow", "#4ff3ff")))
+	return direction
+
+## A pulse bolt from any vehicle or aircraft; it flies, hits the first enemy on its path and fades.
+func spawn_bolt(from: Vector3, direction: Vector3, color: Color, damage_factor: float = 1.0) -> void:
+	if not is_instance_valid(game.world_root): return
 	var root: Node3D = game.fx._root(from)
 	var beam := BoxMesh.new()
 	beam.size = Vector3(.09, .09, 1.4)
 	game.fx._mesh(root, beam, game.fx._material(color, 0.0, 8.0))
 	root.basis = Basis.looking_at(direction, Vector3.UP)
-	bolts.append({"node": root, "dir": direction, "until": game.clock + CANNON_RANGE / CANNON_SPEED, "color": color})
+	bolts.append({"node": root, "dir": direction, "until": game.clock + CANNON_RANGE / CANNON_SPEED, "color": color, "factor": damage_factor})
 
 func _update_bolts(delta: float) -> void:
 	var damage := CANNON_DAMAGE * Rules.damage_scale(game._player_level())
@@ -415,7 +426,7 @@ func _update_bolts(delta: float) -> void:
 			var center: Vector3 = (target.body as Node3D).position + Vector3.UP
 			var t := clampf((center - start).dot(step) / maxf(step.length_squared(), .0001), 0.0, 1.0)
 			if (start + step * t).distance_to(center) < (1.6 if target.get("boss", false) else 1.1):
-				game._grant_xp(game.combat.hit_enemy(target, damage, 0.0, .6, false))
+				game._grant_xp(game.combat.hit_enemy(target, damage * float(bolt.get("factor", 1.0)), 0.0, .6, false))
 				done = true
 		if done:
 			game.fx.sparks(node.position, bolt.color, false)
@@ -425,10 +436,20 @@ func _update_bolts(delta: float) -> void:
 ## Calls the last car driven (or the nearest parked one) to the traveler from anywhere in the region.
 func summon() -> bool:
 	if driving() or game.aircraft.flying() or (game.riding != null and game.riding.riding()) or game.dungeons.inside(): return false
-	if game.clock < summon_ready:
+	var car := last_car if not last_car.is_empty() and is_instance_valid(last_car.get("body")) else {}
+	var waiting: bool = not car.is_empty() and not bool(car.arriving) and (car.body as Node3D).position.distance_to(game.player.position) < 14.0
+	if game.clock < summon_ready and not waiting:
 		game.notice = "Fahrzeugruf lädt · %d s" % int(ceil(summon_ready - game.clock))
 		return false
-	var car := last_car if not last_car.is_empty() and is_instance_valid(last_car.get("body")) else {}
+	# Called again while the last car waits close by: the next model of the catalog answers instead.
+	if waiting:
+		var next: Dictionary = catalog[(catalog.find(car.data) + 1) % catalog.size()]
+		var keep: Vector3 = (car.body as Node3D).position
+		(car.body as Node).queue_free()
+		cars.erase(car)
+		_spawn(next, Vector3(keep.x, _surface(keep.x, keep.z), keep.z), float(car.yaw))
+		car = cars[-1]
+		summon_ready = 0.0
 	if car.is_empty():
 		var best := INF
 		for other in cars:
@@ -461,7 +482,7 @@ func summon() -> bool:
 	body.position = car.arrive_from
 	last_car = car
 	summon_ready = game.clock + SUMMON_COOLDOWN
-	game.notice = "%s kommt angeflogen · E / Y zum Einsteigen" % car.data.name
+	game.notice = "%s kommt angeflogen · E / Y einsteigen · J erneut: nächstes Modell (%d/%d)" % [car.data.name, catalog.find(car.data) + 1, catalog.size()]
 	return true
 
 # ---------------------------------------------------------------- presentation

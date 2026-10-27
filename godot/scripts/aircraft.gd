@@ -3,6 +3,8 @@ extends RefCounted
 ## A/D turn with bank, Space climb, Z descend, Shift boost. Below 8 m/s it hovers; near the
 ## ground and slow it lands. The airspace reaches 1.6 times the region radius with a soft turn-back
 ## and a ceiling above the terrain. Chase camera, engine plumes and wingtip contrails.
+## Two planes park per region; K calls one down beside the traveler from anywhere (again: the next
+## model of the catalog), and wing cannons fire on attack through the vehicles' bolt system.
 
 const HyperplaneMesh = preload("res://scripts/hyperplane_mesh.gd")
 const OW = preload("res://scripts/open_world_rules.gd")
@@ -12,11 +14,17 @@ const DEFAULT := {"id": "stratos-delta", "name": "Stratos Delta", "length": 9.6,
 	"acceleration": 18.0, "climb": 14.0, "turnRate": 1.1, "ceiling": 90.0, "paint": "#e8edf2", "accent": "#1d2330", "glow": "#4ff3ff"}
 const GEAR := 0.05
 const ENTER_DISTANCE := 5.0
+const SUMMON_COOLDOWN := 15.0
+const GUN_RATE := .11
 
 var game: Node3D
 var catalog: Array = []
 var planes: Array = []
 var current: Dictionary = {}
+var last_plane: Dictionary = {}
+var summon_ready := 0.0
+var gun_ready := 0.0
+var gun_side := 1.0
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -34,15 +42,38 @@ func flying() -> bool:
 func reset() -> void:
 	if flying(): _leave()
 	planes.clear()
+	last_plane = {}
 
-## A flat meadow with room for the wingspan, clear of camp, objectives, places and the outpost.
-func _spot() -> Variant:
+## True where a 10 m pad of dry, walkable ground is flat enough to land on.
+func _flat_pad(at: Vector2) -> bool:
+	var biome := int(game.worlds[game.selected_world].biome)
+	var low := INF
+	var high := -INF
+	for j in range(9):
+		var q: Vector2 = at if j == 0 else at + Vector2.from_angle(j * TAU / 8) * 5.0
+		var h: float = game._ground(q.x, q.y)
+		if not OW.walkable(biome, q.x, q.y) or OW.in_lava(biome, q.x, q.y) or (biome in [3, 5] and h < -.6): return false
+		low = minf(low, h)
+		high = maxf(high, h)
+	return high - low < .9
+
+## Flat meadows with room for the wingspan, clear of camp, objectives, places, the outpost and each other.
+func _spots(count: int) -> Array:
+	var found: Array = []
+	for attempt in range(count):
+		var spot: Variant = _spot(found)
+		if spot == null: break
+		found.append(spot)
+	return found
+
+func _spot(taken: Array = []) -> Variant:
 	var biome := int(game.worlds[game.selected_world].biome)
 	var radius: float = game.open_world.radius
 	var blockers: Array = [OW.CAMP, OW.PORTAL] + OW.ANCHORS
 	for poi in game.open_world.layout_for(game.selected_world): blockers.append(poi.at)
 	var outpost: Variant = game._outpost_site()
 	if outpost != null: blockers.append(outpost)
+	for other in taken: blockers.append(other[0])
 	for r in [26.0, 22.0, 32.0, 18.0, 38.0]:
 		if r > radius - 6: continue
 		for k in range(24):
@@ -65,15 +96,17 @@ func _spot() -> Variant:
 
 func build() -> void:
 	reset()
-	var spot: Variant = _spot()
-	if spot == null: return
-	var data: Dictionary = catalog[int(game.selected_world) % catalog.size()]
+	var spots := _spots(2)
+	for i in range(spots.size()):
+		var data: Dictionary = catalog[(int(game.selected_world) * 2 + i) % catalog.size()]
+		_place(data, spots[i][0], float(spots[i][1]))
+
+func _place(data: Dictionary, at: Vector2, yaw: float) -> Dictionary:
 	var built: Dictionary = HyperplaneMesh.build(str(data.id), data, int(game.quality), not game.reduced_motion)
-	var at: Vector2 = spot[0]
 	var root: Node3D = built.root
 	game.world_root.add_child(root)
 	root.position = Vector3(at.x, game._ground(at.x, at.y) + GEAR, at.y)
-	root.rotation.y = float(spot[1])
+	root.rotation.y = yaw
 	var body := StaticBody3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(float(built.span) * .9, 1.2, float(data.length) * .9)
@@ -113,8 +146,63 @@ func build() -> void:
 		trail.position = Vector3(side * float(built.span) * .5, 1.0, -1.0)
 		root.add_child(trail)
 		trails.append(trail)
-	planes.append({"data": data, "root": root, "built": built, "body": body, "yaw": float(spot[1]), "speed": 0.0, "climb": 0.0,
-		"throttle": 0.0, "boosting": false, "roll": 0.0, "pitch": 0.0, "trails": trails, "parked": root.position})
+	var plane := {"data": data, "root": root, "built": built, "body": body, "yaw": yaw, "speed": 0.0, "climb": 0.0,
+		"throttle": 0.0, "boosting": false, "roll": 0.0, "pitch": 0.0, "trails": trails, "parked": root.position, "arriving": false}
+	planes.append(plane)
+	return plane
+
+## Calls the last plane flown (or the nearest) down beside the traveler; called again while it waits
+## close by, the next model of the catalog comes instead.
+func summon() -> bool:
+	if flying() or game.vehicles.driving() or (game.riding != null and game.riding.riding()) or game.dungeons.inside(): return false
+	var plane := last_plane if not last_plane.is_empty() and is_instance_valid(last_plane.get("root")) else {}
+	var waiting: bool = not plane.is_empty() and not bool(plane.arriving) and (plane.root as Node3D).position.distance_to(game.player.position) < 30.0
+	if game.clock < summon_ready and not waiting:
+		game.notice = "Flugzeugruf lädt · %d s" % int(ceil(summon_ready - game.clock))
+		return false
+	if waiting:
+		var next: Dictionary = catalog[(catalog.find(plane.data) + 1) % catalog.size()]
+		var keep: Vector3 = (plane.root as Node3D).position
+		(plane.root as Node).queue_free()
+		planes.erase(plane)
+		plane = _place(next, Vector2(keep.x, keep.z), float(plane.yaw))
+	if plane.is_empty():
+		var best := INF
+		for other in planes:
+			if not is_instance_valid(other.get("root")): continue
+			var distance: float = (other.root as Node3D).position.distance_to(game.player.position)
+			if distance < best:
+				best = distance
+				plane = other
+	if plane.is_empty():
+		var spot: Variant = _spot()
+		if spot == null:
+			game.notice = "Hier kann kein Flugzeug landen."
+			return false
+		plane = _place(catalog[0], spot[0], float(spot[1]))
+	var yaw: float = game.visual.rotation.y if is_instance_valid(game.visual) else 0.0
+	var landing := Vector2.INF
+	for k in range(12):
+		var offset := Vector2.from_angle(-yaw + PI * .5 * (k % 4) + .4 * (k / 4)) * (14.0 + 4.0 * (k / 4))
+		var at := Vector2(game.player.position.x, game.player.position.z) + offset
+		if _flat_pad(at):
+			landing = at
+			break
+	if landing == Vector2.INF: landing = Vector2(game.player.position.x, game.player.position.z) + Vector2.from_angle(-yaw + PI * .5) * 16.0
+	var root: Node3D = plane.root
+	var forward := Vector3(sin(yaw), 0, cos(yaw))
+	plane.yaw = yaw
+	root.rotation = Vector3(0, yaw, 0)
+	plane.arrive_to = Vector3(landing.x, game._ground(landing.x, landing.y) + GEAR, landing.y)
+	plane.arrive_from = (plane.arrive_to as Vector3) - forward * 60.0 + Vector3.UP * 45.0
+	plane.arrive_at = game.clock
+	plane.arriving = true
+	root.position = plane.arrive_from
+	(plane.body as StaticBody3D).collision_layer = 0
+	last_plane = plane
+	summon_ready = game.clock + SUMMON_COOLDOWN
+	game.notice = "%s im Landeanflug · E / Y einsteigen · K erneut: nächstes Modell (%d/%d)" % [plane.data.name, catalog.find(plane.data) + 1, catalog.size()]
+	return true
 
 func _nearest() -> Dictionary:
 	for plane in planes:
@@ -129,7 +217,7 @@ func _altitude() -> float:
 
 func prompt() -> String:
 	if flying():
-		return "E / Y · Aussteigen" if _altitude() < 2.5 and float(current.speed) < 10 else "W/S Schub · A/D Kurve · Leertaste steigen · Z sinken · Shift Boost"
+		return "E / Y · Aussteigen" if _altitude() < 2.5 and float(current.speed) < 10 else "W/S Schub · A/D Kurve · Leertaste steigen · Z sinken · Shift Boost · F Kanonen"
 	var plane := _nearest()
 	return "" if plane.is_empty() else "E / Y · %s fliegen" % plane.data.name
 
@@ -140,8 +228,9 @@ func try_interact() -> bool:
 		else: game.notice = "Zum Aussteigen landen: Z sinken, Tempo drosseln."
 		return true
 	var plane := _nearest()
-	if plane.is_empty(): return false
+	if plane.is_empty() or bool(plane.get("arriving", false)): return false
 	current = plane
+	last_plane = plane
 	game.visual.visible = false
 	game.player.collision_layer = 0
 	game.player.collision_mask = 0
@@ -167,7 +256,7 @@ func _leave() -> void:
 	game.camera_arm.spring_length = float(game.settings.distance)
 	game.camera.fov = 62.0
 
-func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: bool) -> void:
+func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: bool, fire: bool = false) -> void:
 	var plane := current
 	var data: Dictionary = plane.data
 	var root: Node3D = plane.root
@@ -207,6 +296,14 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	plane.pitch = lerpf(float(plane.pitch), clampf(float(plane.climb) / 30.0, -.35, .35) + (.04 * ratio if airborne else 0.0), minf(1.0, delta * 3.0))
 	root.rotation = Vector3(-float(plane.pitch), float(plane.yaw), float(plane.roll))
 	plane.throttle = throttle
+	# Wing cannons, left and right in turn, auto-aimed in a narrow cone ahead.
+	if fire and airborne and game.clock >= gun_ready:
+		gun_ready = game.clock + GUN_RATE
+		gun_side = -gun_side
+		var span := float(plane.built.get("span", 7.0))
+		var muzzle: Vector3 = root.global_transform * Vector3(gun_side * minf(span * .22, 2.2), 1.0, float(data.length) * .15)
+		var ahead: Vector3 = root.global_basis.z.normalized()
+		game.vehicles.spawn_bolt(muzzle, game.vehicles.aim(muzzle, ahead, 90.0), Color(str(data.get("glow", "#4ff3ff"))), float(data.get("guns", 1.4)))
 	for trail in plane.trails: (trail as CPUParticles3D).emitting = airborne and float(plane.speed) > 30 and not game.reduced_motion
 	game.player.position = root.position
 	game.player.velocity = Vector3.ZERO
@@ -219,6 +316,20 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 func update(_delta: float) -> void:
 	for plane in planes:
 		if not is_instance_valid(plane.get("root")): continue
+		if bool(plane.get("arriving", false)):
+			# Landing approach: a descending glide that flares into a vertical touchdown.
+			var k := clampf((game.clock - float(plane.arrive_at)) / 2.6, 0.0, 1.0)
+			var from: Vector3 = plane.arrive_from
+			var to: Vector3 = plane.arrive_to
+			var glide := ease(k, -1.8)
+			(plane.root as Node3D).position = Vector3(lerpf(from.x, to.x, minf(1.0, glide * 1.15)), lerpf(from.y, to.y, glide), lerpf(from.z, to.z, minf(1.0, glide * 1.15)))
+			(plane.root as Node3D).rotation.x = -.18 * sin(k * PI)
+			if k >= 1.0:
+				plane.arriving = false
+				plane.parked = to
+				(plane.body as StaticBody3D).collision_layer = 1
+				(plane.root as Node3D).rotation.x = 0.0
+				game.fx._shockwave(to, 6.0, Color(str(plane.data.get("glow", "#4ff3ff"))), .6, .2, false)
 		var active: bool = not current.is_empty() and is_same(plane, current)
 		var lights: ShaderMaterial = plane.built.lights
 		var throttle := clampf(float(plane.speed) / float(plane.data.maxSpeed), 0, 1) if active else 0.0

@@ -43,6 +43,8 @@ const WildFlora = preload("res://scripts/wild_flora.gd")
 const Weather = preload("res://scripts/weather.gd")
 const DragonRiding = preload("res://scripts/dragon_riding.gd")
 const EnemyRoles = preload("res://scripts/enemy_roles.gd")
+const Mythic = preload("res://scripts/mythic.gd")
+const MythicAI = preload("res://scripts/mythic_ai.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -52,7 +54,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nJ: Fahrzeug rufen · Hover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · F Bordkanone · C Schwebesprung\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nJ: Fahrzeug rufen (erneut: nächstes Modell) · K: Flugzeug rufen · Hover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · F Bordkanone · C Schwebesprung\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost · F Kanonen\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -123,6 +125,7 @@ var dragons: RefCounted
 var aircraft: RefCounted
 var riding: RefCounted
 var enemy_roles: RefCounted
+var mythic_ai: RefCounted
 var companions: RefCounted
 var dungeons: RefCounted
 var controls: RefCounted
@@ -268,6 +271,7 @@ func _ready() -> void:
 	dragons = Dragons.new(self)
 	riding = DragonRiding.new(self, dragons.data)
 	enemy_roles = EnemyRoles.new(self)
+	mythic_ai = MythicAI.new(self, enemy_roles)
 	aircraft = Aircraft.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -456,6 +460,15 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	if dragons != null and dragons.has_species(id): return _dread(id, parent, position, clip)
 	# Fox, raptor, frog, beetle, stag and both mounts are procedural, rigged animals (beast.gd).
 	if Beast.has_species(id): return _beast(id, parent, position, clip)
+	# Gargoyle, vampire lord, hydra and chimera are procedural and rigged too (mythic.gd).
+	if Mythic.has_kind(id):
+		var mythic: Node3D = Mythic.new()
+		mythic.setup(id, quality)
+		parent.add_child(mythic)
+		mythic.position = position
+		mythic.set_meta("model_id", id)
+		mythic.play_clip(clip)
+		return mythic
 	var path := "res://Assets/Models/" + id + ".glb"
 	var scene: PackedScene = model_cache.get(id)
 	if scene == null and ResourceLoader.exists(path):
@@ -996,6 +1009,7 @@ func _extra_markers() -> Array:
 	if companions != null: marks.append_array(companions.markers())
 	if dragons != null: marks.append_array(dragons.markers())
 	if riding != null: marks.append_array(riding.markers())
+	if mythic_ai != null: marks.append_array(mythic_ai.markers())
 	if dungeons != null: marks.append_array(dungeons.markers())
 	return marks
 
@@ -1091,6 +1105,40 @@ func _spawn_patrols() -> void:
 			patrol.damage = float(patrol.damage) * (1.0 + .2 * tier)
 			if str(patrol.get("role", "grunt")) == "grunt": patrol.name = "%s · Wildnis" % patrol.name
 		packs += 1
+	_spawn_lairs(random, biome, reach, pois)
+
+## Mythic lairs (enemies.json): gargoyles perched in pairs on high ground, vampire lords, chimeras and
+## a hydra as the region's world boss near water, further out than the packs.
+func _spawn_lairs(random: RandomNumberGenerator, biome: int, reach: float, pois: Array) -> void:
+	for lair in enemy_roles.data.get("lairs", []):
+		for n in range(int(lair.count)):
+			for attempt in range(300):
+				var angle := random.randf() * TAU
+				var distance := random.randf_range(float(lair.near), maxf(float(lair.near) + 20.0, minf(float(lair.far), reach - 50.0)))
+				var at := Vector2(cos(angle), sin(angle)) * distance
+				if not OW.walkable(biome, at.x, at.y) or OW.in_lava(biome, at.x, at.y) or not OW.dry(biome, at.x, at.y) or not OW.connected(biome, at) or _near_poi(pois, at, 45.0): continue
+				# The hydra prefers a shore: ground a few metres above the region's water.
+				if bool(lair.get("water", false)) and terrain_field != null and terrain_field.water_kind == "water" and attempt < 200:
+					var above := _ground(at.x, at.y) - float(terrain_field.water_level)
+					if above < .5 or above > 6.0: continue
+				if bool(lair.get("perch", false)):
+					# The highest walkable point close by.
+					var best := at
+					for k in range(24):
+						var probe := at + Vector2.from_angle(k * TAU / 24) * (4.0 + (k % 3) * 4.0)
+						if OW.walkable(biome, probe.x, probe.y) and _ground(probe.x, probe.y) > _ground(best.x, best.y): best = probe
+					at = best
+				for m in range(int(lair.get("members", 1))):
+					var spot := at + Vector2(m * 3.2, m * 1.1)
+					var creature := _spawn_creature(Vector3(spot.x, _ground(spot.x, spot.y) + .1, spot.y), false, -1, str(lair.role))
+					var tier := int(lair.get("tier", 2))
+					creature.tier = tier
+					creature.level = int(creature.level) + tier * 3
+					creature.max_health = float(creature.max_health) * (1.0 + .35 * tier)
+					creature.health = creature.max_health
+					creature.damage = float(creature.damage) * (1.0 + .2 * tier)
+					creature.xp_factor = float(enemy_roles.role(str(lair.role)).get("xp", 1.0))
+				break
 
 ## One hostile creature. Wild patrols use the region's kind and respawn; camp guards (camp >= 0) and
 ## their leader (elite) are humanoid enemies that stay defeated. `role` picks a behaviour and body from
@@ -1488,7 +1536,7 @@ func _physics_process(delta: float) -> void:
 		if vehicles.driving():
 			vehicles.physics(delta, direction, boost, jump, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
 			combat.update_pose(pose, delta)
-		elif aircraft.flying(): aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"))
+		elif aircraft.flying(): aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"), held and combat.is_held("attack"))
 		else:
 			riding.physics(delta, direction, boost, jump, held and (Input.is_action_pressed("descend") or _touch_held("block")),
 				held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
@@ -2097,6 +2145,7 @@ func _input(event: InputEvent) -> void:
 					if action == "dragon": riding.summon()
 					if action == "grapple": traversal.grapple()
 					if action == "vehicle": vehicles.summon()
+					if action == "aircraft": aircraft.summon()
 					get_viewport().set_input_as_handled()
 					return
 		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
@@ -2121,6 +2170,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("dragon") and not menu_open and not photo: riding.summon()
 	if event.is_action_pressed("grapple") and not menu_open and not photo: traversal.grapple()
 	if event.is_action_pressed("vehicle") and not menu_open and not photo: vehicles.summon()
+	if event.is_action_pressed("aircraft") and not menu_open and not photo: aircraft.summon()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
@@ -2408,7 +2458,7 @@ func _build_ui() -> void:
 	action_pad = GridContainer.new()
 	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "vehicle", "attack"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "vehicle", "aircraft", "attack"]: _touch_button(action, action_pad)
 	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
@@ -2648,7 +2698,7 @@ func _refresh_menu_details() -> void:
 func _touch_button(action: String, parent: Node) -> void:
 	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
 		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G",
-		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J"}
+		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J", "aircraft": "Flugzeug · K"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
 		if action == "cast": _cast(selected_skill)
@@ -2658,6 +2708,7 @@ func _touch_button(action: String, parent: Node) -> void:
 		if action == "dragon": riding.summon()
 		if action == "grapple": traversal.grapple()
 		if action == "vehicle": vehicles.summon()
+		if action == "aircraft": aircraft.summon()
 	)
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
 	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
@@ -3530,6 +3581,126 @@ func _smoke_test() -> void:
 		_check(not vehicles.driving() and visual.scale == Vector3.ONE, "leaving the car restores the traveler")
 		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
 		player.velocity = Vector3.ZERO
+	# Mythic creatures: every kind builds its rig; a gargoyle wakes from stone, rises and dives; a
+	# vampire lord's blood drain heals it; a hydra's heads strike and grow back unless the stump burns;
+	# a chimera pounces. Every large region has lairs of all four.
+	if terrain_field != null:
+		var lair_kinds := {}
+		for patrol in patrols:
+			if mythic_ai.handles(str(patrol.get("role", ""))): lair_kinds[str(patrol.role)] = true
+		_check(lair_kinds.size() == 4, "every large region has gargoyle, vampire, chimera and hydra lairs")
+		var myth_spot := Vector2(CAMP.x, CAMP.y)
+		var myth_stand := Vector3(myth_spot.x, _ground(myth_spot.x, myth_spot.y) + .1, myth_spot.y)
+		shield_until = 0.0
+		phase_until = 0.0
+		combat.blocking = false
+		for kind in Mythic.KINDS:
+			var myth_probe: Node3D = _model(str(kind), world_root, myth_stand + Vector3(0, -40, 0))
+			_check(myth_probe.get_node_or_null("Skeleton3D") != null and myth_probe.get_node("Skeleton3D").get_child_count() >= 3, "%s builds a rigged mesh" % kind)
+			myth_probe.queue_free()
+		health = _max_health(_player_level())
+		player.position = myth_stand
+		var gargoyle_foe := _spawn_creature(Vector3(myth_spot.x + 6, _ground(myth_spot.x + 6, myth_spot.y) + .1, myth_spot.y), false, -1, "gargoyle")
+		_check(str(gargoyle_foe.state) == "perch" and float(gargoyle_foe.taken) < .5, "a gargoyle perches as stone")
+		var g_hp := health
+		var rose := false
+		for frame in range(240):
+			clock += 1.0 / 30.0
+			player.position = myth_stand
+			enemy_roles.step(gargoyle_foe, 1.0 / 30.0, (gargoyle_foe.body as Node3D).position.distance_to(player.position), true)
+			enemy_roles.update(1.0 / 30.0)
+			if (gargoyle_foe.body as Node3D).position.y > _ground((gargoyle_foe.body as Node3D).position.x, (gargoyle_foe.body as Node3D).position.z) + 3.0: rose = true
+			if health < g_hp: break
+		_check(rose and health < g_hp, "a gargoyle wakes, rises and dives at the traveler")
+		health = _max_health(_player_level())
+		var vampire_lord := _spawn_creature(Vector3(myth_spot.x + 6, _ground(myth_spot.x + 6, myth_spot.y - 1) + .1, myth_spot.y - 1), false, -1, "vampire")
+		vampire_lord.blink_ready = clock + 99.0
+		vampire_lord.drain_ready = 0.0
+		vampire_lord.health = float(vampire_lord.max_health) * .5
+		var lord_hp := float(vampire_lord.health)
+		var v_hp := health
+		for frame in range(60):
+			clock += 1.0 / 30.0
+			player.position = myth_stand
+			enemy_roles.step(vampire_lord, 1.0 / 30.0, (vampire_lord.body as Node3D).position.distance_to(player.position), true)
+		_check(health < v_hp and float(vampire_lord.health) > lord_hp, "a vampire lord's blood drain hurts and heals him")
+		vampire_lord.state = ""
+		vampire_lord.blink_ready = 0.0
+		vampire_lord.ready_at = 0.0
+		var blinked := false
+		for frame in range(40):
+			clock += 1.0 / 30.0
+			player.position = myth_stand
+			enemy_roles.step(vampire_lord, 1.0 / 30.0, (vampire_lord.body as Node3D).position.distance_to(player.position), true)
+			if str(vampire_lord.state) == "blink": blinked = true
+		_check(blinked and (vampire_lord.body as Node3D).position.distance_to(myth_stand) < 3.0, "a vampire lord vanishes in bats and reappears beside the traveler")
+		mythic_ai._end_beam(vampire_lord)
+		health = _max_health(_player_level())
+		var hydra_foe := _spawn_creature(Vector3(myth_spot.x + 7, _ground(myth_spot.x + 7, myth_spot.y + 3) + .1, myth_spot.y + 3), false, -1, "hydra")
+		hydra_foe.breath_ready = clock + 99.0
+		var h_hp := health
+		for frame in range(60):
+			clock += 1.0 / 30.0
+			player.position = myth_stand
+			enemy_roles.step(hydra_foe, 1.0 / 30.0, (hydra_foe.body as Node3D).position.distance_to(player.position), true)
+			enemy_roles.update(1.0 / 30.0)
+		_check(health < h_hp, "a hydra head strikes the marked spot")
+		hydra_foe.health = float(hydra_foe.max_health) * .7
+		enemy_roles.step(hydra_foe, 1.0 / 30.0, 5.0, true)
+		var cut_heads: Array = (hydra_foe.stumps as Dictionary).keys()
+		_check(cut_heads.size() == 1 and not (hydra_foe.visual as Node3D).head_alive(int(cut_heads[0])), "a hydra loses a head at each fifth of its health")
+		var before_regrow := float(hydra_foe.health)
+		clock += 10.0
+		enemy_roles.step(hydra_foe, 1.0 / 30.0, 5.0, true)
+		(hydra_foe.visual as Node3D).time += 2.0
+		(hydra_foe.visual as Node3D)._evaluate()
+		_check((hydra_foe.visual as Node3D).head_alive(int(cut_heads[0])) and float(hydra_foe.health) > before_regrow, "a severed hydra head grows back and heals it")
+		hydra_foe.health = float(hydra_foe.max_health) * .5
+		combat.ignite(hydra_foe, 1.0)
+		enemy_roles.step(hydra_foe, 1.0 / 30.0, 5.0, true)
+		var burned_head: Array = (hydra_foe.stumps as Dictionary).keys()
+		clock += 10.0
+		enemy_roles.step(hydra_foe, 1.0 / 30.0, 5.0, true)
+		_check(burned_head.size() == 1 and (hydra_foe.burned as Dictionary).has(burned_head[0]) and not (hydra_foe.visual as Node3D).head_alive(int(burned_head[0])), "fire on the stump stops a hydra head from growing back")
+		combat.burns.clear()
+		health = _max_health(_player_level())
+		var chimera_foe := _spawn_creature(Vector3(myth_spot.x + 6, _ground(myth_spot.x + 6, myth_spot.y) + .1, myth_spot.y), false, -1, "chimera")
+		chimera_foe.breath_ready = clock + 99.0
+		chimera_foe.ready_at = 0.0
+		var c_hp := health
+		for frame in range(150):
+			clock += 1.0 / 30.0
+			player.position = myth_stand
+			enemy_roles.step(chimera_foe, 1.0 / 30.0, (chimera_foe.body as Node3D).position.distance_to(player.position), true)
+			if health < c_hp: break
+		_check(health < c_hp, "a chimera pounces")
+		for creature in [gargoyle_foe, vampire_lord, hydra_foe, chimera_foe]:
+			patrols.erase(creature)
+			(creature.body as Node).queue_free()
+		health = _max_health(_player_level())
+		player.position = myth_stand
+		_check(vehicles.catalog.size() >= 10 and aircraft.catalog.size() >= 6, "ten hover vehicles and six aircraft in the catalog")
+		var garage_ok := {}
+		for data in vehicles.catalog:
+			var car_build: Dictionary = vehicles.CarMesh.build(str(data.id), data, 0, false)
+			garage_ok[str(data.id)] = (car_build.root as Node3D).get_child_count() > 2
+			(car_build.root as Node).free()
+		_check(not garage_ok.values().has(false), "every hover vehicle design builds")
+		for data in aircraft.catalog:
+			var plane_build: Dictionary = aircraft.HyperplaneMesh.build(str(data.id), data, 0, false)
+			_check(float(plane_build.span) > 4.0, "aircraft %s builds with wings" % data.id)
+			(plane_build.root as Node).free()
+		aircraft.summon_ready = 0.0
+		_check(aircraft.summon(), "a plane can be called down to the traveler")
+		var called_plane: Dictionary = aircraft.last_plane
+		clock += 3.0
+		aircraft.update(.1)
+		_check(not bool(called_plane.arriving) and (called_plane.root as Node3D).position.distance_to(player.position) < 30.0, "the called plane lands beside the traveler")
+		var first_model := str(called_plane.data.id)
+		aircraft.summon()
+		_check(str(aircraft.last_plane.data.id) != first_model, "calling again brings the next aircraft model")
+		clock += 3.0
+		aircraft.update(.1)
 	# The traveler's legs stop running in the air; the airborne tuck carries the jump.
 	pose.air = 1.0
 	player.position.y += 3.0

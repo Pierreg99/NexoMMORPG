@@ -44,6 +44,8 @@ Liegen in `unreal/Content/Data` und werden mit `python3 scripts/prepare-godot-as
 | Bewegung: Enterhaken (B), Klettern, Rutschen; Haltungen RIDE/CLIMB/SLIDE | `traversal.gd`, `combat_pose.gd` |
 | Gegnerrollen und Affixe (Koloss, Hetzer, Schütze, Stürmer, Rufer; Gepanzert, Flink, Vampir, Explosiv), gemeinsame Fortbewegung (Drehrate, Schrittlänge, Rückstoß, Versinken) | `Data/enemies.json`, `enemy_roles.gd`; in `game.gd` `_spawn_creature(role, affix)`, `_update_patrols` |
 | Fahrzeuge: Rufen (J), Fahrer im Sitz, Pulskanonen mit Hitze, Schwebesprung; Hit-Stop und Brandspuren | `vehicles.gd`, `hover_car_mesh.gd` (`seat`), `combat.gd` (`hitstop`), `power_fx.gd` (`scorch`) |
+| Mythische Wesen: Gargoyle, Vampirfürst, Hydra, Chimäre (Rigs, Meshes, Clips, Shader) und ihr Verhalten; Horte je Großregion | `mythic.gd`, `shaders/mythic.gdshader`, `mythic_ai.gd`; Daten `enemies.json` (`roles`, `lairs`); in `game.gd` `_spawn_lairs` |
+| Flotte: zehn Schwebefahrzeuge (Motorrad mit offenem Sattel), sechs Flugzeuge; Rufen J/K mit Modellwechsel, Flugzeugkanonen | `vehicles.json`, `hover_car_mesh.gd` und `hyperplane_mesh.gd` (DESIGNS), `vehicles.gd` (`summon`, `spawn_bolt`), `aircraft.gd` (`summon`) |
 | Gelände-Streaming: Quadtree-Kacheln mit Detailstufen und Schürzen, Höhenfeld-Kollisionsfenster (Lichtung fest, Reisender mitwandernd), Shader mit Schnee, Strand, Erosionsrinnen, Fernfarbe | `terrain_stream.gd`, `shaders/terrain`; in `game.gd` `_create_terrain`, `_deep`, Patrouillen-Ruhe ab 150 m |
 | Wildnis: gestreamte Vegetation aus dem Regions-Kit (Wälder, Wiesen, Baumgrenze, Ufer), Kollision, Waldsilhouetten bis 1,8 km | `wild_flora.gd`, `shaders/far_tree`; `BiomeFlora.build` liefert `state.kit` |
 | Wetter je Region: Schnee, Regen, Glühwürmchen, Asche, Glut, Flugsand, Pollen, Laub, Funkeln | `weather.gd` |
@@ -173,6 +175,7 @@ Es gibt keine Abnahme auf einem physischen Gerät und keine FPS- oder Thermik-Me
   - Gestreamtes Gelände, Wildnis-Vegetation und Wetter gibt es nur in Godot. Unreal (`NexoTerrainField.h`, Test `terrain.cpp`) und Unity (`NexoTerrainField.cs`) lesen dieselben Höhenfelder und prüfen die Referenzpunkte, rendern aber noch die kleine Region.
   - Bildrate und Speicher auf dem Tablet sind nicht gemessen. Flüsse liegen auf der Spiegelhöhe ihrer Region.
   - Die Höhenfelder (23 MB) erzeugt `python3 scripts/generate-terrain.py` neu. Die Füße der Drachen haben kein IK und können am Hang leicht schweben oder einsinken.
+- Mythische Wesen und die neuen Fahrzeug- und Flugzeugformen gibt es nur in Godot. Fliegende Gargoyles haben keine Kollision. [Bericht](qa/MYTHIC_FLEET_2026-10-27.md)
 - Gegnerrollen, Fahrzeugkanone und Hit-Stop gibt es nur in Godot; Unreal und Unity lesen `enemies.json` noch nicht. [Bericht](qa/ROLES_VEHICLES_2026-10-27.md)
 - Drachenflug, Enterhaken, Klettern und Rutschen gibt es nur in Godot. Der Drache kollidiert im Flug nur mit dem Gelände. [Bericht](qa/DRAGON_FLIGHT_2026-10-27.md)
 - In Unreal fehlen die Schuppen-, Membran- und Gravur-Shader. Haut und Rüstung sind dort Vertex-Farbe plus PBR-Werte. Die neuen Unreal-Komponenten sind nicht kompiliert. Das CPU-Skinning (Stufe 1 ≈ 14 000 Vertizes) ist nicht gemessen.

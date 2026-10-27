@@ -73,6 +73,83 @@ const DESIGNS := {
 		"cargo": true, "roofbar": true, "bullbar": true,
 		"intakes": .7, "stripes": 0.0, "tone": "lower",
 		"seams": [-1.0, .2, 1.9, 99.0], "seam_u": 1.0},
+	# Hover bike: one slim hull, a low windshield and an open saddle the rider sits astride.
+	"sky-skiff": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .2], [.25, .3], [.55, .28], [.82, .2], [.95, .13], [1, .07]],
+			"top": [[0, .74], [.3, .84], [.55, .8], [.72, .92], [.9, .84], [1, .62]],
+			"bottom": [[0, .4], [.5, .3], [1, .44]],
+			"belt": [[0, .6], [1, .62]],
+			"power": [[0, 2.2], [1, 2.2]]}],
+		"canopy": {"hull": 0, "from": .7, "to": .88, "width": .2, "height": .2, "power": 2.0},
+		"seat": {"t": .44, "lift": .04},
+		"thrusters": [[0.0, .52, .2]], "pads": [.6, .32, .2],
+		"intakes": 0.0, "stripes": .07, "tone": "none",
+		"seams": [-.9, .3, 1.1, 99.0], "seam_u": .5},
+	# Armoured hover carrier: a slab-sided hull, a narrow vision slit, roof bar and ram.
+	"titan-crawler": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, 1.18], [.5, 1.24], [.88, 1.16], [1, .96]],
+			"top": [[0, 1.5], [.3, 1.72], [.72, 1.7], [.9, 1.42], [1, 1.08]],
+			"bottom": [[0, .36], [1, .42]],
+			"belt": [[0, .82], [1, .76]],
+			"power": [[0, 5.6], [1, 4.4]]}],
+		"canopy": {"hull": 0, "from": .72, "to": .9, "width": .92, "height": .14, "power": 4.0},
+		"thrusters": [[.76, .72, .26]], "pads": [.7, .33, .42],
+		"roofbar": true, "bullbar": true,
+		"intakes": .5, "stripes": 0.0, "tone": "lower",
+		"seams": [-1.4, .4, 2.2, 99.0], "seam_u": 1.1},
+	# Long luxury liner with a full-length glass roof.
+	"nebula-liner": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .74], [.2, .94], [.5, 1.0], [.8, .98], [.95, .8], [1, .5]],
+			"top": [[0, .82], [.2, 1.04], [.5, 1.1], [.8, 1.04], [.95, .78], [1, .55]],
+			"bottom": [[0, .3], [.5, .24], [1, .3]],
+			"belt": [[0, .56], [1, .5]],
+			"power": [[0, 2.8], [1, 2.6]]}],
+		"canopy": {"hull": 0, "from": .18, "to": .8, "width": .8, "height": .36, "power": 2.2},
+		"thrusters": [[.5, .5, .16]], "pads": [.62, .32, .3],
+		"intakes": 0.0, "stripes": .05, "tone": "lower",
+		"seams": [-2.0, .6, 2.4, 99.0], "seam_u": .9},
+	# Dune buggy: high clearance, roll bar, ram and wide stance.
+	"dune-strider": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .84], [.4, .95], [.8, .9], [1, .6]],
+			"top": [[0, .96], [.35, 1.06], [.7, .96], [1, .7]],
+			"bottom": [[0, .46], [1, .52]],
+			"belt": [[0, .76], [1, .7]],
+			"power": [[0, 3.6], [1, 3.0]]}],
+		"canopy": {"hull": 0, "from": .36, "to": .7, "width": .7, "height": .42, "power": 2.6},
+		"thrusters": [[.56, .72, .2]], "pads": [.76, .32, .36],
+		"roofbar": true, "bullbar": true,
+		"intakes": .3, "stripes": .09, "tone": "lower",
+		"seams": [-1.2, .3, 1.5, 99.0], "seam_u": .8},
+	# Compact city coupe with a tall bubble cabin.
+	"pulse-coupe": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .8], [.3, .9], [.7, .88], [1, .6]],
+			"top": [[0, .95], [.25, 1.18], [.6, 1.2], [.85, .95], [1, .6]],
+			"bottom": [[0, .28], [1, .3]],
+			"belt": [[0, .56], [1, .5]],
+			"power": [[0, 2.8], [1, 2.4]]}],
+		"canopy": {"hull": 0, "from": .25, "to": .78, "width": .72, "height": .38, "power": 2.0},
+		"thrusters": [[.45, .5, .15]], "pads": [.62, .3, .28],
+		"intakes": 0.0, "stripes": .08, "tone": "none",
+		"seams": [-1.0, .3, 1.2, 99.0], "seam_u": .7},
+	# Stealth racer: very low and wide, a swept spoiler and twin fins.
+	"rift-phantom": {
+		"hulls": [{"x": 0.0, "span": [0.0, 1.0],
+			"width": [[0, .95], [.3, 1.05], [.7, .95], [.92, .6], [1, .25]],
+			"top": [[0, .62], [.3, .7], [.55, .74], [.8, .6], [1, .32]],
+			"bottom": [[0, .24], [.5, .18], [1, .26]],
+			"belt": [[0, .42], [1, .3]],
+			"power": [[0, 4.0], [.6, 3.4], [1, 2.4]]}],
+		"canopy": {"hull": 0, "from": .4, "to": .7, "width": .5, "height": .28, "power": 2.0},
+		"thrusters": [[.6, .42, .18]], "pads": [.62, .3, .3],
+		"spoiler": {"t": .04, "height": .3, "half": 1.05, "chord": .38},
+		"fins": true,
+		"intakes": .35, "stripes": .06, "tone": "none",
+		"seams": [-1.3, .4, 1.5, 99.0], "seam_u": .4},
 }
 
 # ---------------------------------------------------------------- profile curves
@@ -96,6 +173,12 @@ static func seat(id: String, length: float) -> Dictionary:
 	var design: Dictionary = DESIGNS.get(id, DESIGNS["aero-lancer"])
 	var canopy: Dictionary = design.canopy
 	var hull: Dictionary = design.hulls[int(canopy.hull)]
+	if design.has("seat"):
+		# Astride an open saddle: full size, hips on the hull top.
+		var at := float(design.seat.t)
+		var along: Array = hull.span
+		return {"position": Vector3(float(hull.x), curve(hull.top, at) + float(design.seat.get("lift", 0.0)) + .06,
+			-length * .5 + lerpf(float(along[0]), float(along[1]), at) * length), "scale": 1.0}
 	var t := lerpf(float(canopy.from), float(canopy.to), .42)
 	var span: Array = hull.span
 	var z := -length * .5 + lerpf(float(span[0]), float(span[1]), t) * length
@@ -374,7 +457,12 @@ static func build(id: String, data: Dictionary, quality: int, motion: bool) -> D
 	var cabin := lerpf(float(design.canopy.from), float(design.canopy.to), .5)
 	var seat_base := curve(hull_for_canopy.top, cabin) - .05
 	var seat_z := point(hull_for_canopy, length, cabin, 0).z
-	var seats := 1 if float(design.canopy.width) < .5 else 2
+	var seats := 0 if design.has("seat") else (1 if float(design.canopy.width) < .5 else 2)
+	if design.has("seat"):
+		# The bike's saddle: a padded hump on the hull top.
+		var saddle := point(hull_for_canopy, length, float(design.seat.t), 0)
+		_cuboid(trim, saddle + Vector3(0, .05, 0), Vector3(.34, .1, .7), Color.WHITE)
+		_cuboid(trim, saddle + Vector3(0, .12, -.36), Vector3(.3, .16, .08), Color.WHITE)
 	for k in range(seats):
 		var x := float(hull_for_canopy.x) + (0.0 if seats == 1 else (k - .5) * .62 * float(design.canopy.width) * 1.2)
 		_cuboid(trim, Vector3(x, seat_base + .08, seat_z - .1), Vector3(.42, .14, .46), Color.WHITE)
