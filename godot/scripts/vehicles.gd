@@ -3,10 +3,13 @@ extends RefCounted
 ## entering and leaving, arcade hover physics (throttle, brake and reverse, speed-scaled steering,
 ## grip and drift, boost meter, banking, pitch from the terrain, hovering over water and lava),
 ## ramming enemies, a chase camera with a boost FOV kick, and thruster, light and dust feedback.
+## The driver sits visibly under the canopy; a summoned car flies in from anywhere in the region (J);
+## twin pulse cannons fire ahead with a heat meter (attack); a hover hop clears obstacles (dodge).
 
 const CarMesh = preload("res://scripts/hover_car_mesh.gd")
 const OW = preload("res://scripts/open_world_rules.gd")
 const BiomeFlora = preload("res://scripts/biome_flora.gd")
+const Rules = preload("res://scripts/world_rules.gd")
 const STAGED := "res://Data/vehicles.json"
 const SOURCE := "res://../unreal/Content/Data/vehicles.json"
 const DEFAULT := {"id": "aero-lancer", "name": "Aero Lancer", "length": 4.7, "width": 2.05, "height": 1.12, "hoverHeight": .55,
@@ -16,11 +19,27 @@ const DEFAULT := {"id": "aero-lancer", "name": "Aero Lancer", "length": 4.7, "wi
 const CAMP_OBJECTS := [Vector2(-8.5, 4.5), Vector2(-8.5, -2.5), Vector2(-11, 5), Vector2(-17, 6), Vector2(-3, -4), Vector2(-10, -6.5), Vector2(-3, 2.7)]
 const ENTER_DISTANCE := 3.6
 const RAM_SPEED := 12.0
+const CANNON_DAMAGE := 9.0
+const CANNON_RATE := .16
+const CANNON_HEAT := 8.0
+const CANNON_COOL := 30.0
+const CANNON_SPEED := 70.0
+const CANNON_RANGE := 60.0
+## Auto-aim cone of the cannons, as the cosine of its half angle (14°).
+const CANNON_CONE := .97
+const HOP_SPEED := 7.5
+const SUMMON_COOLDOWN := 12.0
 
 var game: Node3D
 var catalog: Array = []
 var cars: Array = []
 var current: Dictionary = {}
+var last_car: Dictionary = {}
+var bolts: Array = []
+var heat := 0.0
+var overheated_until := -1.0
+var fire_ready := 0.0
+var summon_ready := 0.0
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -40,6 +59,9 @@ func driving() -> bool:
 func reset() -> void:
 	if driving(): _leave(false)
 	cars.clear()
+	bolts.clear()
+	last_car = {}
+	heat = 0.0
 
 # ---------------------------------------------------------------- parking
 
@@ -75,6 +97,9 @@ func _spots() -> Array:
 			var at: Vector2 = OW.CAMP + Vector2.from_angle(a) * radius
 			var clear := true
 			for other in blockers: clear = clear and at.distance_to(other) >= 4.5
+			# Keep the paths from the camp to the anchors and the portal free.
+			for goal in OW.ANCHORS + [OW.PORTAL]:
+				clear = clear and at.distance_to(Geometry2D.get_closest_point_to_segment(at, OW.CAMP, goal)) >= 3.6
 			if not clear or not _flat(biome, at, 2.6): continue
 			spots.append([at, a + PI * .5])
 			break
@@ -157,7 +182,8 @@ func _spawn(data: Dictionary, at: Vector3, yaw: float) -> void:
 	for plume in built.plumes: plume.set_meta("nozzle", (plume as Node3D).position.z + .5)
 	cars.append({"data": data, "body": body, "model": model, "built": built, "yaw": yaw, "velocity": Vector3.ZERO, "throttle": 0.0,
 		"steer": 0.0, "boost": float(data.get("boostSeconds", 3.0)), "boosting": false, "braking": false, "pitch": 0.0, "roll": 0.0,
-		"light": light, "dust": dust, "rammed": {}, "phase": randf() * TAU})
+		"light": light, "dust": dust, "rammed": {}, "phase": randf() * TAU, "seat": CarMesh.seat(str(data.id), length),
+		"lift": 0.0, "lift_velocity": 0.0, "hop_ready": 0.0, "gun_side": 1.0, "arriving": false})
 
 # ---------------------------------------------------------------- entering and leaving
 
@@ -174,7 +200,7 @@ func _nearest() -> Dictionary:
 	return best
 
 func prompt() -> String:
-	if driving(): return "E / Y · Aussteigen · Shift Boost · Leertaste Drift"
+	if driving(): return "E / Y · Aussteigen · Shift Boost · Leertaste Drift · C Sprung · F Kanone %s" % ("überhitzt" if game.clock < overheated_until else "%d %%" % int(heat))
 	var car := _nearest()
 	return "" if car.is_empty() else "E / Y · %s fahren" % car.data.name
 
@@ -183,9 +209,11 @@ func try_interact() -> bool:
 		_leave(true)
 		return true
 	var car := _nearest()
-	if car.is_empty(): return false
+	if car.is_empty() or bool(car.arriving): return false
 	current = car
-	game.visual.visible = false
+	last_car = car
+	# The driver stays visible, seated under the canopy (combat_pose RIDE).
+	game.visual.scale = Vector3.ONE * float(car.seat.scale)
 	game.player.collision_layer = 0
 	game.player.collision_mask = 0
 	game.player.velocity = Vector3.ZERO
@@ -195,7 +223,10 @@ func try_interact() -> bool:
 func _leave(place_player: bool) -> void:
 	var car := current
 	current = {}
-	if is_instance_valid(game.visual): game.visual.visible = true
+	if is_instance_valid(game.visual):
+		game.visual.visible = true
+		game.visual.scale = Vector3.ONE
+		game.visual.rotation = Vector3(0, game.visual.rotation.y, 0)
 	game.player.collision_layer = 2
 	game.player.collision_mask = 1 | 4 | BiomeFlora.FLORA_LAYER
 	if is_instance_valid(car.get("body")):
@@ -209,6 +240,10 @@ func _leave(place_player: bool) -> void:
 		car.velocity = Vector3.ZERO
 		car.throttle = 0.0
 		car.boosting = false
+		# A car left mid-hop settles back onto its hover height.
+		car.lift = 0.0
+		car.lift_velocity = 0.0
+		body.position.y = _surface(body.position.x, body.position.z) + float(car.data.get("hoverHeight", .55))
 		if car.light != null: car.light.light_energy = 0.0
 	game.player.velocity = Vector3.ZERO
 	game.camera_arm.spring_length = float(game.settings.distance)
@@ -216,8 +251,9 @@ func _leave(place_player: bool) -> void:
 
 # ---------------------------------------------------------------- driving
 
-## move: x steers (right positive), y < 0 accelerates, y > 0 brakes and reverses.
-func physics(delta: float, move: Vector2, boost: bool, drift: bool) -> void:
+## move: x steers (right positive), y < 0 accelerates, y > 0 brakes and reverses; `fire` holds the
+## cannons, `hop` lifts the car off the ground.
+func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool = false, hop: bool = false) -> void:
 	var car := current
 	var data: Dictionary = car.data
 	var body: CharacterBody3D = car.body
@@ -289,7 +325,21 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool) -> void:
 	var right := _surface(p.x - lateral.x * half_width, p.z - lateral.z * half_width)
 	var ground := maxf(_surface(p.x, p.z), maxf(maxf(front, back), maxf(left, right)))
 	var bob := 0.0 if game.reduced_motion else sin(float(game.clock) * 2.2 + float(car.phase)) * .025
-	body.position.y = lerpf(body.position.y, ground + float(data.hoverHeight) + bob, minf(1.0, delta * 9.0))
+	# Hover hop: a thrust kick upward, gravity brings it down onto the pads with a jolt.
+	if hop and float(car.lift) <= .05 and game.clock >= float(car.hop_ready):
+		car.lift_velocity = HOP_SPEED
+		car.hop_ready = game.clock + 1.0
+		game.fx._shockwave(body.position, 3.0, Color(str(data.get("glow", "#4ff3ff"))), .45, .2, false)
+	if float(car.lift) > 0 or float(car.lift_velocity) > 0:
+		car.lift_velocity = float(car.lift_velocity) - 18.0 * delta
+		car.lift = maxf(0.0, float(car.lift) + float(car.lift_velocity) * delta)
+		if car.lift <= 0.0:
+			if float(car.lift_velocity) < -6.0:
+				game.fx.sparks(body.position, Color("#ffe3aa"), true)
+				if not game.reduced_motion: game.combat.shake = maxf(game.combat.shake, .12)
+			car.lift_velocity = 0.0
+		body.position.y = ground + float(data.hoverHeight) + float(car.lift)
+	else: body.position.y = lerpf(body.position.y, ground + float(data.hoverHeight) + bob, minf(1.0, delta * 9.0))
 	var ratio := clampf(speed / float(data.maxSpeed), 0.0, 1.0)
 	var pitch := atan2(front - back, length * .8) + (.05 if car.braking else 0.0) - (.025 * throttle if throttle > 0 else 0.0)
 	var roll := atan2(left - right, half_width * 2.0) + steer * ratio * .16
@@ -299,20 +349,133 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool) -> void:
 	car.throttle = throttle
 	car.steer = steer
 	car.boosting = boosting
-	# The traveler rides along; the camera chases from behind.
-	game.player.position = body.position
+	# Twin pulse cannons with a heat meter.
+	if fire and game.clock >= fire_ready and game.clock >= overheated_until:
+		_fire(car)
+		fire_ready = game.clock + CANNON_RATE
+		heat += CANNON_HEAT
+		if heat >= 100.0:
+			overheated_until = game.clock + 2.2
+			game.notice = "Kanone überhitzt · kühlt ab"
+	elif not fire: heat = maxf(0.0, heat - CANNON_COOL * delta)
+	if game.clock < overheated_until: heat = maxf(0.0, heat - CANNON_COOL * .5 * delta)
+	# The driver sits in the seat and leans with the car; the camera chases from behind.
+	var model: Node3D = car.model
+	var seat: Dictionary = car.seat
+	var hips: Vector3 = model.global_transform * (seat.position as Vector3)
+	game.player.position = hips - model.global_basis.y.normalized() * .95 * float(seat.scale)
 	game.player.velocity = Vector3.ZERO
+	if is_instance_valid(game.visual):
+		game.visual.position = Vector3.ZERO
+		game.visual.rotation = Vector3(-float(car.pitch), float(car.yaw), float(car.roll))
+		game._play_animation(game.visual, "Idle")
 	game.camera_rig.position = body.position + Vector3(0, 1.7, 0)
 	game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(car.yaw) + PI, minf(1.0, delta * 4.0))
 	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 6.8 + ratio * 2.2, minf(1.0, delta * 3.0))
 	game.camera.fov = lerpf(game.camera.fov, 62.0 + ratio * 8.0 + (12.0 if boosting else 0.0), minf(1.0, delta * 4.0))
 
+## Fires one cannon (left and right alternate), auto-aimed at the closest enemy in a narrow cone ahead.
+func _fire(car: Dictionary) -> void:
+	var body: CharacterBody3D = car.body
+	var forward := Vector3(sin(float(car.yaw)), 0, cos(float(car.yaw)))
+	var lateral := Vector3(cos(float(car.yaw)), 0, -sin(float(car.yaw)))
+	car.gun_side = -float(car.gun_side)
+	var from := body.position + forward * float(car.data.length) * .5 + lateral * float(car.built.width) * .34 * float(car.gun_side) + Vector3.UP * float(car.built.height) * .45
+	var direction := forward
+	var best := CANNON_RANGE
+	for target in game.patrols + game.enemies:
+		if float(target.health) <= 0 or not is_instance_valid(target.get("body")): continue
+		var to: Vector3 = (target.body as Node3D).position + Vector3.UP - from
+		if to.length() < best and to.normalized().dot(forward) > CANNON_CONE:
+			best = to.length()
+			direction = to.normalized()
+	var color := Color(str(car.data.get("glow", "#4ff3ff")))
+	var root: Node3D = game.fx._root(from)
+	var beam := BoxMesh.new()
+	beam.size = Vector3(.09, .09, 1.4)
+	game.fx._mesh(root, beam, game.fx._material(color, 0.0, 8.0))
+	root.basis = Basis.looking_at(direction, Vector3.UP)
+	bolts.append({"node": root, "dir": direction, "until": game.clock + CANNON_RANGE / CANNON_SPEED, "color": color})
+
+func _update_bolts(delta: float) -> void:
+	var damage := CANNON_DAMAGE * Rules.damage_scale(game._player_level())
+	for bolt in bolts.duplicate():
+		var node: Node3D = bolt.node
+		if not is_instance_valid(node):
+			bolts.erase(bolt)
+			continue
+		var start := node.position
+		var step: Vector3 = (bolt.dir as Vector3) * CANNON_SPEED * delta
+		node.position += step
+		var done: bool = game.clock >= float(bolt.until) or node.position.y < game._ground(node.position.x, node.position.z)
+		for target in game.patrols + game.enemies:
+			if done: break
+			if float(target.health) <= 0 or not is_instance_valid(target.get("body")): continue
+			var center: Vector3 = (target.body as Node3D).position + Vector3.UP
+			var t := clampf((center - start).dot(step) / maxf(step.length_squared(), .0001), 0.0, 1.0)
+			if (start + step * t).distance_to(center) < (1.6 if target.get("boss", false) else 1.1):
+				game._grant_xp(game.combat.hit_enemy(target, damage, 0.0, .6, false))
+				done = true
+		if done:
+			game.fx.sparks(node.position, bolt.color, false)
+			node.queue_free()
+			bolts.erase(bolt)
+
+## Calls the last car driven (or the nearest parked one) to the traveler from anywhere in the region.
+func summon() -> bool:
+	if driving() or game.aircraft.flying() or (game.riding != null and game.riding.riding()) or game.dungeons.inside(): return false
+	if game.clock < summon_ready:
+		game.notice = "Fahrzeugruf lädt · %d s" % int(ceil(summon_ready - game.clock))
+		return false
+	var car := last_car if not last_car.is_empty() and is_instance_valid(last_car.get("body")) else {}
+	if car.is_empty():
+		var best := INF
+		for other in cars:
+			if not is_instance_valid(other.get("body")): continue
+			var distance: float = (other.body as Node3D).position.distance_to(game.player.position)
+			if distance < best:
+				best = distance
+				car = other
+	if car.is_empty():
+		game.notice = "In dieser Region steht kein Fahrzeug bereit."
+		return false
+	var biome := int(game.worlds[game.selected_world].biome)
+	var yaw: float = game.visual.rotation.y if is_instance_valid(game.visual) else 0.0
+	var spot := Vector3.INF
+	for k in range(8):
+		var offset := Vector3(5.0, 0, 0).rotated(Vector3.UP, yaw + PI * .5 * k * .5)
+		var at: Vector3 = game.player.position + offset
+		if _flat(biome, Vector2(at.x, at.z), 2.0):
+			spot = at
+			break
+	if spot == Vector3.INF: spot = game.player.position + Vector3(5.0, 0, 0).rotated(Vector3.UP, yaw)
+	var body: CharacterBody3D = car.body
+	var forward := Vector3(sin(yaw), 0, cos(yaw))
+	car.yaw = yaw
+	body.rotation.y = yaw
+	car.arrive_from = spot - forward * 14.0 + Vector3.UP * 24.0
+	car.arrive_to = Vector3(spot.x, _surface(spot.x, spot.z) + float(car.data.get("hoverHeight", .55)), spot.z)
+	car.arrive_at = game.clock
+	car.arriving = true
+	body.position = car.arrive_from
+	last_car = car
+	summon_ready = game.clock + SUMMON_COOLDOWN
+	game.notice = "%s kommt angeflogen · E / Y zum Einsteigen" % car.data.name
+	return true
+
 # ---------------------------------------------------------------- presentation
 
-func update(_delta: float) -> void:
+func update(delta: float) -> void:
+	_update_bolts(delta)
 	for car in cars:
 		if not is_instance_valid(car.get("body")): continue
+		if bool(car.get("arriving", false)):
+			var k := clampf((game.clock - float(car.arrive_at)) / 1.5, 0.0, 1.0)
+			(car.body as Node3D).position = (car.arrive_from as Vector3).lerp(car.arrive_to, ease(k, -2.2))
+			if k >= 1.0:
+				car.arriving = false
+				game.fx._shockwave(car.arrive_to, 3.2, Color(str(car.data.get("glow", "#4ff3ff"))), .5, .2, false)
 		var active: bool = not current.is_empty() and is_same(car, current)
 		var throttle: float = maxf(0.0, float(car.throttle)) if active else 0.0
 		var boost := 1.0 if active and car.boosting else 0.0

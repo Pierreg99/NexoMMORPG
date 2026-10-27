@@ -42,6 +42,7 @@ const TerrainStream = preload("res://scripts/terrain_stream.gd")
 const WildFlora = preload("res://scripts/wild_flora.gd")
 const Weather = preload("res://scripts/weather.gd")
 const DragonRiding = preload("res://scripts/dragon_riding.gd")
+const EnemyRoles = preload("res://scripts/enemy_roles.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -51,7 +52,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nJ: Fahrzeug rufen · Hover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · F Bordkanone · C Schwebesprung\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -121,6 +122,7 @@ var vehicles: RefCounted
 var dragons: RefCounted
 var aircraft: RefCounted
 var riding: RefCounted
+var enemy_roles: RefCounted
 var companions: RefCounted
 var dungeons: RefCounted
 var controls: RefCounted
@@ -265,6 +267,7 @@ func _ready() -> void:
 	vehicles = Vehicles.new(self)
 	dragons = Dragons.new(self)
 	riding = DragonRiding.new(self, dragons.data)
+	enemy_roles = EnemyRoles.new(self)
 	aircraft = Aircraft.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -646,6 +649,7 @@ func _ground(x: float, z: float) -> float:
 
 func _build_world() -> void:
 	if riding != null: riding.reset()
+	if enemy_roles != null: enemy_roles.reset()
 	if is_instance_valid(world_root):
 		remove_child(world_root)
 		world_root.queue_free()
@@ -1056,7 +1060,7 @@ func _spawn_patrols() -> void:
 	var homes := _patrol_homes()
 	for i in range(int(worldscale.patrol.countByRegion[selected_world])):
 		var home2: Vector2 = homes[i]
-		_spawn_creature(Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y), false, -1)
+		_spawn_creature(Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y), false, -1, enemy_roles.patrol_role(i))
 	if terrain_field == null: return
 	# Large regions: eight packs roam the open country. Packs further out are stronger and richer
 	# (tier 1 to 3: higher level, more health and damage, more experience).
@@ -1073,20 +1077,25 @@ func _spawn_patrols() -> void:
 		var at := Vector2(cos(angle), sin(angle)) * distance
 		if not OW.walkable(biome, at.x, at.y) or OW.in_lava(biome, at.x, at.y) or not OW.dry(biome, at.x, at.y) or not OW.connected(biome, at) or _near_poi(pois, at, 45.0): continue
 		var tier := 1 + mini(2, int(distance / 330.0))
-		for k in range(2 + (1 if tier >= 2 else 0)):
+		# Mixed packs: roles from the pack table, and one member may carry an affix.
+		var members: Array = enemy_roles.pack(tier)
+		var marked: String = enemy_roles.roll_affix("pack%d" % tier)
+		for k in range(members.size()):
 			var spot := at + Vector2(random.randf_range(-4, 4), random.randf_range(-4, 4))
-			var patrol := _spawn_creature(Vector3(spot.x, _ground(spot.x, spot.y) + .1, spot.y), false, -1)
+			var patrol := _spawn_creature(Vector3(spot.x, _ground(spot.x, spot.y) + .1, spot.y), false, -1, str(members[k]), marked if k == 0 else "")
 			patrol.tier = tier
+			patrol.xp_factor = float(enemy_roles.role(str(members[k])).get("xp", 1.0))
 			patrol.level = int(patrol.level) + tier * 3
 			patrol.max_health = float(patrol.max_health) * (1.0 + .35 * tier)
 			patrol.health = patrol.max_health
 			patrol.damage = float(patrol.damage) * (1.0 + .2 * tier)
-			patrol.name = "%s · Wildnis" % patrol.name
+			if str(patrol.get("role", "grunt")) == "grunt": patrol.name = "%s · Wildnis" % patrol.name
 		packs += 1
 
 ## One hostile creature. Wild patrols use the region's kind and respawn; camp guards (camp >= 0) and
-## their leader (elite) are humanoid enemies that stay defeated.
-func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
+## their leader (elite) are humanoid enemies that stay defeated. `role` picks a behaviour and body from
+## enemies.json (camp guards choose their own when empty); `affix` adds a modifier such as Gepanzert.
+func _spawn_creature(home: Vector3, elite: bool, camp: int, role: String = "", affix: String = "") -> Dictionary:
 	var kind := _patrol_kind()
 	var rules: Dictionary = worldscale.patrol
 	var model_id := str(kind.model)
@@ -1097,6 +1106,18 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
 		model_id = "enemy-infernal-sentinel" if infernal else "enemy-bogwraith" if elite else "enemy-shardling"
 		model_scale = (1.2 if elite else .9) if infernal else (1.05 if elite else .9)
 		title = "Lagerhauptmann" if elite else "Lagerwache"
+	if role.is_empty():
+		role = "grunt"
+		if camp >= 0 and enemy_roles != null:
+			var guards := 0
+			for other in patrols:
+				if int(other.get("camp", -1)) == camp and not other.elite: guards += 1
+			role = enemy_roles.camp_role(elite, guards)
+			if elite and affix.is_empty(): affix = enemy_roles.roll_affix("elite")
+	var look: Dictionary = enemy_roles.model_for(role) if enemy_roles != null else {}
+	if not look.is_empty():
+		model_id = str(look.model)
+		model_scale = float(look.scale)
 	var body := CharacterBody3D.new()
 	body.name = "Patrol_%d" % patrols.size()
 	body.collision_layer = 4
@@ -1106,6 +1127,10 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = .48 if elite else .4
 	capsule.height = 1.8 if elite else 1.4
+	var shape: Array = look.get("capsule", [])
+	if shape.size() == 2:
+		capsule.radius = float(shape[0])
+		capsule.height = maxf(float(shape[1]), capsule.radius * 2.0 + .1)
 	collider.shape = capsule
 	collider.position.y = capsule.height * .5
 	body.add_child(collider)
@@ -1129,6 +1154,8 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int) -> Dictionary:
 		"target": home, "wander_at": 0.0, "name": title, "level": 1 + selected_world * 2 + (2 if elite else 0),
 		"damage": (float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world) * (1.5 if elite else 1.0)}
 	if camp >= 0: patrol.camp = camp
+	patrol.knock = Vector3.ZERO
+	if enemy_roles != null: enemy_roles.assign(patrol, role, affix)
 	patrols.append(patrol)
 	return patrol
 
@@ -1458,7 +1485,9 @@ func _physics_process(delta: float) -> void:
 		var held := not menu_open and not photo
 		var boost := held and (Input.is_action_pressed("sprint") or _touch_held("sprint"))
 		var jump := held and (Input.is_action_pressed("jump") or _touch_held("jump"))
-		if vehicles.driving(): vehicles.physics(delta, direction, boost, jump)
+		if vehicles.driving():
+			vehicles.physics(delta, direction, boost, jump, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
+			combat.update_pose(pose, delta)
 		elif aircraft.flying(): aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"))
 		else:
 			riding.physics(delta, direction, boost, jump, held and (Input.is_action_pressed("descend") or _touch_held("block")),
@@ -1652,13 +1681,9 @@ func _update_enemies(delta: float) -> void:
 		move.y = 0
 		var chase := not busy and move.length() > 1.5 and clock >= float(enemy.root_until)
 		var speed := 2.2 * (.5 if slowed else 1.0)
-		body.velocity.x = move.normalized().x * speed if chase else 0.0
-		body.velocity.z = move.normalized().z * speed if chase else 0.0
-		if not body.is_on_floor(): body.velocity.y -= delta * 18
-		body.move_and_slide()
-		if chase: enemy.visual.rotation.y = atan2(move.x, move.z)
-		if not busy and clock > float(enemy.attack_at) - .5:
-			_play_animation(enemy.visual, "Walk" if chase else "Idle")
+		# Guardians turn at a limited rate and stride at their ground speed, like the patrols.
+		var facing := Vector3(player.position.x - body.position.x, 0, player.position.z - body.position.z) if distance < 7 and not busy else Vector3.ZERO
+		enemy_roles.drive(enemy, move if chase else Vector3.ZERO, speed if chase else 0.0, delta, facing)
 
 ## Telegraphed melee for guardians, patrols and camp guards: the attack clip and a warning mark start
 ## first, the hit lands .45 s later only if the player is still in reach. Returns true while committed.
@@ -1670,19 +1695,20 @@ func _attack_step(entry: Dictionary, distance: float, damage: float, interval: f
 	if strike_at > 0:
 		if clock >= strike_at:
 			entry.strike_at = -1.0
-			if distance < 2.4 and health > 0: combat.receive_hit(damage, entry)
+			if distance < 2.4 and health > 0: enemy_roles.strike(entry, damage)
 		return true
 	if engaged and distance < 1.9 and clock >= float(entry.attack_at) and health > 0:
 		entry.attack_at = clock + interval
 		entry.strike_at = clock + .45
 		var to: Vector3 = player.position - entry.body.position
 		entry.visual.rotation.y = atan2(to.x, to.z)
-		_play_animation(entry.visual, "Attack_A")
+		enemy_roles.play_attack(entry, .9)
 		combat.damage_number(entry.body.position + Vector3.UP * (3.4 if entry.get("boss", false) else 2.6), "!", Color("#ff5a4a"))
 		return true
 	return false
 
 func _update_patrols(delta: float) -> void:
+	enemy_roles.update(delta)
 	for patrol in patrols:
 		# The Sky Tyrant joins the patrols as a target but runs its own behavior in dragons.gd.
 		# Dungeon bosses (the Hyperdrache and the Hypergods) run their own behavior in dungeons.gd.
@@ -1695,7 +1721,9 @@ func _update_patrols(delta: float) -> void:
 				patrol.respawn_at = clock + float(worldscale.patrol.respawnSeconds)
 				body.collision_layer = 0
 				body.collision_mask = 1
+				enemy_roles.pace(patrol.visual, 1.0)
 				_play_animation(patrol.visual, "Death")
+				enemy_roles.on_death(patrol)
 			elif clock >= float(patrol.respawn_at) and not patrol.has("camp") and not patrol.has("dungeon"):
 				# Wild patrols return after a while; camp guards and campaign guardians never do.
 				patrol.dead = false
@@ -1704,6 +1732,8 @@ func _update_patrols(delta: float) -> void:
 				body.collision_layer = 4
 				body.collision_mask = 1 | 2 | 4 | BiomeFlora.FLORA_LAYER
 				_play_animation(patrol.visual, "Idle")
+				enemy_roles.revive(patrol)
+			elif not patrol.has("dungeon"): enemy_roles.corpse(patrol)
 			continue
 		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
 		var distance := body.position.distance_to(player.position)
@@ -1714,16 +1744,20 @@ func _update_patrols(delta: float) -> void:
 			_play_animation(patrol.visual, "Idle")
 			continue
 		var home: Vector3 = patrol.home
-		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0)
-		var aggro := distance < float(worldscale.patrol.aggroMetres) and health > 0 and body.position.distance_to(home) < leash
+		# Casters and chargers notice the traveler further out and follow a little further from home.
+		var notice_range: float = enemy_roles.aggro_range(patrol, float(worldscale.patrol.aggroMetres))
+		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0) * (1.6 if notice_range > float(worldscale.patrol.aggroMetres) else 1.0)
+		var aggro := distance < notice_range and health > 0 and body.position.distance_to(home) < leash
 		# Rift guards on the sky arena always fight.
 		if patrol.has("dungeon"): aggro = health > 0
 		# A camp fights together: one guard that sees or is hit by the player alerts the others.
 		if patrol.has("camp"):
 			if aggro: open_world.alert(patrol)
 			elif open_world.alerted(patrol) and health > 0 and distance < 24 and body.position.distance_to(home) < leash: aggro = true
+		# Brutes, skirmishers, casters, chargers and healers fight in their own way (enemy_roles.gd).
+		if enemy_roles.step(patrol, delta, distance, aggro): continue
 		var slowed := clock < float(patrol.get("slow_until", 0.0))
-		var busy := _attack_step(patrol, distance, float(patrol.damage), 1.4 * (1.5 if slowed else 1.0), aggro)
+		var busy := _attack_step(patrol, distance, float(patrol.damage), float(patrol.get("interval", 1.4)) * (1.5 if slowed else 1.0), aggro)
 		if not aggro and clock >= float(patrol.wander_at):
 			var a := patrol_random.randf() * TAU
 			var r := patrol_random.randf_range(0, float(worldscale.patrol.wanderMetres))
@@ -1733,14 +1767,11 @@ func _update_patrols(delta: float) -> void:
 		var move := destination - body.position
 		move.y = 0
 		var moving := not busy and move.length() > (1.5 if aggro else .4) and clock >= float(patrol.root_until)
-		var speed := (2.6 if aggro else 1.1) * (.5 if slowed else 1.0)
-		body.velocity.x = move.normalized().x * speed if moving else 0.0
-		body.velocity.z = move.normalized().z * speed if moving else 0.0
-		if not body.is_on_floor(): body.velocity.y -= delta * 18
-		body.move_and_slide()
-		if moving: patrol.visual.rotation.y = atan2(move.x, move.z)
-		if not busy and clock > float(patrol.attack_at) - .5:
-			_play_animation(patrol.visual, ("Run" if aggro else "Walk") if moving else "Idle")
+		var speed := (2.6 if aggro else 1.1) * (.5 if slowed else 1.0) * float(patrol.get("speed_factor", 1.0))
+		# Turn at a limited rate, face the traveler while engaged, stride at the ground speed.
+		var facing := Vector3(player.position.x - body.position.x, 0, player.position.z - body.position.z) if aggro else Vector3.ZERO
+		if busy: facing = Vector3.ZERO
+		enemy_roles.drive(patrol, move if moving else Vector3.ZERO, speed if moving else 0.0, delta, facing)
 
 func _player_level() -> int:
 	return Rules.level_for_xp(xp)
@@ -2065,6 +2096,7 @@ func _input(event: InputEvent) -> void:
 					if action == "class_skill": heroes.cast()
 					if action == "dragon": riding.summon()
 					if action == "grapple": traversal.grapple()
+					if action == "vehicle": vehicles.summon()
 					get_viewport().set_input_as_handled()
 					return
 		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
@@ -2088,6 +2120,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("class_skill"): heroes.cast()
 	if event.is_action_pressed("dragon") and not menu_open and not photo: riding.summon()
 	if event.is_action_pressed("grapple") and not menu_open and not photo: traversal.grapple()
+	if event.is_action_pressed("vehicle") and not menu_open and not photo: vehicles.summon()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
@@ -2375,7 +2408,7 @@ func _build_ui() -> void:
 	action_pad = GridContainer.new()
 	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "attack"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "vehicle", "attack"]: _touch_button(action, action_pad)
 	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
@@ -2615,7 +2648,7 @@ func _refresh_menu_details() -> void:
 func _touch_button(action: String, parent: Node) -> void:
 	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
 		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G",
-		"grapple": "Haken · B", "dragon": "Drache · N"}
+		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
 		if action == "cast": _cast(selected_skill)
@@ -2624,6 +2657,7 @@ func _touch_button(action: String, parent: Node) -> void:
 		if action == "class_skill": heroes.cast()
 		if action == "dragon": riding.summon()
 		if action == "grapple": traversal.grapple()
+		if action == "vehicle": vehicles.summon()
 	)
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
 	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
@@ -3391,6 +3425,109 @@ func _smoke_test() -> void:
 		_check(traversal.climbing and climbed.y > 2.0 and combat.stamina < CombatRules.MAX_STAMINA, "pushing into a wall climbs it with stamina")
 		traversal.climbing = false
 		wall.free()
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
+		player.velocity = Vector3.ZERO
+	# Enemy roles: a caster's bolt, a brute's slam that a jump clears, a charger left dazed by a miss,
+	# a healer, affixes, knockback and corpses that sink away; wilderness packs mix the roles.
+	if terrain_field != null:
+		var role_kinds := {}
+		for patrol in patrols: role_kinds[str(patrol.get("role", "grunt"))] = true
+		_check(role_kinds.size() >= 4, "patrols and packs mix enemy roles")
+		var arena := Vector2(CAMP.x, CAMP.y)
+		var arena_stand := Vector3(arena.x, _ground(arena.x, arena.y) + .1, arena.y)
+		shield_until = 0.0
+		phase_until = 0.0
+		combat.blocking = false
+		health = _max_health(_player_level())
+		player.position = arena_stand
+		var caster := _spawn_creature(Vector3(arena.x + 9, _ground(arena.x + 9, arena.y) + .1, arena.y), false, -1, "ranged")
+		var hp_before := health
+		for frame in range(90):
+			clock += 1.0 / 30.0
+			player.position = arena_stand
+			enemy_roles.step(caster, 1.0 / 30.0, (caster.body as Node3D).position.distance_to(player.position), true)
+			enemy_roles.update(1.0 / 30.0)
+		_check(health < hp_before, "a Funkenschütze hits from range with a bolt")
+		health = _max_health(_player_level())
+		var brute := _spawn_creature(Vector3(arena.x + 2, _ground(arena.x + 2, arena.y) + .1, arena.y), false, -1, "brute")
+		hp_before = health
+		for frame in range(60):
+			clock += 1.0 / 30.0
+			player.position = arena_stand
+			enemy_roles.step(brute, 1.0 / 30.0, (brute.body as Node3D).position.distance_to(player.position), true)
+		_check(health < hp_before and str(brute.name) == "Koloss", "a Koloss slam hits the traveler on the ground")
+		brute.ready_at = 0.0
+		brute.state = ""
+		hp_before = health
+		for frame in range(60):
+			clock += 1.0 / 30.0
+			player.position = arena_stand if str(brute.state) == "" else arena_stand + Vector3(0, 2.5, 0)
+			enemy_roles.step(brute, 1.0 / 30.0, (brute.body as Node3D).position.distance_to(arena_stand), true)
+		_check(health == hp_before, "jumping clears the Koloss slam")
+		var charger := _spawn_creature(Vector3(arena.x + 10, _ground(arena.x + 10, arena.y - 3) + .1, arena.y - 3), false, -1, "charger")
+		var was_dazed := false
+		for frame in range(120):
+			clock += 1.0 / 30.0
+			player.position = arena_stand if str(charger.state) in ["", "windup"] else arena_stand + Vector3(0, 0, 8)
+			enemy_roles.step(charger, 1.0 / 30.0, (charger.body as Node3D).position.distance_to(player.position), true)
+			if str(charger.state) == "dazed":
+				was_dazed = true
+				break
+		_check(was_dazed and float(charger.get("exposed_until", 0.0)) > clock, "a Stürmer that misses its charge is dazed and exposed")
+		var healer := _spawn_creature(Vector3(arena.x + 9, _ground(arena.x + 9, arena.y - 5) + .1, arena.y - 5), false, -1, "shaman")
+		brute.health = float(brute.max_health) * .4
+		var wounded_hp := float(brute.health)
+		player.position = arena_stand
+		for frame in range(60):
+			clock += 1.0 / 30.0
+			enemy_roles.step(healer, 1.0 / 30.0, (healer.body as Node3D).position.distance_to(player.position), true)
+		_check(float(brute.health) > wounded_hp, "a Rufer heals a wounded_hp ally")
+		enemy_roles.add_affix(caster, "armored")
+		_check(is_equal_approx(float(caster.get("taken", 1.0)), .6) and str(caster.name).begins_with("Gepanzert"), "an armored affix lowers the damage taken")
+		charger.exposed_until = -1.0
+		combat.hit_enemy(charger, 1.0, 0.0, 2.5, true)
+		var lift_knock: Vector3 = charger.knock
+		combat.hit_enemy(brute, 1.0, 0.0, 2.5, true)
+		_check(lift_knock.length() > 5.0 and lift_knock.y > 0.0 and (brute.knock as Vector3) == Vector3.ZERO, "strong hits knock light creatures back and lift them; a Koloss stands its ground")
+		caster.health = 0.0
+		_update_patrols(1.0 / 30.0)
+		clock += 7.0
+		_update_patrols(1.0 / 30.0)
+		_check(caster.dead and not (caster.visual as Node3D).visible, "the fallen sink away hp_before they respawn")
+		for creature in [caster, brute, charger, healer]:
+			patrols.erase(creature)
+			(creature.body as Node).queue_free()
+		health = _max_health(_player_level())
+		fx.scorch(arena_stand, 2.0, Color("#ff7a3a"))
+		_check(not fx.scorches.is_empty(), "blasts leave scorch marks on the ground")
+	# Vehicles: a summoned car flies in beside the traveler; the driver sits visibly, the cannons hit
+	# what is ahead and the hover hop lifts the car.
+	if not vehicles.cars.is_empty() and not dungeons.inside():
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .1, CAMP.y)
+		visual.rotation.y = 0.0
+		vehicles.summon_ready = 0.0
+		_check(vehicles.summon(), "a car can be summoned to the traveler")
+		var summoned: Dictionary = vehicles.last_car
+		clock += 2.0
+		vehicles.update(.1)
+		_check(not bool(summoned.arriving) and (summoned.body as Node3D).position.distance_to(player.position) < 9.0, "the summoned car lands beside the traveler")
+		player.position = (summoned.body as Node3D).position + Vector3(1.5, 0, 0)
+		_check(vehicles.try_interact() and vehicles.driving() and visual.visible and visual.scale.x <= 1.0, "the driver sits visibly in the car")
+		vehicles.physics(.05, Vector2.ZERO, false, false, false, true)
+		_check(float(summoned.lift) > 0.0, "the hover hop lifts the car")
+		var ahead_target: Dictionary = patrols[0]
+		ahead_target.health = ahead_target.max_health
+		ahead_target.dead = false
+		var car_forward := Vector3(sin(float(summoned.yaw)), 0, cos(float(summoned.yaw)))
+		(ahead_target.body as Node3D).position = (summoned.body as Node3D).position + car_forward * 12.0
+		var ahead_hp := float(ahead_target.health)
+		vehicles.fire_ready = 0.0
+		vehicles.overheated_until = -1.0
+		vehicles.physics(.05, Vector2.ZERO, false, false, true, false)
+		for tick in range(10): vehicles.update(.05)
+		_check(float(ahead_target.health) < ahead_hp, "the pulse cannons hit what is ahead")
+		vehicles.try_interact()
+		_check(not vehicles.driving() and visual.scale == Vector3.ONE, "leaving the car restores the traveler")
 		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
 		player.velocity = Vector3.ZERO
 	# The traveler's legs stop running in the air; the airborne tuck carries the jump.

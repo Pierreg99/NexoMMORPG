@@ -90,6 +90,19 @@ static func _tangent(keys: Array, i: int) -> float:
 	if d0 * d1 <= 0: return 0.0
 	return 2.0 / (1.0 / d0 + 1.0 / d1)
 
+## The driver's seat under the canopy: hip position in the car's frame and a scale that keeps the
+## seated driver's head below the glass.
+static func seat(id: String, length: float) -> Dictionary:
+	var design: Dictionary = DESIGNS.get(id, DESIGNS["aero-lancer"])
+	var canopy: Dictionary = design.canopy
+	var hull: Dictionary = design.hulls[int(canopy.hull)]
+	var t := lerpf(float(canopy.from), float(canopy.to), .42)
+	var span: Array = hull.span
+	var z := -length * .5 + lerpf(float(span[0]), float(span[1]), t) * length
+	var hips := curve(hull.bottom, t) + .14
+	var roof := curve(hull.top, t) + float(canopy.height) - .05
+	return {"position": Vector3(float(hull.x), hips, z), "scale": clampf((roof - hips) / .9, .55, 1.0)}
+
 static func curve(keys: Array, t: float) -> float:
 	var n := keys.size()
 	if t <= float(keys[0][0]): return float(keys[0][1])

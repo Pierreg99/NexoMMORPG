@@ -27,6 +27,7 @@ var cast_style := ""
 var lock_target: Dictionary = {}
 var lock_marker: Label3D
 var shake := 0.0
+var stop_until_ms := 0
 var held: Dictionary = {}
 var pressed: Dictionary = {}
 var mouse_attack := false
@@ -186,6 +187,7 @@ func _melee_hit() -> void:
 		landed += 1
 	hits_landed += landed
 	if landed > 0 and not game.reduced_motion: shake = .18 if heavy else .1
+	if landed > 0: hitstop(.075 if heavy else .035)
 	_slash(reach, float(profile.arc), Color(str(profile.color)), heavy)
 	if heavy and profile.has("special") and float(attack.charge) >= .5: earned += _special(str(profile.special), damage, Color(str(profile.color)), facing)
 	game._grant_xp(earned)
@@ -231,6 +233,7 @@ func _special(kind: String, damage: float, color: Color, facing: Vector3) -> int
 				if target.health > 0 and target.body.position.distance_to(origin) <= float(spec.radius):
 					earned += hit_enemy(target, damage * float(spec.factor), float(spec.root), 0.0, true)
 			if not game.reduced_motion: shake = maxf(shake, .3)
+			hitstop(.1)
 		"lunge":
 			game.player.velocity = facing * (float(spec.distance) / .22) + Vector3.UP * .5
 			game.dash_until = game.clock + .22
@@ -252,6 +255,9 @@ func hit_enemy(target: Dictionary, amount: float, root: float, push: float, stro
 	if game.eye != null: amount *= game.eye.damage_bonus(target)
 	# The hero class scales every hit and applies its passive (rage, ambush, marked prey, riposte).
 	if game.heroes != null: amount = game.heroes.outgoing(target, amount)
+	# Affixes and states: armor takes less, a dazed charger takes more.
+	amount *= float(target.get("taken", 1.0))
+	if game.clock < float(target.get("exposed_until", -1.0)): amount *= 1.5
 	target.health = maxf(0, float(target.health) - amount)
 	if game.ultimates != null: game.ultimates.on_damage(amount, target.health <= 0)
 	game.open_world.alert(target)
@@ -263,11 +269,17 @@ func hit_enemy(target: Dictionary, amount: float, root: float, push: float, stro
 		var away: Vector3 = target.body.position - game.player.position
 		away.y = 0
 		var distance := away.length()
-		if distance > .01: target.body.position += away / distance * (push if push > 0 else maxf(push, 1.3 - distance))
+		# Patrols are knocked back (or lifted by strong hits) as an impulse they slide out of;
+		# guardians, brutes with poise and pulls still move at once.
+		var knocked: bool = push > 0 and game.enemy_roles != null and game.enemy_roles.knock(target, away, push)
+		if not knocked and distance > .01 and not (push > 0 and target.get("poise", false)):
+			target.body.position += away / distance * (push if push > 0 else maxf(push, 1.3 - distance))
+	if game.enemy_roles != null and is_instance_valid(target.get("visual")): game.enemy_roles.pace(target.visual, 1.0)
 	game._play_animation(target.visual, "Hit")
 	game.fx.sparks(target.body.position + Vector3.UP * (1.8 if target.get("boss", false) else 1.1), Color("#ffb067") if strong else Color("#fff3d6"), strong)
 	damage_number(target.body.position + Vector3.UP * (3.3 if target.get("boss", false) else 2.4), str(int(round(amount))), Color("#ffb067") if strong else Color("#fff3d6"))
 	if target.health > 0: return 0
+	hitstop(.09)
 	if game.heroes != null: game.heroes.on_kill(target)
 	if target.has("respawn_at"): return game.open_world.defeated(target)
 	var state: Dictionary = game._progress_for(str(game.worlds[game.selected_world].id))
@@ -313,6 +325,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 		stamina = minf(CombatRules.MAX_STAMINA, stamina + 15)
 		game.heroes.on_parry()
 		game.notice = "Parade! Der Gegner taumelt."
+		hitstop(.12)
 		damage_number(attacker.body.position + Vector3.UP * 2.4, "Parade", Color("#ffe3aa"))
 		return
 	if guard.blocked:
@@ -448,8 +461,18 @@ func _slash(reach: float, arc: float, color: Color, heavy: bool) -> void:
 	mesh.global_rotation = Vector3(0, game.visual.rotation.y, .35 if int(attack.get("step", 0)) == 1 else -.2 if heavy else 0.0)
 	slashes.append({"node": mesh, "age": 0.0})
 
+## A few frames of near-freeze when a blow lands, a kill or a parry: the hit reads as weight. Real
+## time ends it, so the slowed clock cannot stretch it. Off in tests, with reduced motion or no shake.
+func hitstop(seconds: float) -> void:
+	if game.test_mode or game.reduced_motion or not bool(game.settings.get("shake", true)): return
+	Engine.time_scale = .06
+	stop_until_ms = maxi(stop_until_ms, Time.get_ticks_msec() + int(seconds * 1000.0))
+
 ## Visual-only updates: floaters, slash fade, lock marker and camera shake.
 func animate(delta: float) -> void:
+	if stop_until_ms > 0 and Time.get_ticks_msec() >= stop_until_ms:
+		Engine.time_scale = 1.0
+		stop_until_ms = 0
 	for entry in floaters.duplicate():
 		entry.age += delta
 		if not is_instance_valid(entry.node) or entry.age > .85:
@@ -508,7 +531,8 @@ func update_pose(pose: Object, delta: float) -> void:
 	pose.dodge = sin(clampf(dodge_t, 0, 1) * PI) if dodge_t < 1 else 0.0
 	pose.flinch = clampf(1.0 - (game.clock - flinch_at) / .35, 0, 1)
 	pose.air = move_toward(pose.air, 0.0 if game.player.is_on_floor() else 1.0, delta * 6)
-	pose.ride = move_toward(pose.ride, 1.0 if game.riding != null and game.riding.riding() else 0.0, delta * 6)
+	var seated: bool = (game.riding != null and game.riding.riding()) or (game.vehicles != null and game.vehicles.driving())
+	pose.ride = move_toward(pose.ride, 1.0 if seated else 0.0, delta * 6)
 	pose.climb = move_toward(pose.climb, float(game.traversal.hints.get("climb", 0.0)), delta * 8)
 	pose.slide = move_toward(pose.slide, float(game.traversal.hints.get("slide", 0.0)), delta * 8)
 	game.visual.position.y = -.32 * pose.dodge - pose.cast_drop()

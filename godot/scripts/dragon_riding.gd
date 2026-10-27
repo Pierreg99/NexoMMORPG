@@ -21,8 +21,10 @@ extends RefCounted
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const Rules = preload("res://scripts/world_rules.gd")
 const MOUNT_SCALE := 2.4
-const SADDLE := Vector3(0, 1.36, .22)
+const SADDLE := Vector3(0, 1.62, .22)
 const HIP := .95
+## Height of the back above the spine bones, in the dragon's own units.
+const BACK := .48
 const ITEMS := ["tame-lure", "tame-bridle", "tame-sigil"]
 
 var game: Node3D
@@ -222,6 +224,19 @@ func _dismount() -> void:
 	mount.speed = 0.0
 	mount.climb = 0.0
 
+## The top of the back between the shoulders, following the spine bones as the wings beat.
+func _saddle(node: Node3D, up: Vector3) -> Vector3:
+	if not mount.has("skeleton"):
+		var found: Array = node.find_children("*", "Skeleton3D", true, false)
+		mount.skeleton = found[0] if not found.is_empty() else null
+	var skeleton: Skeleton3D = mount.skeleton
+	if skeleton == null or not is_instance_valid(skeleton): return node.global_transform * SADDLE
+	var front := skeleton.find_bone("spine2")
+	var back := skeleton.find_bone("spine1")
+	if front < 0 or back < 0: return node.global_transform * SADDLE
+	var spine: Vector3 = skeleton.get_bone_global_pose(back).origin.lerp(skeleton.get_bone_global_pose(front).origin, .43)
+	return skeleton.global_transform * spine + up * BACK * node.scale.x
+
 func _altitude() -> float:
 	var node: Node3D = mount.node
 	return node.position.y - game._ground(node.position.x, node.position.z)
@@ -330,9 +345,8 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	else: game._play_animation(node, "Walk" if float(mount.speed) > .5 else "Idle")
 	_breathe(delta, breath and float(mount.breath) > 4.0, node, forward)
 	# The rider in the saddle.
-	var saddle: Vector3 = node.global_transform * SADDLE
 	var up: Vector3 = node.global_basis.y.normalized()
-	game.player.position = saddle - up * HIP
+	game.player.position = _saddle(node, up) - up * HIP
 	game.player.velocity = Vector3.ZERO
 	if is_instance_valid(game.visual):
 		game.visual.rotation = Vector3(-float(mount.pitch), float(mount.yaw), float(mount.roll) + spin)

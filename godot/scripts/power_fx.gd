@@ -2,13 +2,17 @@ extends RefCounted
 ## Superpower effects: every ability mode gets its own short set piece of additive energy meshes and
 ## CPU particles (GL Compatibility and mobile safe), plus hit sparks. Purely visual: damage, roots,
 ## pulls and slows stay in the game rules. Particle counts follow the graphics profile.
+## Blasts on the ground leave scorch marks that glow in their colour, then fade.
 
 const FxShader = preload("res://shaders/power_fx.gdshader")
 
 var game: Node3D
 var effects: Array = []
 var spawned := 0
+var scorches: Array = []
 static var soft_dot: Texture2D
+static var scorch_mask: Texture2D
+const MAX_SCORCHES := 24
 
 ## Round, soft-edged sprite for particles, generated once.
 static func _soft_dot() -> Texture2D:
@@ -32,6 +36,7 @@ func _init(owner: Node3D) -> void:
 
 func reset() -> void:
 	effects.clear()
+	scorches.clear()
 
 func _density() -> float:
 	return [.4, .75, 1.0][clampi(int(game.quality), 0, 2)]
@@ -118,7 +123,8 @@ func update(delta: float) -> void:
 
 # ---------------------------------------------------------------- building blocks
 
-func _shockwave(at: Vector3, radius: float, color: Color, life: float, thickness: float = .14) -> void:
+func _shockwave(at: Vector3, radius: float, color: Color, life: float, thickness: float = .14, mark: bool = true) -> void:
+	if mark and radius >= 2.0: scorch(at, radius * .8, color)
 	var root := _root(at + Vector3.UP * .12)
 	var torus := TorusMesh.new()
 	torus.inner_radius = 1.0 - thickness
@@ -300,6 +306,54 @@ func spawn(mode: int, origin: Vector3, radius: float, color: Color, arrival: Vec
 				ball.scale = Vector3.ONE * lerpf(.4, radius * .9, ease(t, .3))
 				material.set_shader_parameter("fade", 1.0 - t))
 			_shockwave(origin, radius * 1.1, Color("#ff3a1a"), .55, .2)
+
+## A burnt mark on the ground under a blast, tilted to the slope; it glows in the blast's colour at
+## first and fades out after `life` seconds. At most MAX_SCORCHES stay at once.
+func scorch(at: Vector3, radius: float, color: Color, life: float = 10.0) -> void:
+	if not is_instance_valid(game.world_root): return
+	var inside: bool = game.dungeons != null and game.dungeons.inside()
+	var ground: float = game._ground(at.x, at.z)
+	if not inside and absf(at.y - ground) > 2.0: return
+	if scorch_mask == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1, 1, 1, 1))
+		gradient.set_color(1, Color(1, 1, 1, 0))
+		gradient.add_point(.5, Color(1, 1, 1, .85))
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(.5, .5)
+		texture.fill_to = Vector2(1, .5)
+		texture.width = 128
+		texture.height = 128
+		scorch_mask = texture
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * radius * 2.0
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = scorch_mask
+	material.albedo_color = Color(.05, .04, .035, .78)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = 1.0
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_texture = scorch_mask
+	material.emission_energy_multiplier = 1.4
+	var node := MeshInstance3D.new()
+	node.mesh = plane
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	game.world_root.add_child(node)
+	var normal := Vector3.UP
+	if not inside:
+		normal = Vector3(game._ground(at.x - 1, at.z) - game._ground(at.x + 1, at.z), 2.0, game._ground(at.x, at.z - 1) - game._ground(at.x, at.z + 1)).normalized()
+	node.basis = Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, randf() * TAU)
+	node.position = Vector3(at.x, (at.y if inside else ground) + .06, at.z)
+	scorches = scorches.filter(func(other: Node3D) -> bool: return is_instance_valid(other))
+	scorches.append(node)
+	if scorches.size() > MAX_SCORCHES: (scorches.pop_front() as Node3D).queue_free()
+	_add(node, life, func(_node: Node3D, t: float) -> void:
+		material.albedo_color.a = .78 * (1.0 - smoothstep(.6, 1.0, t))
+		material.emission_energy_multiplier = 1.4 * maxf(0.0, 1.0 - t * 5.0))
 
 ## Small spark burst where a hit lands.
 func sparks(at: Vector3, color: Color, strong: bool) -> void:

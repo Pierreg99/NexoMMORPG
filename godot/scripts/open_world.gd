@@ -278,7 +278,8 @@ func defeated(target: Dictionary) -> int:
 			if camp == 0: s.quest = OW.quest_advance(int(s.quest), true, false)
 			game.notice = "Feindlager befreit! Die Lagertruhe ist jetzt zugänglich."
 			game._save_progress()
-	return Rules.patrol_reward(game.selected_world) * (3 if elite else 1) * (1 + int(target.get("tier", 0)))
+	# Wilderness pack members are worth their role (a Koloss twice a grunt).
+	return int(round(Rules.patrol_reward(game.selected_world) * (3 if elite else 1) * (1 + int(target.get("tier", 0))) * float(target.get("xp_factor", 1.0))))
 
 func update(delta: float) -> void:
 	var biome := int(game.worlds[game.selected_world].biome)

@@ -1,5 +1,5 @@
 extends SceneTree
-## Actual X11/OpenGL frames of dragon riding: a bound dragon landing beside the traveler, the chase view
+## Actual X11/OpenGL frames of dragon riding: the rider in the saddle, the chase view
 ## in flight over the large regions, fire breath, a barrel roll, and the grappling hook.
 ## godot --path godot --script res://tests/dragon_flight_capture.gd -- --flight-dir=<dir>
 
@@ -33,7 +33,8 @@ func _fly(steps: int, move: Vector2, climb: bool, boost: bool = false, breath: b
 		game.clock += 1.0 / 30.0
 		game.riding.physics(1.0 / 30.0, move, boost, climb, false, breath, roll and step == 0)
 		game.riding.update(1.0 / 30.0)
-		await process_frame
+		# Simulate without drawing each step (software rendering is slow); draw only now and then.
+		if step % 20 == 19: await process_frame
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
@@ -58,23 +59,17 @@ func _run() -> void:
 		game.riding.active = 0
 		game.riding.summon()
 		await _fly_wait(60)
-		if index == 0:
-			# The bound dragon has landed beside the traveler.
-			var node: Node3D = game.riding.mount.node
-			var side: Vector3 = (node.position - game.player.position)
-			game.camera_rig.position = game.player.position + Vector3(0, 2.4, 0)
-			game.camera_rig.rotation = Vector3(0, atan2(side.x, side.z) + 2.4, 0)
-			game.camera_pitch.rotation.x = -.18
-			game.camera_arm.spring_length = 16.0
-			game.camera_arm.collision_mask = 0
-			_stream()
-			await _shot("%02d-%s-landed" % [index, id])
 		game.camera_arm.collision_mask = 0
 		game.riding.try_interact()
 		await _fly(150, Vector2(0, -1), true)
 		await _fly(90, Vector2(.35, -1), false, true)
 		_stream()
 		await _shot("%02d-%s-flight" % [index, id])
+		if index == 0:
+			# Close behind the rider in the saddle.
+			game.camera_arm.spring_length = 7.0
+			game.camera_pitch.rotation.x = -.32
+			await _shot("%02d-%s-saddle" % [index, id])
 		if index == 0:
 			# Dive toward a patrol and breathe fire on it.
 			var target: Dictionary = game.patrols[0] if not game.patrols.is_empty() else {}
@@ -101,4 +96,4 @@ func _fly_wait(steps: int) -> void:
 	for step in range(steps):
 		game.clock += 1.0 / 30.0
 		game.riding.update(1.0 / 30.0)
-		await process_frame
+		if step % 20 == 19: await process_frame
