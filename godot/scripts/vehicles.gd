@@ -29,6 +29,8 @@ const CANNON_RANGE := 60.0
 const CANNON_CONE := .97
 const HOP_SPEED := 7.5
 const SUMMON_COOLDOWN := 12.0
+## Seconds the chase camera waits after the player looked around before it swings back behind.
+const LOOK_HOLD := 1.4
 
 var game: Node3D
 var catalog: Array = []
@@ -202,7 +204,13 @@ func _nearest() -> Dictionary:
 	return best
 
 func prompt() -> String:
-	if driving(): return "E / Y · Aussteigen · Shift Boost · Leertaste Drift · C Sprung · F Kanone %s" % ("überhitzt" if game.clock < overheated_until else "%d %%" % int(heat))
+	if driving():
+		var gauge := "%d km/h · Kanone %s" % [roundi((current.velocity as Vector3).length() * 3.6), "überhitzt" if game.clock < overheated_until else "%d %%" % int(heat)]
+		var c: RefCounted = game.controls
+		# Touch buttons name their vehicle action themselves; keys and pads get their glyphs.
+		if c.device == "touch": return gauge
+		if c.device == "pad": return "%s Aussteigen · RT/LT Gas/Bremse · %s Boost · %s Drift · %s Hüpfer · %s Kanone · %s" % [c.glyph("interact"), game.display.pad_label(JOY_BUTTON_RIGHT_SHOULDER), c.glyph("jump"), c.glyph("dodge"), c.glyph("attack"), gauge]
+		return "%s Aussteigen · %s Boost · %s Drift · %s Hüpfer · %s Kanone · %s" % [c.glyph("interact"), c.glyph("sprint"), c.glyph("jump"), c.glyph("dodge"), c.glyph("attack"), gauge]
 	var car := _nearest()
 	return "" if car.is_empty() else "E / Y · %s fahren" % car.data.name
 
@@ -219,8 +227,21 @@ func try_interact() -> bool:
 	game.player.collision_layer = 0
 	game.player.collision_mask = 0
 	game.player.velocity = Vector3.ZERO
-	game.notice = "%s · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · E aussteigen" % car.data.name
+	game.notice = "%s · %s" % [car.data.name, "Stick in Fahrtrichtung schieben · zurückziehen bremst" if game.controls.device != "kbm" else "W/S Gas und Bremse · A/D lenken"]
 	return true
+
+## Steering and throttle (x, y) from the devices. Keyboard: W/S gas and brake, A/D steer. A stick,
+## on the touch screen or a gamepad, is pushed where the vehicle should go: its tilt is the throttle,
+## its angle steers and pulling it back brakes and reverses, so turning never takes the gas away.
+## On a gamepad the triggers are gas (RT) and brake (LT) as soon as they are used.
+static func drive_input(device: String, move: Vector2, gas: float = 0.0, brake: float = 0.0) -> Vector2:
+	if device == "kbm": return Vector2(clampf(move.x, -1, 1), clampf(-move.y, -1, 1))
+	if gas > .05 or brake > .05: return Vector2(clampf(move.x, -1, 1), clampf(gas - brake, -1, 1))
+	var tilt := minf(1.0, move.length())
+	if tilt < .12: return Vector2.ZERO
+	var angle := atan2(move.x, -move.y)
+	if absf(angle) <= 2.3: return Vector2(clampf(angle / 1.1, -1, 1), tilt)
+	return Vector2(clampf((PI - absf(angle)) * signf(angle) / 1.1, -1, 1) * .5, -tilt)
 
 func _leave(place_player: bool) -> void:
 	var car := current
@@ -236,9 +257,8 @@ func _leave(place_player: bool) -> void:
 		if place_player:
 			# Step out on the driver's side (+X is the car's left), clear of the hull.
 			var side: Vector3 = body.global_basis.x * (float(car.data.get("width", 2.0)) * .5 + .9)
-			var spot := body.position + side
-			game.player.position = Vector3(spot.x, game._ground(spot.x, spot.z) + .2, spot.z)
-			game.visual.rotation.y = car.yaw
+			# Beside the hull on dry, open ground; never into water, lava, a rock or a tree.
+			game.safety.place(body.position + side, 1.5, float(car.yaw), 6.0)
 		car.velocity = Vector3.ZERO
 		car.throttle = 0.0
 		car.boosting = false
@@ -253,7 +273,7 @@ func _leave(place_player: bool) -> void:
 
 # ---------------------------------------------------------------- driving
 
-## move: x steers (right positive), y < 0 accelerates, y > 0 brakes and reverses; `fire` holds the
+## move: x steers (right positive), y > 0 accelerates, y < 0 brakes and reverses (see drive_input); `fire` holds the
 ## cannons, `hop` lifts the car off the ground.
 func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool = false, hop: bool = false) -> void:
 	var car := current
@@ -262,7 +282,7 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	if not is_instance_valid(body):
 		current = {}
 		return
-	var throttle := clampf(-move.y, -1, 1)
+	var throttle := clampf(move.y, -1, 1)
 	var steer := clampf(move.x, -1, 1)
 	var max_speed := float(data.maxSpeed)
 	var accel := float(data.acceleration)
@@ -281,6 +301,8 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	else: along = move_toward(along, 0.0, (5.0 + absf(along) * .22) * delta)
 	# Steering bites with speed, eases off near top speed and inverts in reverse.
 	var bite := clampf(absf(along) / 7.0, 0.0, 1.0) * (1.0 - clampf(absf(along) / (max_speed * 2.5), 0.0, .35))
+	# Hover pads turn the car slowly even from a standstill while the driver gives gas.
+	bite = maxf(bite, .35 * absf(throttle))
 	car.yaw = float(car.yaw) - float(data.turnRate) * steer * bite * delta * (1.0 if along >= -.1 else -1.0)
 	forward = Vector3(sin(car.yaw), 0, cos(car.yaw))
 	lateral = Vector3(cos(car.yaw), 0, -sin(car.yaw))
@@ -373,8 +395,10 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 		game.visual.rotation = Vector3(-float(car.pitch), float(car.yaw), float(car.roll))
 		game._play_animation(game.visual, "Idle")
 	game.camera_rig.position = body.position + Vector3(0, 1.7, 0)
-	game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(car.yaw) + PI, minf(1.0, delta * 4.0))
-	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2, minf(1.0, delta * 3.0))
+	# The chase camera swings back behind the car unless the player just looked around.
+	if game.clock - float(game.looked_at) > LOOK_HOLD:
+		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(car.yaw) + PI, minf(1.0, delta * 4.0))
+		game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 6.8 + ratio * 2.2, minf(1.0, delta * 3.0))
 	game.camera.fov = lerpf(game.camera.fov, 62.0 + ratio * 8.0 + (12.0 if boosting else 0.0), minf(1.0, delta * 4.0))
 

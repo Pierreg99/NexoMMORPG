@@ -310,6 +310,8 @@ func dodge(moving: Vector3) -> bool:
 ## Every enemy hit on the player passes here: shield ability, dodge frames, parry, block, then health.
 func receive_hit(amount: float, attacker: Dictionary) -> void:
 	if game.clock < game.shield_until: return
+	# Arrival protection after spawning, respawning, travel and gates.
+	if game.safety != null and game.safety.guarded(): return
 	if game.clock < game.phase_until:
 		dodged += 1
 		damage_number(game.player.position + Vector3.UP * 2.2, "Phase", Color("#d6a8ff"))

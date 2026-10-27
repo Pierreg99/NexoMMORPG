@@ -10,6 +10,9 @@ const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const RealmSets = preload("res://scripts/realm_sets.gd")
 const Warp = preload("res://scripts/warp.gd")
+const Safety = preload("res://scripts/safety.gd")
+const WorldLinks = preload("res://scripts/world_links.gd")
+const CampKits = preload("res://scripts/camp_kits.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const Heroes = preload("res://scripts/heroes.gd")
 const SkillFX = preload("res://scripts/skill_fx.gd")
@@ -134,6 +137,9 @@ var enemy_roles: RefCounted
 var mythic_ai: RefCounted
 var realm_sets: RefCounted
 var warp: RefCounted
+var safety: RefCounted
+var world_links: RefCounted
+var camp_kits: RefCounted
 var gate_buttons: Array = []
 var display: RefCounted
 var fps_label: Label
@@ -222,6 +228,10 @@ var touch_points: Dictionary = {}
 var touch_fired := 0
 ## Last button press or touch-pad press; the immersive HUD stays up for a while after it.
 var immersion_wake := -100.0
+## When the player last turned the camera by hand; vehicle chase cameras wait a moment after it.
+var looked_at := -100.0
+## What the touch pad is laid out for: "" on foot, "car", "plane" or "dragon".
+var pad_mode := ""
 var look_pointer := -1
 var touch_buttons: Dictionary = {}
 var ui: Control
@@ -299,6 +309,11 @@ func _ready() -> void:
 	mythic_ai = MythicAI.new(self, enemy_roles)
 	aircraft = Aircraft.new(self)
 	realm_sets = RealmSets.new(self)
+	safety = Safety.new(self)
+	world_links = WorldLinks.new(self)
+	camp_kits = CampKits.new(self)
+	# Scripted tests start at the camp itself; players step out of the world's arrival building.
+	camp_kits.use_door = not test_mode
 	warp = Warp.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -794,6 +809,8 @@ func _ground(x: float, z: float) -> float:
 func _build_world() -> void:
 	if riding != null: riding.reset()
 	if realm_sets != null: realm_sets.reset()
+	if world_links != null: world_links.reset()
+	if camp_kits != null: camp_kits.reset()
 	if enemy_roles != null: enemy_roles.reset()
 	if is_instance_valid(world_root):
 		remove_child(world_root)
@@ -922,6 +939,9 @@ func _build_world() -> void:
 	# Realms raise their own buildings; the campaign regions keep their landmarks.
 	if is_realm(): realm_sets.build(world, points)
 	else: _create_landmarks(int(world.biome), glow, rock, random)
+	# Gates to the neighbouring worlds (connections.json) and the world's own arrival building.
+	world_links.build(points)
+	camp_kits.build(points)
 	_solidify(world_root.get_node_or_null("RealmArchitecture"))
 	_create_flora(world)
 	wild_flora = null
@@ -940,11 +960,20 @@ func _build_world() -> void:
 	story.enter_region()
 	_spawn_wildlife()
 	fairy_ring.build()
-	player.position = Vector3(-6, _ground(-6, 0) + .2, 0)
-	player.velocity = Vector3.ZERO
-	camera_rig.rotation.y = -PI / 2
-	if terrain_stream != null: terrain_stream.complete(player.position + Vector3(6, 3, 0), player.position)
-	if wild_flora != null: wild_flora.complete(player.position)
+	# Through a gate the traveler arrives at its counterpart; otherwise at camp on a safe spot.
+	if not world_links.arrive():
+		if camp_kits.use_door and not camp_kits.door.is_empty():
+			# Each world starts at its own door, looking out over its camp.
+			safety.place(camp_kits.door.position, Safety.GUARD, float(camp_kits.door.facing), 8.0)
+			# The first view comes from the camp side, looking back at the traveler stepping out of the door.
+			camera_rig.rotation.y = float(camp_kits.door.facing) + .6
+		else:
+			camera_rig.rotation.y = -PI / 2
+			safety.place(Vector3(CAMP.x, 0, CAMP.y), Safety.GUARD)
+			camera_rig.rotation.y = -PI / 2
+		if not camp_kits.door.is_empty():
+			story.queue.push_front(camp_kits.greeting())
+			story.next_at = clock + 3.2
 	_apply_quality()
 	_show_title()
 	_refresh_ui()
@@ -1118,6 +1147,8 @@ func _flora_zones() -> Array:
 	# Merchant, bounty giver, chests, shrines and enemy camps keep their own clearings.
 	if open_world != null: zones.append_array(open_world.clearings(selected_world))
 	if realm_sets != null: zones.append_array(realm_sets.zones)
+	if world_links != null: zones.append_array(world_links.zones)
+	if camp_kits != null: zones.append_array(camp_kits.zones)
 	var outpost: Variant = _outpost_site()
 	if outpost != null: zones.append([outpost, 12.5, 10.0])
 	# Parking for hover cars and the hyperplane's landing meadow stay clear of trees and grass.
@@ -1158,6 +1189,7 @@ func _extra_markers() -> Array:
 	if riding != null: marks.append_array(riding.markers())
 	if mythic_ai != null: marks.append_array(mythic_ai.markers())
 	if dungeons != null: marks.append_array(dungeons.markers())
+	if world_links != null: marks.append_array(world_links.markers())
 	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
@@ -1682,15 +1714,19 @@ func _physics_process(delta: float) -> void:
 	# At the wheel or the stick the vehicle takes over movement and camera; the world keeps running.
 	if vehicles.driving() or aircraft.flying() or riding.riding():
 		var held := not menu_open and not photo
-		var boost := held and (Input.is_action_pressed("sprint") or _touch_held("sprint"))
+		var pad: bool = controls.device == "pad"
+		var boost := held and (Input.is_action_pressed("sprint") or _touch_held("sprint") or (pad and Input.is_action_pressed("dash")))
 		var jump := held and (Input.is_action_pressed("jump") or _touch_held("jump"))
+		# Sinking: Z on the keyboard, Block on the touch pad, LT on a gamepad.
+		var sink := held and (Input.is_action_pressed("descend") or Input.is_action_pressed("block") or _touch_held("block"))
 		if vehicles.driving():
-			vehicles.physics(delta, direction, boost, jump, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
+			var drive := Vehicles.drive_input(controls.device, direction, Input.get_action_strength("cast") if pad else 0.0, Input.get_action_strength("block") if pad else 0.0)
+			vehicles.physics(delta, drive, boost, jump, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
 			combat.update_pose(pose, delta)
-		elif aircraft.flying(): aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"), held and combat.is_held("attack"))
+		elif aircraft.flying(): aircraft.physics(delta, Vehicles.drive_input(controls.device, direction), boost, jump, sink, held and combat.is_held("attack"))
 		else:
-			riding.physics(delta, direction, boost, jump, held and (Input.is_action_pressed("descend") or _touch_held("block")),
-				held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
+			var steer := Vehicles.drive_input(controls.device, direction)
+			riding.physics(delta, Vector2(steer.x, -steer.y), boost, jump, sink, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
 			combat.update_pose(pose, delta)
 		if not photo and not menu_open:
 			_update_enemies(delta)
@@ -1819,6 +1855,9 @@ func _edge_notice(text: String) -> void:
 
 func _process(delta: float) -> void:
 	if warp != null: warp.update()
+	if safety != null and player != null: safety.update()
+	if world_links != null: world_links.update()
+	if camp_kits != null: camp_kits.update()
 	if display != null and hud != null: display.immersion(delta)
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
@@ -1876,8 +1915,9 @@ func _update_enemies(delta: float) -> void:
 		enemy.label.text = ("Nexus-Wächter" if enemy.boss else "Ankerwächter") + " · %d" % int(enemy.health)
 		var distance := body.position.distance_to(player.position)
 		var slowed := clock < float(enemy.get("slow_until", 0.0))
-		var busy := _attack_step(enemy, distance, 24.0 if enemy.boss else 12.0, (1.1 if enemy.boss else 1.6) * (1.5 if slowed else 1.0), true)
-		var destination: Vector3 = player.position if distance < 7 and health > 0 else enemy.home
+		var engaged: bool = not safety.guarded()
+		var busy := _attack_step(enemy, distance, 24.0 if enemy.boss else 12.0, (1.1 if enemy.boss else 1.6) * (1.5 if slowed else 1.0), engaged)
+		var destination: Vector3 = player.position if distance < 7 and health > 0 and engaged else enemy.home
 		if body.position.distance_to(enemy.home) > 16: destination = enemy.home
 		var move := destination - body.position
 		move.y = 0
@@ -1926,7 +1966,7 @@ func _update_patrols(delta: float) -> void:
 				enemy_roles.pace(patrol.visual, 1.0)
 				_play_animation(patrol.visual, "Death")
 				enemy_roles.on_death(patrol)
-			elif clock >= float(patrol.respawn_at) and not patrol.has("camp") and not patrol.has("dungeon"):
+			elif clock >= float(patrol.respawn_at) and not patrol.has("camp") and not patrol.has("dungeon") and safety.may_revive(patrol.home):
 				# Wild patrols return after a while; camp guards and campaign guardians never do.
 				patrol.dead = false
 				patrol.health = patrol.max_health
@@ -1949,13 +1989,13 @@ func _update_patrols(delta: float) -> void:
 		# Casters and chargers notice the traveler further out and follow a little further from home.
 		var notice_range: float = enemy_roles.aggro_range(patrol, float(worldscale.patrol.aggroMetres))
 		var leash := float(worldscale.patrol.leashMetres) * (1.5 if patrol.has("camp") else 1.0) * (1.6 if notice_range > float(worldscale.patrol.aggroMetres) else 1.0)
-		var aggro := distance < notice_range and health > 0 and body.position.distance_to(home) < leash
+		var aggro: bool = distance < notice_range and health > 0 and not safety.guarded() and body.position.distance_to(home) < leash
 		# Rift guards on the sky arena always fight.
 		if patrol.has("dungeon"): aggro = health > 0
 		# A camp fights together: one guard that sees or is hit by the player alerts the others.
 		if patrol.has("camp"):
 			if aggro: open_world.alert(patrol)
-			elif open_world.alerted(patrol) and health > 0 and distance < 24 and body.position.distance_to(home) < leash: aggro = true
+			elif open_world.alerted(patrol) and health > 0 and not safety.guarded() and distance < 24 and body.position.distance_to(home) < leash: aggro = true
 		# Brutes, skirmishers, casters, chargers and healers fight in their own way (enemy_roles.gd).
 		if enemy_roles.step(patrol, delta, distance, aggro): continue
 		var slowed := clock < float(patrol.get("slow_until", 0.0))
@@ -1997,8 +2037,10 @@ func _respawn() -> void:
 	if health > 0: return
 	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
 	health = _max_health(_player_level())
-	player.position = Vector3(-6, _ground(-6, 0) + .3, 0)
-	player.velocity = Vector3.ZERO
+	# Whatever chased the traveler to camp goes home; the arrival is protected for a few seconds.
+	var camp_at := Vector3(CAMP.x, 0, CAMP.y)
+	safety.clear_camp(camp_at)
+	safety.place(camp_at, Safety.RESPAWN_GUARD)
 	time_slow_until = 0.0
 	if dungeons != null: dungeons.on_respawn()
 
@@ -2078,7 +2120,8 @@ func _refresh_journal() -> void:
 			gate.text = "%s%s · %s · ab Stufe %d" % ["● " if index == selected_world else "", realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", 1 + int(realm.get("difficulty", 0)) * 2]
 			gate.disabled = index == selected_world
 		realm_rows.append(("● " if index == selected_world else "") + "%s · %s · %s" % [realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", "gesichert" if realm_state.get("claimed", false) else "empfohlen ab Stufe %d" % (1 + int(realm.get("difficulty", 0)) * 2)])
-	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nREICHE UND PLANETEN · STERNENTOR\n%s\n\nGESCHICHTE\n%s" % [completed, campaign_count, worlds[selected_world].objective, "\n".join(rows), "\n".join(realm_rows), story.journal()]
+	var ways: String = world_links.journal()
+	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nREICHE UND PLANETEN · STERNENTOR\n%s\n\nWEGE AUS %s\n%s\n\nGESCHICHTE\n%s" % [completed, campaign_count, worlds[selected_world].objective, "\n".join(rows), "\n".join(realm_rows), str(worlds[selected_world].name).to_upper(), ways if not ways.is_empty() else "keine", story.journal()]
 	var next := _next_campaign_world()
 	campaign_button.text = "Alle Regionen abgeschlossen" if next < 0 else "Nächstes Ziel: " + str(worlds[next].name)
 	campaign_button.disabled = next < 0 or next == selected_world
@@ -2109,6 +2152,7 @@ func _interact() -> void:
 		riding.try_interact()
 		return
 	if dungeons.interact() or dungeons.inside(): return
+	if world_links.try_interact(): return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -2158,6 +2202,8 @@ func _interaction_prompt() -> String:
 	if riding.riding(): return riding.prompt()
 	var rift: String = dungeons.prompt()
 	if not rift.is_empty() or dungeons.inside(): return rift
+	var gate: String = world_links.prompt()
+	if not gate.is_empty(): return gate
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]
@@ -2276,6 +2322,7 @@ func _set_ambient_animation(node: Node) -> void:
 	for child in node.get_children(): _set_ambient_animation(child)
 
 func _look(delta: Vector2) -> void:
+	looked_at = clock
 	camera_rig.rotation.y -= delta.x
 	camera_pitch.rotation.x = clampf(camera_pitch.rotation.x - delta.y * (-1.0 if settings.invert_y else 1.0), -.95, .35)
 
@@ -3009,6 +3056,32 @@ func _touch_button(action: String, parent: Node) -> void:
 	parent.add_child(button)
 	touch_buttons[action] = button
 
+## In a car, a plane or on a dragon the touch pad shows only what steers it, named for what it does
+## there; on foot everything comes back.
+const PAD_MODES := {
+	"car": {"interact": "Aussteigen", "sprint": "Boost", "jump": "Drift", "attack": "Kanone", "dodge": "Hüpfer", "lock": "Ziel"},
+	"plane": {"interact": "Aussteigen", "sprint": "Boost", "jump": "Steigen", "block": "Sinken", "attack": "Kanonen", "lock": "Ziel"},
+	"dragon": {"interact": "Absteigen", "sprint": "Boost", "jump": "Steigen", "block": "Sinken", "attack": "Feueratem", "dodge": "Rolle", "lock": "Ziel"}}
+
+func _touch_pad_mode() -> void:
+	var mode := "car" if vehicles.driving() else "plane" if aircraft.flying() else "dragon" if riding.riding() else ""
+	if mode == pad_mode: return
+	pad_mode = mode
+	for action in touch_buttons:
+		var button: Button = touch_buttons[action]
+		if not button.has_meta("label"): button.set_meta("label", button.text)
+		if mode.is_empty():
+			button.visible = true
+			button.text = str(button.get_meta("label"))
+		else:
+			var names: Dictionary = PAD_MODES[mode]
+			button.visible = names.has(action)
+			if button.visible: button.text = str(names[action])
+	for pad in [movement_pad, action_pad]:
+		pad.reset_size()
+		pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	_layout_ui()
+
 ## What a touch pad button does the moment the finger lands on it.
 func _touch_action(action: String) -> void:
 	touch_fired += 1
@@ -3178,6 +3251,7 @@ func _refresh_ui() -> void:
 	var pads := touch_seen or DisplayServer.is_touchscreen_available()
 	movement_pad.visible = pads and not menu_open and not photo
 	action_pad.visible = pads and not menu_open and not photo
+	if pads: _touch_pad_mode()
 	controls.stick.visible = movement_pad.visible
 	if not controls.stick.visible and controls.stick.index >= 0: controls.stick.release()
 	prompt_text.text = controls.prompt(_interaction_prompt()) if not menu_open and not photo else ""
@@ -3185,9 +3259,10 @@ func _refresh_ui() -> void:
 	# The touch action button names what it will do and lights up when something is in reach.
 	var verb := prompt_text.text.get_slice(" · ", 1) if prompt_text.visible else ""
 	var action_button: Button = touch_buttons["interact"]
-	var action_caption := (verb.left(13) + "…" if verb.length() > 14 else verb) if not verb.is_empty() else "Aktion · E"
-	if action_button.text != action_caption: action_button.text = action_caption
-	action_button.modulate = Color(1.25, 1.15, .75) if not verb.is_empty() else Color.WHITE
+	if pad_mode.is_empty():
+		var action_caption := (verb.left(13) + "…" if verb.length() > 14 else verb) if not verb.is_empty() else "Aktion · E"
+		if action_button.text != action_caption: action_button.text = action_caption
+	action_button.modulate = Color(1.25, 1.15, .75) if not verb.is_empty() and pad_mode.is_empty() else Color.WHITE
 	boss_bar.show_status(_boss_status() if not photo and not menu_open else {})
 	boss_bar.scale = Vector2.ONE * float(settings.hud_scale)
 	minimap.visible = not menu_open and not photo
@@ -3288,6 +3363,7 @@ func _travel_rows() -> Array:
 	var rift: Variant = dungeons.site()
 	if rift != null: rows.append(["Hyper-Riss", Vector3(rift.x, 0, rift.y)])
 	rows.append(["Portal", Vector3(PORTAL.x, 0, PORTAL.y)])
+	rows.append_array(world_links.travel_rows())
 	# Every memory stone the traveler has read becomes a waypoint across the large region.
 	var lore := int(open_world.state().get("lore", 0))
 	for entry in open_world.pois:
@@ -3308,9 +3384,9 @@ func _fast_travel(row: Array) -> void:
 	var at: Vector3 = row[1]
 	var toward := Vector2(-at.x, -at.z).normalized() * 3.0 if Vector2(at.x, at.z).length() > 4.0 else Vector2(2.5, 0)
 	var spot := Vector2(at.x, at.z) + toward
-	player.position = Vector3(spot.x, _ground(spot.x, spot.y) + .3, spot.y)
-	player.velocity = Vector3.ZERO
-	camera_rig.rotation.y = atan2(-(at.x - spot.x), -(at.z - spot.y))
+	# Not into water, lava, a rock, a building or a pack of enemies.
+	safety.place(Vector3(spot.x, 0, spot.y), Safety.GUARD, NAN, 16.0)
+	camera_rig.rotation.y = atan2(-(at.x - player.position.x), -(at.z - player.position.z))
 	fx._shockwave(player.position, 3.0, Holo.CYAN, .6, .2)
 	notice = "Schnellreise · %s" % row[0]
 	_toggle_map()
@@ -3589,6 +3665,9 @@ func _smoke_test() -> void:
 			var spread := 0.0
 			for poi in open_world.layout_for(index): spread = maxf(spread, (poi.at as Vector2).length())
 			_check(spread > 300.0, "points of interest spread across the region: " + str(worlds[index].id))
+			# Worlds are joined: every way out has its gate, and every world has its own arrival building.
+			_check(world_links.gates.size() >= 1 and world_links.gates.size() == world_links.links_of(str(worlds[index].id)).size(), "every way out has its gate: " + str(worlds[index].id))
+			_check(not camp_kits.door.is_empty() and world_root.get_node_or_null("ArrivalCamp") != null, "the world's own arrival building stands: " + str(worlds[index].id))
 		checked.append(worlds[index].id)
 	# Realms and planets: buildings, sky, gravity, the merchant and her wares, realm weapons and armor,
 	# mythic variants in the lairs, the realm dragon and the star gate.
@@ -3632,6 +3711,68 @@ func _smoke_test() -> void:
 	_check(warp.start(heaven) and selected_world == heaven and "Lichttempel" in realm_sets.built, "the star gate warps to Himmel and its temple of light")
 	_check(float((env.environment.sky.sky_material as ShaderMaterial).get_shader_parameter("halo")) > 0.0 and weather.get_child_count() >= 2, "Himmel has its halo and its own weather")
 	_check(gravity() < 1.0 and str(open_world.pois.filter(func(e: Dictionary) -> bool: return str(e.kind) == "merchant")[0].title) == "Seraphine", "Himmel's merchant and lighter steps")
+	# World links: a gate in Auralis leads to Verdant and arrives at Verdant's matching gate.
+	_check(_switch_world(0), "back in Auralis for the world gates")
+	var verdant_gate: Dictionary = {}
+	for gate in world_links.gates:
+		if str(worlds[int(gate.to)].id) == "verdant": verdant_gate = gate
+	_check(not verdant_gate.is_empty(), "Auralis has a gate to Verdant")
+	if not verdant_gate.is_empty():
+		player.position = (verdant_gate.position as Vector3) + Vector3(0, .2, 0) + ((verdant_gate.front as Vector3) - (verdant_gate.position as Vector3)).normalized() * 2.0
+		_check(world_links.prompt().contains("Verdant"), "the gate offers the way to Verdant")
+		var gate_link := int(verdant_gate.link)
+		_check(world_links.try_interact() and str(worlds[selected_world].id) == "verdant", "using the gate travels to Verdant")
+		var back: Dictionary = {}
+		for gate in world_links.gates:
+			if int(gate.link) == gate_link: back = gate
+		_check(not back.is_empty() and player.position.distance_to(back.front as Vector3) < 16.0 and notice.contains("Ankunft über"), "the traveler arrives at Verdant's gate back to Auralis, not at the camp")
+		_check(world_links.journal().contains("Auralis"), "the journal lists the ways out")
+	var stash_progress := progress.duplicate(true)
+	for id in ["hyper-dimension", "quantum-realms", "devil-haze-sky"]: progress[id] = {"anchors": 0, "claimed": false, "defeated": 0, "boss_defeated": false}
+	_check(world_links.locked(11), "the gate to Endworld stays sealed until the three dimensions are secured")
+	progress = stash_progress
+	# Unique starts: players step out of the world's own arrival building and are greeted by its host.
+	camp_kits.use_door = true
+	var start_index := -1
+	for index in range(worlds.size()):
+		if str(worlds[index].id) == "frostspire": start_index = index
+	_check(_switch_world(start_index) and not camp_kits.door.is_empty() and player.position.distance_to(camp_kits.door.position as Vector3) < 8.0, "Frostspire starts at Bjarne's lodge, not at the shared camp spot")
+	_check(str(story.queue[0]).begins_with("Bjarne") and str(story.queue[0]).contains("Nordpass"), "the host greets and names the ways out")
+	camp_kits.use_door = false
+	# Spawn safety: arrivals keep off enemies, water and lava and are briefly untouchable.
+	safety.in_tests = true
+	var wild: Dictionary = {}
+	for patrol in patrols:
+		if not patrol.has("camp") and not patrol.has("dungeon") and not patrol.get("scripted", false) and not patrol.get("tyrant", false): wild = patrol
+	if not wild.is_empty():
+		wild.health = wild.max_health
+		wild.dead = false
+		var foe_at: Vector3 = (wild.body as Node3D).position
+		var near_foe: Vector3 = safety.find(foe_at)
+		_check(Vector2(near_foe.x - foe_at.x, near_foe.z - foe_at.z).length() >= Safety.FOE_CLEAR - .01, "no arrival right beside an enemy")
+	var wet := Vector3.INF
+	if terrain_field != null and terrain_field.has_water():
+		for k in range(400):
+			var probe_at := Vector2(cos(k * 2.4), sin(k * 2.4)) * (40.0 + k * 2.0)
+			if _deep(probe_at.x, probe_at.y, .5) or OW.in_lava(int(worlds[selected_world].biome), probe_at.x, probe_at.y):
+				wet = Vector3(probe_at.x, 0, probe_at.y)
+				break
+	if wet != Vector3.INF:
+		var dry_spot: Vector3 = safety.find(wet, 60.0)
+		_check(not _deep(dry_spot.x, dry_spot.z, .1) and not OW.in_lava(int(worlds[selected_world].biome), dry_spot.x, dry_spot.z), "an arrival over water or lava moves to dry ground")
+	var guarded_health := health
+	safety.place(Vector3(CAMP.x, 0, CAMP.y), Safety.GUARD)
+	if not wild.is_empty(): combat.receive_hit(30.0, wild)
+	_check(safety.guarded() and health == guarded_health, "arrival protection blocks hits")
+	if not wild.is_empty():
+		var wild_home: Vector3 = wild.home
+		(wild.body as Node3D).position = Vector3(CAMP.x + 3, _ground(CAMP.x + 3, CAMP.y), CAMP.y)
+		safety.clear_camp(Vector3(CAMP.x, 0, CAMP.y))
+		_check((wild.body as Node3D).position.distance_to(wild_home) < .5 or Vector2(wild_home.x - CAMP.x, wild_home.z - CAMP.y).length() <= 26.0, "a creature that chased the traveler to camp is sent home on respawn")
+		player.position = wild_home + Vector3(2, .2, 0)
+		_check(not safety.may_revive(wild_home), "a defeated patrol does not come back under the traveler's feet")
+	safety.in_tests = false
+	safety.guard_until = -100.0
 	_check(_switch_world(0), "return to Auralis")
 	if terrain_field != null:
 		# Far out in Auralis the moving collision window carries the traveler.
@@ -4058,7 +4199,17 @@ func _smoke_test() -> void:
 		vehicles.physics(.05, Vector2.ZERO, false, false, true, false)
 		for tick in range(10): vehicles.update(.05)
 		_check(float(ahead_target.health) < ahead_hp, "the pulse cannons hit what is ahead")
+		# Stick driving: turning keeps the gas, the hover pads turn from a standstill, triggers are pedals.
+		_check(Vehicles.drive_input("kbm", Vector2(1, 0)) == Vector2(1, 0) and Vehicles.drive_input("touch", Vector2(1, 0)).x > .9 and Vehicles.drive_input("touch", Vector2(1, 0)).y > .9 and Vehicles.drive_input("touch", Vector2(0, 1)).y < -.9 and Vehicles.drive_input("pad", Vector2(.3, 0), .8, 0.0) == Vector2(.3, .8), "stick and triggers map to steering and gas")
+		summoned.velocity = Vector3.ZERO
+		var yaw_before := float(summoned.yaw)
+		for tick in range(20): vehicles.physics(.05, Vehicles.drive_input("touch", Vector2(1, 0)), false, false, false, false)
+		_check(absf(float(summoned.yaw) - yaw_before) > .3 and (summoned.velocity as Vector3).length() > 2.0, "a stick pushed sideways turns and drives the car")
+		_touch_pad_mode()
+		_check(pad_mode == "car" and touch_buttons.attack.text == "Kanone" and touch_buttons.interact.text == "Aussteigen" and not touch_buttons.cast.visible, "the touch pad shows the car's controls")
 		vehicles.try_interact()
+		_touch_pad_mode()
+		_check(pad_mode.is_empty() and touch_buttons.cast.visible, "on foot the touch pad comes back")
 		_check(not vehicles.driving() and visual.scale == Vector3.ONE, "leaving the car restores the traveler")
 		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
 		player.velocity = Vector3.ZERO
@@ -4182,6 +4333,20 @@ func _smoke_test() -> void:
 		_check(str(aircraft.last_plane.data.id) != first_model, "calling again brings the next aircraft model")
 		clock += 3.0
 		aircraft.update(.1)
+		# A released stick cruises in the air; sinking works without the keyboard's Z.
+		var plane_now: Dictionary = aircraft.last_plane
+		player.position = (plane_now.root as Node3D).position + Vector3(1.5, 0, 0)
+		if aircraft.try_interact() and aircraft.flying():
+			for tick in range(40): aircraft.physics(.1, Vector2(0, 1), false, true, false)
+			var cruise_speed := float(aircraft.current.speed)
+			var cruise_height := float(aircraft._altitude())
+			for tick in range(10): aircraft.physics(.1, Vector2.ZERO, false, false, false)
+			var kept_speed := float(aircraft.current.speed)
+			for tick in range(10): aircraft.physics(.1, Vector2.ZERO, false, false, true)
+			_check(cruise_speed > 10.0 and kept_speed > cruise_speed * .9 and float(aircraft._altitude()) < cruise_height - 1.0, "a released stick cruises and the plane sinks on command")
+			aircraft._leave()
+		else: _check(false, "the called plane can be boarded")
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
 	# Display and controller settings: graphics profiles set detail, 3D resolution, frame rate and
 	# anti-aliasing; a change by hand makes the profile custom; the menu scrolls to the focused control;
 	# controller labels follow the chosen style; the stick dead zone reaches the input map.

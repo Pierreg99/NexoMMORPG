@@ -1,0 +1,258 @@
+{
+ "version": 1,
+ "notes": "World links: a gate in each of the two worlds (bearing in degrees from north, clockwise, 150–280 m from the camp). Using one sends the traveler to the other gate. Godot only.",
+ "kinds": {
+  "road": "Straße",
+  "pass": "Bergpass",
+  "coast": "Küstenweg",
+  "descent": "Abstieg",
+  "ascent": "Himmelsweg",
+  "rift": "Dimensionsriss",
+  "fairy": "Feenkreis",
+  "starlift": "Sternenaufzug"
+ },
+ "links": [
+  {
+   "a": "auralis",
+   "b": "verdant",
+   "kind": "road",
+   "name": "Waldstraße",
+   "bearing": [
+    45,
+    225
+   ],
+   "text": "Die alte Handelsstraße führt durch Birkenhaine in die Wälder von Verdant."
+  },
+  {
+   "a": "auralis",
+   "b": "frostspire",
+   "kind": "pass",
+   "name": "Nordpass",
+   "bearing": [
+    330,
+    150
+   ],
+   "text": "Über den Nordpass stapft man in den Schnee von Frostspire."
+  },
+  {
+   "a": "auralis",
+   "b": "tideglass",
+   "kind": "coast",
+   "name": "Küstenweg",
+   "bearing": [
+    200,
+    20
+   ],
+   "text": "Der Küstenweg folgt den Klippen hinab zu den Lagunen von Tideglass."
+  },
+  {
+   "a": "verdant",
+   "b": "umbral",
+   "kind": "road",
+   "name": "Moorpfad",
+   "bearing": [
+    120,
+    300
+   ],
+   "text": "Wo die Bäume dichter werden, sinkt der Pfad ins Moor von Umbral."
+  },
+  {
+   "a": "verdant",
+   "b": "fantasia",
+   "kind": "fairy",
+   "name": "Feenkreis",
+   "bearing": [
+    300,
+    120
+   ],
+   "text": "Ein Ring aus leuchtenden Pilzen öffnet sich in die Fantasiewelt."
+  },
+  {
+   "a": "frostspire",
+   "b": "emberforge",
+   "kind": "pass",
+   "name": "Glutpass",
+   "bearing": [
+    80,
+    260
+   ],
+   "text": "Hinter dem Gletscher dampft der Glutpass zu den Schmieden von Emberforge."
+  },
+  {
+   "a": "frostspire",
+   "b": "celestial",
+   "kind": "ascent",
+   "name": "Sternenstiege",
+   "bearing": [
+    10,
+    190
+   ],
+   "text": "Eine Treppe aus Eislicht steigt zu den Sternenfeldern."
+  },
+  {
+   "a": "tideglass",
+   "b": "sunscar",
+   "kind": "coast",
+   "name": "Dünenküste",
+   "bearing": [
+    110,
+    290
+   ],
+   "text": "Die Lagune wird zur Dünenküste von Sunscar."
+  },
+  {
+   "a": "sunscar",
+   "b": "emberforge",
+   "kind": "road",
+   "name": "Aschestraße",
+   "bearing": [
+    30,
+    210
+   ],
+   "text": "Die Karawanenstraße wird schwarz vor Asche, je näher die Schmieden rücken."
+  },
+  {
+   "a": "umbral",
+   "b": "unterwelt",
+   "kind": "descent",
+   "name": "Totenfluss",
+   "bearing": [
+    200,
+    20
+   ],
+   "text": "Wo das Moor am tiefsten ist, trägt der Totenfluss hinab in die Unterwelt."
+  },
+  {
+   "a": "emberforge",
+   "b": "hoelle",
+   "kind": "descent",
+   "name": "Höllenschlund",
+   "bearing": [
+    150,
+    330
+   ],
+   "text": "Ein Schlund im Basalt führt hinab in die Hölle."
+  },
+  {
+   "a": "celestial",
+   "b": "ueberwelt",
+   "kind": "ascent",
+   "name": "Wolkenbrücke",
+   "bearing": [
+    240,
+    60
+   ],
+   "text": "Eine Brücke aus Wolken trägt hinauf in die Überwelt."
+  },
+  {
+   "a": "ueberwelt",
+   "b": "himmel",
+   "kind": "ascent",
+   "name": "Himmelstreppe",
+   "bearing": [
+    350,
+    170
+   ],
+   "text": "Die Himmelstreppe endet vor den goldenen Toren."
+  },
+  {
+   "a": "celestial",
+   "b": "hyper-dimension",
+   "kind": "rift",
+   "name": "Hyperriss",
+   "bearing": [
+    100,
+    280
+   ],
+   "text": "Ein Riss im Sternenlicht führt in die Hyper-Dimension."
+  },
+  {
+   "a": "hyper-dimension",
+   "b": "quantum-realms",
+   "kind": "rift",
+   "name": "Quantenriss",
+   "bearing": [
+    40,
+    220
+   ],
+   "text": "Zwischen den Wirbeln öffnet sich der Weg in die Quantenreiche."
+  },
+  {
+   "a": "quantum-realms",
+   "b": "devil-haze-sky",
+   "kind": "rift",
+   "name": "Dunstriss",
+   "bearing": [
+    140,
+    320
+   ],
+   "text": "Hinter den Quantenfeldern färbt sich der Riss blutrot."
+  },
+  {
+   "a": "devil-haze-sky",
+   "b": "daemonenwelt",
+   "kind": "descent",
+   "name": "Blutportal",
+   "bearing": [
+    260,
+    80
+   ],
+   "text": "Das Blutportal führt in die Dämonenwelt."
+  },
+  {
+   "a": "devil-haze-sky",
+   "b": "endworld",
+   "kind": "rift",
+   "name": "Weltende",
+   "bearing": [
+    0,
+    180
+   ],
+   "text": "Der letzte Riss: Er öffnet sich erst, wenn Hyper-Dimension, Quantenreiche und Devil Haze Sky gesichert sind."
+  },
+  {
+   "a": "hoelle",
+   "b": "daemonenwelt",
+   "kind": "descent",
+   "name": "Schlund der Verdammten",
+   "bearing": [
+    60,
+    240
+   ],
+   "text": "Ein Schlund verbindet Hölle und Dämonenwelt."
+  },
+  {
+   "a": "celestial",
+   "b": "selene",
+   "kind": "starlift",
+   "name": "Sternenaufzug",
+   "bearing": [
+    320,
+    140
+   ],
+   "text": "Ein Lichtstrahl hebt Reisende zum Mond Selene."
+  },
+  {
+   "a": "selene",
+   "b": "xeno-prime",
+   "kind": "starlift",
+   "name": "Sternensprung",
+   "bearing": [
+    40,
+    220
+   ],
+   "text": "Vom Landeplatz springt man weiter zum fremden Planeten Xeno Prime."
+  },
+  {
+   "a": "unterwelt",
+   "b": "fantasia",
+   "kind": "fairy",
+   "name": "Seelenpfad",
+   "bearing": [
+    300,
+    300
+   ],
+   "text": "Ein Pfad aus Irrlichtern führt aus der Unterwelt in die Fantasiewelt."
+  }
+ ]
+}

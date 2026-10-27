@@ -217,7 +217,12 @@ func _altitude() -> float:
 
 func prompt() -> String:
 	if flying():
-		return "E / Y · Aussteigen" if _altitude() < 2.5 and float(current.speed) < 10 else "W/S Schub · A/D Kurve · Leertaste steigen · Z sinken · Shift Boost · F Kanonen"
+		var gauge := "%d km/h · Höhe %d m" % [roundi(float(current.speed) * 3.6), roundi(_altitude())]
+		if _altitude() < 2.5 and float(current.speed) < 10: return "E / Y · Aussteigen · " + gauge
+		var c: RefCounted = game.controls
+		if c.device == "touch": return gauge
+		if c.device == "pad": return "Stick Schub und Kurve · %s steigen · %s sinken · %s Kanonen · %s" % [c.glyph("jump"), game.display.pad_label("LT"), c.glyph("attack"), gauge]
+		return "W/S Schub · A/D Kurve · %s steigen · %s/%s sinken · %s Boost · %s Kanonen · %s" % [c.glyph("jump"), c.glyph("descend"), c.glyph("block"), c.glyph("sprint"), c.glyph("attack"), gauge]
 	var plane := _nearest()
 	return "" if plane.is_empty() else "E / Y · %s fliegen" % plane.data.name
 
@@ -225,7 +230,7 @@ func try_interact() -> bool:
 	if flying():
 		if _altitude() < 2.5 and float(current.speed) < 10:
 			_leave()
-		else: game.notice = "Zum Aussteigen landen: Z sinken, Tempo drosseln."
+		else: game.notice = "Zum Aussteigen landen: sinken (Z, Block, LT) und Tempo drosseln."
 		return true
 	var plane := _nearest()
 	if plane.is_empty() or bool(plane.get("arriving", false)): return false
@@ -235,7 +240,7 @@ func try_interact() -> bool:
 	game.player.collision_layer = 0
 	game.player.collision_mask = 0
 	(plane.body as StaticBody3D).collision_layer = 0
-	game.notice = "%s · Leertaste abheben · W/S Schub · A/D Kurve · Z sinken · Shift Boost" % plane.data.name
+	game.notice = "%s · %s" % [plane.data.name, "Sprung abheben · Stick Schub und Kurve · Block sinken" if game.controls.device != "kbm" else "Leertaste abheben · W/S Schub · A/D Kurve · Z sinken · Shift Boost"]
 	return true
 
 func _leave() -> void:
@@ -247,7 +252,7 @@ func _leave() -> void:
 	if is_instance_valid(plane.get("root")):
 		var root: Node3D = plane.root
 		var spot := root.position + root.global_basis.x * (float(plane.data.get("span", 7.0)) * .5 + 1.2)
-		game.player.position = Vector3(spot.x, game._ground(spot.x, spot.z) + .2, spot.z)
+		game.safety.place(spot, 1.5, NAN, 6.0)
 		(plane.body as StaticBody3D).collision_layer = 1
 		plane.speed = 0.0
 		plane.climb = 0.0
@@ -263,11 +268,14 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	if not is_instance_valid(root):
 		current = {}
 		return
-	var throttle := clampf(-move.y, -1, 1)
+	var throttle := clampf(move.y, -1, 1)
 	var turn := clampf(move.x, -1, 1)
 	var top := float(data.maxSpeed) * (float(data.boostFactor) if boost and throttle > 0 else 1.0)
 	plane.boosting = boost and throttle > 0
 	var target := top * maxf(0.0, throttle) if throttle >= 0 else 0.0
+	# In the air a released stick holds the speed (cruise); only pulling back slows the plane down.
+	var cruising := root.position.y - float(game._ground(root.position.x, root.position.z)) > 1.2 and absf(throttle) < .05
+	if cruising: target = float(plane.speed)
 	var rate := float(data.acceleration) * (1.5 if plane.boosting else 1.0)
 	plane.speed = move_toward(float(plane.speed), target, (rate if target > float(plane.speed) else rate * (1.6 if throttle < 0 else .6)) * delta)
 	var ground: float = game._ground(root.position.x, root.position.z)
@@ -308,8 +316,9 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	game.player.position = root.position
 	game.player.velocity = Vector3.ZERO
 	game.camera_rig.position = root.position + Vector3(0, 3.0, 0)
-	game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(plane.yaw) + PI, minf(1.0, delta * 3.0))
-	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.18 - float(plane.pitch) * .5, minf(1.0, delta * 3.0))
+	if game.clock - float(game.looked_at) > game.vehicles.LOOK_HOLD:
+		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(plane.yaw) + PI, minf(1.0, delta * 3.0))
+		game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.18 - float(plane.pitch) * .5, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 13.0 + ratio * 5.0, minf(1.0, delta * 2.5))
 	game.camera.fov = lerpf(game.camera.fov, 64.0 + ratio * 10.0 + (10.0 if plane.boosting else 0.0), minf(1.0, delta * 3.0))
 

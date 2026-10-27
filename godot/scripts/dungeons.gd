@@ -497,8 +497,7 @@ func _leave(text: String, move_player: bool) -> void:
 	_mood(false)
 	if move_player and is_instance_valid(gate):
 		var out: Vector3 = gate.position + gate.global_basis.z * 3.8
-		game.player.position = Vector3(out.x, game._ground(out.x, out.z) + .3, out.z)
-		game.player.velocity = Vector3.ZERO
+		game.safety.place(out, game.safety.GUARD, NAN, 10.0)
 	game.notice = text
 
 ## Defeat inside the rift sends the traveler back to camp and closes the run.

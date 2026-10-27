@@ -60,7 +60,9 @@ func update() -> void:
 			return
 		# The build takes its time; the fade starts once the destination stands.
 		phase_start = now()
-		game.notice = "Ankunft · %s" % str(game.worlds[index].name)
+		var gate_line: String = game.world_links.last_arrival
+		game.notice = gate_line if not gate_line.is_empty() else "Ankunft · %s" % str(game.worlds[index].name)
+		game.world_links.last_arrival = ""
 		return
 	material.set_shader_parameter("progress", 1.0 - clampf(t / FADE, 0.0, 1.0))
 	if t >= FADE: _finish()

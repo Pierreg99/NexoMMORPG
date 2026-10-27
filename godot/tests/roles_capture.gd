@@ -117,7 +117,7 @@ func _run() -> void:
 			targets.append(game._spawn_creature(_at(spot.x, spot.z), false, -1, "grunt"))
 		for step in range(16):
 			game.clock += 1.0 / 30.0
-			game.vehicles.physics(1.0 / 30.0, Vector2(0, -.15), false, false, true, false)
+			game.vehicles.physics(1.0 / 30.0, Vector2(0, .15), false, false, true, false)
 			game.vehicles.update(1.0 / 30.0)
 			game.combat.update_pose(game.pose, 1.0 / 30.0)
 			if step % 4 == 3: await process_frame
@@ -130,7 +130,7 @@ func _run() -> void:
 		game.vehicles.physics(1.0 / 30.0, Vector2.ZERO, false, false, false, true)
 		for step in range(9):
 			game.clock += 1.0 / 30.0
-			game.vehicles.physics(1.0 / 30.0, Vector2(0, -.4), false, false, false, false)
+			game.vehicles.physics(1.0 / 30.0, Vector2(0, .4), false, false, false, false)
 		at = (car.body as Node3D).position
 		_view(at + side * 9.0 + Vector3(0, 4.0, 0), at, 55.0)
 		await _shot("07-hop")

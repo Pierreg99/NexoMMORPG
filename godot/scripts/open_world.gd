@@ -292,7 +292,7 @@ func defeated(target: Dictionary) -> int:
 func update(delta: float) -> void:
 	var biome := int(game.worlds[game.selected_world].biome)
 	var p: Vector3 = game.player.position
-	if OW.in_lava(biome, p.x, p.z) and p.y < 1.3 and game.health > 0 and game.clock >= game.shield_until and not game.vehicles.driving() and not game.aircraft.flying():
+	if OW.in_lava(biome, p.x, p.z) and p.y < 1.3 and game.health > 0 and game.clock >= game.shield_until and not game.safety.guarded() and not game.vehicles.driving() and not game.aircraft.flying():
 		game.health = maxf(0, game.health - 22 * delta)
 		game.combat.flinch_at = game.clock
 		if game.clock - lava_notice_at > 2:

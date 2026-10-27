@@ -209,8 +209,7 @@ func _dismount() -> void:
 	var forward := Vector3(sin(float(mount.yaw)), 0, cos(float(mount.yaw)))
 	if altitude < 3.0:
 		var spot: Vector3 = node.position + node.global_basis.x.normalized() * (2.0 + 1.6 * node.scale.x)
-		game.player.position = Vector3(spot.x, game._ground(spot.x, spot.z) + .3, spot.z)
-		game.player.velocity = Vector3.ZERO
+		game.safety.place(spot, 1.5, NAN, 8.0)
 		game.notice = "Abgestiegen · N schickt den Drachen fort oder ruft den nächsten."
 	else:
 		# Leap from the saddle: the traveler falls and can glide (hold Space); the dragon lands below.
@@ -354,7 +353,8 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 		game._play_animation(game.visual, "Idle")
 	var height := 3.6 * node.scale.x / MOUNT_SCALE
 	game.camera_rig.position = node.position + Vector3(0, height, 0)
-	game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(mount.yaw) + PI, minf(1.0, delta * 3.0))
+	if game.clock - float(game.looked_at) > game.vehicles.LOOK_HOLD:
+		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(mount.yaw) + PI, minf(1.0, delta * 3.0))
 	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2 - float(mount.pitch) * .5, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 14.0 + ratio * 7.0, minf(1.0, delta * 2.5))
 	game.camera.fov = lerpf(game.camera.fov, 64.0 + ratio * 10.0 + (8.0 if boost and throttle > 0 else 0.0), minf(1.0, delta * 3.0))
