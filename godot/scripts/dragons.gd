@@ -335,6 +335,8 @@ func _defeat(delta: float) -> void:
 		game.gold += int(tuning.rewardGold)
 		game._grant_xp(int(tuning.rewardXp))
 		game.inventory["item-artifact"] = mini(999, int(game.inventory.get("item-artifact", 0)) + 1)
+		# The tyrant's soul sigil tames any resting dragon at once.
+		game.inventory["tame-sigil"] = mini(99, int(game.inventory.get("tame-sigil", 0)) + 1)
 		_state().tyrant = true
 		game.notice = "%s besiegt! +%d Gold, +%d EP, Artefakt" % [tyrant.name, int(tuning.rewardGold), int(tuning.rewardXp)]
 		game.fx._shockwave(body.position, 9.0, Color(str(tyrant.species.breath)), .9, .2)

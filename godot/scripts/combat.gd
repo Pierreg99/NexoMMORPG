@@ -508,4 +508,7 @@ func update_pose(pose: Object, delta: float) -> void:
 	pose.dodge = sin(clampf(dodge_t, 0, 1) * PI) if dodge_t < 1 else 0.0
 	pose.flinch = clampf(1.0 - (game.clock - flinch_at) / .35, 0, 1)
 	pose.air = move_toward(pose.air, 0.0 if game.player.is_on_floor() else 1.0, delta * 6)
+	pose.ride = move_toward(pose.ride, 1.0 if game.riding != null and game.riding.riding() else 0.0, delta * 6)
+	pose.climb = move_toward(pose.climb, float(game.traversal.hints.get("climb", 0.0)), delta * 8)
+	pose.slide = move_toward(pose.slide, float(game.traversal.hints.get("slide", 0.0)), delta * 8)
 	game.visual.position.y = -.32 * pose.dodge - pose.cast_drop()

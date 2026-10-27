@@ -105,6 +105,15 @@ const DODGE := {"spine": Vector3(.5, 0, 0), "chest": Vector3(.3, 0, 0), "arm_r":
 	"thigh_l": Vector3(-1.0, 0, 0), "thigh_r": Vector3(-.7, 0, 0), "shin_l": Vector3(1.4, 0, 0), "shin_r": Vector3(1.2, 0, 0)}
 const FLINCH := {"spine": Vector3(-.35, 0, 0), "chest": Vector3(-.25, 0, 0), "head": Vector3(-.3, 0, 0), "arm_r": Vector3(0, 0, -.5), "arm_l": Vector3(0, 0, .5)}
 const AIR := {"thigh_l": Vector3(-.75, 0, 0), "thigh_r": Vector3(-.35, 0, 0), "shin_l": Vector3(1.1, 0, 0), "shin_r": Vector3(.8, 0, 0), "arm_r": Vector3(0, 0, -.45), "arm_l": Vector3(0, 0, .45)}
+## In the dragon saddle: thighs forward astride, knees bent, hands forward on the horns.
+const RIDE := {"thigh_l": Vector3(-1.4, 0, .22), "thigh_r": Vector3(-1.4, 0, -.22), "shin_l": Vector3(1.45, 0, 0), "shin_r": Vector3(1.45, 0, 0),
+	"chest": Vector3(.18, 0, 0), "arm_r": Vector3(-.95, 0, .12), "fore_r": Vector3(-.55, 0, 0), "arm_l": Vector3(-.95, 0, -.12), "fore_l": Vector3(-.55, 0, 0)}
+## Climbing: arms reaching up the face, one knee drawn up.
+const CLIMB := {"chest": Vector3(.22, 0, 0), "arm_r": Vector3(-2.7, 0, .1), "fore_r": Vector3(-.35, 0, 0), "arm_l": Vector3(-2.2, 0, -.1), "fore_l": Vector3(-.6, 0, 0),
+	"thigh_l": Vector3(-.95, 0, 0), "shin_l": Vector3(1.3, 0, 0), "thigh_r": Vector3(-.25, 0, 0), "shin_r": Vector3(.5, 0, 0)}
+## Sliding: leaning back on the heels, lead leg out, arms wide for balance.
+const SLIDE := {"spine": Vector3(-.25, 0, 0), "thigh_l": Vector3(-1.25, 0, 0), "shin_l": Vector3(.35, 0, 0), "thigh_r": Vector3(-.55, 0, 0), "shin_r": Vector3(1.55, 0, 0),
+	"arm_r": Vector3(-.3, 0, -1.05), "arm_l": Vector3(-.3, 0, 1.05)}
 
 ## Set by the game every frame.
 var model_root: Node3D
@@ -121,6 +130,9 @@ var cast_time := 99.0
 var dodge := 0.0
 var flinch := 0.0
 var air := 0.0
+var ride := 0.0
+var climb := 0.0
+var slide := 0.0
 var bones := {}
 
 func _ready() -> void:
@@ -159,7 +171,10 @@ func current_pose() -> Dictionary:
 	else: _add(pose, CAST, cast)
 	_add(pose, DODGE, dodge)
 	_add(pose, FLINCH, flinch)
-	_add(pose, AIR, air * (1 - dodge))
+	_add(pose, AIR, air * (1 - dodge) * (1 - ride) * (1 - climb))
+	_add(pose, RIDE, ride)
+	_add(pose, CLIMB, climb)
+	_add(pose, SLIDE, slide)
 	return pose
 
 ## Wind-up, release and recovery weights of a cast at `t` seconds: [wind-up key, release key, progress].

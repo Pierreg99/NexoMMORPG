@@ -16,7 +16,9 @@ const ARMOR := ["item-helmet", "item-chestplate", "item-gauntlets", "item-boots"
 # Merchant stock: buy price in gold. Selling returns about 40 %.
 const SHOP := {"item-potion": 25, "item-food": 12, "item-scroll": 40, "item-shield": 120, "item-helmet": 90, "item-chestplate": 140,
 	"item-gauntlets": 80, "item-boots": 70, "item-amulet": 260, "item-riftblade": 180, "item-hellglaive": 320,
-	"item-plasmablade": 260, "item-pulsespear": 300, "item-gravhammer": 340}
+	"item-plasmablade": 260, "item-pulsespear": 300, "item-gravhammer": 340,
+	# Taming items (dragons.json `taming`); the Seelensiegel only drops from the Sky Tyrant.
+	"tame-lure": 60, "tame-bridle": 220}
 const SELL_ONLY := {"item-crystal": 15, "item-artifact": 60}
 const LORE := {
 	"auralis": ["Neralyth hütet das Becken, seit der erste Nexus hier aufbrach.", "Die Anker summen in drei Tönen; zusammen öffnen sie das Portal.", "Der See im Westen war einst ein Krater; Neralyth füllte ihn mit Regen.", "Wo der Fluss die Hügel teilt, rasteten die ersten Nexus-Pilger.", "Die Gipfel im Norden tragen Schnee, der älter ist als die Anker.", "Jeder Bach hier führt am Ende zurück zum Becken."],
@@ -172,11 +174,15 @@ static func chest_loot(world_index: int, chest_id: int, owned: Dictionary) -> Di
 	if camp:
 		var treasure: String = ["item-amulet", "item-artifact", "item-shield"][random.randi() % 3]
 		items[treasure] = int(items.get(treasure, 0)) + 1
+		# Camp chests sometimes hold a rune bridle for taming a dragon.
+		if random.randf() < .3: items["tame-bridle"] = 1
 	elif random.randf() < .3:
 		for weapon in ["item-riftblade", "item-hellglaive"]:
 			if int(owned.get(weapon, 0)) == 0:
 				items[weapon] = 1
 				break
+	# Free chests sometimes hold a dragon lure.
+	if not camp and random.randf() < .25: items["tame-lure"] = 1
 	return {"gold": gold, "items": items}
 
 static func buy_price(id: String) -> int:

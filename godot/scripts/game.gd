@@ -41,6 +41,7 @@ const TerrainField = preload("res://scripts/terrain_field.gd")
 const TerrainStream = preload("res://scripts/terrain_stream.gd")
 const WildFlora = preload("res://scripts/wild_flora.gd")
 const Weather = preload("res://scripts/weather.gd")
+const DragonRiding = preload("res://scripts/dragon_riding.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -50,7 +51,7 @@ const SAVE_PATH := "user://nexo_progress_v1.json"
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
+const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nHover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 var models: Array = []
@@ -119,6 +120,7 @@ var hud_overdrive: Control
 var vehicles: RefCounted
 var dragons: RefCounted
 var aircraft: RefCounted
+var riding: RefCounted
 var companions: RefCounted
 var dungeons: RefCounted
 var controls: RefCounted
@@ -262,6 +264,7 @@ func _ready() -> void:
 	eye.add_provider(_eye_markers)
 	vehicles = Vehicles.new(self)
 	dragons = Dragons.new(self)
+	riding = DragonRiding.new(self, dragons.data)
 	aircraft = Aircraft.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -642,6 +645,7 @@ func _ground(x: float, z: float) -> float:
 	return Rules.height(int(worlds[selected_world].biome), x, z)
 
 func _build_world() -> void:
+	if riding != null: riding.reset()
 	if is_instance_valid(world_root):
 		remove_child(world_root)
 		world_root.queue_free()
@@ -987,6 +991,7 @@ func _extra_markers() -> Array:
 	if aircraft != null: marks.append_array(aircraft.markers())
 	if companions != null: marks.append_array(companions.markers())
 	if dragons != null: marks.append_array(dragons.markers())
+	if riding != null: marks.append_array(riding.markers())
 	if dungeons != null: marks.append_array(dungeons.markers())
 	return marks
 
@@ -1212,7 +1217,7 @@ func _fly_dragon(seconds: float) -> void:
 		return center + Vector3(cos(angle), sin((s - 21.0) * .5) * .12, sin(angle)) * radius
 	var at: Vector3
 	var airborne := true
-	if cycle < 18.0 or cycle >= 54.0:
+	if cycle < 18.0 or cycle >= 54.0 or (riding != null and clock < riding.hold_until):
 		at = dragon_perch
 		airborne = false
 	elif cycle < 21.0:
@@ -1449,12 +1454,16 @@ func _physics_process(delta: float) -> void:
 	direction = direction.limit_length()
 	if menu_open or photo or health <= 0: direction = Vector2.ZERO
 	# At the wheel or the stick the vehicle takes over movement and camera; the world keeps running.
-	if vehicles.driving() or aircraft.flying():
+	if vehicles.driving() or aircraft.flying() or riding.riding():
 		var held := not menu_open and not photo
 		var boost := held and (Input.is_action_pressed("sprint") or _touch_held("sprint"))
 		var jump := held and (Input.is_action_pressed("jump") or _touch_held("jump"))
 		if vehicles.driving(): vehicles.physics(delta, direction, boost, jump)
-		else: aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"))
+		elif aircraft.flying(): aircraft.physics(delta, direction, boost, jump, held and Input.is_action_pressed("descend"))
+		else:
+			riding.physics(delta, direction, boost, jump, held and (Input.is_action_pressed("descend") or _touch_held("block")),
+				held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
+			combat.update_pose(pose, delta)
 		if not photo and not menu_open:
 			_update_enemies(delta)
 			_update_patrols(delta)
@@ -1536,6 +1545,9 @@ func _physics_process(delta: float) -> void:
 		var tempo := maxf(heroes.speed_factor(), .5)
 		var airborne: bool = not player.is_on_floor() and float(pose.air) > .5
 		var clip := "Idle" if airborne else ("Run" if planar_speed > 5.3 * tempo else "Walk" if planar_speed > .35 else "Idle")
+		# Climbing steps the legs; a slide rides on the heels.
+		if traversal.climbing: clip = "Walk"
+		elif traversal.sliding: clip = "Idle"
 		_play_animation(visual, clip)
 		var animator := _animation_player(visual)
 		if animator != null: animator.speed_scale = 1.0 if clip == "Idle" else clampf(planar_speed / ((7.0 if clip == "Run" else 4.2) * tempo), .65, 1.3)
@@ -1581,6 +1593,7 @@ func _process(delta: float) -> void:
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
 	if weather != null and camera != null: weather.follow(camera.global_position)
+	if riding != null and is_instance_valid(world_root): riding.update(delta)
 	for material in quantum_fields: material.set_shader_parameter("animation_seconds", clock)
 	for material in water_materials: material.set_shader_parameter("animation_seconds", clock)
 	BiomeFlora.animate(flora, clock)
@@ -1844,6 +1857,9 @@ func _interact() -> void:
 	if aircraft.flying():
 		aircraft.try_interact()
 		return
+	if riding.riding():
+		riding.try_interact()
+		return
 	if dungeons.interact() or dungeons.inside(): return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
@@ -1875,17 +1891,23 @@ func _interact() -> void:
 			_save_progress()
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
+	if riding.try_interact(): return
 	if fairy_ring.interact(): return
 	if open_world.interact(): return
 	if companions.interact(): return
 	if vehicles.try_interact(): return
 	if aircraft.try_interact(): return
+	# In the air, Y fires the grappling hook (gamepad).
+	if not player.is_on_floor() and traversal.grapple(): return
+	# Nothing else near: a bound dragon answers the call (gamepad and touch reach it this way).
+	if not riding.tamed.is_empty() and riding.summon(): return
 	notice = "Gehe zu einem Anker, zum Portal, zu einer Truhe oder Figur. E / Y interagiert in deiner Nähe."
 
 ## Context prompt for whatever E / Y would do right now.
 func _interaction_prompt() -> String:
 	if vehicles.driving(): return vehicles.prompt()
 	if aircraft.flying(): return aircraft.prompt()
+	if riding.riding(): return riding.prompt()
 	var rift: String = dungeons.prompt()
 	if not rift.is_empty() or dungeons.inside(): return rift
 	var state := _progress_for(str(worlds[selected_world].id))
@@ -1896,6 +1918,8 @@ func _interaction_prompt() -> String:
 		return "Anker %d · aktiv" % (i + 1) if int(state.anchors) & (1 << i) else "E / Y · Anker %d aktivieren" % (i + 1)
 	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
+	var bond: String = riding.prompt()
+	if not bond.is_empty(): return bond
 	var blessing: String = fairy_ring.prompt()
 	if not blessing.is_empty(): return blessing
 	var place: String = open_world.prompt()
@@ -2039,6 +2063,8 @@ func _input(event: InputEvent) -> void:
 					if action == "dash": _cast(4)
 					if action == "shield": _cast(2)
 					if action == "class_skill": heroes.cast()
+					if action == "dragon": riding.summon()
+					if action == "grapple": traversal.grapple()
 					get_viewport().set_input_as_handled()
 					return
 		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
@@ -2060,6 +2086,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("dash"): _cast(4)
 	if event.is_action_pressed("shield"): _cast(2)
 	if event.is_action_pressed("class_skill"): heroes.cast()
+	if event.is_action_pressed("dragon") and not menu_open and not photo: riding.summon()
+	if event.is_action_pressed("grapple") and not menu_open and not photo: traversal.grapple()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
@@ -2347,7 +2375,7 @@ func _build_ui() -> void:
 	action_pad = GridContainer.new()
 	action_pad.columns = 3
 	ui.add_child(action_pad)
-	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "attack"]: _touch_button(action, action_pad)
+	for action in ["lock", "heal", "interact", "dash", "shield", "cast", "class_skill", "block", "dodge", "grapple", "dragon", "attack"]: _touch_button(action, action_pad)
 	# Lay the pads out while they are still visible, so their buttons keep real rectangles when hidden.
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	_refresh_inventory()
@@ -2562,6 +2590,7 @@ func _item_hint(id: String) -> String:
 		"item-potion", "item-food": hint = "Heilt 40 Leben · R / Steuerkreuz unten"
 		"item-scroll": hint = "Setzt alle Abklingzeiten zurück"
 		"item-shield": hint = "Getragen: Blocken hält 85 % statt 60 % ab"
+		"tame-lure", "tame-bridle", "tame-sigil": hint = riding.item_text(id)
 		"item-helmet", "item-chestplate", "item-gauntlets", "item-boots": hint = "Rüstungsteil im Gepäck: −4 % erlittener Schaden"
 		"item-riftblade", "item-hellglaive", "item-plasmablade", "item-gravhammer", "item-pulsespear":
 			var profile := CombatRules.weapon(id)
@@ -2577,18 +2606,24 @@ func _refresh_menu_details() -> void:
 	var arsenal: PackedStringArray = []
 	for id in combat.owned_weapons(): arsenal.append(str(CombatRules.weapon(id).name))
 	gear_text.text = "Gold %d · Rüstung −%d %% Schaden · getragen: %s\nWaffen (T wechselt): %s" % [gold, roundi(OW.armor_reduction(inventory) * 100), _item_label(equipped) if not equipped.is_empty() else "nichts", ", ".join(arsenal)]
+	var bound: PackedStringArray = []
+	for id in riding.tamed: bound.append(str(dragons._species(str(id)).name))
+	gear_text.text += "\nBändigung: Köder %d · Zaumzeug %d · Siegel %d · Drachen (N ruft): %s" % [int(inventory.get("tame-lure", 0)), int(inventory.get("tame-bridle", 0)), int(inventory.get("tame-sigil", 0)), ", ".join(bound) if not bound.is_empty() else "noch keiner"]
 	if inventory_select.selected >= 0: item_text.text = _item_hint(str(items[inventory_select.selected].id))
 	ability_text.text = _ability_summary()
 
 func _touch_button(action: String, parent: Node) -> void:
 	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
-		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G"}
+		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G",
+		"grapple": "Haken · B", "dragon": "Drache · N"}
 	var button := _button(names[action], parent, func():
 		if action == "interact": _interact()
 		if action == "cast": _cast(selected_skill)
 		if action == "dash": _cast(4)
 		if action == "shield": _cast(2)
 		if action == "class_skill": heroes.cast()
+		if action == "dragon": riding.summon()
+		if action == "grapple": traversal.grapple()
 	)
 	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
 	button.button_down.connect(func(): touch_points[-int(button.get_instance_id())] = {"action": action}; combat.press(action))
@@ -2965,7 +3000,8 @@ func _avatar_label(id: String) -> String:
 	return {"nexus-scout-full-pilot": "Nexus Scout · Full", "nexus-scout-mini-pilot": "Nexus Scout · Mini", "nexo-explorer-01": "Nexo Explorer", "explorer-blocky": "Explorer · Blocky"}.get(id, id)
 
 func _item_label(id: String) -> String:
-	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve", "item-plasmablade": "Plasmaklinge", "item-gravhammer": "Gravhammer", "item-pulsespear": "Pulsspeer"}.get(id, id)
+	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve", "item-plasmablade": "Plasmaklinge", "item-gravhammer": "Gravhammer", "item-pulsespear": "Pulsspeer",
+		"tame-lure": "Drachenköder", "tame-bridle": "Runenzaumzeug", "tame-sigil": "Seelensiegel"}.get(id, id)
 
 func _refresh_inventory() -> void:
 	var signature := JSON.stringify(inventory)
@@ -3011,7 +3047,7 @@ func _save_progress() -> void:
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
 			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
-			"companion": companions.companion_id if companions != null else ""}))
+			"companion": companions.companion_id if companions != null else "", "dragons": riding.to_save() if riding != null else {}}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -3047,6 +3083,8 @@ func _load_progress() -> void:
 		var saved_inventory: Variant = data.get("inventory", {})
 		if saved_inventory is Dictionary:
 			for item in items: inventory[item.id] = clampi(int(saved_inventory.get(item.id, 0)), 0, 999)
+			for id in DragonRiding.ITEMS:
+				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 99)
 		var saved_equipped := str(data.get("equipped", ""))
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
@@ -3065,6 +3103,7 @@ func _load_progress() -> void:
 						"lore": int(entry.get("lore", 0)) & 63, "quest": clampi(int(entry.get("quest", 0)), 0, 3),
 						"tyrant": bool(entry.get("tyrant", false)), "told": bool(entry.get("told", false)), "gifts": int(entry.get("gifts", 0)) & 31}
 		if companions != null: companions.companion_id = str(data.get("companion", ""))
+		if riding != null: riding.from_save(data.get("dragons", {}))
 		var saved_overdrive: Variant = data.get("overdrive", {})
 		if saved_overdrive is Dictionary and ultimates != null: ultimates.from_save(saved_overdrive)
 		var saved_settings: Variant = data.get("settings", {})
@@ -3262,6 +3301,98 @@ func _smoke_test() -> void:
 		clock += 1.0
 		_play_animation(creature, "Idle")
 		_check(creature.get_meta("clip") == "Idle", "locomotion resumes after the reaction")
+	# Dragon taming with the merchant's items, then summoning, mounting, flight, breath and the leap off.
+	if terrain_field != null:
+		gold = 1000
+		_check(_buy("tame-lure") and _buy("tame-bridle") and int(inventory.get("tame-lure", 0)) >= 1, "the merchant sells taming items")
+		var own := str(worlds[selected_world].dragon)
+		riding.tamed.erase(own)
+		dragon.position = dragon_perch
+		var beside := dragon_perch + Vector3(3.5, 0, 3.5)
+		player.position = Vector3(beside.x, _ground(beside.x, beside.z) + .1, beside.z)
+		_check(not riding.candidate().is_empty() and riding.prompt().contains("bändigen"), "a resting dragon can be tamed")
+		var lures := int(inventory.get("tame-lure", 0))
+		_check(riding.try_interact() and not riding.ritual.is_empty() and int(inventory.get("tame-lure", 0)) == lures - 1, "the lure starts the taming ritual")
+		clock += float(riding.ritual.seconds) + .1
+		riding.update(.1)
+		_check(riding.tamed.has(own) and riding.ritual.is_empty(), "the bridle binds the dragon")
+		_check(riding.summon() and not riding.mount.is_empty(), "a bound dragon answers the call")
+		clock += 2.0
+		riding.update(.1)
+		_check(riding.try_interact() and riding.riding(), "the traveler mounts the dragon")
+		var start_y: float = riding.mount.node.position.y
+		for step in range(40): riding.physics(.1, Vector2(0, -1), false, true, false, false, false)
+		_check(riding.mount.node.position.y > start_y + 10.0 and float(riding.mount.speed) > 15.0, "the dragon takes off and flies")
+		combat.update_pose(pose, .5)
+		_check(float(pose.ride) > .5 and player.position.distance_to(riding.mount.node.position) < 6.0, "the rider sits in the saddle")
+		var prey: Dictionary = {}
+		for target in patrols:
+			if target.health > 0 and not target.get("tyrant", false): prey = target
+		if not prey.is_empty():
+			var node: Node3D = riding.mount.node
+			var forward := Vector3(sin(float(riding.mount.yaw)), 0, cos(float(riding.mount.yaw)))
+			var aim := (forward + Vector3.DOWN * .45).normalized()
+			(prey.body as Node3D).position = node.mouth_position() + aim * 8.0 - Vector3.UP
+			var before_breath := float(prey.health)
+			riding.mount.breath_tick = 0.0
+			riding.physics(.05, Vector2.ZERO, false, false, false, true, false)
+			_check(float(prey.health) < before_breath, "dragon fire burns what it reaches")
+		riding.mount.speed = 20.0
+		_check(riding.try_interact() and not riding.riding() and player.velocity.length() > 5.0 and bool(riding.mount.landing), "a leap from the saddle; the dragon lands below")
+		_check(riding.to_save().tamed.has(own), "bound dragons are saved")
+		riding.reset()
+		# Enterhaken: aimed down the slope ahead, the rope pulls the traveler toward the hit.
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
+		player.velocity = Vector3.ZERO
+		camera_rig.position = player.position + Vector3(0, 1.5, 0)
+		camera_rig.rotation.y = 0.0
+		camera_pitch.rotation.x = -.25
+		traversal.grapple_ready = 0.0
+		_check(traversal.grapple() and traversal.grappling(), "the grappling hook catches ground in reach")
+		var gap := player.position.distance_to(traversal.grapple_at)
+		var pulled: Vector3 = traversal.physics(.1, Vector3.ZERO, true, {"move": Vector3.ZERO})
+		_check(pulled.length() > 3.0 and pulled.normalized().dot((traversal.grapple_at - player.position).normalized()) > .5 and gap > 3.0, "the rope pulls toward the hook")
+		traversal.release_grapple()
+		camera_pitch.rotation.x = -.18
+		# Rutschen on the steepest walkable slope near the camp.
+		var slope := Vector3.INF
+		var fall := Vector2.ZERO
+		for ring in range(8, 120, 4):
+			for k in range(24):
+				var at := Vector2.from_angle(k * TAU / 24) * ring
+				var g := Vector2(_ground(at.x + .5, at.y) - _ground(at.x - .5, at.y), _ground(at.x, at.y + .5) - _ground(at.x, at.y - .5))
+				if g.length() > .35 and g.length() < .9:
+					slope = Vector3(at.x, _ground(at.x, at.y), at.y)
+					fall = -g.normalized()
+					break
+			if slope != Vector3.INF: break
+		if slope != Vector3.INF:
+			player.position = slope + Vector3(0, .1, 0)
+			traversal.sliding = false
+			var slid: Vector3 = traversal._slide(.1, Vector3(fall.x, 0, fall.y) * 6.0, Vector3(fall.x, 0, fall.y), true, false, false)
+			_check(traversal.sliding and Vector2(slid.x, slid.z).dot(fall) > 0.0, "sprinting down a steep slope slides")
+			traversal.sliding = false
+		# Klettern up a wall in front of the traveler.
+		var wall := StaticBody3D.new()
+		var wall_shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(6, 8, 1)
+		wall_shape.shape = box
+		wall.add_child(wall_shape)
+		world_root.add_child(wall)
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
+		wall.global_position = player.position + Vector3(0, 4, .9)
+		await get_tree().physics_frame
+		for step in range(12):
+			player.velocity = Vector3(0, -1, 4)
+			player.move_and_slide()
+		combat.stamina = CombatRules.MAX_STAMINA
+		var climbed: Vector3 = traversal.physics(.1, Vector3(0, 0, 4), player.is_on_floor(), {"move": Vector3(0, 0, 1)})
+		_check(traversal.climbing and climbed.y > 2.0 and combat.stamina < CombatRules.MAX_STAMINA, "pushing into a wall climbs it with stamina")
+		traversal.climbing = false
+		wall.free()
+		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
+		player.velocity = Vector3.ZERO
 	# The traveler's legs stop running in the air; the airborne tuck carries the jump.
 	pose.air = 1.0
 	player.position.y += 3.0

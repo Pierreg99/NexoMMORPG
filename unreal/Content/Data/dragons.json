@@ -195,9 +195,44 @@
   "rewardXp": 400
  },
  "riding": {
-  "speed": 18.0,
-  "boost": 1.7,
-  "climb": 7.0,
-  "ceiling": 45.0
+  "speed": 26.0,
+  "boost": 1.8,
+  "climb": 10.0,
+  "ceiling": 220.0,
+  "turnRate": 1.25,
+  "groundSpeed": 6.0,
+  "breathDamage": 16.0,
+  "breathRange": 18.0,
+  "breathCone": 32.0,
+  "breathDrain": 28.0,
+  "breathRegen": 14.0,
+  "rollSpeed": 22.0,
+  "rollCooldown": 2.0,
+  "dismountGlide": true
+ },
+ "taming": {
+  "range": 7.0,
+  "ritualSeconds": 4.0,
+  "sigilSeconds": 2.0,
+  "items": [
+   {
+    "id": "tame-lure",
+    "name": "Drachenköder",
+    "price": 60,
+    "text": "Gewürztes Glutfleisch: beruhigt einen rastenden Drachen und beginnt die Bändigung."
+   },
+   {
+    "id": "tame-bridle",
+    "name": "Runenzaumzeug",
+    "price": 220,
+    "text": "Mit Nexus-Runen bestickt: bindet den beruhigten Drachen an dich."
+   },
+   {
+    "id": "tame-sigil",
+    "name": "Seelensiegel",
+    "price": 0,
+    "text": "Beute des Himmelstyrannen: ersetzt Köder und Zaumzeug und halbiert die Bändigung."
+   }
+  ]
  }
 }
