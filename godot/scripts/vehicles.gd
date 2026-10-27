@@ -339,6 +339,7 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 			if float(car.lift_velocity) < -6.0:
 				game.fx.sparks(body.position, Color("#ffe3aa"), true)
 				if not game.reduced_motion: game.combat.shake = maxf(game.combat.shake, .12)
+				game.display.rumble(.3, .6, .2)
 			car.lift_velocity = 0.0
 		body.position.y = ground + float(data.hoverHeight) + float(car.lift)
 	else: body.position.y = lerpf(body.position.y, ground + float(data.hoverHeight) + bob, minf(1.0, delta * 9.0))

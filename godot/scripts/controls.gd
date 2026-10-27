@@ -170,8 +170,8 @@ func glyph(action: String) -> String:
 	if device == "touch": return str(TOUCH.get(action, "Aktion"))
 	if device == "pad":
 		for event in InputMap.action_get_events(action):
-			if event is InputEventJoypadButton: return str(PAD.get((event as InputEventJoypadButton).button_index, "?"))
-		return {"block": "LT", "cast": "RT"}.get(action, "?")
+			if event is InputEventJoypadButton: return game.display.pad_label((event as InputEventJoypadButton).button_index)
+		return game.display.pad_label({"block": "LT", "cast": "RT"}.get(action, "?"))
 	var keys := keys_of(action)
 	return key_name(keys[0]) if not keys.is_empty() else "?"
 

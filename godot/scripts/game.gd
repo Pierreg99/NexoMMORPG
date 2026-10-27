@@ -45,6 +45,7 @@ const DragonRiding = preload("res://scripts/dragon_riding.gd")
 const EnemyRoles = preload("res://scripts/enemy_roles.gd")
 const Mythic = preload("res://scripts/mythic.gd")
 const MythicAI = preload("res://scripts/mythic_ai.gd")
+const Display = preload("res://scripts/display.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -126,6 +127,9 @@ var aircraft: RefCounted
 var riding: RefCounted
 var enemy_roles: RefCounted
 var mythic_ai: RefCounted
+var display: RefCounted
+var fps_label: Label
+var pad_hint: Label
 var companions: RefCounted
 var dungeons: RefCounted
 var controls: RefCounted
@@ -228,6 +232,8 @@ var palette_select: OptionButton
 var class_select: OptionButton
 var skill_select: OptionButton
 var quality_select: OptionButton
+var profile_select: OptionButton
+var applying_profile := false
 var inventory_select: OptionButton
 var movement_pad: GridContainer
 var action_pad: GridContainer
@@ -253,6 +259,8 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	_bind_inputs()
+	display = Display.new(self)
+	settings.merge(Display.defaults(), false)
 	controls = Controls.new(self)
 	title_cards = not test_mode
 	combat = Combat.new(self)
@@ -277,12 +285,16 @@ func _ready() -> void:
 	dungeons = Dungeons.new(self)
 	story = Story.new(self)
 	if not test_mode: _load_progress()
+	# First start: the graphics profile follows the device (tests keep the fixed defaults).
+	if not test_mode and int(settings.profile) < 0: display.use_profile(Display.detect())
 	controls.apply_saved()
+	display.apply_deadzone()
 	_create_player()
 	_build_ui()
 	_build_world()
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
+	display.apply_window()
 	if smoke: _smoke_test.call_deferred()
 
 func _read_catalog(file: String, key: String) -> Array:
@@ -1634,7 +1646,7 @@ func _physics_process(delta: float) -> void:
 			camera_rig.rotation.y = lerp_angle(camera_rig.rotation.y, atan2(-to_lock.x, -to_lock.z), minf(1, delta * 5))
 	if not menu_open:
 		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if right.length() > .18: _look(right * delta * 2.5 * float(settings.stick))
+		if right.length() > float(settings.get("pad_deadzone", .18)): _look(right * delta * 2.5 * float(settings.stick))
 	if not photo and not menu_open:
 		_update_enemies(delta)
 		_update_patrols(delta)
@@ -2068,8 +2080,8 @@ func _switch_world(index: int) -> bool:
 func _apply_quality() -> void:
 	for material in polished_materials.values():material.rim_enabled=quality>0
 	if is_instance_valid(visual):_rim_quality(visual)
-	Engine.max_fps = 30 if quality == 0 else 60
-	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == 0 else Viewport.MSAA_2X if quality == 1 else Viewport.MSAA_4X
+	# Frame-rate limit, vsync, anti-aliasing and 3D resolution come from the graphics profile (display.gd).
+	if display != null: display.apply_rendering()
 	if sunlight != null: sunlight.shadow_enabled = quality > 0
 	if fill_light != null: fill_light.visible = quality > 0
 	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
@@ -2117,6 +2129,13 @@ func _touch_held(action: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	controls.observe(event)
+	if event is InputEventKey and event.pressed and not event.echo and not Display.mobile():
+		var key := event as InputEventKey
+		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
+			display.toggle_fullscreen()
+			if is_instance_valid(settings_widgets.get("window_mode")): (settings_widgets.window_mode as OptionButton).select(int(settings.window_mode))
+			get_viewport().set_input_as_handled()
+			return
 	if controls.input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -2236,6 +2255,14 @@ func _build_ui() -> void:
 	ui.theme = Holo.build()
 	canvas.add_child(ui)
 	# Hit and low-health feedback sits behind every panel.
+	fps_label = Label.new()
+	fps_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	fps_label.position.y = 4
+	fps_label.add_theme_font_size_override("font_size", 13)
+	fps_label.add_theme_color_override("font_color", Color("#9fffcf"))
+	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fps_label.visible = false
+	ui.add_child(fps_label)
 	vignette = ColorRect.new()
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2324,6 +2351,9 @@ func _build_ui() -> void:
 	menu_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	menu_tabs.add_theme_font_size_override("font_size", 13)
 	menu_column.add_child(menu_tabs)
+	pad_hint = _label("", menu_column, 12)
+	pad_hint.add_theme_color_override("font_color", Color("#9fe8ff"))
+	pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Reise: region travel, campaign journal and this region's open-world progress.
 	var journey := _menu_tab("Reise")
 	var names: Array = []
@@ -2399,20 +2429,44 @@ func _build_ui() -> void:
 	_setting_check("left_handed", "Linkshänder · Stick rechts, Aktionen links", steering)
 	for key in ["hud_scale", "touch_scale", "touch_opacity"]: (settings_widgets[key] as HSlider).value_changed.connect(func(_v: float) -> void: _layout_ui())
 	(settings_widgets["left_handed"] as CheckBox).toggled.connect(func(_v: bool) -> void: _layout_ui())
-	_label("GAMEPAD" + CONTROLS_HELP.get_slice("GAMEPAD", 1), steering, 12)
+	# Controller: dead zone, vibration and button labels.
+	Holo.title(_label("CONTROLLER", steering, 15), 15)
+	_setting_slider("pad_deadzone", "Stick-Totzone", .05, .45, .01, steering)
+	(settings_widgets["pad_deadzone"] as HSlider).value_changed.connect(func(_v: float) -> void: display.apply_deadzone())
+	_setting_check("vibration", "Vibration · Controller, am Handy beim Touch-Spiel", steering)
+	_setting_slider("vibration_strength", "Vibrationsstärke", .1, 1.0, .05, steering)
+	var pad_help := _label(display.pad_text("GAMEPAD" + CONTROLS_HELP.get_slice("GAMEPAD", 1)), steering, 12)
+	_setting_select("pad_style", "Tastensymbole", Display.PAD_STYLES, steering, func(_i: int) -> void: pad_help.text = display.pad_text("GAMEPAD" + CONTROLS_HELP.get_slice("GAMEPAD", 1)))
+	steering.move_child(pad_help, -1)
 	# Tasten: every keyboard binding, rebindable.
 	controls.build_rows(_menu_tab("Tasten"))
 	# Grafik: profile, motion and photo mode.
-	var display := _menu_tab("Grafik")
-	quality_select = _selector("Grafikprofil", ["Performance · Mobil", "Ausgewogen", "Cinematic · PC"], display)
+	var graphics := _menu_tab("Grafik")
+	_setting_select("window_mode", "Anzeige" + ("" if Display.mobile() else " · F11 oder Alt+Enter wechselt"), Display.window_names(), graphics, func(_i: int) -> void: display.apply_window())
+	var profile_names: Array = []
+	for profile in Display.PROFILES: profile_names.append(str(profile.name))
+	profile_names.append("Benutzerdefiniert")
+	profile_select = _selector("Grafikprofil", profile_names, graphics)
+	profile_select.select(int(settings.profile) if int(settings.profile) >= 0 else Display.CUSTOM)
+	profile_select.item_selected.connect(_select_profile)
+	var detected := _label("Dieses Gerät: %s · empfohlen: %s" % [Display.device_text(), Display.PROFILES[Display.detect()].name], graphics, 12)
+	detected.add_theme_color_override("font_color", Color("#9fb8c8"))
+	quality_select = _selector("Detailstufe · Schatten, Vegetation, Sichtweite, Effekte", Display.DETAIL_NAMES, graphics)
 	quality_select.select(quality)
-	quality_select.item_selected.connect(func(i: int): quality = i; _apply_quality())
+	quality_select.item_selected.connect(func(i: int): quality = i; _custom_graphics())
+	_setting_slider("render_scale", "3D-Auflösung", .5, 1.0, .05, graphics)
+	(settings_widgets["render_scale"] as HSlider).value_changed.connect(func(_v: float) -> void: _custom_graphics())
+	_setting_select("fps_limit", "Bildraten-Limit (FPS)", Display.FPS_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_select("msaa", "Kantenglättung (MSAA)", Display.MSAA_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_check("vsync", "VSync · gegen Bildreißen", graphics)
+	(settings_widgets["vsync"] as CheckBox).toggled.connect(func(_v: bool) -> void: display.apply_rendering())
+	_setting_check("show_fps", "Bildrate anzeigen", graphics)
 	motion_check = CheckBox.new()
 	motion_check.text = "Weniger Umgebungsbewegung"
 	motion_check.button_pressed = reduced_motion
-	display.add_child(motion_check)
+	graphics.add_child(motion_check)
 	motion_check.toggled.connect(func(value: bool): reduced_motion = value; _apply_quality())
-	_button("Fotomodus · H", display, _toggle_photo)
+	_button("Fotomodus · H", graphics, _toggle_photo)
 	# Merchant window: buy from the stock, sell what the traveler carries.
 	shop = _panel()
 	ui.add_child(shop)
@@ -2483,6 +2537,8 @@ func _menu_tab(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# A focused control scrolls into view, so the gamepad can reach the whole page.
+	scroll.follow_focus = true
 	menu_tabs.add_child(scroll)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2500,6 +2556,9 @@ func _setting_slider(key: String, title: String, low: float, high: float, step: 
 	slider.custom_minimum_size.y = 34
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(slider)
+	# Sliders draw no focus frame: the caption lights up while the gamepad is on the slider.
+	slider.focus_entered.connect(func() -> void: caption.add_theme_color_override("font_color", Holo.GOLD))
+	slider.focus_exited.connect(func() -> void: caption.remove_theme_color_override("font_color"))
 	var show := func(value: float) -> void: caption.text = "%s · %s" % [title, ("%.1f m" % value) if key == "distance" else ("%d %%" % roundi(value * 100))]
 	show.call(slider.value)
 	slider.value_changed.connect(func(value: float) -> void:
@@ -2508,6 +2567,40 @@ func _setting_slider(key: String, title: String, low: float, high: float, step: 
 		if key == "distance" and not photo: camera_arm.spring_length = value
 		_save_progress())
 	settings_widgets[key] = slider
+
+## A choice stored as an index in the settings.
+func _setting_select(key: String, title: String, values: Array, parent: Node, changed: Callable) -> void:
+	var option := _selector(title, values, parent)
+	option.select(clampi(int(settings[key]), 0, values.size() - 1))
+	option.item_selected.connect(func(index: int) -> void:
+		settings[key] = index
+		changed.call(index)
+		_save_progress())
+	settings_widgets[key] = option
+
+## Applies a graphics profile and shows its values in the controls.
+func _select_profile(index: int) -> void:
+	if index >= Display.PROFILES.size():
+		settings.profile = Display.CUSTOM
+		_save_progress()
+		return
+	display.use_profile(index)
+	applying_profile = true
+	profile_select.select(index)
+	quality_select.select(quality)
+	(settings_widgets["render_scale"] as HSlider).value = float(settings.render_scale)
+	applying_profile = false
+	(settings_widgets["fps_limit"] as OptionButton).select(int(settings.fps_limit))
+	(settings_widgets["msaa"] as OptionButton).select(int(settings.msaa))
+	_apply_quality()
+	notice = "Grafikprofil: " + str(Display.PROFILES[index].name)
+
+## A value changed by hand: the profile becomes custom.
+func _custom_graphics() -> void:
+	if applying_profile: return
+	settings.profile = Display.CUSTOM
+	if profile_select != null: profile_select.select(Display.CUSTOM)
+	_apply_quality()
 
 func _setting_check(key: String, title: String, parent: Node) -> void:
 	var box := CheckBox.new()
@@ -2786,6 +2879,12 @@ func _layout_ui() -> void:
 
 func _refresh_ui() -> void:
 	if hud_text == null or worlds.is_empty(): return
+	if fps_label != null:
+		fps_label.visible = bool(settings.get("show_fps", false)) and not photo
+		if fps_label.visible: fps_label.text = "%d FPS · 3D %d %%" % [Engine.get_frames_per_second(), roundi(float(settings.render_scale) * 100.0)]
+	if pad_hint != null:
+		pad_hint.visible = menu_open and controls.device == "pad"
+		if pad_hint.visible: pad_hint.text = display.pad_text("LB / RB: Reiter · Steuerkreuz oder Stick: auswählen · A: bestätigen · B: zurück · Start: schließen")
 	var world: Dictionary = worlds[selected_world]
 	var state := _progress_for(str(world.id))
 	var bits := int(state.anchors)
@@ -3202,6 +3301,9 @@ func _load_progress() -> void:
 			settings.hud_scale = clampf(float(saved_settings.get("hud_scale", 1.0)), .75, 1.4)
 			settings.touch_scale = clampf(float(saved_settings.get("touch_scale", 1.0)), .75, 1.5)
 			settings.touch_opacity = clampf(float(saved_settings.get("touch_opacity", .85)), .3, 1.0)
+			Display.load_into(settings, saved_settings)
+			# Saves from before the profiles keep their detail level as a custom profile.
+			if not saved_settings.has("profile"): settings.profile = Display.CUSTOM
 			var saved_bindings: Variant = saved_settings.get("bindings", {})
 			settings.bindings = saved_bindings if saved_bindings is Dictionary else {}
 		health = _max_health(_player_level())
@@ -3701,6 +3803,54 @@ func _smoke_test() -> void:
 		_check(str(aircraft.last_plane.data.id) != first_model, "calling again brings the next aircraft model")
 		clock += 3.0
 		aircraft.update(.1)
+	# Display and controller settings: graphics profiles set detail, 3D resolution, frame rate and
+	# anti-aliasing; a change by hand makes the profile custom; the menu scrolls to the focused control;
+	# controller labels follow the chosen style; the stick dead zone reaches the input map.
+	var gfx_before := {"quality": quality, "profile": settings.profile, "render_scale": settings.render_scale, "fps_limit": settings.fps_limit, "msaa": settings.msaa}
+	_select_profile(0)
+	_check(quality == 0 and is_equal_approx(get_viewport().scaling_3d_scale, .6) and Engine.max_fps == 30 and get_viewport().msaa_3d == Viewport.MSAA_DISABLED, "the battery profile lowers detail, 3D resolution and frame rate")
+	_select_profile(4)
+	_check(quality == 2 and is_equal_approx(get_viewport().scaling_3d_scale, 1.0) and Engine.max_fps == 0 and get_viewport().msaa_3d == Viewport.MSAA_4X and quality_select.selected == 2, "the ultra profile raises them and the menu shows it")
+	(settings_widgets["render_scale"] as HSlider).value = .75
+	_check(int(settings.profile) == Display.CUSTOM and profile_select.selected == Display.CUSTOM and is_equal_approx(get_viewport().scaling_3d_scale, .75), "a change by hand makes the profile custom")
+	_check(Display.detect() >= 0 and Display.detect() < Display.PROFILES.size() and not Display.device_text().is_empty(), "the device suggests a graphics profile")
+	for gfx_key in ["window_mode", "fps_limit", "msaa", "render_scale", "vsync", "show_fps", "pad_deadzone", "vibration", "pad_style"]:
+		_check(settings_widgets.has(gfx_key), "the menu offers %s" % gfx_key)
+	var gfx_mode := int(settings.window_mode)
+	display.toggle_fullscreen()
+	_check(int(settings.window_mode) != gfx_mode, "F11 switches between window and fullscreen")
+	settings.window_mode = gfx_mode
+	settings.show_fps = true
+	_refresh_ui()
+	_check(fps_label.visible and fps_label.text.contains("FPS"), "the frame-rate display can be shown")
+	settings.show_fps = false
+	settings.pad_style = 2
+	_check(display.pad_text("A springen · B ausweichen · LT blocken") == "Kreuz springen · Kreis ausweichen · L2 blocken" and display.pad_label(JOY_BUTTON_Y) == "Dreieck", "PlayStation labels replace the Xbox names")
+	settings.pad_style = 3
+	_check(display.pad_label(JOY_BUTTON_A) == "B" and display.pad_label("RT") == "ZR", "Nintendo labels follow the button positions")
+	settings.pad_style = 0
+	settings.pad_deadzone = .32
+	display.apply_deadzone()
+	_check(is_equal_approx(InputMap.action_get_deadzone("forward"), .32) and is_equal_approx(InputMap.action_get_deadzone("ui_down"), .32), "the stick dead zone reaches movement and menu navigation")
+	settings.pad_deadzone = .2
+	display.apply_deadzone()
+	var gfx_scrolls := true
+	for page in menu_tabs.get_children(): gfx_scrolls = gfx_scrolls and (page as ScrollContainer).follow_focus
+	_check(gfx_scrolls, "every menu page scrolls to the focused control")
+	menu_open = true
+	controls.device = "pad"
+	menu_tabs.current_tab = menu_tabs.get_tab_count() - 1
+	controls.focus_menu()
+	var gfx_focus := get_viewport().gui_get_focus_owner()
+	_check(gfx_focus != null and menu_tabs.get_current_tab_control().is_ancestor_of(gfx_focus), "the gamepad focus lands on the open menu page")
+	_refresh_ui()
+	_check(pad_hint.visible and pad_hint.text.contains("Reiter"), "the menu shows controller hints")
+	menu_open = false
+	controls.device = "kbm"
+	menu_tabs.current_tab = 0
+	quality = int(gfx_before.quality)
+	for gfx_key in ["profile", "render_scale", "fps_limit", "msaa"]: settings[gfx_key] = gfx_before[gfx_key]
+	_apply_quality()
 	# The traveler's legs stop running in the air; the airborne tuck carries the jump.
 	pose.air = 1.0
 	player.position.y += 3.0

@@ -89,7 +89,10 @@ static func build() -> Theme:
 		theme.set_color("font_pressed_color", type, Color("#031216"))
 		theme.set_color("font_disabled_color", type, Color(MUTED, .6))
 	var empty := StyleBoxEmpty.new()
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]: theme.set_stylebox(state, "CheckBox", empty)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]: theme.set_stylebox(state, "CheckBox", empty)
+	# Gamepad focus stays visible on every control: a cyan frame on boxes, sliders and tabs.
+	var ring := _button(Color(CYAN, .06), CYAN, 2)
+	for type in ["CheckBox", "HSlider", "LineEdit"]: theme.set_stylebox("focus", type, ring)
 	theme.set_color("font_color", "CheckBox", TEXT)
 	theme.set_color("font_hover_color", "CheckBox", Color.WHITE)
 	theme.set_color("font_pressed_color", "CheckBox", CYAN)
@@ -113,7 +116,7 @@ static func build() -> Theme:
 	theme.set_stylebox("tab_selected", "TabContainer", selected)
 	theme.set_stylebox("tab_unselected", "TabContainer", unselected)
 	theme.set_stylebox("tab_hovered", "TabContainer", hovered)
-	theme.set_stylebox("tab_focus", "TabContainer", empty)
+	theme.set_stylebox("tab_focus", "TabContainer", ring)
 	theme.set_stylebox("panel", "TabContainer", glass(CYAN, Color(.01, .03, .05, .55), 10, 10))
 	theme.set_color("font_selected_color", "TabContainer", Color.WHITE)
 	theme.set_color("font_unselected_color", "TabContainer", MUTED)
@@ -128,7 +131,7 @@ static func build() -> Theme:
 	# Sliders and scroll bars as thin neon rails.
 	theme.set_stylebox("slider", "HSlider", _line(Color(CYAN, .18), 2))
 	theme.set_stylebox("grabber_area", "HSlider", _line(Color(CYAN, .85), 2))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", _line(CYAN, 2))
+	theme.set_stylebox("grabber_area_highlight", "HSlider", _line(GOLD, 3))
 	var rail := StyleBoxFlat.new()
 	rail.bg_color = Color(CYAN, .05)
 	rail.content_margin_left = 3

@@ -187,7 +187,9 @@ func _melee_hit() -> void:
 		landed += 1
 	hits_landed += landed
 	if landed > 0 and not game.reduced_motion: shake = .18 if heavy else .1
-	if landed > 0: hitstop(.075 if heavy else .035)
+	if landed > 0:
+		hitstop(.075 if heavy else .035)
+		if game.display != null: game.display.rumble(.25 if heavy else .12, .45 if heavy else .0, .12 if heavy else .06)
 	_slash(reach, float(profile.arc), Color(str(profile.color)), heavy)
 	if heavy and profile.has("special") and float(attack.charge) >= .5: earned += _special(str(profile.special), damage, Color(str(profile.color)), facing)
 	game._grant_xp(earned)
@@ -342,6 +344,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 	if damage > 0:
 		flinch_at = game.clock
 		if not game.reduced_motion: shake = maxf(shake, .08)
+		if game.display != null: game.display.rumble(.35, clampf(damage / 25.0, .2, 1.0), .18)
 	if game.health == 0: game._respawn.call_deferred()
 
 # ---------------------------------------------------------------- utility actions
