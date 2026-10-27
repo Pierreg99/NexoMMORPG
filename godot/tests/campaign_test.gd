@@ -39,7 +39,7 @@ func _new_game() -> bool:
 	# Combat remains production code; scripted positioning/clock progression avoids
 	# frame-rate dependent chasing and waiting minutes for all spell cooldowns.
 	game.set_physics_process(false)
-	return _require(game.worlds.size() == 12, "All twelve production world definitions load.")
+	return _require(game.campaign_count == 12 and game.worlds.size() == 20, "All twelve campaign regions and eight realms load.")
 
 func _next_cast() -> void:
 	for ready_at in game.cooldowns.values():
@@ -122,7 +122,8 @@ func _legacy_save_resume() -> bool:
 	game._load_progress()
 	if not _require(game._switch_world(11), "An old completed v1 save retains Endworld access."): return false
 	if not _require(game.essence == 600 and game._next_campaign_world() == -1, "Old v1 migration preserves all genuine region claims and six hundred essence."): return false
-	for world in game.worlds:
+	# Old saves know only the twelve campaign regions; the realms start fresh.
+	for world in game.worlds.slice(0, game.campaign_count):
 		var state: Dictionary = game.progress[world.id]
 		if not _require(int(state.defeated) == 7, "Old activated anchors migrate to defeated guardian flags."): return false
 	for enemy in game.enemies:

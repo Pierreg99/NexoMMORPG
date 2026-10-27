@@ -11,6 +11,9 @@ extends RefCounted
 ##   the hydra) unless the stump burns.
 ## - Chimäre: circles and pounces, breathes fire from the lion's jaws, and the serpent tail bites what
 ##   stands behind it.
+## The realm variants (enemies.json "behaviour") fight like one of the four: Dämon like a gargoyle that
+## never sits as stone, Seraph and Seelenwraith like the vampire lord with a beam of their own colour,
+## Xenomorph like the chimera, and the infernal, abyssal and swarm hydras like the hydra.
 
 const MYTHIC := ["gargoyle", "vampire", "hydra", "chimera"]
 
@@ -26,7 +29,11 @@ func reset() -> void:
 	pending.clear()
 
 func handles(id: String) -> bool:
-	return id in MYTHIC
+	return kind_of(id) in MYTHIC
+
+## The behaviour a role fights with: its own id, or the mythic body it borrows.
+func kind_of(id: String) -> String:
+	return str(roles.role(id).get("behaviour", id))
 
 ## Initial state after spawning or a respawn.
 func prepare(patrol: Dictionary) -> void:
@@ -35,7 +42,15 @@ func prepare(patrol: Dictionary) -> void:
 	patrol.state = ""
 	patrol.elite = bool(spec.get("elite", false))
 	patrol.turn_rate = float(spec.get("turn", 7.0))
-	match str(patrol.role):
+	match kind_of(str(patrol.role)):
+		"gargoyle" when not bool(spec.get("perch", true)):
+			# Demons hunt on the wing from the start.
+			patrol.state = "grounded"
+			patrol.state_until = 0.0
+			patrol.flying = false
+			patrol.taken = 1.0
+			patrol.orbit = randf() * TAU
+			if visual.has_method("set_awake"): visual.set_awake(1.0)
 		"gargoyle":
 			patrol.state = "perch"
 			patrol.flying = false
@@ -69,7 +84,7 @@ func step(patrol: Dictionary, spec: Dictionary, delta: float, distance: float, a
 	var to: Vector3 = game.player.position - body.position
 	to.y = 0
 	var speed: float = roles.CHASE * float(patrol.get("speed_factor", 1.0)) * (.5 if float(game.clock) < float(patrol.get("slow_until", 0.0)) else 1.0)
-	match str(patrol.role):
+	match kind_of(str(patrol.role)):
 		"gargoyle": return _gargoyle(patrol, spec, delta, distance, to, speed, aggro)
 		"vampire": return _vampire(patrol, spec, delta, distance, to, speed, aggro)
 		"hydra": return _hydra(patrol, spec, delta, distance, to, speed, aggro)
@@ -189,10 +204,16 @@ func _rooted_air(patrol: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- vampire lord
 
-func _bats(at: Vector3) -> void:
+## The colour a role's effects take: its own for the realm variants, the original otherwise.
+func _tone(patrol: Dictionary, key: String, fallback: String) -> Color:
+	var spec: Dictionary = roles.role(str(patrol.get("role", "")))
+	return Color(str(spec.get(key, fallback))) if spec.has("behaviour") else Color(fallback)
+
+## A swarm of bats (vampire lord), a burst of light (seraph) or shadow wisps (wraith).
+func _bats(at: Vector3, tone: Color) -> void:
 	var root: Node3D = game.fx._root(at + Vector3.UP * 1.2)
-	game.fx._particles(root, Color("#2a0a14"), 40, .8, Vector2(3, 7), 180, Vector3(0, 1.5, 0), Vector2(1.2, 2.4), .5)
-	game.fx._particles(root, Color("#c0102a"), 14, .6, Vector2(1, 3), 180, Vector3.ZERO, Vector2(.5, 1.0), .4)
+	game.fx._particles(root, tone.darkened(.85) if tone.v < .9 else tone.lightened(.3), 40, .8, Vector2(3, 7), 180, Vector3(0, 1.5, 0), Vector2(1.2, 2.4), .5)
+	game.fx._particles(root, tone, 14, .6, Vector2(1, 3), 180, Vector3.ZERO, Vector2(.5, 1.0), .4)
 	game.fx._add(root, 1.0, func(_node: Node3D, _t: float) -> void: pass)
 
 func _beam(patrol: Dictionary) -> MeshInstance3D:
@@ -204,7 +225,7 @@ func _beam(patrol: Dictionary) -> MeshInstance3D:
 	mesh.height = 1.0
 	mesh.radial_segments = 8
 	beam.mesh = mesh
-	beam.material_override = game.fx._material(Color("#ff1a3a"), .7, 10.0)
+	beam.material_override = game.fx._material(Color(str(roles.role(str(patrol.role)).get("beamColor", "#ff1a3a"))), .7, 10.0)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	game.world_root.add_child(beam)
 	patrol.beam = beam
@@ -237,7 +258,7 @@ func _vampire(patrol: Dictionary, spec: Dictionary, delta: float, distance: floa
 				visual.visible = true
 				body.collision_layer = 4
 				visual.rotation.y = atan2(game.player.position.x - spot.x, game.player.position.z - spot.z)
-				_bats(body.position)
+				_bats(body.position, _tone(patrol, "beamColor", "#c0102a"))
 				patrol.state = "windup"
 				patrol.state_until = now + .4
 				roles.play_attack(patrol, .8)
@@ -261,7 +282,7 @@ func _vampire(patrol: Dictionary, spec: Dictionary, delta: float, distance: floa
 				var bite := float(patrol.damage) * float(spec.get("drain", .3))
 				if roles.strike(patrol, bite):
 					patrol.health = minf(float(patrol.max_health), float(patrol.health) + bite * 1.5)
-					game.fx.sparks(body.position + Vector3.UP * 1.4, Color("#ff1a3a"), false)
+					game.fx.sparks(body.position + Vector3.UP * 1.4, _tone(patrol, "beamColor", "#ff1a3a"), false)
 			if now >= float(patrol.state_until):
 				_end_beam(patrol)
 				patrol.state = ""
@@ -277,7 +298,7 @@ func _vampire(patrol: Dictionary, spec: Dictionary, delta: float, distance: floa
 				patrol.state = "blink"
 				patrol.state_until = now + .55
 				patrol.blink_ready = now + float(spec.get("blink", 8.0))
-				_bats(body.position)
+				_bats(body.position, _tone(patrol, "beamColor", "#c0102a"))
 				visual.visible = false
 				body.collision_layer = 0
 			elif distance > 3.5 and distance < 9.0 and now >= float(patrol.drain_ready):
@@ -323,7 +344,7 @@ func _hydra(patrol: Dictionary, spec: Dictionary, delta: float, distance: float,
 		var k: int = heads[randi() % heads.size()]
 		if visual.has_method("sever"): visual.sever(k)
 		stumps[k] = now + float(spec.get("regrow", 9.0))
-		game.fx.sparks(visual.mouth_position(k) if visual.has_method("mouth_position") else body.position + Vector3.UP * 3.0, Color("#9dff5a"), true)
+		game.fx.sparks(visual.mouth_position(k) if visual.has_method("mouth_position") else body.position + Vector3.UP * 3.0, _tone(patrol, "color", "#9dff5a"), true)
 		game.notice = "Ein Hydrakopf fällt! Feuer am Stumpf verhindert, dass er nachwächst."
 	for k in stumps.keys():
 		if _burning(patrol):
@@ -347,7 +368,7 @@ func _hydra(patrol: Dictionary, spec: Dictionary, delta: float, distance: float,
 				patrol.breath_tick = now + .25
 				var mouth: Vector3 = visual.mouth_position(2) if visual.has_method("mouth_position") else body.position + Vector3.UP * 3.5
 				var aim: Vector3 = (game.player.position + Vector3.UP - mouth).normalized()
-				game.dragons._breath(mouth, aim, Color("#9dff5a"), 30)
+				game.dragons._breath(mouth, aim, _tone(patrol, "color", "#9dff5a"), 30)
 				var hit: Vector3 = game.player.position + Vector3.UP - mouth
 				if hit.length() < float(spec.get("breathRange", 11.0)) and hit.normalized().dot(aim) > .85:
 					roles.strike(patrol, float(patrol.damage) * float(spec.get("breathDamage", .35)))
@@ -370,7 +391,7 @@ func _hydra(patrol: Dictionary, spec: Dictionary, delta: float, distance: float,
 				spot.y = game._ground(spot.x, spot.z)
 				roles.ring(spot, 1.6, .55, roles.WARN)
 				if visual.has_method("strike"): visual.strike(k)
-				pending.append({"at": now + .58, "spot": spot, "damage": float(patrol.damage), "owner": patrol, "radius": 1.7, "color": Color("#9dff5a")})
+				pending.append({"at": now + .58, "spot": spot, "damage": float(patrol.damage), "owner": patrol, "radius": 1.7, "color": _tone(patrol, "color", "#9dff5a")})
 				patrol.ready_at = now + float(patrol.interval) * 5.0 / maxf(1.0, heads.size()) * .5
 			roles.drive(patrol, to if distance > reach * .8 else Vector3.ZERO, speed, delta, to)
 	return true
@@ -389,7 +410,7 @@ func _chimera(patrol: Dictionary, spec: Dictionary, delta: float, distance: floa
 		patrol.tail_ready = now + float(spec.get("tailCooldown", 3.0))
 		if visual.has_method("tail_strike"): visual.tail_strike()
 		var spot: Vector3 = game.player.position
-		pending.append({"at": now + .3, "spot": spot, "damage": float(patrol.damage) * .8, "owner": patrol, "radius": 1.6, "color": Color("#9dff5a")})
+		pending.append({"at": now + .3, "spot": spot, "damage": float(patrol.damage) * .8, "owner": patrol, "radius": 1.6, "color": _tone(patrol, "color", "#9dff5a")})
 	match str(patrol.state):
 		"windup":
 			roles.drive(patrol, Vector3.ZERO, 0.0, delta, to)
@@ -416,7 +437,7 @@ func _chimera(patrol: Dictionary, spec: Dictionary, delta: float, distance: floa
 				patrol.breath_tick = now + .22
 				var mouth: Vector3 = visual.mouth_position() if visual.has_method("mouth_position") else body.position + Vector3.UP * 1.3
 				var aim: Vector3 = (game.player.position + Vector3.UP * .8 - mouth).normalized()
-				game.dragons._breath(mouth, aim, Color("#ff8a2a"), 24)
+				game.dragons._breath(mouth, aim, _tone(patrol, "color", "#ff8a2a"), 24)
 				var hit: Vector3 = game.player.position + Vector3.UP - mouth
 				if hit.length() < float(spec.get("breathRange", 8.0)) and hit.normalized().dot(aim) > .8:
 					roles.strike(patrol, float(patrol.damage) * float(spec.get("breathDamage", .3)))
@@ -467,7 +488,7 @@ func update(_delta: float) -> void:
 func markers() -> Array:
 	var rows: Array = []
 	for patrol in game.patrols:
-		if float(patrol.health) <= 0 or not str(patrol.get("role", "")) in ["hydra", "vampire"]: continue
+		if float(patrol.health) <= 0 or not kind_of(str(patrol.get("role", ""))) in ["hydra", "vampire"]: continue
 		var spec: Dictionary = roles.role(str(patrol.role))
-		rows.append([(patrol.body as Node3D).position, Color(str(spec.get("color", "#ff3a4a"))), 5.0 if str(patrol.role) == "hydra" else 4.0, str(spec.name)])
+		rows.append([(patrol.body as Node3D).position, Color(str(spec.get("color", "#ff3a4a"))), 5.0 if kind_of(str(patrol.role)) == "hydra" else 4.0, str(spec.name)])
 	return rows

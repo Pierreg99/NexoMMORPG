@@ -11,6 +11,16 @@ uniform float belly = 0.0;
 uniform vec4 inner_color : source_color = vec4(.4, .05, .08, 1.0);
 uniform bool two_tone = false;
 uniform float sheen = 0.0;
+// Realm variants: the part colours shift toward `recolor` (keeping their light and dark), cracks glow
+// (demons, the infernal hydra) and a ghostly rim lights the wraith.
+uniform vec4 recolor : source_color = vec4(1.0);
+uniform float recolor_amount = 0.0;
+// Raises dark parts toward the new colour (white and gold robes over a black coat).
+uniform float recolor_lift = 0.0;
+uniform float veins = 0.0;
+uniform vec4 vein_glow : source_color = vec4(1.0, .4, .1, 1.0);
+uniform float ghost = 0.0;
+uniform vec4 ghost_color : source_color = vec4(.35, .95, .85, 1.0);
 
 varying vec3 local_pos;
 varying vec3 local_normal;
@@ -37,6 +47,7 @@ void vertex() {
 void fragment() {
 	// Part colours are authored in sRGB.
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	if (recolor_amount > 0.0) base = mix(base, recolor.rgb * max(dot(base, vec3(.2126, .7152, .0722)) * 2.8, recolor_lift), recolor_amount);
 	float n = noise(local_pos * 7.0) * .55 + noise(local_pos * 19.0) * .3 + noise(local_pos * 47.0) * .15;
 	float rough = .8;
 	float spec = .4;
@@ -69,6 +80,11 @@ void fragment() {
 	if (belly > 0.0) base = mix(base, belly_color.rgb * (.85 + .25 * n), belly * smoothstep(-.05, -.55, local_normal.y));
 	if (two_tone && !FRONT_FACING) base = inner_color.rgb * (.85 + .2 * n);
 	ALBEDO = base;
+	if (veins > 0.0) {
+		float vein = 1.0 - smoothstep(.0, .03, abs(noise(local_pos * 4.5 + 3.0) - .5));
+		EMISSION = vein_glow.rgb * vein * veins * 2.5;
+	}
+	if (ghost > 0.0) EMISSION += ghost_color.rgb * pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5) * ghost * 1.6;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 }

@@ -18,16 +18,21 @@ const LAYERS := {
 	"leaves": {"amount": 140, "size": .09, "color": "#b5a03c", "fall": Vector3(.6, -.9, .3), "spread": .7, "life": 12.0},
 	"fireflies": {"amount": 160, "size": .05, "color": "#d6ff7a", "fall": Vector3(0, .05, 0), "spread": 1.0, "life": 8.0, "glow": true},
 	"sparkles": {"amount": 300, "size": .045, "color": "#cfc8ff", "fall": Vector3(0, .1, 0), "spread": 1.0, "life": 7.0, "glow": true},
-	"motes": {"amount": 260, "size": .06, "color": "#79eaff", "fall": Vector3(0, .25, 0), "spread": 1.0, "life": 9.0, "glow": true}}
+	"motes": {"amount": 260, "size": .06, "color": "#79eaff", "fall": Vector3(0, .25, 0), "spread": 1.0, "life": 9.0, "glow": true},
+	# Realms: glowing spores rising in the dark, and slow cloud wisps drifting past the plateaus.
+	"spores": {"amount": 320, "size": .07, "color": "#5af0d0", "fall": Vector3(.05, .35, .05), "spread": 1.0, "life": 10.0, "glow": true},
+	"clouds": {"amount": 90, "size": 2.4, "color": "#ffffff", "fall": Vector3(1.4, .02, .4), "spread": .3, "life": 16.0}}
 const REGION := {"auralis": ["pollen"], "verdant": ["leaves", "pollen"], "frostspire": ["snow"], "emberforge": ["ash", "embers"],
 	"tideglass": ["pollen"], "umbral": ["rain", "fireflies"], "sunscar": ["sand"], "celestial": ["sparkles"],
 	"hyper-dimension": ["motes"], "quantum-realms": ["motes"], "devil-haze-sky": ["embers", "ash"], "endworld": ["ash", "sparkles"]}
 
 var layers: Array = []
 
-func setup(region: String, accent: Color, quality: int) -> void:
+func setup(region: String, accent: Color, quality: int, kinds: Variant = []) -> void:
 	name = "Weather"
-	for kind in REGION.get(region, []):
+	var chosen: Array = kinds if kinds is Array and not (kinds as Array).is_empty() else REGION.get(region, [])
+	for kind in chosen:
+		if not LAYERS.has(kind): continue
 		var spec: Dictionary = LAYERS[kind]
 		var particles := CPUParticles3D.new()
 		particles.name = kind.capitalize()
@@ -45,7 +50,7 @@ func setup(region: String, accent: Color, quality: int) -> void:
 		particles.scale_amount_min = .6
 		particles.scale_amount_max = 1.4
 		var color := Color(str(spec.color))
-		if kind in ["motes", "sparkles"]: color = color.lerp(accent, .5)
+		if kind in ["motes", "sparkles", "spores"]: color = color.lerp(accent, .5)
 		var ramp := Gradient.new()
 		ramp.set_color(0, Color(color, 0.0))
 		ramp.add_point(.15, Color(color, .9))

@@ -3,7 +3,9 @@ extends RefCounted
 ## along +Y, its flat in the X axis. Blades are faceted lofts with a diamond cross-section, a raised
 ## ridge and a sharpened curve to the tip; their glowing cores, rings and vents use the additive
 ## energy shader. Plasmaklinge (curved energy katana), Gravhammer (hex head with a gravity ring),
-## Pulsspeer (spear with side prongs and pulse rings).
+## Pulsspeer (spear with side prongs and pulse rings). Realm weapons: Seelensense (scythe with a soul
+## edge), Seraphklinge (golden longsword with a winged guard), Infernoaxt (obsidian axe with lava veins),
+## Sternenlanze (silver lance with a star core), Prismaklinge (crystal blade in shifting colours).
 
 const FxShader = preload("res://shaders/power_fx.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
@@ -141,4 +143,63 @@ static func build(id: String) -> Node3D:
 			_add(root, blade(.38, .03, .006, .0), core, Vector3(0, 1.77, 0))
 			for side in [-1.0, 1.0]:
 				_add(root, blade(.16, .03, .012, .0), gold, Vector3(side * .03, 1.74, 0), Vector3(0, 0, -side * .55))
+		"item-soulscythe":
+			var bone := _metal(Color("#d8ceb2"), .1, .7)
+			var dark := _metal(Color("#14181c"), .7, .35)
+			var soul := _energy(Color("#5af0d0"), .6)
+			_grip(root, .3, .022, dark, bone, soul)
+			_add(root, _cylinder(.019, .022, 1.5, 10), dark, Vector3(0, 1.0, 0))
+			for k in range(4): _add(root, _torus(.03, .006), soul, Vector3(0, .45 + k * .32, 0))
+			_add(root, _cylinder(.035, .03, .1, 8), bone, Vector3(0, 1.75, 0))
+			# The curved blade leaves the shaft sideways and sweeps down.
+			_add(root, blade(.85, .14, .018, -.32), dark, Vector3(0, 1.74, 0), Vector3(0, 0, -PI * .5))
+			_add(root, blade(.86, .07, .006, -.33), soul, Vector3(0, 1.73, 0), Vector3(0, 0, -PI * .5))
+		"item-seraphblade":
+			var gold := _metal(Color("#e8c060"), .95, .2)
+			var steel := _metal(Color("#f2f0ea"), .9, .12)
+			var light := _energy(Color("#ffe08a"), .5)
+			_grip(root, .24, .021, _metal(Color("#f4ecd8"), .2, .6), gold, light)
+			# Feathered wing guard: four swept vanes per side.
+			for side in [-1.0, 1.0]:
+				for k in range(4):
+					_add(root, blade(.12 + k * .03, .035, .01, .0), gold, Vector3(side * .02, .27 + k * .005, 0), Vector3(0, 0, -side * (1.05 + k * .22)))
+			_add(root, blade(1.02, .07, .02, .0), steel, Vector3(0, .29, 0))
+			_add(root, blade(.9, .02, .022, .0), light, Vector3(0, .32, 0))
+		"item-infernoaxe":
+			var obsidian := _metal(Color("#140c10"), .4, .14)
+			var iron := _metal(Color("#3a3434"), .85, .4)
+			var lava := _energy(Color("#ff4a12"), .7)
+			_grip(root, .34, .027, iron, obsidian, lava)
+			_add(root, _cylinder(.022, .026, .8, 10), obsidian, Vector3(0, .74, 0))
+			for k in range(3): _add(root, _torus(.034, .007), lava, Vector3(0, .5 + k * .16, 0))
+			# Double-bitted head: two bits flaring from the haft to a tall edge, the edges glowing.
+			for side in [-1.0, 1.0]:
+				_add(root, _cylinder(.19, .05, .3, 4), obsidian, Vector3(side * .17, 1.14, 0), Vector3(0, 0, -side * PI * .5), Vector3(1, 1, .2))
+				_add(root, Architecture.beveled_box(Vector3(.03, .37, .045), .006), lava, Vector3(side * .325, 1.14, 0))
+				_add(root, _cylinder(.1, .03, .2, 4), lava, Vector3(side * .13, 1.14, 0), Vector3(0, 0, -side * PI * .5), Vector3(1, 1, .24))
+			_add(root, _cylinder(.05, .05, .18, 8), iron, Vector3(0, 1.14, 0))
+			_add(root, blade(.18, .05, .03, .0), obsidian, Vector3(0, 1.22, 0))
+		"item-starlance":
+			var silver := _metal(Color("#dfe6f0"), .95, .15)
+			var deep := _metal(Color("#1a2238"), .7, .35)
+			var star := _energy(Color("#a8c8ff"), .7)
+			_grip(root, .3, .02, deep, silver, star)
+			_add(root, _cylinder(.017, .022, 1.55, 12), silver, Vector3(0, 1.07, 0))
+			var core := SphereMesh.new()
+			core.radius = .05
+			core.height = .1
+			_add(root, core, star, Vector3(0, 1.86, 0))
+			_add(root, _torus(.07, .008), silver, Vector3(0, 1.86, 0), Vector3(PI * .5, 0, 0))
+			_add(root, _torus(.07, .008), silver, Vector3(0, 1.86, 0), Vector3(PI * .5, PI * .5, 0))
+			_add(root, blade(.5, .06, .022, .0), silver, Vector3(0, 1.9, 0))
+			_add(root, blade(.46, .025, .024, .0), star, Vector3(0, 1.92, 0))
+		"item-prismblade":
+			var crystal := _energy(Color("#ff8ad8"), .3)
+			var facet := _energy(Color("#8ae0ff"), .5)
+			var silver := _metal(Color("#e8e0f4"), .85, .2)
+			_grip(root, .22, .02, _metal(Color("#5a4ab0"), .4, .4), silver, facet)
+			_add(root, _cylinder(.07, .07, .03, 6), silver, Vector3(0, .25, 0), Vector3.ZERO, Vector3(1.3, 1, .6))
+			_add(root, blade(.86, .1, .03, .04), crystal, Vector3(0, .26, 0))
+			_add(root, blade(.7, .05, .034, .03), facet, Vector3(0, .3, 0))
+			for side in [-1.0, 1.0]: _add(root, blade(.16, .03, .015, .0), facet, Vector3(side * .05, .26, 0), Vector3(0, 0, -side * .5))
 	return root

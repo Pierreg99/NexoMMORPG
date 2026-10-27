@@ -34,7 +34,7 @@ func layout_for(world_index: int) -> Array:
 	if not layouts.has(world_index):
 		var biome := int(game.worlds[world_index].biome)
 		# Only the homes this region actually uses are reserved.
-		var homes: Array = game._patrol_homes().slice(0, int(game.worldscale.patrol.countByRegion[world_index]))
+		var homes: Array = game._patrol_homes().slice(0, game._patrol_count(world_index))
 		layouts[world_index] = OW.layout(biome, world_index, homes, _boxes(biome))
 	return layouts[world_index]
 
@@ -64,7 +64,7 @@ func build() -> void:
 				game._model("prop-crate", game.world_root, entry.position + Vector3(.9, 0, -.6), "")
 				game._model("prop-lantern", game.world_root, entry.position + Vector3(.9, .82, -.6), "")
 				game._solid_box(entry.position + Vector3(0, .9, 0), Vector3(.7, 1.8, .7))
-				entry.title = "Händlerin Lyra"
+				entry.title = str(game.worlds[game.selected_world].get("merchant", {}).get("name", "Händlerin Lyra"))
 			"quest":
 				entry.node = game._model("nexus-scout-mini-pilot", game.world_root, entry.position)
 				game.ActorLook.apply(game, entry.node, "npc", Color("#9fc8ff"))
@@ -206,7 +206,10 @@ func open_chest(entry: Dictionary) -> bool:
 	if entry.has("camp") and not (int(s.camps) & (1 << int(entry.camp))):
 		game.notice = "Die Lagerwachen bewachen diese Truhe noch."
 		return false
-	var loot := OW.chest_loot(game.selected_world, int(entry.id), game.inventory)
+	var loot := OW.chest_loot(game.difficulty(), int(entry.id), game.inventory)
+	# Realm chests also hold the realm's own treasure.
+	var material := str(game.worlds[game.selected_world].get("material", ""))
+	if not material.is_empty(): loot.items[material] = int(loot.items.get(material, 0)) + 1 + int(entry.id) % 3
 	s.chests = int(s.chests) | bit
 	game.gold += int(loot.gold)
 	var names: PackedStringArray = ["%d Gold" % loot.gold]
@@ -222,7 +225,7 @@ func open_chest(entry: Dictionary) -> bool:
 func read_shrine(entry: Dictionary) -> bool:
 	var s := state()
 	var bit := 1 << int(entry.id)
-	var lines: Array = OW.LORE.get(str(game.worlds[game.selected_world].id), ["…", "…"])
+	var lines: Array = OW.LORE.get(str(game.worlds[game.selected_world].id), game.worlds[game.selected_world].get("lore", ["…", "…"]))
 	var lore := "„%s“" % lines[int(entry.id) % lines.size()]
 	game.notice = lore
 	if int(s.lore) & bit: return false
@@ -246,7 +249,7 @@ func talk_quest() -> void:
 		2: game.notice = "Ilka: „Das Lager ist frei? Komm zu mir, ich habe deinen Lohn.“"
 		3:
 			if before == 2:
-				var reward := OW.quest_reward(game.selected_world)
+				var reward := OW.quest_reward(game.difficulty())
 				game.gold += int(reward.gold)
 				game._grant_xp(int(reward.xp))
 				game.notice = "Ilka: „Gute Arbeit.“ · Kopfgeld: +%d Gold, +%d EP" % [reward.gold, reward.xp]
@@ -264,7 +267,12 @@ func alerted(target: Dictionary) -> bool:
 ## Gold and camp progress for a defeated patrol or camp member; returns experience.
 func defeated(target: Dictionary) -> int:
 	var elite: bool = target.get("elite", false)
-	var gold := OW.patrol_gold(game.selected_world, elite)
+	var gold := OW.patrol_gold(game.difficulty(), elite)
+	# Foes in a realm drop its treasure now and then.
+	var material := str(game.worlds[game.selected_world].get("material", ""))
+	if not material.is_empty() and (elite or randf() < .45):
+		game.inventory[material] = mini(999, int(game.inventory.get(material, 0)) + (2 if elite else 1))
+		game.combat.damage_number(target.body.position + Vector3.UP * 3.4, "+ " + game._item_label(material), Color("#9fe8ff"))
 	game.gold += gold
 	game.combat.damage_number(target.body.position + Vector3.UP * 3.0, "+%d Gold" % gold, Color("#ffd166"))
 	if target.has("camp"):
@@ -279,7 +287,7 @@ func defeated(target: Dictionary) -> int:
 			game.notice = "Feindlager befreit! Die Lagertruhe ist jetzt zugänglich."
 			game._save_progress()
 	# Wilderness pack members are worth their role (a Koloss twice a grunt).
-	return int(round(Rules.patrol_reward(game.selected_world) * (3 if elite else 1) * (1 + int(target.get("tier", 0))) * float(target.get("xp_factor", 1.0))))
+	return int(round(Rules.patrol_reward(game.difficulty()) * (3 if elite else 1) * (1 + int(target.get("tier", 0))) * float(target.get("xp_factor", 1.0))))
 
 func update(delta: float) -> void:
 	var biome := int(game.worlds[game.selected_world].biome)

@@ -338,7 +338,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 			guard_broken_until = game.clock + 1.0
 			game.notice = "Deckung durchbrochen!"
 	# Every armor piece carried reduces what still gets through.
-	var damage := float(guard.damage) * (1.0 - OW.armor_reduction(game.inventory))
+	var damage := float(guard.damage) * maxf(.4, 1.0 - OW.armor_reduction(game.inventory) - game.realm_armor())
 	if damage > 0: damage = game.heroes.incoming(damage)
 	game.health = maxf(0, game.health - damage)
 	if damage > 0:

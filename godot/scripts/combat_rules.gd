@@ -19,6 +19,17 @@ const WEAPONS := {
 		"windup": .26, "strike": .42, "duration": .78, "poses": ["sweep", "overhead", "overhead"], "stamina": 12.0, "push": 4.0, "color": "#9b7bff", "special": "quake"},
 	"item-pulsespear": {"name": "Pulsspeer", "damage": [22.0, 24.0, 36.0], "reach": 3.4, "arc": 1.1,
 		"windup": .14, "strike": .26, "duration": .5, "poses": ["thrust", "thrust", "sweep"], "stamina": 8.0, "push": 2.4, "color": "#ffd166", "special": "lunge"},
+	# Realm weapons, sold by the realms' merchants (realms.json).
+	"item-soulscythe": {"name": "Seelensense", "damage": [26.0, 26.0, 40.0], "reach": 3.0, "arc": 2.8,
+		"windup": .18, "strike": .32, "duration": .6, "poses": ["sweep", "sweep", "overhead"], "stamina": 9.0, "push": 2.6, "color": "#5af0d0", "special": "wave"},
+	"item-seraphblade": {"name": "Seraphklinge", "damage": [24.0, 26.0, 38.0], "reach": 2.6, "arc": 2.1,
+		"windup": .11, "strike": .22, "duration": .44, "poses": ["slash_r", "slash_l", "overhead"], "stamina": 7.0, "push": 2.0, "color": "#ffe08a", "special": "wave"},
+	"item-infernoaxe": {"name": "Infernoaxt", "damage": [33.0, 33.0, 58.0], "reach": 2.7, "arc": 2.3,
+		"windup": .28, "strike": .44, "duration": .8, "poses": ["overhead", "sweep", "overhead"], "stamina": 12.0, "push": 4.2, "color": "#ff4a12", "special": "quake"},
+	"item-starlance": {"name": "Sternenlanze", "damage": [25.0, 27.0, 41.0], "reach": 3.7, "arc": 1.1,
+		"windup": .14, "strike": .26, "duration": .5, "poses": ["thrust", "thrust", "sweep"], "stamina": 8.0, "push": 2.6, "color": "#a8c8ff", "special": "lunge"},
+	"item-prismblade": {"name": "Prismaklinge", "damage": [22.0, 24.0, 36.0], "reach": 2.4, "arc": 2.0,
+		"windup": .09, "strike": .19, "duration": .38, "poses": ["slash_r", "slash_l", "thrust"], "stamina": 6.0, "push": 1.5, "color": "#ff8ad8", "special": "wave"},
 }
 # Weapon specials on a charged heavy swing: Plasma wave lane, gravity quake ring, phase lunge.
 const SPECIALS := {"wave": {"range": 12.0, "width": 2.2, "factor": .7, "text": "Plasmawelle"},

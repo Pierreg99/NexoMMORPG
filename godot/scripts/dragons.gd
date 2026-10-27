@@ -66,7 +66,10 @@ func build() -> void:
 	for row in data.species:
 		if str(row.id) != own: pool.append(row)
 	if pool.is_empty(): pool = data.species.duplicate()
-	var count: int = maxi(0, int(data.flights.perRegion[world]) - 1)
+	var per_region: Array = data.flights.perRegion
+	var planned := 3
+	if world < per_region.size(): planned = int(per_region[world])
+	var count: int = maxi(0, planned - 1)
 	var radius: float = game.open_world.radius
 	for i in range(count):
 		var species: Dictionary = pool[(world * 3 + i * 2) % pool.size()]
@@ -176,7 +179,7 @@ func _spawn_tyrant() -> void:
 	label.modulate = Color("#ff9ad8")
 	label.font = game.Holo.body_font
 	body.add_child(label)
-	var health := float(tuning.healthBase) + float(tuning.healthPerRegion) * world
+	var health := float(tuning.healthBase) + float(tuning.healthPerRegion) * float(game.difficulty())
 	tyrant = {"body": body, "visual": model, "health": health, "max_health": health, "label": label, "boss": true, "elite": true,
 		"tyrant": true, "respawn_at": 0.0, "root_until": 0.0, "slow_until": 0.0, "attack_at": 0.0, "dead": false,
 		"name": "Himmelstyrann " + str(species.name), "level": 6 + world * 2, "species": species, "home": arena}

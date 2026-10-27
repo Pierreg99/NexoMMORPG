@@ -41,8 +41,10 @@ MASK_N = 513
 RADIUS = 1000.0
 HUB_IN, HUB_OUT = 45.0, 150.0
 REGIONS = ['auralis', 'frostspire', 'emberforge', 'tideglass', 'verdant', 'umbral', 'sunscar', 'celestial',
-           'hyper-dimension', 'quantum-realms', 'devil-haze-sky', 'endworld']
-BIOMES = [0, 1, 2, 3, 0, 5, 4, 6, 7, 8, 9, 10]
+           'hyper-dimension', 'quantum-realms', 'devil-haze-sky', 'endworld',
+           # Realms and planets (realms.json), reached through the star gate.
+           'unterwelt', 'ueberwelt', 'himmel', 'hoelle', 'daemonenwelt', 'fantasia', 'selene', 'xeno-prime']
+BIOMES = [0, 1, 2, 3, 0, 5, 4, 6, 7, 8, 9, 10, 5, 6, 6, 9, 2, 0, 10, 3]
 
 # ---------------------------------------------------------------- noise
 
@@ -273,6 +275,80 @@ def land(region, X, Z, s):
             h = h - depth * np.clip(1 - (d / r) ** 2, 0, 1) + depth * .55 * np.exp(-((d - r) / (r * .22)) ** 2)
         spires = ridged(x, z, 380, 5, s + 3) ** 5 * 230 * smoothstep(0, .3, fbm(x, z, 1200, 2, s + 4)) * far
         return h + spires + rim_at * (330 + 200 * ridged(x, z, 480, 4, s + 5))
+    if region == 'unterwelt':
+        # Caverns opened to the dark: winding chasms, a black lake, stalagmite forests, walls of rock.
+        x, z = warp(X, Z, 170, 600, s)
+        floor = fbm(x, z, 260, 5, s + 1) * 9 * calm + fbm(x, z, 60, 3, s + 2) * 1.5
+        mites = ridged(x, z, 140, 4, s + 3) ** 6 * 70 * smoothstep(.05, .35, fbm(x, z, 900, 2, s + 4)) * far
+        towers = ridged(x, z, 520, 5, s + 5) ** 4 * 260 * smoothstep(.2, .5, fbm(x, z, 1500, 2, s + 6)) * far
+        lake, _ = cone(X, Z, 420, -380, 380, 1.0, 1.1)
+        h = 1.0 + floor + mites + towers - lake * 22 * calm
+        return h + rim_at * (420 + 220 * ridged(x, z, 380, 5, s + 7))
+    if region == 'ueberwelt':
+        # The upper world: grassy plateaus separated by deep cloud chasms, with high sky crags.
+        x, z = warp(X, Z, 220, 650, s)
+        isl = fbm(x, z, 700, 5, s + 1) + .7 * np.exp(-(R / 340) ** 2) + .05
+        plateau = terrace(np.maximum(isl, 0) * 140, 18, .25) + fbm(x, z, 90, 3, s + 2) * 2.0
+        crags = ridged(x, z, 420, 5, s + 3) ** 2.2 * 180 * np.clip(isl * 2.5, 0, 1) * far
+        h = np.where(isl > 0, 2.0 + plateau + crags, isl * 260 - 30)
+        h = 1.5 + (h - 1.5) * smoothstep(60, 260, Rw)
+        return h + rim_at * (260 + 160 * ridged(x, z, 520, 4, s + 4))
+    if region == 'himmel':
+        # Heaven: soft cloud hills, broad terraces of light and a ring of luminous peaks.
+        x, z = warp(X, Z, 260, 900, s)
+        swell = fbm(x, z, 520, 4, s + 1) * 26 * calm + fbm(x, z, 120, 3, s + 2) * 2.0
+        stairs = terrace(np.maximum(fbm(x, z, 1100, 3, s + 3), 0) * 180 * far, 30, .1)
+        peaks = ridged(x, z, 700, 5, s + 4) ** 2.6 * 260 * smoothstep(.15, .45, fbm(x, z, 1800, 2, s + 5)) * far
+        return 1.6 + swell + stairs + peaks + rim_at * (380 + 160 * ridged(x, z, 600, 4, s + 6))
+    if region == 'hoelle':
+        # Hell: a lava sea broken by obsidian islands, spires and three burning craters.
+        x, z = warp(X, Z, 180, 520, s)
+        isl = fbm(x, z, 560, 6, s + 1) + .65 * np.exp(-(R / 320) ** 2) - .02
+        spires = ridged(x, z, 180, 4, s + 2) ** 5 * 110 * np.clip(isl * 3, 0, 1) * far
+        h = np.where(isl > 0, isl * 40 + spires, isl * 24) + 1.6
+        for cx, cz, radius, height, crater in [(-520, -420, 360, 320, 80), (600, 300, 300, 240, 70), (-150, 760, 240, 180, 55)]:
+            c, d = cone(X + fbm(X, Z, 200, 3, s + 3) * 30, Z, cx, cz, radius, height, 1.8)
+            h = np.maximum(h, c - np.clip(1 - d / crater, 0, 1) ** .7 * height * .4)
+        h = 2.0 + (h - 2.0) * calm
+        return h - smoothstep(940, 1200, Rw) * 28
+    if region == 'daemonenwelt':
+        # The demon realm: corrupted plains ribbed with bone ridges, pits of fire and needle spires.
+        x, z = warp(X, Z, 150, 600, s)
+        plains = fbm(x, z, 300, 5, s + 1) * 12 * calm + fbm(x, z, 70, 3, s + 2) * 1.8
+        ribs = (1 - np.abs(np.sin(x / 34.0 + fbm(x, z, 500, 2, s + 3) * 4))) ** 6 * 16 * smoothstep(.1, .4, fbm(x, z, 1100, 2, s + 4)) * far
+        needles = ridged(x, z, 260, 5, s + 5) ** 7 * 240 * far
+        pits = smoothstep(.28, .48, fbm(x, z, 900, 3, s + 6)) * 18 * calm
+        return 2.0 + plains + ribs + needles - pits + rim_at * (300 + 220 * ridged(x, z, 420, 5, s + 7))
+    if region == 'fantasia':
+        # The fantasy world: rolling meadows, round flat-topped knolls, a lake and a winding river.
+        x, z = warp(X, Z, 200, 700, s)
+        hills = fbm(x, z, 340, 5, s + 1) * 24 * calm + fbm(x, z, 100, 3, s + 2) * 2.0
+        knolls = smoothstep(.18, .26, fbm(x, z, 420, 3, s + 3)) * (34 + fbm(x, z, 160, 2, s + 4) * 8) * far
+        ranges = ridged(x, z, 800, 5, s + 5) ** 1.6 * 220 * smoothstep(0, .3, fbm(x, z, 2000, 2, s + 6) + Z / 2600) * far
+        lake, _ = cone(X, Z, 380, 420, 300, 1.0, 1.2)
+        return 1.3 + hills + knolls + ranges - lake * 18 * calm + rim_at * (240 + 160 * ridged(x, z, 480, 4, s + 7))
+    if region == 'selene':
+        # The moon: a smooth regolith plain pocked by craters of every size, and crater-rim mountains.
+        x, z = warp(X, Z, 120, 900, s)
+        h = 1.8 + fbm(x, z, 380, 4, s + 1) * 6 * calm
+        rng = np.random.default_rng(s + 2)
+        for k in range(46):
+            a = rng.uniform(0, 2 * np.pi)
+            dist = rng.uniform(180, 1250)
+            r = rng.uniform(25, 260) if k > 5 else rng.uniform(220, 420)
+            d = np.sqrt((X - np.cos(a) * dist) ** 2 + (Z - np.sin(a) * dist) ** 2)
+            depth = r * .2
+            h = h - depth * np.clip(1 - (d / r) ** 2, 0, 1) + depth * .6 * np.exp(-((d - r) / (r * .2)) ** 2)
+        return h + rim_at * (260 + 140 * ridged(x, z, 600, 4, s + 3))
+    if region == 'xeno-prime':
+        # An alien archipelago: jungle islands in a warm sea with towering spore pillars.
+        x, z = warp(X, Z, 170, 640, s)
+        isl = fbm(x, z, 600, 6, s + 1) + .6 * np.exp(-(R / 320) ** 2) - .03
+        h = np.where(isl > 0, isl * 58 + ridged(x, z, 280, 4, s + 2) * 30 * np.clip(isl * 4, 0, 1), isl * 36)
+        pillars = (ridged(x, z, 190, 3, s + 3) ** 9 * 150) * np.clip(isl * 5, 0, 1) * far
+        h = np.maximum(h + pillars, -24)
+        h = 1.8 + (h - 1.8) * calm
+        return h - smoothstep(940, 1200, Rw) * 40
     raise ValueError(region)
 
 
@@ -286,7 +362,9 @@ def carve(region, X, Z, s, H):
     cuts = {'auralis': [(2300, .012, .06, -6.5, 1.0)], 'verdant': [(1800, .014, .05, -6.0, .6)],
             'frostspire': [(1900, .012, .07, -8.0, 1.0)], 'emberforge': [(1500, .01, .03, -1.2, 1.0)],
             'umbral': [(1200, .012, .03, -2.6, 1.0)], 'sunscar': [(1700, .01, .04, -2.0, 1.0)],
-            'celestial': [(1500, .03, .05, -95.0, 1.6)]}
+            'celestial': [(1500, .03, .05, -95.0, 1.6)],
+            'unterwelt': [(1300, .014, .04, -3.5, 1.0)], 'fantasia': [(1900, .012, .05, -4.0, .8)],
+            'daemonenwelt': [(1400, .01, .03, -1.0, 1.0)], 'himmel': [(1700, .02, .04, -60.0, 1.6)]}
     for wavelength, width, valley, floor, power in cuts.get(region, []):
         wide = channel(x, z, wavelength, valley, s + 6) * calm
         H = H + (np.minimum(H, floor + 7.0) - H) * smoothstep(0, 1, wide) * .75
@@ -301,7 +379,10 @@ SETTINGS = {  # erosion strength (coarse, fine), talus, water level and kind
     'tideglass': (.8, .6, True, -.7, 'water'), 'umbral': (.3, .3, True, -.7, 'water'),
     'sunscar': (.2, .15, True, None, 'none'), 'celestial': (.5, .35, False, None, 'none'),
     'hyper-dimension': (.1, .05, False, None, 'none'), 'quantum-realms': (.1, .05, False, None, 'none'),
-    'devil-haze-sky': (.6, .5, True, .65, 'lava'), 'endworld': (.5, .4, True, None, 'none')}
+    'devil-haze-sky': (.6, .5, True, .65, 'lava'), 'endworld': (.5, .4, True, None, 'none'),
+    'unterwelt': (.7, .5, True, -2.0, 'water'), 'ueberwelt': (.4, .3, False, None, 'none'), 'himmel': (.3, .2, False, None, 'none'),
+    'hoelle': (.6, .5, True, .65, 'lava'), 'daemonenwelt': (.6, .5, True, .65, 'lava'), 'fantasia': (1.0, .8, True, -3.0, 'water'),
+    'selene': (.2, .15, False, None, 'none'), 'xeno-prime': (.8, .6, True, -.7, 'water')}
 
 
 # ---------------------------------------------------------------- erosion

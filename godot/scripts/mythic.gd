@@ -20,6 +20,21 @@ const KINDS := {
 	"mythic-vampire": {"name": "Vampirfürst", "mode": 2, "eye": "#ff2a3a", "walk": 1.3, "run": 3.8},
 	"mythic-hydra": {"name": "Hydra", "mode": 1, "eye": "#c6ff5a", "walk": .9, "run": 1.8, "belly": .85, "belly_color": "#cfc58a"},
 	"mythic-chimera": {"name": "Chimäre", "mode": 3, "eye": "#ffb03a", "walk": 1.4, "run": 5.0, "belly": .55, "belly_color": "#ead39c"},
+	# Realm variants on the same bodies: own colours, glowing veins, a ghostly rim, wings and a halo.
+	"mythic-demon": {"name": "Dämon", "base": "mythic-gargoyle", "mode": 2, "eye": "#ffc030", "walk": 1.3, "run": 3.8, "recolor": "#b02418", "amount": .88,
+		"veins": 1.0, "vein": "#ff8a1a", "membrane": ["#5a1010", "#1c0404"]},
+	"mythic-seraph": {"name": "Seraph", "base": "mythic-vampire", "mode": 2, "eye": "#ffe08a", "walk": 1.3, "run": 3.8, "recolor": "#f2e8d0", "amount": .82, "lift": .7,
+		"inner": "#d8a840", "wings": "#fff6e0", "halo": "#ffd66a"},
+	"mythic-wraith": {"name": "Seelenwraith", "base": "mythic-vampire", "mode": 2, "eye": "#7affea", "walk": 1.2, "run": 3.6, "recolor": "#28343e", "amount": .9,
+		"inner": "#0e4a44", "ghost": 1.0, "ghost_color": "#5af0d0"},
+	"mythic-xeno": {"name": "Xenomorph", "base": "mythic-chimera", "mode": 1, "eye": "#7aff6a", "walk": 1.4, "run": 5.2, "recolor": "#4a2e7a", "amount": .8,
+		"veins": .6, "vein": "#7aff6a", "belly": .5, "belly_color": "#3a6a4a"},
+	"mythic-hydra-infernal": {"name": "Höllenhydra", "base": "mythic-hydra", "mode": 1, "eye": "#ffb020", "walk": .9, "run": 1.8, "recolor": "#7a1c10", "amount": .82,
+		"veins": .9, "vein": "#ff6a12", "belly": .8, "belly_color": "#3a1a12"},
+	"mythic-hydra-abyss": {"name": "Abgrundhydra", "base": "mythic-hydra", "mode": 1, "eye": "#5af0d0", "walk": .9, "run": 1.8, "recolor": "#1c3a4a", "amount": .85,
+		"belly": .85, "belly_color": "#8ab0b0", "ghost": .4, "ghost_color": "#5af0d0"},
+	"mythic-hydra-xeno": {"name": "Schwarmhydra", "base": "mythic-hydra", "mode": 1, "eye": "#7aff6a", "walk": .9, "run": 1.8, "recolor": "#4a2a6a", "amount": .8,
+		"veins": .5, "vein": "#7aff6a", "belly": .7, "belly_color": "#6a8a5a"},
 }
 const HEADS := 5
 
@@ -27,6 +42,7 @@ static var rig_cache := {}
 static var mesh_cache := {}
 
 var id := ""
+var base := ""
 var spec: Dictionary = {}
 var skeleton: Skeleton3D
 var rig: Dictionary = {}
@@ -45,6 +61,10 @@ var tail_at := -10.0
 
 static func has_kind(key: String) -> bool:
 	return KINDS.has(key)
+
+## The body a kind is built on (variants share the four rigs and meshes).
+static func base_of(key: String) -> String:
+	return str((KINDS.get(key, {}) as Dictionary).get("base", key))
 
 # ---------------------------------------------------------------- rigs
 
@@ -560,12 +580,12 @@ func _materials() -> Dictionary:
 	hide.set_shader_parameter("belly_color", Color(str(spec.get("belly_color", "#c8be86"))))
 	var alt := ShaderMaterial.new()
 	alt.shader = MythicShader
-	match id:
+	match base:
 		"mythic-vampire":
 			alt.set_shader_parameter("mode", 2)
 			alt.set_shader_parameter("sheen", .5)
 			alt.set_shader_parameter("two_tone", true)
-			alt.set_shader_parameter("inner_color", Color("#7a0f22"))
+			alt.set_shader_parameter("inner_color", Color(str(spec.get("inner", "#7a0f22"))))
 		"mythic-chimera":
 			alt.set_shader_parameter("mode", 1)
 			alt.set_shader_parameter("belly", .6)
@@ -577,33 +597,47 @@ func _materials() -> Dictionary:
 	eye_material.emission = Color(str(spec.eye))
 	eye_material.emission_energy_multiplier = 3.0
 	var membrane: Material
-	if id == "mythic-vampire":
+	if base == "mythic-vampire":
 		var cape := ShaderMaterial.new()
 		cape.shader = MythicShader
 		cape.set_shader_parameter("mode", 2)
 		cape.set_shader_parameter("sheen", .3)
 		cape.set_shader_parameter("two_tone", true)
-		cape.set_shader_parameter("inner_color", Color("#8a1026"))
+		cape.set_shader_parameter("inner_color", Color(str(spec.get("inner", "#8a1026"))))
 		membrane = cape
 	else:
 		var wing := ShaderMaterial.new()
 		wing.shader = MembraneShader
-		wing.set_shader_parameter("membrane_color", Color("#4e4c47"))
-		wing.set_shader_parameter("vein_color", Color("#26251f"))
+		var tones: Array = spec.get("membrane", ["#4e4c47", "#26251f"])
+		wing.set_shader_parameter("membrane_color", Color(str(tones[0])))
+		wing.set_shader_parameter("vein_color", Color(str(tones[1])))
 		wing.set_shader_parameter("ember_color", Color(str(spec.eye)))
 		wing.set_shader_parameter("tatter", .55)
 		wing.set_shader_parameter("ember", .05)
 		wing.set_shader_parameter("translucency", .25)
 		membrane = wing
+	for material in [hide, alt, membrane]:
+		if not (material is ShaderMaterial and (material as ShaderMaterial).shader == MythicShader): continue
+		if spec.has("recolor"):
+			material.set_shader_parameter("recolor", Color(str(spec.recolor)))
+			material.set_shader_parameter("recolor_amount", float(spec.get("amount", .8)) * (.7 if material == alt and base == "mythic-vampire" else 1.0))
+			material.set_shader_parameter("recolor_lift", float(spec.get("lift", 0.0)))
+		if spec.has("veins"):
+			material.set_shader_parameter("veins", float(spec.veins))
+			material.set_shader_parameter("vein_glow", Color(str(spec.vein)))
+		if spec.has("ghost"):
+			material.set_shader_parameter("ghost", float(spec.ghost))
+			material.set_shader_parameter("ghost_color", Color(str(spec.ghost_color)))
 	return {"hide": hide, "alt": alt, "horn": DD._horn_material(), "eye": eye_material, "membrane": membrane}
 
 func setup(key: String, quality: int) -> void:
 	id = key
+	base = base_of(key)
 	spec = KINDS[key]
 	name = "Mythic_" + key.trim_prefix("mythic-")
 	set_meta("procedural_actor", true)
 	set_meta("mythic", key)
-	rig = _rig_for(key)
+	rig = _rig_for(base)
 	skeleton = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	for row in rig.rows:
@@ -617,7 +651,7 @@ func setup(key: String, quality: int) -> void:
 	skeleton.reset_bone_poses()
 	add_child(skeleton)
 	var materials := _materials()
-	var meshes := _meshes(key, 1 if quality > 0 else 0)
+	var meshes := _meshes(base, 1 if quality > 0 else 0)
 	for part in meshes:
 		var instance := MeshInstance3D.new()
 		instance.name = str(part).capitalize()
@@ -626,7 +660,58 @@ func setup(key: String, quality: int) -> void:
 		instance.material_override = materials[part]
 		if part == "eye": instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skeleton.add_child(instance)
+	if spec.has("wings"): _seraph_wings(Color(str(spec.wings)))
+	if spec.has("halo"): _halo(Color(str(spec.halo)))
 	_evaluate()
+
+## Feathered wings on the chest: two fans of long glowing feathers.
+func _seraph_wings(color: Color) -> void:
+	var mount := BoneAttachment3D.new()
+	mount.bone_name = "chest"
+	skeleton.add_child(mount)
+	var feather := SphereMesh.new()
+	feather.radius = .5
+	feather.height = 1.0
+	feather.radial_segments = 8
+	feather.rings = 4
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = .6
+	material.roughness = .5
+	for s in [-1.0, 1.0]:
+		for k in range(7):
+			var a := .25 + k * .2
+			var length := .9 - absf(k - 2.5) * .08
+			var part := MeshInstance3D.new()
+			part.mesh = feather
+			part.material_override = material
+			var out := Vector3(s * cos(a), sin(a) * .9 + .2, -.25)
+			part.transform = Transform3D(Basis(Quaternion(Vector3.UP, out.normalized())) * Basis.from_scale(Vector3(.16, length, .05)), Vector3(s * .1, .02, -.14) + out * length * .5)
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mount.add_child(part)
+
+## A glowing ring above the head.
+func _halo(color: Color) -> void:
+	var mount := BoneAttachment3D.new()
+	mount.bone_name = "head"
+	skeleton.add_child(mount)
+	var ring := TorusMesh.new()
+	ring.inner_radius = .15
+	ring.outer_radius = .18
+	var halo := MeshInstance3D.new()
+	halo.mesh = ring
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 3.0
+	halo.material_override = material
+	halo.position = Vector3(0, .26, -.04)
+	halo.rotation.x = -.25
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mount.add_child(halo)
 
 # ---------------------------------------------------------------- control
 
@@ -682,11 +767,11 @@ func bone_position(bone: String) -> Vector3:
 
 ## World position of a mouth: the lion's (chimera), head `k` (hydra) or the face (others).
 func mouth_position(k: int = -1) -> Vector3:
-	var bone := "head%d" % k if id == "mythic-hydra" else "head"
+	var bone := "head%d" % k if base == "mythic-hydra" else "head"
 	var head := bone_position(bone)
 	var basis: Basis = global_transform.basis * skeleton.get_bone_global_pose(int(rig.index[bone])).basis
-	var ahead: Vector3 = (rig.tips.get("out%d" % k, Vector3.FORWARD) as Vector3) if id == "mythic-hydra" else Vector3(0, 0, 1)
-	return head + basis * ahead.normalized() * (.55 if id == "mythic-hydra" else .3) * global_transform.basis.get_scale().x
+	var ahead: Vector3 = (rig.tips.get("out%d" % k, Vector3.FORWARD) as Vector3) if base == "mythic-hydra" else Vector3(0, 0, 1)
+	return head + basis * ahead.normalized() * (.55 if base == "mythic-hydra" else .3) * global_transform.basis.get_scale().x
 
 func _process(delta: float) -> void:
 	if frozen: return
@@ -707,13 +792,13 @@ func _evaluate() -> void:
 	var ct := time - clip_start
 	var local := {}
 	var offset := Vector3.ZERO
-	match id:
+	match base:
 		"mythic-gargoyle": offset = _gargoyle_pose(local, t, ct)
 		"mythic-vampire": offset = _vampire_pose(local, t, ct)
 		"mythic-hydra": offset = _hydra_pose(local, t, ct)
 		_: offset = _chimera_pose(local, t, ct)
 	# The head turns toward the traveler when near and not mid-action.
-	if id != "mythic-hydra":
+	if base != "mythic-hydra":
 		var want := Vector2.ZERO
 		if DD.watch != Vector3.INF and clip in ["Idle", "Walk", "Fly"] and awake > .5 and is_inside_tree() and global_position.distance_to(DD.watch) < 14.0:
 			var target: Vector3 = global_transform.affine_inverse() * DD.watch
@@ -731,7 +816,7 @@ func _evaluate() -> void:
 		var bone_name := str(row[0])
 		skeleton.set_bone_pose_rotation(int(rig.index[bone_name]), local.get(bone_name, Quaternion.IDENTITY))
 	skeleton.set_bone_pose_position(0, (rig.pos.root as Vector3) + offset)
-	if id == "mythic-hydra":
+	if base == "mythic-hydra":
 		for k in range(HEADS):
 			var size := 1.0
 			if severed.has(k):

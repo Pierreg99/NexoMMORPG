@@ -684,7 +684,7 @@ func _update_drake(delta: float, now: float) -> void:
 	var distance := to.length()
 	var age := now - float(drake.since)
 	var step: Dictionary = drake.plan
-	var damage: float = float(data.hyperdragon.damage) * (1.0 + game.selected_world * .08)
+	var damage: float = float(data.hyperdragon.damage) * (1.0 + game.difficulty() * .08)
 	match str(drake.state):
 		"land":
 			_face(body, to)
@@ -798,7 +798,7 @@ func _choose(now: float) -> String:
 	return pick
 
 func _dmg(base: float) -> float:
-	return base * (1.0 + game.selected_world * .08) * (1.25 if god.enraged else 1.0)
+	return base * (1.0 + game.difficulty() * .08) * (1.25 if god.enraged else 1.0)
 
 func _update_god(delta: float, now: float) -> void:
 	var body: CharacterBody3D = god.body

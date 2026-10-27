@@ -8,6 +8,8 @@ const EnergyShader = preload("res://shaders/energy.gdshader")
 const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
+const RealmSets = preload("res://scripts/realm_sets.gd")
+const Warp = preload("res://scripts/warp.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const Heroes = preload("res://scripts/heroes.gd")
 const SkillFX = preload("res://scripts/skill_fx.gd")
@@ -58,6 +60,9 @@ const CAMP := Vector2(-6, 0)
 const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nJ: Fahrzeug rufen (erneut: nächstes Modell) · K: Flugzeug rufen · Hover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · F Bordkanone · C Schwebesprung\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost · F Kanonen\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
+## The campaign regions come first (worlds.json); realms and planets (realms.json) follow them.
+var campaign_count := 12
+var realm_items: Dictionary = {}
 var models: Array = []
 var palettes: Array = []
 var skills: Array = []
@@ -127,6 +132,9 @@ var aircraft: RefCounted
 var riding: RefCounted
 var enemy_roles: RefCounted
 var mythic_ai: RefCounted
+var realm_sets: RefCounted
+var warp: RefCounted
+var gate_buttons: Array = []
 var display: RefCounted
 var fps_label: Label
 var pad_hint: Label
@@ -233,8 +241,11 @@ var class_select: OptionButton
 var skill_select: OptionButton
 var quality_select: OptionButton
 var profile_select: OptionButton
+var shop_title: Label
 var applying_profile := false
 var inventory_select: OptionButton
+## Item ids in the order of inventory_select: the carried models, then realm items in the pack.
+var inventory_ids: Array = []
 var movement_pad: GridContainer
 var action_pad: GridContainer
 var motion_check: CheckBox
@@ -245,6 +256,7 @@ func _ready() -> void:
 	worlds = _read_catalog("worlds", "worlds")
 	models = _read_catalog("models", "models")
 	palettes = _read_catalog("skins", "skins")
+	campaign_count = worlds.size()
 	skills = _read_catalog("abilities", "abilities")
 	class_styles = _read_catalog("heroes", "classes")
 	var hero_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/heroes.json"))
@@ -254,10 +266,11 @@ func _ready() -> void:
 	for model in models:
 		if model.category == "avatar": avatars.append(model)
 		if model.category == "item": items.append(model)
-	if worlds.size() != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=18 or worldscale.get("kits", {}).size() != 12:
+	if campaign_count != 12 or avatars.size() != 4 or skills.size() != 9 or class_styles.size()!=18 or worldscale.get("kits", {}).size() < 12:
 		push_error("NEXO catalog missing: run the asset sync tool before importing/exporting.")
 		get_tree().quit(2)
 		return
+	_load_realms()
 	_bind_inputs()
 	display = Display.new(self)
 	settings.merge(Display.defaults(), false)
@@ -281,6 +294,8 @@ func _ready() -> void:
 	enemy_roles = EnemyRoles.new(self)
 	mythic_ai = MythicAI.new(self, enemy_roles)
 	aircraft = Aircraft.new(self)
+	realm_sets = RealmSets.new(self)
+	warp = Warp.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
 	story = Story.new(self)
@@ -291,11 +306,49 @@ func _ready() -> void:
 	display.apply_deadzone()
 	_create_player()
 	_build_ui()
+	warp.attach(ui)
 	_build_world()
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
 	display.apply_window()
 	if smoke: _smoke_test.call_deferred()
+
+## Realms and planets (realms.json) join the campaign regions as further worlds, with their flora kits,
+## skins and items; the star gate in the menu travels there.
+func _load_realms() -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/realms.json")) if FileAccess.file_exists("res://Data/realms.json") else null
+	if not data is Dictionary: return
+	for realm in data.get("realms", []):
+		var entry: Dictionary = realm
+		entry.realm = true
+		worlds.append(entry)
+		if worldscale.has("kits"): worldscale.kits[str(entry.id)] = entry.get("kit", [])
+	for skin in data.get("skins", []): palettes.append(skin)
+	realm_items = data.get("items", {})
+
+func is_realm(index: int = -1) -> bool:
+	var at := selected_world if index < 0 else index
+	return at >= 0 and at < worlds.size() and bool(worlds[at].get("realm", false))
+
+## Scaling index for enemies and rewards: the region number, or a realm's difficulty.
+func difficulty() -> int:
+	return int(worlds[selected_world].get("difficulty", selected_world))
+
+## Fall acceleration for the traveler (Mond Selene pulls with 38 %).
+func gravity() -> float:
+	return float(worlds[selected_world].get("gravity", 1.0))
+
+## Wild patrols around the camp: the shared catalog for regions, the realm's own count otherwise.
+func _patrol_count(index: int) -> int:
+	var counts: Array = worldscale.patrol.countByRegion
+	return int(counts[index]) if index < counts.size() else int(worlds[index].get("patrols", 5))
+
+## Extra protection from realm armour carried in the pack.
+func realm_armor() -> float:
+	var total := 0.0
+	for id in realm_items:
+		if str(realm_items[id].get("kind", "")) == "armor" and int(inventory.get(id, 0)) > 0: total += float(realm_items[id].get("armor", 0.0))
+	return total
 
 func _read_catalog(file: String, key: String) -> Array:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/" + file + ".json"))
@@ -404,7 +457,7 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 		"umbral": ["#4f5d3b", .5, "#77786b"], "sunscar": ["#d0a46a", .35, "#c49a72"],
 		"celestial": ["#9086c4", .35, "#a8a3c0"], "emberforge": ["#4a2f26", .3, "#6d625e"],
 		"devil-haze-sky": ["#5a2a2c", .35, "#7a6466"]}
-	var layer: Array = layers.get(str(world.id), ["#ffffff", 0.0, "#9a98a6"])
+	var layer: Array = layers.get(str(world.id), world.get("ground_layer", ["#ffffff", 0.0, "#9a98a6"]))
 	material.set_shader_parameter("ground_tint", Color(layer[0]))
 	material.set_shader_parameter("tint_amount", layer[1])
 	material.set_shader_parameter("rock_tint", Color(layer[2]))
@@ -421,7 +474,7 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 			"sunscar": ["#d1a56c", "#a07850", "#e3c690", "#e3c690", 0.0, 100000.0], "celestial": ["#8f88b8", "#6f6a98", "#b4aed0", "#b4aed0", 0.0, 240.0],
 			"hyper-dimension": ["#3a3456", "#2c2846", "#4a4466", "#4a4466", 0.0, 100000.0], "quantum-realms": ["#2e4b55", "#22404a", "#3e5c66", "#3e5c66", 0.0, 100000.0],
 			"devil-haze-sky": ["#5a2c2e", "#3a1c1e", "#6a3a36", "#4a2a28", 0.0, 100000.0], "endworld": ["#2a2436", "#1e1a2a", "#3a3448", "#3a3448", 0.0, 100000.0]}
-		var look: Array = looks.get(str(world.id), looks.auralis)
+		var look: Array = looks.get(str(world.id), world.get("look", looks.auralis))
 		material.set_shader_parameter("far_tint", Color(look[0]))
 		material.set_shader_parameter("flow_tint", Color(look[1]))
 		material.set_shader_parameter("sediment_tint", Color(look[2]))
@@ -674,6 +727,7 @@ func _ground(x: float, z: float) -> float:
 
 func _build_world() -> void:
 	if riding != null: riding.reset()
+	if realm_sets != null: realm_sets.reset()
 	if enemy_roles != null: enemy_roles.reset()
 	if is_instance_valid(world_root):
 		remove_child(world_root)
@@ -713,7 +767,7 @@ func _build_world() -> void:
 	if terrain_field != null:
 		weather = Weather.new()
 		world_root.add_child(weather)
-		weather.setup(str(world.id), accent, quality)
+		weather.setup(str(world.id), accent, quality, world.get("weather", []))
 	var random := RandomNumberGenerator.new()
 	random.seed = 8171 + selected_world * 137
 	var rock_shapes: Array[ArrayMesh] = []
@@ -787,7 +841,7 @@ func _build_world() -> void:
 	dragon_perch = dragon.position
 	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
 	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
-	if selected_world >= 8:
+	if selected_world >= 8 and selected_world < campaign_count:
 		var visitors := ["terragon", "nyxflame", "pyrax-blocky", "sylvara-blocky"]
 		_model(visitors[selected_world - 8], world_root, Vector3(-17, _ground(-17, 6), 6))
 	var fauna := "fauna-frog" if int(world.biome) in [3, 5] else "fauna-beetle" if int(world.biome) == 4 else "fauna-fox"
@@ -799,7 +853,9 @@ func _build_world() -> void:
 		var x := -4.5 + (i % 3) * 1.5
 		var z := 2.0 + (i / 3) * 1.5
 		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
-	_create_landmarks(int(world.biome), glow, rock, random)
+	# Realms raise their own buildings; the campaign regions keep their landmarks.
+	if is_realm(): realm_sets.build(world, points)
+	else: _create_landmarks(int(world.biome), glow, rock, random)
 	_solidify(world_root.get_node_or_null("RealmArchitecture"))
 	_create_flora(world)
 	wild_flora = null
@@ -900,9 +956,10 @@ func _create_lighting(world: Dictionary) -> void:
 		6: ["#211e4a", "#a29ac3"], 7: ["#0c102d", "#605c86"],
 		8: ["#051a32", "#497e8c"], 9: ["#210e2c", "#b06b69"],
 		10: ["#100f25", "#756386"]}
-	sky_material.set_shader_parameter("zenith",Color(sky_colors[biome][0]))
-	sky_material.set_shader_parameter("horizon",Color(sky_colors[biome][1]))
-	sky_material.set_shader_parameter("cloud_tint",Color("#d9e1ea") if biome<7 else Color(sky_colors[biome][1]).lightened(.25))
+	var sky_pair: Array = world.get("sky", sky_colors[biome])
+	sky_material.set_shader_parameter("zenith",Color(sky_pair[0]))
+	sky_material.set_shader_parameter("horizon",Color(sky_pair[1]))
+	sky_material.set_shader_parameter("cloud_tint",Color(str(world.cloud)) if world.has("cloud") else Color("#d9e1ea") if biome<7 else Color(sky_pair[1]).lightened(.25))
 	sky_material.set_shader_parameter("cloud_detail",quality>0)
 	sky.sky_material = sky_material
 	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
@@ -939,6 +996,12 @@ func _create_lighting(world: Dictionary) -> void:
 	environment.adjustment_contrast = 1.07
 	environment.adjustment_saturation = 1.18 if biome in [0, 3, 4, 6] else 1.1
 	environment.adjustment_brightness = 1.02
+	# Realms bring their own light: a dim underworld, a golden heaven, a black lunar sky.
+	if world.has("ambient"):
+		environment.ambient_light_color = Color(str(world.ambient))
+		environment.ambient_light_energy = float(world.get("ambientEnergy", environment.ambient_light_energy))
+	if world.has("fogDensity"): environment.fog_density = float(world.fogDensity)
+	if world.has("saturation"): environment.adjustment_saturation = float(world.saturation)
 	env.environment = environment
 	world_root.add_child(env)
 	sunlight = DirectionalLight3D.new()
@@ -947,13 +1010,18 @@ func _create_lighting(world: Dictionary) -> void:
 	# Snowfields under the full sun read as blank white; the high valleys get a softer light.
 	if biome == 1 and terrain_field != null: sunlight.light_energy = 1.05
 	sunlight.light_color = Color("#ffad7a") if biome in [2, 9] else Color("#f5e7cf")
+	if world.has("sun"):
+		sunlight.light_color = Color(str(world.sun))
+		sunlight.light_energy = float(world.get("sunEnergy", sunlight.light_energy))
 	sunlight.directional_shadow_max_distance = 45
 	world_root.add_child(sunlight)
 	sky_material.set_shader_parameter("sun_direction",sunlight.transform.basis.z)
+	if realm_sets != null: realm_sets.sky(sky_material, world)
 	fill_light = DirectionalLight3D.new()
 	fill_light.rotation_degrees = Vector3(-24, 145, 0)
 	fill_light.light_color = Color("#8cb8e8") if biome != 9 else Color("#b5a2ed")
 	fill_light.light_energy = .36 if biome >= 6 else .30
+	if world.has("fill"): fill_light.light_color = Color(str(world.fill))
 	fill_light.shadow_enabled = false
 	world_root.add_child(fill_light)
 
@@ -983,6 +1051,7 @@ func _flora_zones() -> Array:
 	for home in _patrol_homes(): zones.append([home, float(worldscale.patrol.clearing), 0.0])
 	# Merchant, bounty giver, chests, shrines and enemy camps keep their own clearings.
 	if open_world != null: zones.append_array(open_world.clearings(selected_world))
+	if realm_sets != null: zones.append_array(realm_sets.zones)
 	var outpost: Variant = _outpost_site()
 	if outpost != null: zones.append([outpost, 12.5, 10.0])
 	# Parking for hover cars and the hyperplane's landing meadow stay clear of trees and grass.
@@ -1001,7 +1070,7 @@ func _outpost_site() -> Variant:
 	if open_world == null: return null
 	if not outpost_sites.has(selected_world):
 		var biome := int(worlds[selected_world].biome)
-		var homes: Array = _patrol_homes().slice(0, int(worldscale.patrol.countByRegion[selected_world]))
+		var homes: Array = _patrol_homes().slice(0, _patrol_count(selected_world))
 		outpost_sites[selected_world] = NeoOutpost.site(biome, selected_world, open_world.layout_for(selected_world), homes, open_world._boxes(biome), OW.explorable_radius(biome))
 	return outpost_sites[selected_world]
 
@@ -1076,6 +1145,7 @@ func _create_flora(world: Dictionary) -> void:
 	flora = BiomeFlora.build(self, worldscale, world, selected_world, _flora_zones(), _flora_paths(), boxes, water, OW.explorable_radius(int(world.biome)))
 
 func _patrol_kind() -> Dictionary:
+	if worlds[selected_world].has("patrol"): return worlds[selected_world].patrol
 	var biome := int(worlds[selected_world].biome)
 	for kind in worldscale.patrol.kinds:
 		if kind.biomes.is_empty() or float(biome) in kind.biomes: return kind
@@ -1084,7 +1154,7 @@ func _patrol_kind() -> Dictionary:
 func _spawn_patrols() -> void:
 	patrol_random.seed = 4049 + selected_world * 61
 	var homes := _patrol_homes()
-	for i in range(int(worldscale.patrol.countByRegion[selected_world])):
+	for i in range(_patrol_count(selected_world)):
 		var home2: Vector2 = homes[i]
 		_spawn_creature(Vector3(home2.x, _ground(home2.x, home2.y) + .1, home2.y), false, -1, enemy_roles.patrol_role(i))
 	if terrain_field == null: return
@@ -1122,7 +1192,7 @@ func _spawn_patrols() -> void:
 ## Mythic lairs (enemies.json): gargoyles perched in pairs on high ground, vampire lords, chimeras and
 ## a hydra as the region's world boss near water, further out than the packs.
 func _spawn_lairs(random: RandomNumberGenerator, biome: int, reach: float, pois: Array) -> void:
-	for lair in enemy_roles.data.get("lairs", []):
+	for lair in worlds[selected_world].get("lairs", enemy_roles.data.get("lairs", [])):
 		for n in range(int(lair.count)):
 			for attempt in range(300):
 				var angle := random.randf() * TAU
@@ -1198,7 +1268,7 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int, role: String = "", a
 	body.position = home
 	var model := _model(model_id, body, Vector3.ZERO)
 	model.scale = Vector3.ONE * model_scale * (1.1 if elite else 1.0)
-	ActorLook.apply(self, model, "elite" if elite else "enemy")
+	ActorLook.apply(self, model, "elite" if elite else "enemy", Color(str(kind.tint)) if kind.has("tint") and camp < 0 else Color(0, 0, 0, 0))
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 2.5 if elite else 2.0
@@ -1208,11 +1278,11 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int, role: String = "", a
 	label.font = Holo.body_font
 	label.outline_size = 6
 	body.add_child(label)
-	var max_health := (float(rules.baseHealth) + float(rules.healthPerRegion) * selected_world) * (2.4 if elite else 1.0)
+	var max_health := (float(rules.baseHealth) + float(rules.healthPerRegion) * difficulty()) * (2.4 if elite else 1.0)
 	var patrol := {"body": body, "visual": model, "health": max_health, "max_health": max_health, "home": home,
 		"attack_at": 0.0, "root_until": 0.0, "label": label, "dead": false, "respawn_at": 0.0, "elite": elite,
-		"target": home, "wander_at": 0.0, "name": title, "level": 1 + selected_world * 2 + (2 if elite else 0),
-		"damage": (float(rules.baseDamage) + float(rules.damagePerRegion) * selected_world) * (1.5 if elite else 1.0)}
+		"target": home, "wander_at": 0.0, "name": title, "level": 1 + difficulty() * 2 + (2 if elite else 0),
+		"damage": (float(rules.baseDamage) + float(rules.damagePerRegion) * difficulty()) * (1.5 if elite else 1.0)}
 	if camp >= 0: patrol.camp = camp
 	patrol.knock = Vector3.ZERO
 	if enemy_roles != null: enemy_roles.assign(patrol, role, affix)
@@ -1326,6 +1396,9 @@ func _create_water(lava: bool, level: float = NAN) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = WaterShader
 	material.set_shader_parameter("tint", Color(1, .23, .025, 1) if lava else Color(.035, .24, .29, .82))
+	# Realms tint their seas: a black lake, blood-red lava, an alien lagoon.
+	var realm_tint := str(worlds[selected_world].get("lava" if lava else "water", ""))
+	if not realm_tint.is_empty(): material.set_shader_parameter("tint", Color(realm_tint, 1.0 if lava else .84))
 	material.set_shader_parameter("lava", lava)
 	if lava:
 		material.set_shader_parameter("crust_albedo", load("res://Assets/Textures/dark_rock_02-diff.jpg"))
@@ -1585,7 +1658,7 @@ func _physics_process(delta: float) -> void:
 		var planar_velocity := Vector2(player.velocity.x, player.velocity.z).move_toward(Vector2(moving.x, moving.z) * speed, (30.0 if moving.length_squared() > .01 else 38.0) * delta)
 		player.velocity.x = planar_velocity.x
 		player.velocity.z = planar_velocity.y
-	if not player.is_on_floor(): player.velocity.y -= 18 * delta
+	if not player.is_on_floor(): player.velocity.y -= 18 * gravity() * delta
 	if not menu_open and not photo and (Input.is_action_just_pressed("jump") or _touch_held("jump")) and player.is_on_floor(): player.velocity.y = 6
 	# Double jump, air dash, glide and Nexus Wings flight adjust the velocity computed above.
 	var jump_edge: int = combat.edge("jump")
@@ -1679,6 +1752,7 @@ func _edge_notice(text: String) -> void:
 	notice = text
 
 func _process(delta: float) -> void:
+	if warp != null: warp.update()
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
 	if weather != null and camera != null: weather.follow(camera.global_position)
@@ -1705,6 +1779,7 @@ func _process(delta: float) -> void:
 		_fly_dragon(clock)
 		dragons.animate(clock)
 		if dungeons != null: dungeons.animate(clock)
+	if realm_sets != null: realm_sets.animate(clock, reduced_motion)
 	for index in range(animated.size()):
 		var entry: Dictionary = animated[index]
 		if not is_instance_valid(entry.node): continue
@@ -1865,7 +1940,7 @@ func _progress_for(id: String) -> Dictionary:
 	return progress[id]
 
 func _next_campaign_world() -> int:
-	for index in range(worlds.size()):
+	for index in range(campaign_count):
 		var id := str(worlds[index].id)
 		if progress.get(id, {}).get("claimed", false): continue
 		if id == "endworld" and not Rules.endworld_unlocked(progress): continue
@@ -1914,7 +1989,7 @@ func _refresh_journal() -> void:
 	journal_signature = signature
 	var rows: PackedStringArray = []
 	var completed := 0
-	for index in range(worlds.size()):
+	for index in range(campaign_count):
 		var world: Dictionary = worlds[index]
 		var state: Dictionary = progress.get(world.id, {})
 		var locked: bool = world.id == "endworld" and not Rules.endworld_unlocked(progress)
@@ -1926,10 +2001,25 @@ func _refresh_journal() -> void:
 		rows.append(("● " if index == selected_world else "") + str(world.name) + " · " + status)
 		world_select.set_item_text(index, ("✓ " if claimed else "") + str(world.name))
 		world_select.set_item_disabled(index, locked)
-	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nGESCHICHTE\n%s" % [completed, worlds.size(), worlds[selected_world].objective, "\n".join(rows), story.journal()]
+	var realm_rows: PackedStringArray = []
+	for index in range(campaign_count, worlds.size()):
+		var realm: Dictionary = worlds[index]
+		var realm_state: Dictionary = progress.get(realm.id, {})
+		world_select.set_item_text(index, ("✓ " if realm_state.get("claimed", false) else "") + _world_label(realm))
+		if index - campaign_count < gate_buttons.size():
+			var gate: Button = gate_buttons[index - campaign_count]
+			gate.text = "%s%s · %s · ab Stufe %d" % ["● " if index == selected_world else "", realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", 1 + int(realm.get("difficulty", 0)) * 2]
+			gate.disabled = index == selected_world
+		realm_rows.append(("● " if index == selected_world else "") + "%s · %s · %s" % [realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", "gesichert" if realm_state.get("claimed", false) else "empfohlen ab Stufe %d" % (1 + int(realm.get("difficulty", 0)) * 2)])
+	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nREICHE UND PLANETEN · STERNENTOR\n%s\n\nGESCHICHTE\n%s" % [completed, campaign_count, worlds[selected_world].objective, "\n".join(rows), "\n".join(realm_rows), story.journal()]
 	var next := _next_campaign_world()
 	campaign_button.text = "Alle Regionen abgeschlossen" if next < 0 else "Nächstes Ziel: " + str(worlds[next].name)
 	campaign_button.disabled = next < 0 or next == selected_world
+
+## Region names in the travel list; realms and planets say what they are.
+func _world_label(world: Dictionary) -> String:
+	if not world.has("group"): return str(world.name)
+	return "%s (%s)" % [world.name, "Planet" if str(world.group) == "planet" else "Reich"]
 
 func _travel_to_next_objective() -> void:
 	var next := _next_campaign_world()
@@ -2357,11 +2447,25 @@ func _build_ui() -> void:
 	# Reise: region travel, campaign journal and this region's open-world progress.
 	var journey := _menu_tab("Reise")
 	var names: Array = []
-	for w in worlds: names.append(w.name)
+	for w in worlds: names.append(_world_label(w))
 	world_select = _selector("Region", names, journey)
 	world_select.select(selected_world)
 	world_select.item_selected.connect(_switch_world)
 	campaign_button = _button("", journey, _travel_to_next_objective)
+	# Sternentor: one jump per realm and planet, with the level it is meant for.
+	var gate_title := _label("STERNENTOR · REICHE UND PLANETEN", journey, 14)
+	gate_title.add_theme_color_override("font_color", Color("#ffd27a"))
+	var gate_grid := GridContainer.new()
+	gate_grid.columns = 2
+	gate_grid.add_theme_constant_override("h_separation", 8)
+	gate_grid.add_theme_constant_override("v_separation", 6)
+	journey.add_child(gate_grid)
+	gate_buttons.clear()
+	for index in range(campaign_count, worlds.size()):
+		var gate := _button("", gate_grid, func(): warp.start(index))
+		gate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gate.add_theme_font_size_override("font_size", 13)
+		gate_buttons.append(gate)
 	region_text = _label("", journey, 13)
 	region_text.add_theme_color_override("font_color", Color("#bfe9ff"))
 	journal_text = _label("", journey, 13)
@@ -2475,7 +2579,7 @@ func _build_ui() -> void:
 	shop.add_child(shop_frame)
 	var shop_header := HBoxContainer.new()
 	shop_frame.add_child(shop_header)
-	var shop_title := Holo.title(_label("HÄNDLERIN LYRA", shop_header, 18), 18, Holo.GOLD)
+	shop_title = Holo.title(_label("HÄNDLERIN LYRA", shop_header, 18), 18, Holo.GOLD)
 	shop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button("Schließen", shop_header, _close_shop).custom_minimum_size = Vector2(104, 38)
 	shop_gold = _label("", shop_frame, 14)
@@ -2630,8 +2734,23 @@ func _close_shop() -> void:
 	look_pointer = -1
 	_refresh_ui()
 
+## The merchant's stock: the shared wares, plus the realm's own wares at the realm's prices.
+func _shop_stock() -> Dictionary:
+	var stock: Dictionary = OW.SHOP.duplicate()
+	stock.merge(worlds[selected_world].get("shop", {}), true)
+	return stock
+
+func _buy_price(id: String) -> int:
+	return int(_shop_stock().get(id, 0))
+
+func _sell_price(id: String) -> int:
+	if realm_items.has(id):
+		var spec: Dictionary = realm_items[id]
+		return int(spec.price) if str(spec.get("kind", "")) == "material" else int(round(float(spec.price) * .4))
+	return OW.sell_price(id)
+
 func _buy(id: String) -> bool:
-	var price := OW.buy_price(id)
+	var price := _buy_price(id)
 	if price <= 0: return false
 	if gold < price:
 		notice = "Nicht genug Gold für %s." % _item_label(id)
@@ -2644,7 +2763,7 @@ func _buy(id: String) -> bool:
 	return true
 
 func _sell(id: String) -> bool:
-	var price := OW.sell_price(id)
+	var price := _sell_price(id)
 	var owned := int(inventory.get(id, 0))
 	if price <= 0 or owned < 1: return false
 	if id == equipped and owned == 1:
@@ -2666,15 +2785,25 @@ func _refresh_shop() -> void:
 	for child in shop_list.get_children():
 		shop_list.remove_child(child)
 		child.queue_free()
-	shop_gold.text = "Dein Gold: %d · Rüstung −%d %% Schaden" % [gold, roundi(OW.armor_reduction(inventory) * 100)]
+	shop_gold.text = "Dein Gold: %d · Rüstung −%d %% Schaden" % [gold, roundi((OW.armor_reduction(inventory) + realm_armor()) * 100)]
+	if shop_title != null: shop_title.text = str(worlds[selected_world].get("merchant", {}).get("title", "HÄNDLERIN LYRA"))
 	_label("KAUFEN", shop_list, 14)
-	for id in OW.SHOP: _shop_row(str(id), true)
+	var stock := _shop_stock()
+	var realm_stock: Dictionary = worlds[selected_world].get("shop", {})
+	if not realm_stock.is_empty():
+		Holo.title(_label("AUS DIESEM REICH", shop_list, 13), 13, Holo.GOLD)
+		for id in realm_stock: _shop_row(str(id), true)
+		Holo.title(_label("NEXUS-WAREN", shop_list, 13), 13)
+	for id in stock:
+		if not realm_stock.has(id): _shop_row(str(id), true)
 	_label("VERKAUFEN", shop_list, 14)
 	var any := false
-	for item in items:
-		var id := str(item.id)
-		if int(inventory.get(id, 0)) > 0 and OW.sell_price(id) > 0:
-			_shop_row(id, false)
+	var sellable: Array = []
+	for item in items: sellable.append(str(item.id))
+	sellable.append_array(realm_items.keys())
+	for id in sellable:
+		if int(inventory.get(id, 0)) > 0 and _sell_price(str(id)) > 0:
+			_shop_row(str(id), false)
 			any = true
 	if not any: _label("Nichts zu verkaufen.", shop_list, 12)
 
@@ -2682,7 +2811,7 @@ func _shop_row(id: String, buying: bool) -> void:
 	var row := HBoxContainer.new()
 	shop_list.add_child(row)
 	var owned := int(inventory.get(id, 0))
-	var price := OW.buy_price(id) if buying else OW.sell_price(id)
+	var price := _buy_price(id) if buying else _sell_price(id)
 	var caption := _label("%s · %d Gold%s" % [_item_label(id), price, " · %d im Gepäck" % owned if owned > 0 else ""], row, 13)
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.custom_minimum_size.x = 180
@@ -2768,11 +2897,21 @@ func _item_hint(id: String) -> String:
 		"item-shield": hint = "Getragen: Blocken hält 85 % statt 60 % ab"
 		"tame-lure", "tame-bridle", "tame-sigil": hint = riding.item_text(id)
 		"item-helmet", "item-chestplate", "item-gauntlets", "item-boots": hint = "Rüstungsteil im Gepäck: −4 % erlittener Schaden"
-		"item-riftblade", "item-hellglaive", "item-plasmablade", "item-gravhammer", "item-pulsespear":
+		"item-riftblade", "item-hellglaive", "item-plasmablade", "item-gravhammer", "item-pulsespear", "item-soulscythe", "item-seraphblade", "item-infernoaxe", "item-starlance", "item-prismblade":
 			var profile := CombatRules.weapon(id)
 			hint = "Waffe · Schaden %d / %d / %d · Reichweite %.1f m · T wechselt" % [profile.damage[0], profile.damage[1], profile.damage[2], profile.reach]
 			if profile.has("special"): hint += " · Aufgeladener schwerer Schlag: " + str(CombatRules.SPECIALS[profile.special].text)
-	if OW.sell_price(id) > 0: hint += " · Händlerwert %d Gold" % OW.sell_price(id)
+	if realm_items.has(id):
+		var spec: Dictionary = realm_items[id]
+		hint = str(spec.get("text", ""))
+		if CombatRules.is_weapon(id):
+			var weapon := CombatRules.weapon(id)
+			hint += " · Waffe · Schaden %d / %d / %d · Reichweite %.1f m · T wechselt" % [weapon.damage[0], weapon.damage[1], weapon.damage[2], weapon.reach]
+			if weapon.has("special"): hint += " · Aufgeladener schwerer Schlag: " + str(CombatRules.SPECIALS[weapon.special].text)
+		var home_realm := str(spec.get("realm", ""))
+		for world in worlds:
+			if str(world.id) == home_realm: hint += " · Herkunft: " + str(world.name)
+	if _sell_price(id) > 0: hint += " · Händlerwert %d Gold" % _sell_price(id)
 	return hint
 
 func _refresh_menu_details() -> void:
@@ -2785,7 +2924,7 @@ func _refresh_menu_details() -> void:
 	var bound: PackedStringArray = []
 	for id in riding.tamed: bound.append(str(dragons._species(str(id)).name))
 	gear_text.text += "\nBändigung: Köder %d · Zaumzeug %d · Siegel %d · Drachen (N ruft): %s" % [int(inventory.get("tame-lure", 0)), int(inventory.get("tame-bridle", 0)), int(inventory.get("tame-sigil", 0)), ", ".join(bound) if not bound.is_empty() else "noch keiner"]
-	if inventory_select.selected >= 0: item_text.text = _item_hint(str(items[inventory_select.selected].id))
+	if inventory_select.selected >= 0 and inventory_select.selected < inventory_ids.size(): item_text.text = _item_hint(str(inventory_ids[inventory_select.selected]))
 	ability_text.text = _ability_summary()
 
 func _touch_button(action: String, parent: Node) -> void:
@@ -3006,7 +3145,7 @@ func _show_title() -> void:
 	var world: Dictionary = worlds[selected_world]
 	title_main.text = str(world.name).to_upper()
 	var chapter: String = story.chapter_title() if story != null else ""
-	title_sub.text = chapter if not chapter.is_empty() else "REGION %d / %d · %s" % [selected_world + 1, worlds.size(), world.objective]
+	title_sub.text = chapter if not chapter.is_empty() else ("%s · %s · %s" % ["PLANET" if str(world.get("group", "")) == "planet" else "REICH", world.get("title", ""), world.objective] if is_realm() else "REGION %d / %d · %s" % [selected_world + 1, campaign_count, world.objective])
 	title_at = clock
 
 ## Full-screen region map with every point of interest; pauses the world like the menu.
@@ -3057,7 +3196,7 @@ func _travel_rows() -> Array:
 	var outpost: Variant = _outpost_site()
 	if outpost != null: rows.append(["Nexus-Außenposten", Vector3(outpost.x, 0, outpost.y)])
 	for entry in open_world.pois:
-		if str(entry.kind) == "merchant": rows.append(["Händlerin Lyra", entry.position])
+		if str(entry.kind) == "merchant": rows.append([str(entry.get("title", "Händlerin Lyra")), entry.position])
 	var rift: Variant = dungeons.site()
 	if rift != null: rows.append(["Hyper-Riss", Vector3(rift.x, 0, rift.y)])
 	rows.append(["Portal", Vector3(PORTAL.x, 0, PORTAL.y)])
@@ -3185,7 +3324,7 @@ func _avatar_label(id: String) -> String:
 
 func _item_label(id: String) -> String:
 	return {"item-helmet": "Helm", "item-chestplate": "Brustpanzer", "item-gauntlets": "Handschuhe", "item-boots": "Stiefel", "item-shield": "Schild", "item-potion": "Trank", "item-food": "Nahrung", "item-scroll": "Schriftrolle", "item-crystal": "Kristall", "item-amulet": "Amulett", "item-artifact": "Artefakt", "item-riftblade": "Rissklinge", "item-hellglaive": "Höllengleve", "item-plasmablade": "Plasmaklinge", "item-gravhammer": "Gravhammer", "item-pulsespear": "Pulsspeer",
-		"tame-lure": "Drachenköder", "tame-bridle": "Runenzaumzeug", "tame-sigil": "Seelensiegel"}.get(id, id)
+		"tame-lure": "Drachenköder", "tame-bridle": "Runenzaumzeug", "tame-sigil": "Seelensiegel"}.get(id, str(realm_items.get(id, {}).get("name", id)))
 
 func _refresh_inventory() -> void:
 	var signature := JSON.stringify(inventory)
@@ -3193,11 +3332,15 @@ func _refresh_inventory() -> void:
 	inventory_select.set_meta("signature", signature)
 	var previous := maxi(0, inventory_select.selected)
 	inventory_select.clear()
-	for item in items: inventory_select.add_item("%s · %d" % [_item_label(str(item.id)), int(inventory.get(item.id, 0))])
-	inventory_select.select(mini(previous, items.size() - 1))
+	inventory_ids.clear()
+	for item in items: inventory_ids.append(str(item.id))
+	for id in realm_items:
+		if int(inventory.get(id, 0)) > 0: inventory_ids.append(str(id))
+	for id in inventory_ids: inventory_select.add_item("%s · %d" % [_item_label(str(id)), int(inventory.get(id, 0))])
+	inventory_select.select(mini(previous, inventory_ids.size() - 1))
 
 func _equip_selected() -> void:
-	var id := str(items[inventory_select.selected].id)
+	var id := str(inventory_ids[inventory_select.selected]) if inventory_select.selected < inventory_ids.size() else ""
 	if int(inventory.get(id, 0)) < 1:
 		notice = "Dieses Item ist noch nicht in deinem Inventar."
 		return
@@ -3207,7 +3350,7 @@ func _equip_selected() -> void:
 	notice = _item_label(id) + " wird getragen."
 
 func _use_selected() -> void:
-	_use_item(str(items[inventory_select.selected].id))
+	if inventory_select.selected < inventory_ids.size(): _use_item(str(inventory_ids[inventory_select.selected]))
 
 func _use_item(id: String) -> void:
 	if id == "item-scroll" and int(inventory.get(id, 0)) > 0:
@@ -3267,6 +3410,8 @@ func _load_progress() -> void:
 		var saved_inventory: Variant = data.get("inventory", {})
 		if saved_inventory is Dictionary:
 			for item in items: inventory[item.id] = clampi(int(saved_inventory.get(item.id, 0)), 0, 999)
+			for id in realm_items:
+				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 999)
 			for id in DragonRiding.ITEMS:
 				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 99)
 		var saved_equipped := str(data.get("equipped", ""))
@@ -3311,7 +3456,7 @@ func _load_progress() -> void:
 
 func _smoke_test() -> void:
 	await get_tree().process_frame
-	_check(worlds.size() == 12 and avatars.size() == 4 and palettes.size() == 100 and skills.size() == 9 and items.size() == 13, "catalog counts")
+	_check(campaign_count == 12 and worlds.size() == 20 and avatars.size() == 4 and palettes.size() == 116 and skills.size() == 9 and items.size() == 13, "catalog counts")
 	_check(not _switch_world(11), "Endworld rejects missing campaign requirements")
 	var imported_clips := 0
 	for model in models:
@@ -3351,6 +3496,48 @@ func _smoke_test() -> void:
 			for poi in open_world.layout_for(index): spread = maxf(spread, (poi.at as Vector2).length())
 			_check(spread > 300.0, "points of interest spread across the region: " + str(worlds[index].id))
 		checked.append(worlds[index].id)
+	# Realms and planets: buildings, sky, gravity, the merchant and her wares, realm weapons and armor,
+	# mythic variants in the lairs, the realm dragon and the star gate.
+	var realm_index := -1
+	for index in range(campaign_count, worlds.size()):
+		if str(worlds[index].id) == "selene": realm_index = index
+	_check(realm_index >= 0 and _switch_world(realm_index) and is_realm(), "the star gate reaches Mond Selene")
+	_check(realm_sets.built.size() >= 5 and world_root.get_node_or_null("RealmSet") != null and not realm_sets.zones.is_empty(), "the moon base stands: " + str(realm_sets.built))
+	_check("Basis Selene" in realm_sets.built and "Landeplatz" in realm_sets.built, "habitat domes and the landing pad are built")
+	var realm_sky: ShaderMaterial = env.environment.sky.sky_material
+	_check(float(realm_sky.get_shader_parameter("body_a_size")) > .1 and float(realm_sky.get_shader_parameter("stars")) > .5, "the blue planet and the stars hang in the lunar sky")
+	_check(absf(gravity() - .38) < .01 and difficulty() == 7, "lunar gravity and the realm's difficulty")
+	var realm_merchant := ""
+	for entry in open_world.pois:
+		if str(entry.kind) == "merchant": realm_merchant = str(entry.title)
+	_check(realm_merchant == "Kommandantin Vega" and _shop_stock().has("item-starlance") and _shop_stock().has("armor-moonsuit"), "the realm merchant sells the realm's wares")
+	gold += 2000
+	_check(_buy("item-starlance") and _buy("armor-moonsuit"), "buying the star lance and the moon suit")
+	equipped = "item-starlance"
+	_apply_equipment()
+	_check(CombatRules.is_weapon("item-starlance") and is_instance_valid(equipment) and str(equipment.get_meta("model_id", "")) == "item-starlance", "the star lance is a procedural weapon in hand")
+	_check(realm_armor() > .04 and not _item_hint("armor-moonsuit").is_empty(), "the moon suit lowers damage taken")
+	equipped = ""
+	_apply_equipment()
+	var realm_roles := {}
+	for patrol in patrols:
+		if mythic_ai.handles(str(patrol.get("role", ""))): realm_roles[str(patrol.role)] = patrol
+	_check(realm_roles.has("xeno") and realm_roles.has("hydra-xeno"), "xenomorph and swarm hydra lairs on the moon: " + str(realm_roles.keys()))
+	if realm_roles.has("xeno"): _check(str((realm_roles.xeno.visual as Node3D).get_meta("model_id", "")) == "mythic-xeno", "the xenomorph wears its own body")
+	_check(dragons.has_species(str(worlds[realm_index].dragon)), "the realm dragon is a dragon species")
+	for kind in ["mythic-demon", "mythic-seraph", "mythic-wraith", "mythic-xeno", "mythic-hydra-infernal", "mythic-hydra-abyss", "mythic-hydra-xeno"]:
+		var variant: Node3D = _model(kind, world_root, Vector3(0, -60, 0))
+		_check(variant.get_node_or_null("Skeleton3D") != null and str(variant.get("base")) != kind, "%s builds on a mythic body" % kind)
+		if kind == "mythic-seraph": _check(variant.find_children("*", "BoneAttachment3D", true, false).size() >= 2, "the seraph has wings and a halo")
+		variant.queue_free()
+	var demon_foe := _spawn_creature(Vector3(CAMP.x + 30, _ground(CAMP.x + 30, CAMP.y) + .1, CAMP.y), false, -1, "demon")
+	_check(str(demon_foe.get("state", "")) != "perch" and float(demon_foe.get("taken", 1.0)) >= 1.0, "a demon hunts without a stone skin")
+	var heaven := -1
+	for index in range(campaign_count, worlds.size()):
+		if str(worlds[index].id) == "himmel": heaven = index
+	_check(warp.start(heaven) and selected_world == heaven and "Lichttempel" in realm_sets.built, "the star gate warps to Himmel and its temple of light")
+	_check(float((env.environment.sky.sky_material as ShaderMaterial).get_shader_parameter("halo")) > 0.0 and weather.get_child_count() >= 2, "Himmel has its halo and its own weather")
+	_check(gravity() < 1.0 and str(open_world.pois.filter(func(e: Dictionary) -> bool: return str(e.kind) == "merchant")[0].title) == "Seraphine", "Himmel's merchant and lighter steps")
 	_check(_switch_world(0), "return to Auralis")
 	if terrain_field != null:
 		# Far out in Auralis the moving collision window carries the traveler.

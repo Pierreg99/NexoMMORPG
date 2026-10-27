@@ -82,7 +82,7 @@ func _run() -> void:
 		_require(solid_visible[0] == solid_visible[2], "%s collidable flora is visible in every profile" % id)
 		_require(triangles[0] <= 300000 and triangles[2] <= 900000, "%s flora triangle budget: %s" % [id, str(triangles)])
 		# Patrol layout and separation from the campaign objectives.
-		var expected_patrols := int(game.worldscale.patrol.countByRegion[index])
+		var expected_patrols := int(game._patrol_count(index))
 		var wild: Array = game.patrols.filter(func(patrol: Dictionary) -> bool: return not patrol.has("camp"))
 		# Large regions add roaming packs across the kilometre to the shared patrol layout.
 		_require(wild.size() == expected_patrols or (game.terrain_field != null and wild.size() > expected_patrols), "%s spawns %d wild patrols" % [id, expected_patrols])
