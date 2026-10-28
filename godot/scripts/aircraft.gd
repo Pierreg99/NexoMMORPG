@@ -204,6 +204,18 @@ func summon() -> bool:
 	game.notice = "%s im Landeanflug · E / Y einsteigen · K erneut: nächstes Modell (%d/%d)" % [plane.data.name, catalog.find(plane.data) + 1, catalog.size()]
 	return true
 
+## Across a region border: the same plane in the air at `at`, `height` metres up, flying `speed`.
+func carry(id: String, at: Vector2, yaw: float, height: float, speed: float) -> void:
+	var data: Dictionary = catalog[0]
+	for row in catalog:
+		if str(row.id) == id: data = row
+	var plane := _place(data, at, yaw)
+	game.player.position = (plane.root as Node3D).position
+	if try_interact():
+		(plane.root as Node3D).position.y = float(game._ground(at.x, at.y)) + maxf(height, GEAR)
+		plane.speed = speed
+		plane.yaw = yaw
+
 func _nearest() -> Dictionary:
 	for plane in planes:
 		if not is_instance_valid(plane.root): continue
@@ -292,6 +304,8 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	position.y = clampf(position.y, floor_y, floor_y + float(data.ceiling))
 	var limit: float = game.open_world.radius * 1.6
 	var planar := Vector2(position.x, position.z)
+	# Over the region edge toward a neighbour the flight goes on there.
+	if planar.length() > float(game.open_world.radius) + 15.0 and game.world_links.cross(planar, "plane"): return
 	if planar.length() > limit:
 		planar = planar.limit_length(limit)
 		position.x = planar.x

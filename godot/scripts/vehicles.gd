@@ -230,6 +230,18 @@ func try_interact() -> bool:
 	game.notice = "%s · %s" % [car.data.name, "Stick in Fahrtrichtung schieben · zurückziehen bremst" if game.controls.device != "kbm" else "W/S Gas und Bremse · A/D lenken"]
 	return true
 
+## Across a region border: the same car stands at `at`, heading `yaw`, already driven at `speed`.
+func carry(id: String, at: Vector3, yaw: float, speed: float) -> void:
+	var data: Dictionary = catalog[0]
+	for row in catalog:
+		if str(row.id) == id: data = row
+	_spawn(data, Vector3(at.x, _surface(at.x, at.z) + float(data.get("hoverHeight", .55)), at.z), yaw)
+	var car: Dictionary = cars[-1]
+	game.player.position = (car.body as Node3D).position
+	if try_interact():
+		car.velocity = Vector3(sin(yaw), 0, cos(yaw)) * speed
+		physics(.016, Vector2.ZERO, false, false)
+
 ## Steering and throttle (x, y) from the devices. Keyboard: W/S gas and brake, A/D steer. A stick,
 ## on the touch screen or a gamepad, is pushed where the vehicle should go: its tilt is the throttle,
 ## its angle steers and pulling it back brakes and reverses, so turning never takes the gas away.
@@ -334,6 +346,7 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	# Region edge.
 	var planar := Vector2(body.position.x, body.position.z)
 	var edge: float = game.open_world.radius
+	if planar.length() > edge and game.world_links.cross(planar, "car"): return
 	if planar.length() > edge:
 		planar = planar.limit_length(edge)
 		body.position.x = planar.x

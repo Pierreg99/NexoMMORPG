@@ -9,6 +9,12 @@ extends RefCounted
 ## - Map: gates show on the map, compass and minimap, become fast-travel points and are listed in the
 ##   journal.
 ## - Endworld: its gate stays sealed until the three dimensions are secured.
+## One world: the regions lie in layers (Oberwelt, Himmelsschicht, Dimensionen, Tiefe, Weltraum) on a
+## grid of tiles (connections.json → continent). Neighbours on the grid share a border instead of a
+## gate. Walking, driving, flying or riding over the edge of a region toward a neighbour carries the
+## traveler across: a short veil, then the neighbour's opposite edge with the same sideways offset,
+## heading and speed, still in the car, the plane or on the dragon. Border stones mark the crossings.
+## Gates remain only between layers and between regions that are not grid neighbours.
 
 const OW = preload("res://scripts/open_world_rules.gd")
 const Rules = preload("res://scripts/world_rules.gd")
@@ -32,6 +38,13 @@ var kit: RefCounted
 var root: Node3D
 ## Flora clearings around the gates.
 var zones: Array = []
+## A border crossing in progress: direction, sideways offset, vehicle and heading to arrive with.
+var border: Dictionary = {}
+## Border stones of the current world: {to, dir, position}.
+var borders: Array = []
+## Scripted tests keep the region edge unless they ask for crossings.
+var borders_in_tests := false
+var crossings := 0
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -44,8 +57,57 @@ func _init(owner: Node3D) -> void:
 
 func reset() -> void:
 	gates.clear()
+	borders.clear()
 	zones.clear()
 	root = null
+
+# ---------------------------------------------------------------- the continent
+
+## The layer id and grid tile of region `id`, or [] when it is not on the continent.
+func tile_of(id: String) -> Array:
+	for layer in data.get("continent", {}).get("layers", []):
+		if (layer.regions as Dictionary).has(id): return [str(layer.id), Vector2i(int(layer.regions[id][0]), int(layer.regions[id][1]))]
+	return []
+
+func is_border(a: String, b: String) -> bool:
+	var ta := tile_of(a)
+	var tb := tile_of(b)
+	if ta.is_empty() or tb.is_empty() or ta[0] != tb[0]: return false
+	var step: Vector2i = (tb[1] as Vector2i) - (ta[1] as Vector2i)
+	return absi(step.x) + absi(step.y) == 1
+
+## Grid neighbours of `id`: [direction on the ground (x east, y = z south), neighbour id, way name].
+func neighbours(id: String) -> Array:
+	var rows: Array = []
+	var here := tile_of(id)
+	if here.is_empty(): return rows
+	for layer in data.continent.layers:
+		if str(layer.id) != str(here[0]): continue
+		for other in layer.regions:
+			if str(other) == id or not is_border(id, str(other)): continue
+			var step := Vector2(int(layer.regions[other][0]), int(layer.regions[other][1])) - Vector2(here[1].x, here[1].y)
+			var way := ""
+			for link in data.links:
+				if (str(link.a) == id and str(link.b) == str(other)) or (str(link.b) == id and str(link.a) == str(other)): way = str(link.name)
+			rows.append([step.normalized(), str(other), way])
+	return rows
+
+const DIRECTIONS := ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"]
+static func direction_name(dir: Vector2) -> String:
+	var bearing := fmod(rad_to_deg(atan2(dir.x, -dir.y)) + 360.0, 360.0)
+	return DIRECTIONS[int(round(bearing / 45.0)) % 8]
+
+## Every way out of the current world as text: borders and gates.
+func ways(id: String) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	for row in neighbours(id):
+		var to := _index_of(str(row[1]))
+		if to >= 0: rows.append("%s nach %s (%s)" % [row[2] if not str(row[2]).is_empty() else "die Grenze", game.worlds[to].name, direction_name(row[0])])
+	for row in links_of(id):
+		if is_border(id, str(row[1])): continue
+		var to := _index_of(str(row[1]))
+		if to >= 0: rows.append("%s nach %s" % [data.links[int(row[0])].name, game.worlds[to].name])
+	return rows
 
 func _index_of(id: String) -> int:
 	for index in range(game.worlds.size()):
@@ -72,8 +134,8 @@ func build(points: Array) -> void:
 	reset()
 	var world: Dictionary = game.worlds[game.selected_world]
 	var here := str(world.id)
-	var rows := links_of(here)
-	if rows.is_empty(): return
+	var rows: Array = links_of(here).filter(func(row: Array) -> bool: return not is_border(here, str(row[1])))
+	if rows.is_empty() and neighbours(here).is_empty(): return
 	root = Node3D.new()
 	root.name = "WorldGates"
 	game.world_root.add_child(root)
@@ -121,7 +183,134 @@ func build(points: Array) -> void:
 		kit.taken.append([p, 9.0])
 		zones.append([p, 11.0, 6.0])
 		game._accent_light(node.position + Vector3(0, 3.0, -1.5), tint)
+	_build_borders(here)
 	game._solidify(root)
+
+## The pass toward `dir`: the lowest point of the edge within ±40° (a little bias toward straight on),
+## as the outward direction of the border stones.
+func _pass(dir: Vector2, edge: float) -> Vector2:
+	var best := dir
+	var low := INF
+	for k in range(-40, 41, 4):
+		var way := dir.rotated(deg_to_rad(k))
+		var p := way * edge
+		var score: float = float(game._ground(p.x, p.y)) + absf(k) * .6
+		if score < low:
+			low = score
+			best = way
+	return best
+
+## Border stones where the way leads over the edge into a neighbour: two pillars and a sign at the
+## pass, and a row of lantern stones leading up to it from inside the region.
+func _build_borders(here: String) -> void:
+	var edge: float = float(game.open_world.radius) - 22.0
+	for row in neighbours(here):
+		var to := _index_of(str(row[1]))
+		if to < 0: continue
+		var dir: Vector2 = _pass(row[0], edge)
+		var at := dir * edge
+		var node := Node3D.new()
+		node.name = "Border_" + str(row[1])
+		root.add_child(node)
+		node.position = Vector3(at.x, float(game._ground(at.x, at.y)) - .2, at.y)
+		node.rotation.y = atan2(dir.x, dir.y)
+		var tint := Color(str(game.worlds[to].accent))
+		for side in [-1.0, 1.0]:
+			kit._cyl(node, Vector3(side * 5.0, 3.4, 0), .7, 7.2, kit.mats.stone, .7, 1.0, 6)
+			kit._box(node, Vector3(side * 5.0, 7.1, 0), Vector3(1.9, .4, 1.9), kit.mats.stone)
+			kit._ball(node, Vector3(side * 5.0, 7.9, 0), Vector3.ONE * 1.0, kit._glow(tint, 2.6), false, 10)
+		for k in range(9): kit._box(node, Vector3(-4.0 + k, .05, 0), Vector3(.5, .06, .5), kit._glow(tint, 1.4))
+		# Lantern stones every 20 m on the way in, so the pass is found from afar.
+		for k in range(1, 6):
+			var p := dir * (edge - k * 20.0)
+			var post := Node3D.new()
+			root.add_child(post)
+			post.position = Vector3(p.x, float(game._ground(p.x, p.y)) - .1, p.y)
+			kit._cyl(post, Vector3(0, .8, 0), .22, 1.6, kit.mats.stone, .8, 1.0, 6)
+			kit._ball(post, Vector3(0, 1.75, 0), Vector3.ONE * .38, kit._glow(tint, 2.0), false, 8)
+		var label := Label3D.new()
+		label.text = "GRENZE · %s\n%s" % [str(game.worlds[to].name).to_upper(), row[2] if not str(row[2]).is_empty() else direction_name(dir)]
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font = game.Holo.body_font
+		label.font_size = 40
+		label.pixel_size = .012
+		label.outline_size = 10
+		label.modulate = tint.lightened(.35)
+		label.position = Vector3(0, 10.0, 0)
+		label.visibility_range_end = 300.0
+		node.add_child(label)
+		# Trees and rocks keep clear of the pass and of the way in.
+		zones.append([at, 14.0, 7.0])
+		zones.append([dir * (edge - 60.0), 10.0, 5.0])
+		borders.append({"to": to, "dir": dir, "position": node.position, "name": str(row[2])})
+
+# ---------------------------------------------------------------- crossing borders
+
+## Called where a traveler meets the region edge at `planar`; `mode` is foot, car, plane or dragon.
+## True when it carries them over into the neighbour that lies that way.
+func cross(planar: Vector2, mode: String) -> bool:
+	if not border.is_empty() or (game.test_mode and not borders_in_tests): return false
+	if planar.length() < float(game.open_world.radius) - 6.0: return false
+	var here := str(game.worlds[game.selected_world].id)
+	var best: Array = []
+	for row in neighbours(here):
+		if planar.normalized().dot(row[0]) > cos(deg_to_rad(46.0)): best = row
+	if best.is_empty(): return false
+	var to := _index_of(str(best[1]))
+	if to < 0: return false
+	if locked(to):
+		game._edge_notice("Die Grenze nach %s ist versiegelt." % game.worlds[to].name)
+		return false
+	var dir: Vector2 = best[0]
+	var state := {"dir": dir, "lateral": planar - dir * planar.dot(dir), "mode": mode, "yaw": float(game.visual.rotation.y),
+		"camera": float(game.camera_rig.rotation.y), "to": to, "way": str(best[2])}
+	match mode:
+		"car":
+			var car: Dictionary = game.vehicles.current
+			state.id = str(car.data.id)
+			state.speed = (car.velocity as Vector3).length()
+			state.yaw = float(car.yaw)
+		"plane":
+			var plane: Dictionary = game.aircraft.current
+			state.id = str(plane.data.id)
+			state.speed = float(plane.speed)
+			state.yaw = float(plane.yaw)
+			state.height = float(game.aircraft._altitude())
+		"dragon":
+			var mount: Dictionary = game.riding.mount
+			state.id = str(mount.id)
+			state.speed = float(mount.speed)
+			state.yaw = float(mount.yaw)
+			state.height = float(game.riding._altitude())
+	border = state
+	game.warp.cross(to)
+	return true
+
+## After a world build: the traveler comes over the border at the opposite edge; false when none.
+func arrive_border() -> bool:
+	if border.is_empty(): return false
+	var state := border
+	border = {}
+	var dir: Vector2 = state.dir
+	var lateral: Vector2 = state.lateral
+	var inside: float = float(game.open_world.radius) - 40.0
+	var along := sqrt(maxf(inside * inside - lateral.length_squared(), 0.0))
+	var q := -dir * along + lateral
+	var at := Vector3(q.x, 0, q.y)
+	match str(state.mode):
+		"car":
+			var spot: Vector3 = game.safety.find(at, 30.0, false)
+			game.vehicles.carry(str(state.id), spot, float(state.yaw), float(state.speed))
+		"plane": game.aircraft.carry(str(state.id), q, float(state.yaw), float(state.height), float(state.speed))
+		"dragon": game.riding.carry(str(state.id), q, float(state.yaw), float(state.height), float(state.speed))
+		_: game.safety.place(at, 2.0, float(state.yaw), 30.0)
+	game.camera_rig.rotation.y = float(state.camera)
+	if game.terrain_stream != null: game.terrain_stream.complete(game.player.position + Vector3(0, 3, 0), game.player.position)
+	crossings += 1
+	var way: String = state.way
+	game.notice = "Grenze überschritten · %s%s" % [game.worlds[game.selected_world].name, (" · " + way) if not way.is_empty() else ""]
+	last_arrival = game.notice
+	return true
 
 ## A flat, dry, reachable spot near `bearing` (radians from north, clockwise), 130–280 m out.
 func _site(bearing: float) -> Variant:
@@ -268,6 +457,7 @@ func try_interact() -> bool:
 
 ## After a world build: the traveler arrives at the gate of the link used; false when none (camp).
 func arrive() -> bool:
+	if arrive_border(): return true
 	if pending < 0: return false
 	var link := pending
 	pending = -1
@@ -285,6 +475,7 @@ func update() -> void:
 
 func markers() -> Array:
 	var rows: Array = []
+	for stone in borders: rows.append([stone.position, Color(str(game.worlds[int(stone.to)].accent)), 5.0, "Grenze → " + str(game.worlds[int(stone.to)].name)])
 	for gate in gates:
 		rows.append([gate.position, Color(str(game.worlds[int(gate.to)].accent)), 5.0, "→ " + str(game.worlds[int(gate.to)].name)])
 	return rows
@@ -293,16 +484,35 @@ func markers() -> Array:
 func travel_rows() -> Array:
 	var rows: Array = []
 	for gate in gates: rows.append(["%s → %s" % [gate.name, game.worlds[int(gate.to)].name], gate.position])
+	for stone in borders: rows.append(["Grenze → %s" % game.worlds[int(stone.to)].name, stone.position])
 	return rows
 
 ## The journal's list of the ways out of the current world.
 func journal() -> String:
 	var rows: PackedStringArray = []
-	var directions := ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"]
-	for row in links_of(str(game.worlds[game.selected_world].id)):
+	var here := str(game.worlds[game.selected_world].id)
+	for row in neighbours(here):
+		var to := _index_of(str(row[1]))
+		if to < 0: continue
+		rows.append("%s Grenze im %s → %s%s" % ["✗" if locked(to) else "·", direction_name(row[0]), game.worlds[to].name, (" · " + str(row[2])) if not str(row[2]).is_empty() else ""])
+	for row in links_of(here):
+		if is_border(here, str(row[1])): continue
 		var to := _index_of(str(row[1]))
 		if to < 0: continue
 		var link: Dictionary = data.links[int(row[0])]
 		rows.append("%s %s → %s · %s · im %s" % ["✗" if locked(to) else "·", link.name, game.worlds[to].name, data.kinds.get(link.kind, link.kind),
-			directions[int(round(fmod(float(row[2]) + 360.0, 360.0) / 45.0)) % 8]])
+			DIRECTIONS[int(round(fmod(float(row[2]) + 360.0, 360.0) / 45.0)) % 8]])
 	return "\n".join(rows)
+
+## The continent for the map: one row per layer, [layer name, [[tile, region name, colour, here, sealed], …]].
+func continent_rows() -> Array:
+	var rows: Array = []
+	var here := str(game.worlds[game.selected_world].id)
+	for layer in data.get("continent", {}).get("layers", []):
+		var tiles: Array = []
+		for id in layer.regions:
+			var index := _index_of(str(id))
+			if index < 0: continue
+			tiles.append([Vector2i(int(layer.regions[id][0]), int(layer.regions[id][1])), str(game.worlds[index].name), Color(str(game.worlds[index].accent)), str(id) == here, locked(index)])
+		rows.append([str(layer.name), tiles])
+	return rows

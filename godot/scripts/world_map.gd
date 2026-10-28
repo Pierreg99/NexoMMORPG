@@ -19,6 +19,8 @@ var enemies: Array = []
 var player := Vector3.ZERO
 var facing := Vector3.FORWARD
 var legend: Array = []
+## The one continent as [layer name, [[Vector2i tile, region name, accent, here, locked], ...]].
+var continent: Array = []
 var travel: VBoxContainer
 
 func _init() -> void:
@@ -158,4 +160,41 @@ func _draw() -> void:
 		draw_circle(Vector2(x + 7, y - 5), 6, row[0])
 		draw_string(font, Vector2(x + 22, y), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Holo.TEXT)
 		y += 26
+	_draw_continent(font, rect, x)
 	draw_string(font, Vector2(x, rect.end.y - 6), "M / Esc / B · Karte schließen", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)
+
+const CELL := Vector2(40, 20)
+const GAP := 3.0
+
+## The continent: every layer as a tile grid, neighbouring tiles share a walkable border.
+func _draw_continent(font: Font, rect: Rect2, x: float) -> void:
+	if continent.is_empty(): return
+	var height := 24.0
+	for layer in continent: height += 18.0 + _span(layer[1]).size.y * (CELL.y + GAP)
+	var cx := x + 250.0
+	var cy := rect.position.y + 86.0
+	if size.x - cx < 4.0 * (CELL.x + GAP) + 10.0:
+		cx = x
+		cy = travel.position.y + travel.size.y + 14.0
+	if cy + height > rect.end.y - 24.0: return
+	draw_string(font, Vector2(cx, cy), "EIN KONTINENT · GRENZEN OFFEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.GOLD)
+	cy += 24.0
+	for layer in continent:
+		var bounds := _span(layer[1])
+		draw_string(font, Vector2(cx, cy - 4), str(layer[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
+		for tile in layer[1]:
+			var at := Vector2(cx, cy) + Vector2((tile[0] as Vector2i) - bounds.position) * (CELL + Vector2.ONE * GAP)
+			var accent: Color = tile[2]
+			var cell := Rect2(at, CELL)
+			draw_rect(cell, Color(accent, .22 if tile[4] else .55))
+			draw_rect(cell, Color.WHITE if tile[3] else Color(accent, .9), false, 2.0 if tile[3] else 1.0)
+			draw_string(font, at + Vector2(3, 14), str(tile[1]).left(5), HORIZONTAL_ALIGNMENT_LEFT, CELL.x - 4, 10, Holo.MUTED if tile[4] else Color.WHITE)
+		cy += 18.0 + bounds.size.y * (CELL.y + GAP)
+
+func _span(tiles: Array) -> Rect2i:
+	var low := Vector2i(1 << 20, 1 << 20)
+	var high := -low
+	for tile in tiles:
+		low = Vector2i(mini(low.x, tile[0].x), mini(low.y, tile[0].y))
+		high = Vector2i(maxi(high.x, tile[0].x), maxi(high.y, tile[0].y))
+	return Rect2i(low, high - low + Vector2i.ONE)

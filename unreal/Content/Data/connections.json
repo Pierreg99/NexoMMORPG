@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "World links: a gate in each of the two worlds (bearing in degrees from north, clockwise, 150–280 m from the camp). Using one sends the traveler to the other gate. Godot only.",
+ "notes": "One world in layers. Regions of a layer lie on a grid of tiles (x east, y south); neighbours on the grid share a walkable border. Links between regions that are not grid neighbours are gates (bearing in degrees from north, clockwise, 130–280 m from the camp). Godot only.",
  "kinds": {
   "road": "Straße",
   "pass": "Bergpass",
@@ -254,5 +254,120 @@
    ],
    "text": "Ein Pfad aus Irrlichtern führt aus der Unterwelt in die Fantasiewelt."
   }
- ]
+ ],
+ "continent": {
+  "tile": 2.2,
+  "layers": [
+   {
+    "id": "surface",
+    "name": "Oberwelt",
+    "regions": {
+     "celestial": [
+      0,
+      -2
+     ],
+     "fantasia": [
+      -1,
+      -1
+     ],
+     "frostspire": [
+      0,
+      -1
+     ],
+     "emberforge": [
+      1,
+      -1
+     ],
+     "verdant": [
+      -1,
+      0
+     ],
+     "auralis": [
+      0,
+      0
+     ],
+     "sunscar": [
+      1,
+      0
+     ],
+     "umbral": [
+      -1,
+      1
+     ],
+     "tideglass": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "id": "sky",
+    "name": "Himmelsschicht",
+    "regions": {
+     "ueberwelt": [
+      0,
+      -2
+     ],
+     "himmel": [
+      0,
+      -3
+     ]
+    }
+   },
+   {
+    "id": "dimensions",
+    "name": "Dimensionen",
+    "regions": {
+     "hyper-dimension": [
+      0,
+      0
+     ],
+     "quantum-realms": [
+      1,
+      0
+     ],
+     "devil-haze-sky": [
+      2,
+      0
+     ],
+     "endworld": [
+      3,
+      0
+     ]
+    }
+   },
+   {
+    "id": "depths",
+    "name": "Tiefe",
+    "regions": {
+     "unterwelt": [
+      -1,
+      1
+     ],
+     "hoelle": [
+      1,
+      -1
+     ],
+     "daemonenwelt": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "id": "space",
+    "name": "Weltraum",
+    "regions": {
+     "selene": [
+      0,
+      0
+     ],
+     "xeno-prime": [
+      2,
+      0
+     ]
+    }
+   }
+  ]
+ }
 }

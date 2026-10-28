@@ -1777,6 +1777,8 @@ func _physics_process(delta: float) -> void:
 		_edge_notice("Zu tief zum Durchwaten.")
 	var planar := Vector2(player.position.x, player.position.z)
 	if planar.length() > open_world.radius:
+		# Toward a neighbour the way goes on into it; elsewhere the region ends here.
+		if world_links.cross(planar, "foot"): return
 		planar = planar.limit_length(open_world.radius)
 		player.position.x = planar.x
 		player.position.z = planar.y
@@ -3344,6 +3346,7 @@ func _toggle_map() -> void:
 		[Color("#7fe9a8"), "Händlerin"], [Color("#9fc8ff"), "Kopfgeld"], [Color("#ffd166"), "Truhe"], [Color("#d6a8ff"), "Erinnerungsstein"],
 		[Color("#ff6a5a"), "Feindlager"], [Color("#ff5a4a"), "Gegner"], [Color("#ff8c5a"), "Grenze der Region"]]
 	world_map.set_travel(_travel_rows(), _fast_travel)
+	world_map.continent = world_links.continent_rows()
 	world_map.show_region(worlds[selected_world], open_world.radius, marks, foes, player.position, visual.global_basis.z, legend)
 	if controls.device == "pad":
 		var first: Button = world_map.first_travel_button()
@@ -3666,7 +3669,10 @@ func _smoke_test() -> void:
 			for poi in open_world.layout_for(index): spread = maxf(spread, (poi.at as Vector2).length())
 			_check(spread > 300.0, "points of interest spread across the region: " + str(worlds[index].id))
 			# Worlds are joined: every way out has its gate, and every world has its own arrival building.
-			_check(world_links.gates.size() >= 1 and world_links.gates.size() == world_links.links_of(str(worlds[index].id)).size(), "every way out has its gate: " + str(worlds[index].id))
+			var here_id := str(worlds[index].id)
+			var gate_links: Array = world_links.links_of(here_id).filter(func(row: Array) -> bool: return not world_links.is_border(here_id, str(row[1])))
+			_check(world_links.gates.size() == gate_links.size() and world_links.borders.size() == world_links.neighbours(here_id).size() and world_links.gates.size() + world_links.borders.size() >= 1,
+				"every way out has its gate or border stones: " + here_id)
 			_check(not camp_kits.door.is_empty() and world_root.get_node_or_null("ArrivalCamp") != null, "the world's own arrival building stands: " + str(worlds[index].id))
 		checked.append(worlds[index].id)
 	# Realms and planets: buildings, sky, gravity, the merchant and her wares, realm weapons and armor,
@@ -3711,22 +3717,58 @@ func _smoke_test() -> void:
 	_check(warp.start(heaven) and selected_world == heaven and "Lichttempel" in realm_sets.built, "the star gate warps to Himmel and its temple of light")
 	_check(float((env.environment.sky.sky_material as ShaderMaterial).get_shader_parameter("halo")) > 0.0 and weather.get_child_count() >= 2, "Himmel has its halo and its own weather")
 	_check(gravity() < 1.0 and str(open_world.pois.filter(func(e: Dictionary) -> bool: return str(e.kind) == "merchant")[0].title) == "Seraphine", "Himmel's merchant and lighter steps")
-	# World links: a gate in Auralis leads to Verdant and arrives at Verdant's matching gate.
-	_check(_switch_world(0), "back in Auralis for the world gates")
-	var verdant_gate: Dictionary = {}
+	# One world: Auralis and Verdant share a border; walking over it lands at Verdant's east edge, same offset.
+	_check(_switch_world(0), "back in Auralis for the borders")
+	_check(world_links.continent_rows().reduce(func(n: int, row: Array) -> int: return n + (row[1] as Array).size(), 0) == worlds.size(), "the continent holds every region")
+	_check(world_links.is_border("auralis", "verdant") and world_links.is_border("devil-haze-sky", "endworld") and not world_links.is_border("umbral", "unterwelt"),
+		"neighbours share borders, layers keep their gates")
+	var west_stone: Dictionary = {}
+	for stone in world_links.borders:
+		if str(worlds[int(stone.to)].id) == "verdant": west_stone = stone
+	_check(not west_stone.is_empty() and Vector2((west_stone.position as Vector3).x, (west_stone.position as Vector3).z).length() > float(open_world.radius) * .9
+		and (west_stone.dir as Vector2).dot(Vector2.LEFT) > cos(deg_to_rad(41.0)), "border stones to Verdant stand at a pass on the west edge")
+	world_links.borders_in_tests = true
+	var r_edge := float(open_world.radius)
+	player.position = Vector3(-r_edge - 1.0, _ground(-r_edge, 120.0) + .2, 120.0)
+	_check(world_links.cross(Vector2(player.position.x, player.position.z), "foot") and str(worlds[selected_world].id) == "verdant", "walking over the west edge enters Verdant")
+	_check(player.position.x > float(open_world.radius) * .8 and absf(player.position.z - 120.0) < 32.0 and notice.begins_with("Grenze überschritten"),
+		"the traveler comes over Verdant's east border at the same offset: " + str(player.position))
+	_check(world_links.journal().contains("Grenze im Osten → Auralis") and " · ".join(world_links.ways("verdant")).contains("Waldstraße nach Auralis Basin (Osten)"), "the journal names the border back to Auralis")
+	# By car: still driving after the border.
+	r_edge = float(open_world.radius)
+	if not vehicles.catalog.is_empty():
+		vehicles.carry(str(vehicles.catalog[0].id), Vector3(r_edge - 12.0, 0, -60.0), PI * .5, 12.0)
+		var drove: bool = not vehicles.current.is_empty() and str(worlds[selected_world].id) == "verdant" and world_links.cross(Vector2(r_edge + 1.0, -60.0), "car")
+		_check(drove and str(worlds[selected_world].id) == "auralis" and not vehicles.current.is_empty() and player.position.x < -float(open_world.radius) * .7,
+			"a car drives on over the border into Auralis: " + str(player.position))
+		if not vehicles.current.is_empty(): vehicles.try_interact()
+	# By plane: still flying after the border.
+	r_edge = float(open_world.radius)
+	if not aircraft.catalog.is_empty():
+		aircraft.carry(str(aircraft.catalog[0].id), Vector2(0, -r_edge + 10.0), 0.0, 80.0, 40.0)
+		var flew: bool = not aircraft.current.is_empty() and world_links.cross(Vector2(0, -r_edge - 16.0), "plane")
+		_check(flew and str(worlds[selected_world].id) == "frostspire" and not aircraft.current.is_empty() and float(aircraft.current.get("speed", 0.0)) > 20.0,
+			"a plane flies on over the northern border into Frostspire")
+		_check(player.position.z > float(open_world.radius) * .7 and float(aircraft._altitude()) > 40.0 if not aircraft.current.is_empty() else false, "the plane enters high over Frostspire's south edge")
+		if not aircraft.current.is_empty(): aircraft.try_interact()
+	_check(world_links.crossings >= 3, "three border crossings counted")
+	world_links.borders_in_tests = false
+	# Gates remain between layers: Umbral's descent leads down to the Unterwelt and arrives at its gate.
+	_check(_switch_world(world_links._index_of("umbral")), "to Umbral for the descent")
+	var down_gate: Dictionary = {}
 	for gate in world_links.gates:
-		if str(worlds[int(gate.to)].id) == "verdant": verdant_gate = gate
-	_check(not verdant_gate.is_empty(), "Auralis has a gate to Verdant")
-	if not verdant_gate.is_empty():
-		player.position = (verdant_gate.position as Vector3) + Vector3(0, .2, 0) + ((verdant_gate.front as Vector3) - (verdant_gate.position as Vector3)).normalized() * 2.0
-		_check(world_links.prompt().contains("Verdant"), "the gate offers the way to Verdant")
-		var gate_link := int(verdant_gate.link)
-		_check(world_links.try_interact() and str(worlds[selected_world].id) == "verdant", "using the gate travels to Verdant")
+		if str(worlds[int(gate.to)].id) == "unterwelt": down_gate = gate
+	_check(not down_gate.is_empty(), "Umbral has a gate down to the Unterwelt")
+	if not down_gate.is_empty():
+		player.position = (down_gate.position as Vector3) + Vector3(0, .2, 0) + ((down_gate.front as Vector3) - (down_gate.position as Vector3)).normalized() * 2.0
+		_check(world_links.prompt().contains("Unterwelt"), "the gate offers the way down")
+		var gate_link := int(down_gate.link)
+		_check(world_links.try_interact() and str(worlds[selected_world].id) == "unterwelt", "using the gate travels to the Unterwelt")
 		var back: Dictionary = {}
 		for gate in world_links.gates:
 			if int(gate.link) == gate_link: back = gate
-		_check(not back.is_empty() and player.position.distance_to(back.front as Vector3) < 16.0 and notice.contains("Ankunft über"), "the traveler arrives at Verdant's gate back to Auralis, not at the camp")
-		_check(world_links.journal().contains("Auralis"), "the journal lists the ways out")
+		_check(not back.is_empty() and player.position.distance_to(back.front as Vector3) < 16.0 and notice.contains("Ankunft über"), "the traveler arrives at the Unterwelt's gate back up, not at the camp")
+		_check(world_links.journal().contains("Umbral"), "the journal lists the ways out")
 	var stash_progress := progress.duplicate(true)
 	for id in ["hyper-dimension", "quantum-realms", "devil-haze-sky"]: progress[id] = {"anchors": 0, "claimed": false, "defeated": 0, "boss_defeated": false}
 	_check(world_links.locked(11), "the gate to Endworld stays sealed until the three dimensions are secured")

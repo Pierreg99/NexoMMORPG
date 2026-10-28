@@ -181,6 +181,19 @@ func summon() -> bool:
 	game.notice = "%s kommt! E / Y zum Aufsteigen." % _name(id)
 	return true
 
+## Across a region border: the same dragon, already flying with the traveler in the saddle.
+func carry(id: String, at: Vector2, yaw: float, height: float, speed: float) -> void:
+	var species: Dictionary = game.dragons._species(id)
+	var ground: float = game._ground(at.x, at.y)
+	var node: Node3D = game._dread(id, game.world_root, Vector3(at.x, ground + maxf(height, 0.0), at.y), "Fly")
+	node.scale = Vector3.ONE * MOUNT_SCALE * float(species.get("scale", 1.0))
+	node.rotation.y = yaw
+	game.ActorLook.apply(game, node, "dragon", Color(str(species.breath)))
+	mount = {"node": node, "id": id, "species": species, "yaw": yaw, "speed": speed, "climb": 0.0, "roll": 0.0, "pitch": 0.0,
+		"breath": 100.0, "breath_tick": 0.0, "roll_until": -10.0, "roll_ready": 0.0, "roll_dir": 1.0, "arrive": game.clock, "from": node.position,
+		"rest": Vector3(at.x, ground, at.y), "landing": false}
+	_mount()
+
 func _near_mount() -> bool:
 	if mount.is_empty() or mounted or not is_instance_valid(mount.get("node")) or bool(mount.landing): return false
 	var node: Node3D = mount.node
@@ -327,6 +340,7 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	at.y = clampf(at.y, floor_y, floor_y + _r("ceiling", 220.0))
 	var limit: float = game.open_world.radius * 1.35
 	var planar := Vector2(at.x, at.z)
+	if planar.length() > float(game.open_world.radius) + 15.0 and game.world_links.cross(planar, "dragon"): return
 	if planar.length() > limit:
 		planar = planar.limit_length(limit)
 		at.x = planar.x

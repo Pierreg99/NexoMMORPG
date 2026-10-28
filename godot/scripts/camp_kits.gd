@@ -154,11 +154,7 @@ func _site(points: Array) -> Variant:
 ## The greeting of the host: the ways out of this world and a warning.
 func greeting() -> String:
 	var spec := theme()
-	var ways: PackedStringArray = []
-	for row in game.world_links.links_of(str(game.worlds[game.selected_world].id)):
-		var link: Dictionary = game.world_links.data.links[int(row[0])]
-		var to: int = game.world_links._index_of(str(row[1]))
-		if to >= 0: ways.append("%s nach %s" % [link.name, game.worlds[to].name])
+	var ways: PackedStringArray = game.world_links.ways(str(game.worlds[game.selected_world].id))
 	var route := (" Von hier: " + ", ".join(ways) + ".") if not ways.is_empty() else ""
 	return "%s, %s: Willkommen in %s.%s %s" % [spec[4], spec[5], game.worlds[game.selected_world].name, route, spec[6]]
 

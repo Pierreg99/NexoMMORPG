@@ -13,6 +13,11 @@ var material: ShaderMaterial
 var target := -1
 var phase_start := 0.0
 var arrived := false
+## Border crossings use a short veil in the air colour instead of the star tunnel.
+var veil: ColorRect
+var veiled := false
+const VEIL_IN := .22
+const VEIL_OUT := .55
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -27,6 +32,13 @@ func attach(ui: Control) -> void:
 	overlay.material = material
 	overlay.visible = false
 	ui.add_child(overlay)
+	veil = ColorRect.new()
+	veil.name = "BorderVeil"
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.color = Color(.75, .82, .9, 0.0)
+	veil.visible = false
+	ui.add_child(veil)
 
 func active() -> bool:
 	return target >= 0
@@ -47,8 +59,39 @@ func start(index: int) -> bool:
 	overlay.visible = true
 	return true
 
+## Crosses a border into the neighbour: the air thickens for a moment, the region changes behind it.
+func cross(index: int) -> bool:
+	if active() or index < 0 or index >= game.worlds.size(): return false
+	if game.test_mode or game.reduced_motion or veil == null: return game._switch_world(index)
+	target = index
+	arrived = false
+	veiled = true
+	phase_start = now()
+	veil.color = Color(game.worlds[index].get("fog", "#c8d4e0")).lerp(Color.WHITE, .3)
+	veil.color.a = 0.0
+	veil.visible = true
+	return true
+
+func _update_veil() -> void:
+	var t := now() - phase_start
+	if not arrived:
+		veil.color.a = clampf(t / VEIL_IN, 0.0, 1.0)
+		if t < VEIL_IN: return
+		arrived = true
+		game._switch_world(target)
+		phase_start = now()
+		return
+	veil.color.a = 1.0 - clampf(t / VEIL_OUT, 0.0, 1.0)
+	if t >= VEIL_OUT:
+		target = -1
+		veiled = false
+		veil.visible = false
+
 func update() -> void:
 	if target < 0: return
+	if veiled:
+		_update_veil()
+		return
 	var t := now() - phase_start
 	if not arrived:
 		material.set_shader_parameter("progress", clampf(t / RISE, 0.0, 1.0))
