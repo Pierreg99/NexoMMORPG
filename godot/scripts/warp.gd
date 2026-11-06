@@ -59,10 +59,11 @@ func start(index: int) -> bool:
 	overlay.visible = true
 	return true
 
-## Crosses a border into the neighbour: the air thickens for a moment, the region changes behind it.
-func cross(index: int) -> bool:
+## Crosses a border into the neighbour. On the continent the ground runs on and the territory changes in
+## place; between separate regions the air thickens for a moment and the region changes behind it.
+func cross(index: int, seamless: bool = false) -> bool:
 	if active() or index < 0 or index >= game.worlds.size(): return false
-	if game.test_mode or game.reduced_motion or veil == null: return game._switch_world(index)
+	if seamless or game.test_mode or game.reduced_motion or veil == null: return game._switch_world(index)
 	target = index
 	arrived = false
 	veiled = true

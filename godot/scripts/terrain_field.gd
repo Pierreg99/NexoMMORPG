@@ -83,6 +83,121 @@ class Field:
 	func has_water() -> bool:
 		return water_kind != "none" and is_finite(water_level)
 
+## The territories of one layer as one landscape: every region's field on its continent tile (TILE metres
+## apart, connections.json), the active region at the origin. A tile shows its own region; an empty tile
+## continues the nearest region's surroundings. Within BAND metres of a tile edge both sides blend, so the
+## ground runs on without a seam. The explorable disc (1 km) lies wholly inside the unblended middle.
+class Continent extends Field:
+	const TILE := 2200.0
+	const BAND := 100.0
+	var home: Field
+	## Tile (relative to the active region) -> [Field, region id].
+	var tiles := {}
+	## Any tile -> [Field, Vector2 centre, region id]; empty tiles resolve to the nearest region.
+	var resolved := {}
+	## The active region's tile on the continent grid; ties between equally near regions are broken on
+	## absolute tiles, so the landscape is the same whichever of its regions is active.
+	var origin := Vector2i.ZERO
+
+	func setup(source: Field) -> void:
+		home = source
+		id = source.id
+		biome = source.biome
+		inner_n = source.inner_n
+		inner_half = source.inner_half
+		inner_cell = source.inner_cell
+		outer_n = source.outer_n
+		outer_half = source.outer_half
+		outer_cell = source.outer_cell
+		mask_n = source.mask_n
+		mask_cell = source.mask_cell
+		radius = source.radius
+		water_level = source.water_level
+		water_kind = source.water_kind
+		peaks = source.peaks
+
+	func cell(c: Vector2i) -> Array:
+		if resolved.has(c): return resolved[c]
+		var best: Vector2i = Vector2i.ZERO
+		var near := INF
+		for t in tiles:
+			var a: Vector2i = t + origin
+			var d := Vector2(t - c).length_squared() + (a.x * 31 + a.y * 17 + 4096) * 1e-7
+			if d < near:
+				near = d
+				best = t
+		var entry: Array = [tiles[best][0], Vector2(best) * TILE, str(tiles[best][1])]
+		resolved[c] = entry
+		return entry
+
+	func cell_at(x: float, z: float) -> Vector2i:
+		return Vector2i(roundi(x / TILE), roundi(z / TILE))
+
+	func height(x: float, z: float) -> float:
+		var limit := TILE * .5 - BAND
+		if absf(x) < limit and absf(z) < limit: return home.height(x, z)
+		var fx := x / TILE
+		var fz := z / TILE
+		var ix := floori(fx)
+		var iz := floori(fz)
+		var b := BAND / TILE
+		var wx := smoothstep(.5 - b, .5 + b, fx - ix)
+		var wz := smoothstep(.5 - b, .5 + b, fz - iz)
+		var total := 0.0
+		for corner in range(4):
+			var w := (wx if corner & 1 else 1.0 - wx) * (wz if corner & 2 else 1.0 - wz)
+			if w < .0001: continue
+			var entry := cell(Vector2i(ix + (corner & 1), iz + (corner >> 1)))
+			var centre: Vector2 = entry[1]
+			total += w * (entry[0] as Field).height(x - centre.x, z - centre.y)
+		return total
+
+	func masks(x: float, z: float) -> Vector2:
+		var entry := cell(cell_at(x, z))
+		var centre: Vector2 = entry[1]
+		return (entry[0] as Field).masks(x - centre.x, z - centre.y)
+
+	func grid(i: int, j: int) -> float:
+		return home.grid(i, j)
+
+	## The region whose territory holds (x, z).
+	func region_at(x: float, z: float) -> String:
+		return str(cell(cell_at(x, z))[2])
+
+	## Each region's share of the ground at (x, z): {region id: weight}, weights summing to 1.
+	func weights(x: float, z: float) -> Dictionary:
+		var limit := TILE * .5 - BAND
+		if absf(x) < limit and absf(z) < limit: return {id: 1.0}
+		var fx := x / TILE
+		var fz := z / TILE
+		var ix := floori(fx)
+		var iz := floori(fz)
+		var b := BAND / TILE
+		var wx := smoothstep(.5 - b, .5 + b, fx - ix)
+		var wz := smoothstep(.5 - b, .5 + b, fz - iz)
+		var shares := {}
+		for corner in range(4):
+			var w := (wx if corner & 1 else 1.0 - wx) * (wz if corner & 2 else 1.0 - wz)
+			if w < .0001: continue
+			var region := str(cell(Vector2i(ix + (corner & 1), iz + (corner >> 1)))[2])
+			shares[region] = float(shares.get(region, 0.0)) + w
+		return shares
+
+	## True when the square at `origin` with side `size` lies in one territory without its blend band.
+	func single(origin: Vector2, size: float) -> bool:
+		var low := cell_at(origin.x - BAND, origin.y - BAND)
+		var high := cell_at(origin.x + size + BAND, origin.y + size + BAND)
+		if low == high: return true
+		for cz in range(low.y, high.y + 1):
+			for cx in range(low.x, high.x + 1):
+				if str(cell(Vector2i(cx, cz))[2]) != str(cell(low)[2]): return false
+		return true
+
+## The active landscape of the current layer, or null outside the continent.
+static var continent: Continent = null
+## Regions of the active landscape: kept in memory while it lasts.
+static var pinned := {}
+
 static func _meta() -> Dictionary:
 	if meta.is_empty() and FileAccess.file_exists(META_PATH):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
@@ -128,10 +243,10 @@ static func load_region(id: String) -> Field:
 	if water.get("level") != null: field.water_level = float(water.level)
 	field.peaks = info.get("peaks", [])
 	fields[id] = field
-	# Keep the active fields and at most two others in memory.
-	if fields.size() > 4:
+	# Keep the active fields, the regions of the active landscape and at most two others in memory.
+	if fields.size() > 4 + pinned.size():
 		for key in fields.keys():
-			if key != id and not by_biome.values().has(key):
+			if key != id and not by_biome.values().has(key) and not pinned.has(key):
 				fields.erase(key)
 				tried.erase(key)
 				break
@@ -143,7 +258,26 @@ static func activate(id: String) -> Field:
 	if field != null: by_biome[field.biome] = id
 	return field
 
+## Makes `id` the centre of its layer's landscape. `regions` maps each region of the layer to its tile
+## [x, y] (x east, y south). Without a tile for `id` the region stands alone, as before.
+static func activate_continent(id: String, regions: Dictionary) -> Field:
+	continent = null
+	pinned.clear()
+	var field := activate(id)
+	if field == null or not regions.has(id): return field
+	for other in regions: pinned[str(other)] = true
+	var made := Continent.new()
+	made.setup(field)
+	made.origin = Vector2i(int(regions[id][0]), int(regions[id][1]))
+	for other in regions:
+		var source: Field = field if str(other) == id else load_region(str(other))
+		if source == null: continue
+		made.tiles[Vector2i(int(regions[other][0]), int(regions[other][1])) - made.origin] = [source, str(other)]
+	continent = made
+	return made
+
 static func for_biome(biome: int) -> Field:
+	if continent != null and continent.biome == biome: return continent
 	if by_biome.has(biome):
 		var active: Field = fields.get(by_biome[biome])
 		if active != null: return active

@@ -40,12 +40,16 @@ var far_material: ShaderMaterial
 var region := ""
 var seed_base := 0
 var instances := 0
+## On the continent the region's flora grows on its own territory only; the neighbours' ground shows
+## beyond the edge, theirs when the traveler arrives.
+var territorial := false
 
 func setup(owner: Node3D, flora_state: Dictionary, world: Dictionary, world_index: int, source: RefCounted, quality: int) -> void:
 	game = owner
 	field = source
 	name = "WildFlora"
 	region = str(world.id)
+	territorial = source.has_method("region_at")
 	seed_base = 70001 + world_index * 9173
 	kit = flora_state.get("kit", [])
 	forest.seed = seed_base
@@ -115,6 +119,7 @@ func _local_zones(origin: Vector2, size: float) -> Array:
 
 ## Ground rules for one kind at (x, z): returns the height, or NAN where it may not grow.
 func _ground_for(entry: Dictionary, kind: String, x: float, z: float, steep: float) -> float:
+	if territorial and field.region_at(x, z) != region: return NAN
 	var y: float = field.height(x, z)
 	var mode: String = entry.get("water", "land")
 	if field.has_water():

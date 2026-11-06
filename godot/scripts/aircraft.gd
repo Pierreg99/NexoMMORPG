@@ -305,7 +305,7 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	var limit: float = game.open_world.radius * 1.6
 	var planar := Vector2(position.x, position.z)
 	# Over the region edge toward a neighbour the flight goes on there.
-	if planar.length() > float(game.open_world.radius) + 15.0 and game.world_links.cross(planar, "plane"): return
+	if planar.length() > float(game.open_world.radius) and game.world_links.cross(planar, "plane"): return
 	if planar.length() > limit:
 		planar = planar.limit_length(limit)
 		position.x = planar.x

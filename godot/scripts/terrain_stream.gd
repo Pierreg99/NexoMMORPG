@@ -7,6 +7,8 @@ extends Node3D
 ## Collision uses HeightMapShape3D windows on the 2.5 m grid. A fixed window covers the Nexus clearing and
 ## a moving window follows the traveler.
 ## Vertex colour carries the field masks to terrain.gdshader (R flow, G sediment).
+## On the continent (TerrainField.Continent) every patch wears the ground of the territory it lies in;
+## where a patch crosses a territory edge, B carries the neighbour's share for the shader's second palette.
 
 const TerrainField = preload("res://scripts/terrain_field.gd")
 const CELLS := 16
@@ -27,6 +29,8 @@ var body: StaticBody3D
 var near_shape: CollisionShape3D
 var near_center := Vector2.INF
 var built := 0
+## (home region, other region or "") -> Material: the territory palettes of the continent.
+var palette := Callable()
 
 func setup(source: TerrainField.Field, surface: Material, quality: int) -> void:
 	field = source
@@ -112,6 +116,31 @@ func _patch(origin: Vector2, size: float) -> MeshInstance3D:
 	vertices.resize(n * n)
 	normals.resize(n * n)
 	colors.resize(n * n)
+	# The territory: its own ground, and where the patch meets another territory that one's share.
+	var home := ""
+	var other := ""
+	var shares: Array = []
+	var continent := field as TerrainField.Continent
+	if continent != null and palette.is_valid():
+		home = continent.region_at(origin.x + size * .5, origin.y + size * .5)
+		if not continent.single(origin, size):
+			var totals := {}
+			shares.resize(n * n)
+			for j in range(n):
+				for i in range(n):
+					var share: Dictionary = continent.weights(origin.x + i * step, origin.y + j * step)
+					var foreign := 0.0
+					for region in share:
+						if region == home: continue
+						foreign += float(share[region])
+						totals[region] = float(totals.get(region, 0.0)) + float(share[region])
+					shares[j * n + i] = foreign
+			var most := 0.0
+			for region in totals:
+				if float(totals[region]) > most:
+					most = float(totals[region])
+					other = str(region)
+			if other.is_empty(): shares.clear()
 	for j in range(n):
 		for i in range(n):
 			var k := (j + 1) * (n + 2) + i + 1
@@ -119,7 +148,7 @@ func _patch(origin: Vector2, size: float) -> MeshInstance3D:
 			vertices[index] = Vector3(i * step, heights[k], j * step)
 			normals[index] = Vector3(heights[k - 1] - heights[k + 1], 2.0 * step, heights[k - n - 2] - heights[k + n + 2]).normalized()
 			var mask := field.masks(origin.x + i * step, origin.y + j * step)
-			colors[index] = Color(mask.x, mask.y, 0.0, 1.0)
+			colors[index] = Color(mask.x, mask.y, float(shares[index]) if not shares.is_empty() else 0.0, 1.0)
 	for j in range(cells):
 		for i in range(cells):
 			var a := j * n + i
@@ -156,8 +185,9 @@ func _patch(origin: Vector2, size: float) -> MeshInstance3D:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.material_override = material
+	node.material_override = palette.call(home, other) if not home.is_empty() else material
 	node.position = Vector3(origin.x, 0, origin.y)
+	if not home.is_empty(): node.set_meta("territory", home)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if size <= 160.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	node.set_meta("triangles", indices.size() / 3)

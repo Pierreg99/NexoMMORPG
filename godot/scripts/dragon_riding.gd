@@ -340,7 +340,7 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	at.y = clampf(at.y, floor_y, floor_y + _r("ceiling", 220.0))
 	var limit: float = game.open_world.radius * 1.35
 	var planar := Vector2(at.x, at.z)
-	if planar.length() > float(game.open_world.radius) + 15.0 and game.world_links.cross(planar, "dragon"): return
+	if planar.length() > float(game.open_world.radius) and game.world_links.cross(planar, "dragon"): return
 	if planar.length() > limit:
 		planar = planar.limit_length(limit)
 		at.x = planar.x

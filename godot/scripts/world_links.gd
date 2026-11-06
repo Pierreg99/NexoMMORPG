@@ -45,6 +45,8 @@ var borders: Array = []
 ## Scripted tests keep the region edge unless they ask for crossings.
 var borders_in_tests := false
 var crossings := 0
+## The territory the last border crossing came from.
+var last_from := ""
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -62,6 +64,12 @@ func reset() -> void:
 	root = null
 
 # ---------------------------------------------------------------- the continent
+
+## Every region of `id`'s layer with its tile, {region: [x, y]}; {} off the continent.
+func layer_regions(id: String) -> Dictionary:
+	for layer in data.get("continent", {}).get("layers", []):
+		if (layer.regions as Dictionary).has(id): return layer.regions
+	return {}
 
 ## The layer id and grid tile of region `id`, or [] when it is not on the continent.
 func tile_of(id: String) -> Array:
@@ -186,15 +194,22 @@ func build(points: Array) -> void:
 	_build_borders(here)
 	game._solidify(root)
 
-## The pass toward `dir`: the lowest point of the edge within ±40° (a little bias toward straight on),
-## as the outward direction of the border stones.
+## The pass toward `dir`: within ±40° (a little bias toward straight on) the way out whose highest point
+## is lowest. On the continent the way runs on over the ridge to the tile edge; otherwise to the region edge.
 func _pass(dir: Vector2, edge: float) -> Vector2:
 	var best := dir
 	var low := INF
+	var reach := tile_size() * .5 + 60.0 if seamless() else edge
 	for k in range(-40, 41, 4):
 		var way := dir.rotated(deg_to_rad(k))
-		var p := way * edge
-		var score: float = float(game._ground(p.x, p.y)) + absf(k) * .6
+		var top := -INF
+		var r := edge - 40.0
+		var end := reach / maxf(way.dot(dir), .5)
+		while r <= end:
+			var p := way * r
+			top = maxf(top, float(game._ground(p.x, p.y)))
+			r += 25.0
+		var score: float = top + absf(k) * .6
 		if score < low:
 			low = score
 			best = way
@@ -246,24 +261,77 @@ func _build_borders(here: String) -> void:
 
 # ---------------------------------------------------------------- crossing borders
 
-## Called where a traveler meets the region edge at `planar`; `mode` is foot, car, plane or dragon.
-## True when it carries them over into the neighbour that lies that way.
+## True when the layer is one landscape (TerrainField.Continent): borders lie at the tile edges, half a
+## tile from each region's centre, and crossing one only moves the origin. Otherwise the region edge.
+func seamless() -> bool:
+	return game.terrain_field != null and game.terrain_field.has_method("region_at") and not (game.test_mode and not borders_in_tests)
+
+func tile_size() -> float:
+	return float(game.terrain_field.TILE) if seamless() else 2200.0
+
+## The grid direction `planar` points along most: east, west, south or north.
+static func axis(planar: Vector2) -> Vector2:
+	if absf(planar.x) >= absf(planar.y): return Vector2(signf(planar.x) if planar.x != 0.0 else 1.0, 0)
+	return Vector2(0, signf(planar.y))
+
+## The neighbour row [direction, id, way] that lies toward `dir`, or [].
+func _toward(here: String, dir: Vector2) -> Array:
+	for row in neighbours(here):
+		if (row[0] as Vector2).dot(dir) > .9: return row
+	return []
+
+## Where a traveler may stand: the explorable disc and, toward every open neighbour, the corridor to the
+## tile edge (the quarter of the land that faces it). Outside both, the nearest allowed point.
+func confine(planar: Vector2) -> Vector2:
+	var radius := float(game.open_world.radius)
+	if planar.length() <= radius: return planar
+	var best := planar.limit_length(radius)
+	if not seamless(): return best
+	var here := str(game.worlds[game.selected_world].id)
+	var gap := planar.distance_to(best)
+	for row in neighbours(here):
+		var to := _index_of(str(row[1]))
+		if to < 0 or locked(to): continue
+		var d: Vector2 = row[0]
+		var side := Vector2(-d.y, d.x)
+		if planar.dot(d) >= absf(planar.dot(side)): return planar
+		for e in [(d + side).normalized(), (d - side).normalized()]:
+			var p: Vector2 = e * maxf(planar.dot(e), 0.0)
+			if p.length() > radius and planar.distance_to(p) < gap:
+				gap = planar.distance_to(p)
+				best = p
+	return best
+
+## What the edge says where the traveler is held back.
+func edge_text(planar: Vector2) -> String:
+	var row := _toward(str(game.worlds[game.selected_world].id), axis(planar))
+	if not row.is_empty():
+		var to := _index_of(str(row[1]))
+		if to >= 0 and locked(to): return "Die Grenze nach %s ist versiegelt." % game.worlds[to].name
+	return "Hier endet die erkundbare Region."
+
+## Called where a traveler goes past the explorable disc at `planar`; `mode` is foot, car, plane or
+## dragon. On the continent the border is the tile edge toward a neighbour: there the neighbour becomes
+## the active territory and the traveler keeps the very same place on the ground, heading and speed
+## (the origin moves by one tile). True when it carried them over.
 func cross(planar: Vector2, mode: String) -> bool:
 	if not border.is_empty() or (game.test_mode and not borders_in_tests): return false
-	if planar.length() < float(game.open_world.radius) - 6.0: return false
 	var here := str(game.worlds[game.selected_world].id)
-	var best: Array = []
-	for row in neighbours(here):
-		if planar.normalized().dot(row[0]) > cos(deg_to_rad(46.0)): best = row
+	var dir := axis(planar)
+	var smooth := seamless()
+	var threshold: float = tile_size() * .5 + 4.0 if smooth else float(game.open_world.radius) - 6.0
+	if planar.dot(dir) < threshold: return false
+	var best := _toward(here, dir)
 	if best.is_empty(): return false
 	var to := _index_of(str(best[1]))
 	if to < 0: return false
 	if locked(to):
 		game._edge_notice("Die Grenze nach %s ist versiegelt." % game.worlds[to].name)
 		return false
-	var dir: Vector2 = best[0]
 	var state := {"dir": dir, "lateral": planar - dir * planar.dot(dir), "mode": mode, "yaw": float(game.visual.rotation.y),
-		"camera": float(game.camera_rig.rotation.y), "to": to, "way": str(best[2])}
+		"camera": float(game.camera_rig.rotation.y), "to": to, "way": str(best[2]), "seamless": smooth,
+		"offset": planar - dir * tile_size(), "lift": float(game.player.position.y) - float(game._ground(planar.x, planar.y)),
+		"rig": game.camera_rig.position - game.player.position, "from": here}
 	match mode:
 		"car":
 			var car: Dictionary = game.vehicles.current
@@ -283,33 +351,44 @@ func cross(planar: Vector2, mode: String) -> bool:
 			state.yaw = float(mount.yaw)
 			state.height = float(game.riding._altitude())
 	border = state
-	game.warp.cross(to)
+	if not game.warp.cross(to, smooth):
+		border = {}
+		return false
 	return true
 
-## After a world build: the traveler comes over the border at the opposite edge; false when none.
+## After a world build: the traveler goes on in the new territory; false when no border was crossed.
 func arrive_border() -> bool:
 	if border.is_empty(): return false
 	var state := border
 	border = {}
 	var dir: Vector2 = state.dir
-	var lateral: Vector2 = state.lateral
-	var inside: float = float(game.open_world.radius) - 40.0
-	var along := sqrt(maxf(inside * inside - lateral.length_squared(), 0.0))
-	var q := -dir * along + lateral
+	var q: Vector2 = state.offset
+	if not bool(state.seamless):
+		# Separate regions: in at the opposite edge with the same sideways offset.
+		var lateral: Vector2 = state.lateral
+		var inside: float = float(game.open_world.radius) - 40.0
+		q = -dir * sqrt(maxf(inside * inside - lateral.length_squared(), 0.0)) + lateral
 	var at := Vector3(q.x, 0, q.y)
 	match str(state.mode):
 		"car":
-			var spot: Vector3 = game.safety.find(at, 30.0, false)
-			game.vehicles.carry(str(state.id), spot, float(state.yaw), float(state.speed))
+			game.vehicles.carry(str(state.id), at if bool(state.seamless) else game.safety.find(at, 30.0, false), float(state.yaw), float(state.speed))
 		"plane": game.aircraft.carry(str(state.id), q, float(state.yaw), float(state.height), float(state.speed))
 		"dragon": game.riding.carry(str(state.id), q, float(state.yaw), float(state.height), float(state.speed))
-		_: game.safety.place(at, 2.0, float(state.yaw), 30.0)
+		_:
+			if bool(state.seamless):
+				# The very same spot: only the origin moved.
+				game.player.position = Vector3(q.x, float(game._ground(q.x, q.y)) + maxf(float(state.lift), .05), q.y)
+				game.visual.rotation.y = float(state.yaw)
+				game.safety.protect(2.0)
+			else: game.safety.place(at, 2.0, float(state.yaw), 30.0)
 	game.camera_rig.rotation.y = float(state.camera)
+	if bool(state.seamless): game.camera_rig.position = game.player.position + (state.rig as Vector3)
 	if game.terrain_stream != null: game.terrain_stream.complete(game.player.position + Vector3(0, 3, 0), game.player.position)
 	crossings += 1
 	var way: String = state.way
 	game.notice = "Grenze überschritten · %s%s" % [game.worlds[game.selected_world].name, (" · " + way) if not way.is_empty() else ""]
 	last_arrival = game.notice
+	last_from = str(state.get("from", ""))
 	return true
 
 ## A flat, dry, reachable spot near `bearing` (radians from north, clockwise), 130–280 m out.
@@ -504,7 +583,7 @@ func journal() -> String:
 			DIRECTIONS[int(round(fmod(float(row[2]) + 360.0, 360.0) / 45.0)) % 8]])
 	return "\n".join(rows)
 
-## The continent for the map: one row per layer, [layer name, [[tile, region name, colour, here, sealed], …]].
+## The continent for the map: one row per layer, [layer name, [[tile, region name, colour, here, sealed, id], …]].
 func continent_rows() -> Array:
 	var rows: Array = []
 	var here := str(game.worlds[game.selected_world].id)
@@ -513,6 +592,6 @@ func continent_rows() -> Array:
 		for id in layer.regions:
 			var index := _index_of(str(id))
 			if index < 0: continue
-			tiles.append([Vector2i(int(layer.regions[id][0]), int(layer.regions[id][1])), str(game.worlds[index].name), Color(str(game.worlds[index].accent)), str(id) == here, locked(index)])
+			tiles.append([Vector2i(int(layer.regions[id][0]), int(layer.regions[id][1])), str(game.worlds[index].name), Color(str(game.worlds[index].accent)), str(id) == here, locked(index), str(id)])
 		rows.append([str(layer.name), tiles])
 	return rows

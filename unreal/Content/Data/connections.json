@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "One world in layers. Regions of a layer lie on a grid of tiles (x east, y south); neighbours on the grid share a walkable border. Links between regions that are not grid neighbours are gates (bearing in degrees from north, clockwise, 130–280 m from the camp). Godot only.",
+ "notes": "One world in layers. Regions of a layer lie on a grid of tiles (x east, y south); neighbours on the grid share a walkable border. Links between regions that are not grid neighbours are gates (bearing in degrees from north, clockwise, 130–280 m from the camp). Godot only. territories: the visual identity of every region (shield shape, glyph, colours [field, charge, rim], motto, epithet), drawn by godot/scripts/territory_emblem.gd.",
  "kinds": {
   "road": "Straße",
   "pass": "Bergpass",
@@ -369,5 +369,227 @@
     }
    }
   ]
+ },
+ "territories": {
+  "auralis": {
+   "shape": "heater",
+   "glyph": "eye",
+   "colors": [
+    "#123a3a",
+    "#58f4ec",
+    "#e9d9a6"
+   ],
+   "motto": "Wo alle Wege beginnen.",
+   "epithet": "Das Herz des Kontinents"
+  },
+  "frostspire": {
+   "shape": "kite",
+   "glyph": "mountain",
+   "colors": [
+    "#17293a",
+    "#dff3ff",
+    "#9fddff"
+   ],
+   "motto": "Der Gipfel schweigt, der Wanderer nicht.",
+   "epithet": "Die weißen Zinnen"
+  },
+  "emberforge": {
+   "shape": "heater",
+   "glyph": "flame",
+   "colors": [
+    "#33130c",
+    "#ff661e",
+    "#ffc27a"
+   ],
+   "motto": "Im Feuer geschmiedet.",
+   "epithet": "Die Glutschmiede"
+  },
+  "tideglass": {
+   "shape": "round",
+   "glyph": "wave",
+   "colors": [
+    "#0c3038",
+    "#44d6d3",
+    "#e2d2a6"
+   ],
+   "motto": "Die Flut bringt, die Flut nimmt.",
+   "epithet": "Die gläsernen Inseln"
+  },
+  "verdant": {
+   "shape": "heater",
+   "glyph": "tree",
+   "colors": [
+    "#16301a",
+    "#8be37d",
+    "#d8c27a"
+   ],
+   "motto": "Die Wurzeln halten die Welt.",
+   "epithet": "Das grüne Dach"
+  },
+  "umbral": {
+   "shape": "kite",
+   "glyph": "moon",
+   "colors": [
+    "#1f152b",
+    "#be81dc",
+    "#a8b8a8"
+   ],
+   "motto": "Im Nebel sieht nur, wer schweigt.",
+   "epithet": "Das Nebelmoor"
+  },
+  "sunscar": {
+   "shape": "round",
+   "glyph": "sun",
+   "colors": [
+    "#3e2810",
+    "#f0c86c",
+    "#fff1c4"
+   ],
+   "motto": "Die Sonne prüft jeden.",
+   "epithet": "Die brennende Weite"
+  },
+  "celestial": {
+   "shape": "hex",
+   "glyph": "star",
+   "colors": [
+    "#1c1838",
+    "#b6a4ff",
+    "#f3e9ff"
+   ],
+   "motto": "Näher an den Sternen.",
+   "epithet": "Die Sternenhöhen"
+  },
+  "hyper-dimension": {
+   "shape": "diamond",
+   "glyph": "cube",
+   "colors": [
+    "#120f24",
+    "#56f0e2",
+    "#b6a4ff"
+   ],
+   "motto": "Mehr als drei Richtungen.",
+   "epithet": "Der gefaltete Raum"
+  },
+  "quantum-realms": {
+   "shape": "hex",
+   "glyph": "atom",
+   "colors": [
+    "#0a1d22",
+    "#79eaff",
+    "#d0fbff"
+   ],
+   "motto": "Alles zugleich, nichts sicher.",
+   "epithet": "Die Reiche der Möglichkeiten"
+  },
+  "devil-haze-sky": {
+   "shape": "diamond",
+   "glyph": "spiral",
+   "colors": [
+    "#250c13",
+    "#ff783e",
+    "#ffb48a"
+   ],
+   "motto": "Der Dunst verschlingt die Furchtlosen.",
+   "epithet": "Der Glutdunst"
+  },
+  "endworld": {
+   "shape": "round",
+   "glyph": "eclipse",
+   "colors": [
+    "#0c0a16",
+    "#ffd69a",
+    "#8a7cc8"
+   ],
+   "motto": "Am Ende beginnt alles neu.",
+   "epithet": "Das Ende der Welten"
+  },
+  "unterwelt": {
+   "shape": "kite",
+   "glyph": "gate",
+   "colors": [
+    "#100d1a",
+    "#5af0d0",
+    "#8a86a8"
+   ],
+   "motto": "Was fällt, findet hierher.",
+   "epithet": "Das Reich unter allen"
+  },
+  "ueberwelt": {
+   "shape": "heater",
+   "glyph": "wing",
+   "colors": [
+    "#17303f",
+    "#7fd8ff",
+    "#f4fbff"
+   ],
+   "motto": "Über den Wolken frei.",
+   "epithet": "Die schwebenden Ebenen"
+  },
+  "himmel": {
+   "shape": "round",
+   "glyph": "halo",
+   "colors": [
+    "#3e3012",
+    "#ffd66a",
+    "#fff6dc"
+   ],
+   "motto": "Licht über allem.",
+   "epithet": "Die goldenen Felder"
+  },
+  "hoelle": {
+   "shape": "heater",
+   "glyph": "horns",
+   "colors": [
+    "#260703",
+    "#ff4a1a",
+    "#ffb070"
+   ],
+   "motto": "Kein Feuer brennt länger.",
+   "epithet": "Das ewige Feuer"
+  },
+  "daemonenwelt": {
+   "shape": "diamond",
+   "glyph": "crown",
+   "colors": [
+    "#1e0a1b",
+    "#e03aff",
+    "#ff6a9a"
+   ],
+   "motto": "Unter dem roten Mond herrscht die Gier.",
+   "epithet": "Das verderbte Land"
+  },
+  "fantasia": {
+   "shape": "round",
+   "glyph": "mushroom",
+   "colors": [
+    "#341532",
+    "#ff8ad8",
+    "#fff0a8"
+   ],
+   "motto": "Wo Träume Wurzeln schlagen.",
+   "epithet": "Die Zauberwiesen"
+  },
+  "selene": {
+   "shape": "round",
+   "glyph": "planet",
+   "colors": [
+    "#0a0c18",
+    "#a8c8ff",
+    "#e8eefc"
+   ],
+   "motto": "Die blaue Welt im Blick.",
+   "epithet": "Der stille Mond"
+  },
+  "xeno-prime": {
+   "shape": "hex",
+   "glyph": "claw",
+   "colors": [
+    "#121c0e",
+    "#7aff6a",
+    "#c9a8ff"
+   ],
+   "motto": "Fremd, aber lebendig.",
+   "epithet": "Die leuchtende Fremde"
+  }
  }
 }

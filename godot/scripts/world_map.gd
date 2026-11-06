@@ -6,6 +6,7 @@ extends Control
 
 const Holo = preload("res://scripts/holo_theme.gd")
 const Rules = preload("res://scripts/world_rules.gd")
+const Emblem = preload("res://scripts/territory_emblem.gd")
 const PIXELS := 220
 
 var relief: ImageTexture
@@ -19,8 +20,17 @@ var enemies: Array = []
 var player := Vector3.ZERO
 var facing := Vector3.FORWARD
 var legend: Array = []
-## The one continent as [layer name, [[Vector2i tile, region name, accent, here, locked], ...]].
+## The one continent as [layer name, [[Vector2i tile, region name, accent, here, locked, id], ...]].
 var continent: Array = []
+## Territory identities by region id (connections.json "territories"); tapping one calls `on_territory`.
+var specs: Dictionary = {}
+var on_territory := Callable()
+var hits: Array = []
+## Half the side of the territory (the tile edge, where neighbours begin); 0 for a region on its own.
+var territory_edge := 0.0
+## The continent's cell size as laid out, and whether it sits over the map's corner.
+var cell_size := CELL
+var inset := false
 var travel: VBoxContainer
 
 func _init() -> void:
@@ -69,6 +79,7 @@ func show_region(world: Dictionary, explorable: float, markers: Array, foes: Arr
 	legend = rows
 	visible = true
 	_place_travel()
+	_continent_layout()
 	queue_redraw()
 
 ## Shaded relief: height ramp tinted by the region accent, hillshade from the north-west, contour lines
@@ -133,6 +144,15 @@ func _draw() -> void:
 	var scale := rect.size.x / span
 	var center := _to_map(Vector3.ZERO, rect)
 	draw_arc(center, radius * scale, 0, TAU, 96, Color("#ff8c5a"), 2.0)
+	if territory_edge > 0.0:
+		# The territory's own square: past it the neighbours' land begins.
+		var corner := _to_map(Vector3(-territory_edge, 0, -territory_edge), rect)
+		var side := territory_edge * 2.0 * scale
+		var square := PackedVector2Array([corner, corner + Vector2(side, 0), corner + Vector2(side, side), corner + Vector2(0, side), corner])
+		for k in range(4):
+			var a: Vector2 = square[k]
+			var b: Vector2 = square[k + 1]
+			for d in range(0, 40, 2): draw_line(a.lerp(b, d / 40.0), a.lerp(b, (d + 1) / 40.0), Color(Holo.GOLD, .75), 2.0)
 	draw_arc(center, 24.0 * scale, 0, TAU, 64, Color(Holo.GOLD, .45), 1.0)
 	for foe in enemies: draw_circle(_to_map(foe, rect), 3.0, Color("#ff5a4a"))
 	for mark in marks:
@@ -163,33 +183,78 @@ func _draw() -> void:
 	_draw_continent(font, rect, x)
 	draw_string(font, Vector2(x, rect.end.y - 6), "M / Esc / B · Karte schließen", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.MUTED)
 
-const CELL := Vector2(40, 20)
+const CELL := Vector2(30, 30)
 const GAP := 3.0
 
-## The continent: every layer as a tile grid, neighbouring tiles share a walkable border.
-func _draw_continent(font: Font, rect: Rect2, x: float) -> void:
-	if continent.is_empty(): return
-	var height := 24.0
-	for layer in continent: height += 18.0 + _span(layer[1]).size.y * (CELL.y + GAP)
+## Where the continent goes: [[layer name, label position, [[cell Rect2, tile row], ...]], ...]; empty when
+## the side panel has no room. `hits` keeps every cell for taps.
+func _continent_layout() -> Array:
+	hits.clear()
+	var rows: Array = []
+	if continent.is_empty(): return rows
+	var rect := _map_rect()
+	var x := rect.end.x + 28
+	var unit := CELL
+	var measure := func(c: Vector2) -> float:
+		var total := 24.0
+		for layer in continent: total += 18.0 + _span(layer[1]).size.y * (c.y + GAP)
+		return total
 	var cx := x + 250.0
 	var cy := rect.position.y + 86.0
-	if size.x - cx < 4.0 * (CELL.x + GAP) + 10.0:
+	inset = false
+	if size.x - cx < 4.0 * (unit.x + GAP) + 10.0:
 		cx = x
 		cy = travel.position.y + travel.size.y + 14.0
-	if cy + height > rect.end.y - 24.0: return
-	draw_string(font, Vector2(cx, cy), "EIN KONTINENT · GRENZEN OFFEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Holo.GOLD)
+	if cy + float(measure.call(unit)) > rect.end.y - 24.0:
+		# No room beside the map: a compact continent in the map's top right corner.
+		unit = Vector2(24, 24)
+		inset = true
+		cx = rect.end.x - 4.0 * (unit.x + GAP) - 16.0
+		cy = rect.position.y + 14.0
+	cell_size = unit
+	rows.append(["", Vector2(cx, cy), []])
 	cy += 24.0
 	for layer in continent:
 		var bounds := _span(layer[1])
-		draw_string(font, Vector2(cx, cy - 4), str(layer[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
+		var cells: Array = []
 		for tile in layer[1]:
-			var at := Vector2(cx, cy) + Vector2((tile[0] as Vector2i) - bounds.position) * (CELL + Vector2.ONE * GAP)
+			var cell := Rect2(Vector2(cx, cy) + Vector2((tile[0] as Vector2i) - bounds.position) * (unit + Vector2.ONE * GAP), unit)
+			cells.append([cell, tile])
+			hits.append([cell.grow(1), str(tile[5]) if tile.size() > 5 else ""])
+		rows.append([str(layer[0]), Vector2(cx, cy - 4), cells])
+		cy += 18.0 + bounds.size.y * (unit.y + GAP)
+	return rows
+
+## The continent: every layer as a grid of territory emblems; neighbours share a walkable border.
+## Tapping an emblem opens that territory's identity.
+func _draw_continent(font: Font, _rect: Rect2, _x: float) -> void:
+	var rows := _continent_layout()
+	if rows.is_empty(): return
+	if inset:
+		var last: Array = rows[-1][2]
+		var bottom: float = (last[-1][0] as Rect2).end.y if not last.is_empty() else rows[0][1].y + 200.0
+		draw_rect(Rect2(rows[0][1] - Vector2(10, 18), Vector2(4.0 * (cell_size.x + GAP) + 20.0, bottom - rows[0][1].y + 30.0)), Color(.005, .02, .035, .82))
+	draw_string(font, rows[0][1], "TERRITORIEN" if inset else "TERRITORIEN · TIPPEN FÜR IDENTITÄT", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Holo.GOLD)
+	for k in range(1, rows.size()):
+		draw_string(font, rows[k][1], str(rows[k][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
+		for entry in rows[k][2]:
+			var cell: Rect2 = entry[0]
+			var tile: Array = entry[1]
 			var accent: Color = tile[2]
-			var cell := Rect2(at, CELL)
-			draw_rect(cell, Color(accent, .22 if tile[4] else .55))
-			draw_rect(cell, Color.WHITE if tile[3] else Color(accent, .9), false, 2.0 if tile[3] else 1.0)
-			draw_string(font, at + Vector2(3, 14), str(tile[1]).left(5), HORIZONTAL_ALIGNMENT_LEFT, CELL.x - 4, 10, Holo.MUTED if tile[4] else Color.WHITE)
-		cy += 18.0 + bounds.size.y * (CELL.y + GAP)
+			var id := str(tile[5]) if tile.size() > 5 else ""
+			draw_rect(cell, Color(accent, .10 if tile[4] else .22))
+			if specs.has(id): Emblem.draw(self, cell.get_center(), cell_size.y * .92, specs[id], false, bool(tile[4]))
+			else: draw_string(font, cell.position + Vector2(3, 18), str(tile[1]).left(4), HORIZONTAL_ALIGNMENT_LEFT, cell_size.x - 4, 10, Color.WHITE)
+			if tile[3]: draw_rect(cell.grow(2), Color.WHITE, false, 2.0)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and on_territory.is_valid():
+		if hits.is_empty(): _continent_layout()
+		for hit in hits:
+			if (hit[0] as Rect2).has_point(event.position) and not str(hit[1]).is_empty():
+				accept_event()
+				on_territory.call(str(hit[1]))
+				return
 
 func _span(tiles: Array) -> Rect2i:
 	var low := Vector2i(1 << 20, 1 << 20)

@@ -13,6 +13,7 @@ const Warp = preload("res://scripts/warp.gd")
 const Safety = preload("res://scripts/safety.gd")
 const WorldLinks = preload("res://scripts/world_links.gd")
 const CampKits = preload("res://scripts/camp_kits.gd")
+const Territories = preload("res://scripts/territories.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const Heroes = preload("res://scripts/heroes.gd")
 const SkillFX = preload("res://scripts/skill_fx.gd")
@@ -140,6 +141,7 @@ var warp: RefCounted
 var safety: RefCounted
 var world_links: RefCounted
 var camp_kits: RefCounted
+var territories: RefCounted
 var gate_buttons: Array = []
 var display: RefCounted
 var fps_label: Label
@@ -214,6 +216,7 @@ var quantum_fields: Array[ShaderMaterial] = []
 var quantum_panels: Array[MeshInstance3D] = []
 var quantum_detail: Array[Node3D] = []
 var terrain_material: ShaderMaterial
+var territory_materials := {}
 var terrain_field: TerrainField.Field
 var terrain_stream: Node3D
 var wild_flora: Node3D
@@ -312,6 +315,7 @@ func _ready() -> void:
 	safety = Safety.new(self)
 	world_links = WorldLinks.new(self)
 	camp_kits = CampKits.new(self)
+	territories = Territories.new(self)
 	# Scripted tests start at the camp itself; players step out of the world's arrival building.
 	camp_kits.use_door = not test_mode
 	warp = Warp.new(self)
@@ -326,6 +330,7 @@ func _ready() -> void:
 	_create_player()
 	_build_ui()
 	warp.attach(ui)
+	territories.attach(ui, hud_title)
 	_build_world()
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
@@ -460,7 +465,8 @@ func _texture_material(ground: String) -> StandardMaterial3D:
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return material
 
-func _terrain_material(world: Dictionary) -> ShaderMaterial:
+func _terrain_material(world: Dictionary, source: TerrainField.Field = null) -> ShaderMaterial:
+	if source == null: source = terrain_field
 	var material := ShaderMaterial.new()
 	material.shader = TerrainShader
 	var base := "res://Assets/Textures/" + str(world.ground)
@@ -484,7 +490,7 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 	# Snowfields are naturally bumpy: rock only shows through on genuinely steep mountain faces.
 	material.set_shader_parameter("slope_start", .3 if int(world.biome) == 1 else .18)
 	material.set_shader_parameter("slope_end", .5 if int(world.biome) == 1 else .36)
-	if terrain_field != null:
+	if source != null:
 		# Large-region layers: [far colour, flow tint, sediment tint, shore sand, shore band, snow line].
 		var looks := {
 			"auralis": ["#6f8a4e", "#4f7040", "#9c8f6a", "#b8a77e", 1.2, 330.0], "verdant": ["#4f7a3a", "#3f6a34", "#8f8466", "#a99a74", 1.0, 360.0],
@@ -498,9 +504,9 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 		material.set_shader_parameter("flow_tint", Color(look[1]))
 		material.set_shader_parameter("sediment_tint", Color(look[2]))
 		material.set_shader_parameter("shore_tint", Color(look[3]))
-		material.set_shader_parameter("shore_band", float(look[4]) if terrain_field.water_kind == "water" else 0.0)
+		material.set_shader_parameter("shore_band", float(look[4]) if source.water_kind == "water" else 0.0)
 		material.set_shader_parameter("snow_line", float(look[5]))
-		material.set_shader_parameter("wet_level", terrain_field.water_level if terrain_field.water_kind == "water" else -100.0)
+		material.set_shader_parameter("wet_level", source.water_level if source.water_kind == "water" else -100.0)
 		# Bright snow would blow out under the midday sun; mountain faces show their rock.
 		material.set_shader_parameter("snow_tint", Color("#c9d2dc"))
 		if int(world.biome) == 1:
@@ -509,6 +515,31 @@ func _terrain_material(world: Dictionary) -> ShaderMaterial:
 			material.set_shader_parameter("albedo_scale", .66)
 			material.set_shader_parameter("slope_start", .14)
 			material.set_shader_parameter("slope_end", .3)
+	return material
+
+## The ground of territory `home` on the continent; with `other`, that neighbour's ground as the second
+## palette for patches across their border. Cached per pair for the current landscape.
+const PALETTE_B := ["ground_tint", "tint_amount", "rock_tint", "slope_start", "slope_end", "wet_level", "flow_tint", "sediment_tint",
+	"shore_tint", "shore_band", "snow_line", "far_tint", "albedo_scale"]
+
+func _territory_material(home: String, other: String) -> Material:
+	var key := home + "|" + other
+	if territory_materials.has(key): return territory_materials[key]
+	var here: int = world_links._index_of(home)
+	var material: ShaderMaterial = terrain_material
+	if here >= 0 and here != selected_world:
+		material = _terrain_material(worlds[here], TerrainField.load_region(home))
+	if not other.is_empty():
+		var there: int = world_links._index_of(other)
+		if there >= 0:
+			if material == terrain_material: material = _terrain_material(worlds[selected_world])
+			var b := _terrain_material(worlds[there], TerrainField.load_region(other))
+			material.set_shader_parameter("albedo_map_b", b.get_shader_parameter("albedo_map"))
+			for name in PALETTE_B:
+				var value: Variant = b.get_shader_parameter(name)
+				if value != null: material.set_shader_parameter(name + "_b", value)
+	material.set_shader_parameter("detail_enabled", quality > 0)
+	territory_materials[key] = material
 	return material
 
 func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
@@ -811,6 +842,7 @@ func _build_world() -> void:
 	if realm_sets != null: realm_sets.reset()
 	if world_links != null: world_links.reset()
 	if camp_kits != null: camp_kits.reset()
+	if territories != null: territories.reset()
 	if enemy_roles != null: enemy_roles.reset()
 	if is_instance_valid(world_root):
 		remove_child(world_root)
@@ -837,8 +869,10 @@ func _build_world() -> void:
 	if eye != null: eye.reset()
 	if ultimates != null: ultimates.reset()
 	var world: Dictionary = worlds[selected_world]
-	# The region's shared heightfield; every _ground() call below reads it.
-	terrain_field = TerrainField.activate(str(world.id))
+	# The region's shared heightfield, joined with the other territories of its layer into one landscape;
+	# every _ground() call below reads it.
+	terrain_field = TerrainField.activate_continent(str(world.id), world_links.layer_regions(str(world.id)))
+	territory_materials.clear()
 	terrain_stream = null
 	var accent := Color(world.accent)
 	var glow := _energy_material(accent)
@@ -886,7 +920,8 @@ func _build_world() -> void:
 		collider.shape = shape
 		collider.position = stone.position
 		rock_body.add_child(collider)
-	if terrain_field != null:
+	if terrain_field is TerrainField.Continent: _create_territory_water(terrain_field)
+	elif terrain_field != null:
 		if terrain_field.has_water(): _create_water(terrain_field.water_kind == "lava", terrain_field.water_level)
 	elif int(world.biome) in [2, 3, 5, 9]: _create_water(int(world.biome) in [2, 9])
 	var portal_at := Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y) + 1.5, PORTAL.y)
@@ -942,6 +977,8 @@ func _build_world() -> void:
 	# Gates to the neighbouring worlds (connections.json) and the world's own arrival building.
 	world_links.build(points)
 	camp_kits.build(points)
+	# The territory's banners: at its door, at every pass and on the ridge at the tile edge.
+	territories.build()
 	_solidify(world_root.get_node_or_null("RealmArchitecture"))
 	_create_flora(world)
 	wild_flora = null
@@ -983,6 +1020,7 @@ func _create_terrain(parent: Node3D, material: Material) -> void:
 		# The kilometre-scale region: a streamed quadtree of patches with collision windows.
 		terrain_stream = TerrainStream.new()
 		parent.add_child(terrain_stream)
+		if terrain_field is TerrainField.Continent: terrain_stream.palette = _territory_material
 		terrain_stream.setup(terrain_field, material, quality)
 		return
 	# Without staged heightfields: the former 160 m mesh, an indexed 128 x 128 grid (1.25 m cells).
@@ -1490,12 +1528,42 @@ func _fly_dragon(seconds: float) -> void:
 	dragon.rotation.z = lerpf(dragon.rotation.z, -.32 if airborne and cycle >= 21.0 and cycle < 51.0 else 0.0, .05)
 	_play_animation(dragon, "Fly" if airborne else "Idle")
 
-func _create_water(lava: bool, level: float = NAN) -> void:
+## Each territory of the landscape keeps its own sea or lava at its own level: one sheet per territory
+## with water, as large as its tiles within 4 tiles of the region (past the 8 km horizon) and masked to them.
+func _create_territory_water(continent: TerrainField.Continent) -> void:
+	const SPAN := 4
+	var count := SPAN * 2 + 1
+	var sheets := {}
+	for cz in range(-SPAN, SPAN + 1):
+		for cx in range(-SPAN, SPAN + 1):
+			var entry: Array = continent.cell(Vector2i(cx, cz))
+			var source: TerrainField.Field = entry[0]
+			if not source.has_water(): continue
+			var region := str(entry[2])
+			if not sheets.has(region): sheets[region] = [Image.create(count, count, false, Image.FORMAT_L8), source, Rect2i(cx, cz, 1, 1)]
+			(sheets[region][0] as Image).set_pixel(cx + SPAN, cz + SPAN, Color.WHITE)
+			sheets[region][2] = (sheets[region][2] as Rect2i).expand(Vector2i(cx, cz)).expand(Vector2i(cx + 1, cz + 1))
+	var tile: float = TerrainField.Continent.TILE
+	var rect := Rect2(Vector2(-SPAN - .5, -SPAN - .5) * tile, Vector2(count, count) * tile)
+	for region in sheets:
+		var source: TerrainField.Field = sheets[region][1]
+		var cells: Rect2i = sheets[region][2]
+		var index: int = world_links._index_of(str(region))
+		var area := Rect2((Vector2(cells.position) - Vector2(.5, .5)) * tile, Vector2(cells.size) * tile)
+		_create_water(source.water_kind == "lava", source.water_level, worlds[index] if index >= 0 else worlds[selected_world],
+			ImageTexture.create_from_image(sheets[region][0]), rect, area)
+
+func _create_water(lava: bool, level: float = NAN, world: Dictionary = {}, mask: Texture2D = null, area := Rect2(), sheet_area := Rect2()) -> void:
+	if world.is_empty(): world = worlds[selected_world]
 	var material := ShaderMaterial.new()
 	material.shader = WaterShader
 	material.set_shader_parameter("tint", Color(1, .23, .025, 1) if lava else Color(.035, .24, .29, .82))
+	if mask != null:
+		material.set_shader_parameter("masked", true)
+		material.set_shader_parameter("territory_mask", mask)
+		material.set_shader_parameter("mask_rect", Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
 	# Realms tint their seas: a black lake, blood-red lava, an alien lagoon.
-	var realm_tint := str(worlds[selected_world].get("lava" if lava else "water", ""))
+	var realm_tint := str(world.get("lava" if lava else "water", ""))
 	if not realm_tint.is_empty(): material.set_shader_parameter("tint", Color(realm_tint, 1.0 if lava else .84))
 	material.set_shader_parameter("lava", lava)
 	if lava:
@@ -1508,8 +1576,16 @@ func _create_water(lava: bool, level: float = NAN) -> void:
 		mesh.size = Vector2(40000, 40000)
 		mesh.subdivide_width = 128
 		mesh.subdivide_depth = 128
-		var sheet := _mesh(world_root, mesh, Vector3(0, level, 0), Vector3.ONE, material)
-		sheet.name = "Lava" if lava else "Water"
+		var middle := Vector3(0, level, 0)
+		if sheet_area.has_area():
+			# A neighbour's sheet: its own tiles only; the gentle swell needs fewer vertices out there.
+			mesh.size = sheet_area.size
+			middle = Vector3(sheet_area.get_center().x, level, sheet_area.get_center().y)
+			var home := str(world.id) == str(worlds[selected_world].id)
+			mesh.subdivide_width = 128 if home else 24
+			mesh.subdivide_depth = 128 if home else 24
+		var sheet := _mesh(world_root, mesh, middle, Vector3.ONE, material)
+		sheet.name = ("Lava" if lava else "Water") + ("" if mask == null or str(world.id) == str(worlds[selected_world].id) else "_" + str(world.id))
 		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
 	mesh.size = Vector2(70, 140) if lava else Vector2(4000, 4000)
@@ -1777,12 +1853,13 @@ func _physics_process(delta: float) -> void:
 		_edge_notice("Zu tief zum Durchwaten.")
 	var planar := Vector2(player.position.x, player.position.z)
 	if planar.length() > open_world.radius:
-		# Toward a neighbour the way goes on into it; elsewhere the region ends here.
+		# Toward a neighbour the land goes on into its territory; elsewhere the region ends here.
 		if world_links.cross(planar, "foot"): return
-		planar = planar.limit_length(open_world.radius)
-		player.position.x = planar.x
-		player.position.z = planar.y
-		_edge_notice("Hier endet die erkundbare Region.")
+		var allowed: Vector2 = world_links.confine(planar)
+		if allowed != planar:
+			player.position.x = allowed.x
+			player.position.z = allowed.y
+			_edge_notice(world_links.edge_text(planar))
 	if player.position.y < _ground(player.position.x, player.position.z) - 2:
 		player.position.y = _ground(player.position.x, player.position.z) + .2
 	var previous_yaw := visual.rotation.y
@@ -1860,6 +1937,7 @@ func _process(delta: float) -> void:
 	if safety != null and player != null: safety.update()
 	if world_links != null: world_links.update()
 	if camp_kits != null: camp_kits.update()
+	if territories != null: territories.update()
 	if display != null and hud != null: display.immersion(delta)
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
@@ -2291,6 +2369,7 @@ func _apply_quality() -> void:
 	if fill_light != null: fill_light.visible = quality > 0
 	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
 	if terrain_material != null: terrain_material.set_shader_parameter("detail_enabled", quality > 0)
+	for material in territory_materials.values(): (material as ShaderMaterial).set_shader_parameter("detail_enabled", quality > 0)
 	# The large regions are seen to the horizon: far plane, shadow reach and terrain detail follow the profile.
 	if camera != null: camera.far = [2600.0, 5000.0, 8000.0][quality] if terrain_field != null else 4000.0
 	if sunlight != null:
@@ -2371,7 +2450,7 @@ func _input(event: InputEvent) -> void:
 			if look_pointer == event.index: look_pointer = -1
 			return
 		if photo and photo_panel.get_global_rect().has_point(event.position): return
-		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and look_pointer < 0:
+		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and not territories.covers(event.position) and look_pointer < 0:
 			look_pointer = event.index
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == look_pointer:
@@ -2381,6 +2460,7 @@ func _input(event: InputEvent) -> void:
 		_look(event.relative * .004 * float(settings.look))
 	if event.is_action_pressed("menu"): _toggle_menu()
 	if event.is_action_pressed("map"): _toggle_map()
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_T and not photo: territories.toggle()
 	if event.is_action_pressed("eye") and not menu_open and not photo: eye.toggle()
 	for slot in range(4):
 		if event.is_action_pressed("ult%d" % (slot + 1)): ultimates.cast(slot)
@@ -3248,7 +3328,7 @@ func _refresh_ui() -> void:
 	photo_panel.visible = photo
 	for enemy in enemies: enemy.label.visible = not photo
 	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
-	menu.visible = menu_open and not shop_open and not world_map.visible and not photo
+	menu.visible = menu_open and not shop_open and not world_map.visible and not photo and not territories.panel_open()
 	shop.visible = shop_open and not photo
 	var pads := touch_seen or DisplayServer.is_touchscreen_available()
 	movement_pad.visible = pads and not menu_open and not photo
@@ -3312,6 +3392,7 @@ func _show_title() -> void:
 	var chapter: String = story.chapter_title() if story != null else ""
 	title_sub.text = chapter if not chapter.is_empty() else ("%s · %s · %s" % ["PLANET" if str(world.get("group", "")) == "planet" else "REICH", world.get("title", ""), world.objective] if is_realm() else "REGION %d / %d · %s" % [selected_world + 1, campaign_count, world.objective])
 	title_at = clock
+	if territories != null: territories.arrive()
 
 ## Full-screen region map with every point of interest; pauses the world like the menu.
 func _toggle_map() -> void:
@@ -3345,8 +3426,12 @@ func _toggle_map() -> void:
 	var legend := [[Color("#4ff3ff"), "Expeditionslager"], [Color(worlds[selected_world].accent), "Resonanzanker"], [Color("#f5d38b"), "Portal"],
 		[Color("#7fe9a8"), "Händlerin"], [Color("#9fc8ff"), "Kopfgeld"], [Color("#ffd166"), "Truhe"], [Color("#d6a8ff"), "Erinnerungsstein"],
 		[Color("#ff6a5a"), "Feindlager"], [Color("#ff5a4a"), "Gegner"], [Color("#ff8c5a"), "Grenze der Region"]]
+	if world_links.seamless(): legend.append([Holo.GOLD, "Grenze des Territoriums"])
 	world_map.set_travel(_travel_rows(), _fast_travel)
 	world_map.continent = world_links.continent_rows()
+	world_map.specs = territories.specs
+	world_map.on_territory = territories.toggle
+	world_map.territory_edge = world_links.tile_size() * .5 if world_links.seamless() else 0.0
 	world_map.show_region(worlds[selected_world], open_world.radius, marks, foes, player.position, visual.global_basis.z, legend)
 	if controls.device == "pad":
 		var first: Button = world_map.first_travel_button()
@@ -3424,6 +3509,9 @@ func _boss_status() -> Dictionary:
 		"sub": str(worlds[selected_world].name), "ratio": float(best.health) / float(best.max_health), "color": Color(worlds[selected_world].accent)}
 
 func _toggle_menu() -> void:
+	if territories.panel_open():
+		territories.close()
+		return
 	if world_map.visible:
 		_toggle_map()
 		return
@@ -3717,8 +3805,11 @@ func _smoke_test() -> void:
 	_check(warp.start(heaven) and selected_world == heaven and "Lichttempel" in realm_sets.built, "the star gate warps to Himmel and its temple of light")
 	_check(float((env.environment.sky.sky_material as ShaderMaterial).get_shader_parameter("halo")) > 0.0 and weather.get_child_count() >= 2, "Himmel has its halo and its own weather")
 	_check(gravity() < 1.0 and str(open_world.pois.filter(func(e: Dictionary) -> bool: return str(e.kind) == "merchant")[0].title) == "Seraphine", "Himmel's merchant and lighter steps")
-	# One world: Auralis and Verdant share a border; walking over it lands at Verdant's east edge, same offset.
+	# One landscape: the territories of a layer lie side by side on 2.2 km tiles. Walking over the tile edge
+	# makes the neighbour the active territory at the very same spot on the ground.
+	world_links.borders_in_tests = true
 	_check(_switch_world(0), "back in Auralis for the borders")
+	_check(terrain_field is TerrainField.Continent and (terrain_field as TerrainField.Continent).tiles.size() == 9, "Auralis lies in one landscape with the eight other surface territories")
 	_check(world_links.continent_rows().reduce(func(n: int, row: Array) -> int: return n + (row[1] as Array).size(), 0) == worlds.size(), "the continent holds every region")
 	_check(world_links.is_border("auralis", "verdant") and world_links.is_border("devil-haze-sky", "endworld") and not world_links.is_border("umbral", "unterwelt"),
 		"neighbours share borders, layers keep their gates")
@@ -3727,31 +3818,71 @@ func _smoke_test() -> void:
 		if str(worlds[int(stone.to)].id) == "verdant": west_stone = stone
 	_check(not west_stone.is_empty() and Vector2((west_stone.position as Vector3).x, (west_stone.position as Vector3).z).length() > float(open_world.radius) * .9
 		and (west_stone.dir as Vector2).dot(Vector2.LEFT) > cos(deg_to_rad(41.0)), "border stones to Verdant stand at a pass on the west edge")
-	world_links.borders_in_tests = true
-	var r_edge := float(open_world.radius)
-	player.position = Vector3(-r_edge - 1.0, _ground(-r_edge, 120.0) + .2, 120.0)
-	_check(world_links.cross(Vector2(player.position.x, player.position.z), "foot") and str(worlds[selected_world].id) == "verdant", "walking over the west edge enters Verdant")
-	_check(player.position.x > float(open_world.radius) * .8 and absf(player.position.z - 120.0) < 32.0 and notice.begins_with("Grenze überschritten"),
-		"the traveler comes over Verdant's east border at the same offset: " + str(player.position))
+	_check(world_links.root.get_node_or_null("BorderMark_verdant") != null, "a border mark with both banners stands on the ridge at the tile edge")
+	terrain_stream.complete(Vector3(-1060, _ground(-1060, 0) + 40, 0), Vector3(-1000, 0, 0))
+	var verdant_ground := false
+	for key in terrain_stream.patches:
+		verdant_ground = verdant_ground or str((terrain_stream.patches[key] as Node).get_meta("territory", "")) == "verdant"
+	_check(verdant_ground, "beyond the west edge the land is Verdant's own ground")
+	_check(world_root.get_node_or_null("Water") != null and world_root.get_node_or_null("Water_verdant") != null and wild_flora.territorial, "each territory keeps its own water; the flora keeps to its own territory")
+	_check(world_links.confine(Vector2(-1060, 40)) == Vector2(-1060, 40), "the corridor toward a neighbour is open")
+	var edge_fog: Color = territories.fog_base
+	player.position = Vector3(1090, _ground(1090, 30) + .1, 30)
+	territories._atmosphere()
+	_check(env.environment.fog_light_color != edge_fog, "at the border the air takes on the neighbour's colour")
+	var edge_ground := _ground(-1110, 120)
+	player.position = Vector3(-1110, edge_ground + .1, 120)
+	_check(world_links.cross(Vector2(-1110, 120), "foot") and str(worlds[selected_world].id) == "verdant", "walking over the west tile edge enters Verdant")
+	_check(player.position.distance_to(Vector3(1090, edge_ground + .1, 120)) < .05 and absf(_ground(1090, 120) - edge_ground) < .01 and notice.begins_with("Grenze überschritten"),
+		"the traveler stands on the very same ground, now in Verdant: " + str(player.position))
+	_check(territories.card.visible and territories.card.title == "Verdant Canopy" and territories.card.entered.contains("AURALIS"), "the arrival card names the territory and where the traveler came from")
 	_check(world_links.journal().contains("Grenze im Osten → Auralis") and " · ".join(world_links.ways("verdant")).contains("Waldstraße nach Auralis Basin (Osten)"), "the journal names the border back to Auralis")
-	# By car: still driving after the border.
-	r_edge = float(open_world.radius)
+	_check(world_links.confine(Vector2(-1060, 0)).length() <= float(open_world.radius) + .01 and world_links.confine(Vector2(1060, 0)) == Vector2(1060, 0),
+		"Verdant ends in the west, where no territory lies, and is open toward Auralis")
+	# By car: still driving after the border, at the same spot.
 	if not vehicles.catalog.is_empty():
-		vehicles.carry(str(vehicles.catalog[0].id), Vector3(r_edge - 12.0, 0, -60.0), PI * .5, 12.0)
-		var drove: bool = not vehicles.current.is_empty() and str(worlds[selected_world].id) == "verdant" and world_links.cross(Vector2(r_edge + 1.0, -60.0), "car")
-		_check(drove and str(worlds[selected_world].id) == "auralis" and not vehicles.current.is_empty() and player.position.x < -float(open_world.radius) * .7,
+		vehicles.carry(str(vehicles.catalog[0].id), Vector3(1088, 0, -60.0), PI * .5, 12.0)
+		var drove: bool = not vehicles.current.is_empty() and str(worlds[selected_world].id) == "verdant" and world_links.cross(Vector2(1108, -60.0), "car")
+		_check(drove and str(worlds[selected_world].id) == "auralis" and not vehicles.current.is_empty() and absf(player.position.x + 1092.0) < 3.0,
 			"a car drives on over the border into Auralis: " + str(player.position))
 		if not vehicles.current.is_empty(): vehicles.try_interact()
 	# By plane: still flying after the border.
-	r_edge = float(open_world.radius)
 	if not aircraft.catalog.is_empty():
-		aircraft.carry(str(aircraft.catalog[0].id), Vector2(0, -r_edge + 10.0), 0.0, 80.0, 40.0)
-		var flew: bool = not aircraft.current.is_empty() and world_links.cross(Vector2(0, -r_edge - 16.0), "plane")
+		aircraft.carry(str(aircraft.catalog[0].id), Vector2(0, -1090), 0.0, 80.0, 40.0)
+		var flew: bool = not aircraft.current.is_empty() and world_links.cross(Vector2(0, -1110), "plane")
 		_check(flew and str(worlds[selected_world].id) == "frostspire" and not aircraft.current.is_empty() and float(aircraft.current.get("speed", 0.0)) > 20.0,
 			"a plane flies on over the northern border into Frostspire")
-		_check(player.position.z > float(open_world.radius) * .7 and float(aircraft._altitude()) > 40.0 if not aircraft.current.is_empty() else false, "the plane enters high over Frostspire's south edge")
+		_check(absf(player.position.z - 1090.0) < 3.0 and float(aircraft._altitude()) > 40.0 if not aircraft.current.is_empty() else false, "the plane goes on high over Frostspire's south")
 		if not aircraft.current.is_empty(): aircraft.try_interact()
 	_check(world_links.crossings >= 3, "three border crossings counted")
+	# Visual identity: emblems, the HUD badge, the identity panel with browsable neighbours, gold banners.
+	_check(territories.specs.size() == 20 and territories.badge.spec == territories.spec("frostspire"), "every territory has its identity and the HUD wears Frostspire's emblem")
+	_check(territories.banners.size() >= 4, "banners of here and beyond stand at the passes: %d" % territories.banners.size())
+	territories.toggle()
+	_check(territories.panel_open() and territories.viewing == "frostspire" and menu_open and not menu.visible, "T opens Frostspire's identity")
+	territories.view("auralis")
+	_check(territories.viewing == "auralis" and territories.panel.row_box.get_child_count() >= 4 and territories.panel.back.visible, "a neighbour's emblem shows that territory's identity")
+	territories.close()
+	_check(not territories.panel_open() and not menu_open, "closing the identity returns to the game")
+	var stash_claim: Dictionary = _progress_for("frostspire").duplicate()
+	_progress_for("frostspire").claimed = true
+	territories.checked_at = -10.0
+	territories.update()
+	var golden: Array = territories.banners.filter(func(b: Dictionary) -> bool: return str(b.id) == "frostspire" and float((b.material as ShaderMaterial).get_shader_parameter("glow")) > .5)
+	_check(not golden.is_empty() and territories.card.entered.contains("GESICHERT"), "securing a territory turns its banners gold and the card says so")
+	progress["frostspire"] = stash_claim
+	_toggle_map()
+	_check(world_map.hits.size() == worlds.size() and world_map.territory_edge > 1000.0, "the map shows every territory's emblem and the territory's square")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	for hit in world_map.hits:
+		if str(hit[1]) == "selene": tap.position = (hit[0] as Rect2).get_center()
+	world_map._gui_input(tap)
+	_check(territories.panel_open() and territories.viewing == "selene", "tapping an emblem on the map opens its identity")
+	territories.close()
+	_toggle_map()
+	_check(not menu_open and not world_map.visible, "map and identity closed")
 	world_links.borders_in_tests = false
 	# Gates remain between layers: Umbral's descent leads down to the Unterwelt and arrives at its gate.
 	_check(_switch_world(world_links._index_of("umbral")), "to Umbral for the descent")

@@ -348,10 +348,11 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	var edge: float = game.open_world.radius
 	if planar.length() > edge and game.world_links.cross(planar, "car"): return
 	if planar.length() > edge:
-		planar = planar.limit_length(edge)
-		body.position.x = planar.x
-		body.position.z = planar.y
-		car.velocity *= .5
+		var allowed: Vector2 = game.world_links.confine(planar)
+		if allowed != planar:
+			body.position.x = allowed.x
+			body.position.z = allowed.y
+			car.velocity *= .5
 	# Hover height over the highest of five pad samples; pitch and roll follow the ground.
 	var length := float(data.length)
 	var half_width := float(car.built.width) * .5

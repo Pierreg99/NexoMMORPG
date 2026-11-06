@@ -8,6 +8,11 @@ uniform float animation_seconds = 0.0;
 uniform float ripple_strength : hint_range(0.0, 1.0) = 0.7;
 uniform sampler2D crust_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D crust_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+// On the continent each territory keeps its own sea or lava: one texel per tile, white where this sheet
+// belongs; mask_rect is the covered area (x, z of the corner, width, depth in metres).
+uniform bool masked = false;
+uniform sampler2D territory_mask : filter_nearest, repeat_disable;
+uniform vec4 mask_rect = vec4(0.0, 0.0, 1.0, 1.0);
 varying vec2 surface_position;
 
 void vertex() {
@@ -20,6 +25,9 @@ void vertex() {
 void fragment() {
 	float t = motion_enabled ? animation_seconds : 0.0;
 	vec2 p = surface_position;
+	if (masked && texture(territory_mask, clamp((p - mask_rect.xy) / mask_rect.zw, vec2(0.001), vec2(0.999))).r < 0.5) {
+		discard;
+	}
 	if (lava) {
 		// Slowly flowing fissures reveal a dark, rough crust instead of a flat orange sheet.
 		vec3 crust = texture(crust_albedo, p * 0.55).rgb;
