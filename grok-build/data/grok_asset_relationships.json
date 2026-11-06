@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "description": "Initial asset relationship graph for Grok build expansion. Extend with verified repository references only.",
+  "nodes": [
+    {"id": "auralis_basin", "type": "region", "status": "existing"},
+    {"id": "neralyth", "type": "npc", "role": "quest_giver", "status": "existing"},
+    {"id": "nexus_shard", "type": "item", "status": "existing"},
+    {"id": "essence", "type": "currency", "status": "existing"},
+    {"id": "fox", "type": "creature", "status": "existing"},
+    {"id": "deer_herd", "type": "creature", "status": "existing"},
+    {"id": "fairy_circle", "type": "environment", "status": "existing"},
+    {"id": "resting_dragon", "type": "dragon", "status": "existing"},
+    {"id": "dragon_lure", "type": "item", "status": "existing"},
+    {"id": "rune_harness", "type": "item", "status": "existing"},
+    {"id": "soul_seal", "type": "item", "status": "existing"},
+    {"id": "hover_bike", "type": "vehicle", "status": "existing"},
+    {"id": "hover_car", "type": "vehicle", "status": "existing"},
+    {"id": "hyperplane", "type": "aircraft", "status": "existing"},
+    {"id": "rift_blade", "type": "weapon", "status": "existing"},
+    {"id": "hell_glaive", "type": "weapon", "status": "existing"}
+  ],
+  "edges": [
+    {
+      "from": "auralis_basin",
+      "relation": "located_in",
+      "to": "neralyth",
+      "conditions": [],
+      "effects": ["quest_available"]
+    },
+    {
+      "from": "neralyth",
+      "relation": "quest_reward",
+      "to": "essence",
+      "conditions": ["collect_3_nexus_shards"],
+      "effects": ["grant_25_essence_once"]
+    },
+    {
+      "from": "auralis_basin",
+      "relation": "habitat_of",
+      "to": "fox",
+      "conditions": ["outside_settlement"],
+      "effects": ["wander", "flee_when_attacked"]
+    },
+    {
+      "from": "auralis_basin",
+      "relation": "habitat_of",
+      "to": "deer_herd",
+      "conditions": ["open_meadow_or_forest"],
+      "effects": ["herd_movement", "flee_when_attacked"]
+    },
+    {
+      "from": "auralis_basin",
+      "relation": "spawns_with",
+      "to": "fairy_circle",
+      "conditions": ["region_specific_spawn"],
+      "effects": ["fairy_blessing_available"]
+    },
+    {
+      "from": "resting_dragon",
+      "relation": "requires",
+      "to": "dragon_lure",
+      "conditions": ["dragon_state=resting"],
+      "effects": ["taming_available"]
+    },
+    {
+      "from": "resting_dragon",
+      "relation": "requires",
+      "to": "rune_harness",
+      "conditions": ["dragon_lure_used"],
+      "effects": ["mount_unlocked"]
+    },
+    {
+      "from": "resting_dragon",
+      "relation": "requires",
+      "to": "soul_seal",
+      "conditions": ["dragon_lure_used"],
+      "effects": ["mount_unlocked"]
+    },
+    {
+      "from": "resting_dragon",
+      "relation": "mountable_by",
+      "to": "player",
+      "conditions": ["mount_unlocked"],
+      "effects": ["flight", "fire_breath", "boost", "barrel_roll", "dismount_glide"]
+    },
+    {
+      "from": "player",
+      "relation": "requires",
+      "to": "hover_bike",
+      "conditions": ["vehicle_unlocked"],
+      "effects": ["summon", "mount", "ride"]
+    },
+    {
+      "from": "player",
+      "relation": "requires",
+      "to": "hover_car",
+      "conditions": ["vehicle_unlocked"],
+      "effects": ["summon", "mount", "drive", "use_board_cannon"]
+    },
+    {
+      "from": "player",
+      "relation": "requires",
+      "to": "hyperplane",
+      "conditions": ["aircraft_unlocked"],
+      "effects": ["summon", "board", "fly", "use_cannon"]
+    },
+    {
+      "from": "rift_blade",
+      "relation": "drops",
+      "to": "player_inventory",
+      "conditions": ["infernal_loot_source"],
+      "effects": ["weapon_acquired"]
+    },
+    {
+      "from": "hell_glaive",
+      "relation": "drops",
+      "to": "player_inventory",
+      "conditions": ["infernal_loot_source"],
+      "effects": ["weapon_acquired"]
+    }
+  ]
+}
