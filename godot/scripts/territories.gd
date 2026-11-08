@@ -50,13 +50,21 @@ func reset() -> void:
 func here() -> String:
 	return str(game.worlds[game.selected_world].id)
 
+## The traveler's own sigil (sigil.gd) shows on banners as this id.
+const PLAYER := "@player"
+## Banners of the traveler being raised: [node, start, height].
+var rising: Array = []
+var hud_row: HBoxContainer
+
 func spec(id: String) -> Dictionary:
+	if id == PLAYER and game.sigil != null: return game.sigil.spec
 	if specs.has(id): return specs[id]
 	var index: int = game.world_links._index_of(id)
 	var accent := Color(str(game.worlds[index].accent)) if index >= 0 else Holo.CYAN
 	return {"shape": "heater", "glyph": "star", "colors": [accent.darkened(.75).to_html(false), accent.to_html(false), "#e9d9a6"], "motto": "", "epithet": ""}
 
 func name_of(id: String) -> String:
+	if id == PLAYER and game.sigil != null: return game.sigil.house()
 	var index: int = game.world_links._index_of(id)
 	return str(game.worlds[index].name) if index >= 0 else id
 
@@ -90,6 +98,7 @@ func place(id: String) -> String:
 # ---------------------------------------------------------------- banners
 
 func _key(id: String) -> String:
+	if id == PLAYER and game.sigil != null: return "%s#%d" % [id, game.sigil.version]
 	return id + ("|gold" if claimed(id) else "")
 
 ## The banner art of `id` (cloth, emblem, name), baked into a mipmapped texture once it has rendered.
@@ -217,6 +226,7 @@ func build() -> void:
 			var at: Vector3 = door + side * 4.2 * s + out * 2.5
 			at.y = game._ground(at.x, at.z) - .05
 			banner(game.world_root, at, facing, id)
+	if claimed(id): _raise(false)
 	for stone in game.world_links.borders:
 		var dir: Vector2 = stone.dir
 		var to := str(game.worlds[int(stone.to)].id)
@@ -261,7 +271,23 @@ func build() -> void:
 			mark.add_child(words)
 			game.world_links.zones.append([edge, 12.0, 6.0])
 
-## After `id` was secured: its banners turn gold.
+## The traveler's banner over a territory they secured: in front of its arrival building (else the camp),
+## raised from the ground when it has just been secured.
+func _raise(animated: bool) -> Node3D:
+	var at := Vector3(game.CAMP.x, 0, game.CAMP.y)
+	var facing := 0.0
+	if not game.camp_kits.door.is_empty():
+		facing = float(game.camp_kits.door.facing)
+		at = (game.camp_kits.door.position as Vector3) + Vector3(sin(facing), 0, cos(facing)) * 6.0
+	at.y = game._ground(at.x, at.z) - .05
+	var node := banner(game.world_root, at, facing, PLAYER, "", 8.0)
+	node.name = "PlayerBanner"
+	if animated:
+		node.position.y -= 8.5
+		rising.append([node, float(game.clock), at.y])
+	return node
+
+## After `id` changed (secured, or the traveler's new sigil): its banners take the new art.
 func refresh(id: String) -> void:
 	for entry in banners:
 		if str(entry.id) != id: continue
@@ -286,10 +312,11 @@ func attach(ui: Control, title: Label) -> void:
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge = Badge.new()
 	badge.custom_minimum_size = Vector2(40, 44)
-	badge.tooltip_text = "Territorium · T"
+	badge.tooltip_text = "Territorium · I"
 	badge.pressed = func() -> void: toggle()
 	row.add_child(badge)
 	row.move_child(badge, 0)
+	hud_row = row
 	card = Card.new()
 	card.visible = false
 	card.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -312,7 +339,7 @@ func attach(ui: Control, title: Label) -> void:
 
 ## Whether `point` (screen) lies on the territory interface, so a touch there is not a camera drag.
 func covers(point: Vector2) -> bool:
-	for control in [badge, card, panel]:
+	for control in [badge, card, panel, game.sigil.badge, game.sigil.editor]:
 		if control != null and (control as Control).is_visible_in_tree() and (control as Control).get_global_rect().has_point(point): return true
 	return false
 
@@ -407,13 +434,19 @@ func update() -> void:
 		var id := here()
 		var secured := claimed(id)
 		if claimed_seen.has(id) and not bool(claimed_seen[id]) and secured:
-			# Secured just now: the banners turn gold and the card says so.
+			# Secured just now: the banners turn gold, the traveler's banner rises and the card says so.
 			refresh(id)
-			if card != null: _show(id, "Territorium gesichert")
+			_raise(true)
+			if card != null: _show(id, "Territorium gesichert · dein Banner weht")
 			if badge != null:
 				badge.claimed = true
 				badge.queue_redraw()
 		claimed_seen[id] = secured
+	for entry in rising.duplicate():
+		var node: Node3D = entry[0]
+		var t := clampf((now - float(entry[1])) / 2.4, 0.0, 1.0)
+		if is_instance_valid(node): node.position.y = float(entry[2]) - 8.5 * (1.0 - ease(t, .35))
+		if t >= 1.0 or not is_instance_valid(node): rising.erase(entry)
 	_atmosphere()
 
 ## Toward a border the air takes on the neighbour's colour, half and half at the tile edge itself.
@@ -559,7 +592,7 @@ class IdentityPanel extends Control:
 		row_box.position = Vector2(330, 392)
 		add_child(row_box)
 		var close := Button.new()
-		close.text = "Schließen · T"
+		close.text = "Schließen · I"
 		close.custom_minimum_size = Vector2(150, 40)
 		close.position = Vector2(size.x - 170 if size.x > 0 else 730, 18)
 		close.pressed.connect(func() -> void: owner_module.close())
@@ -578,6 +611,15 @@ class IdentityPanel extends Control:
 		back.offset_bottom = 58
 		back.pressed.connect(func() -> void: owner_module.view(owner_module.here()))
 		add_child(back)
+		var mine := Button.new()
+		mine.text = "Dein Wappen"
+		mine.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		mine.offset_left = -190
+		mine.offset_right = -24
+		mine.offset_top = -58
+		mine.offset_bottom = -18
+		mine.pressed.connect(func() -> void: owner_module.game.sigil.open())
+		add_child(mine)
 
 	func set_neighbours(rows: Array, chosen: Callable) -> void:
 		for child in row_box.get_children(): child.queue_free()
@@ -627,4 +669,9 @@ class IdentityPanel extends Control:
 			draw_string(font, Vector2(x + 70, y), ways[k], HORIZONTAL_ALIGNMENT_LEFT, w - x - 100, 13, Holo.TEXT)
 			y += 21.0
 		draw_string(font, Vector2(x, 380), "GRENZEN · tippe ein Wappen", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
-		draw_string(font, Vector2(30, h - 18), "T oder Schließen beendet die Ansicht", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
+		draw_string(font, Vector2(30, h - 18), "I oder Schließen beendet die Ansicht", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Holo.MUTED)
+		if claimed:
+			# Secured: the traveler's sigil beside the standing.
+			var mine: Dictionary = owner_module.spec(PLAYER)
+			Emblem.draw(self, Vector2(w - 58, 232), 40.0, mine)
+			draw_string(font, Vector2(w - 260, 244), "von " + str(mine.get("epithet", "")), HORIZONTAL_ALIGNMENT_RIGHT, 176, 12, GOLD)

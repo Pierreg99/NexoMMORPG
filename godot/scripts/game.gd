@@ -14,6 +14,7 @@ const Safety = preload("res://scripts/safety.gd")
 const WorldLinks = preload("res://scripts/world_links.gd")
 const CampKits = preload("res://scripts/camp_kits.gd")
 const Territories = preload("res://scripts/territories.gd")
+const Sigil = preload("res://scripts/sigil.gd")
 const ClassArt = preload("res://scripts/class_art.gd")
 const Heroes = preload("res://scripts/heroes.gd")
 const SkillFX = preload("res://scripts/skill_fx.gd")
@@ -142,6 +143,7 @@ var safety: RefCounted
 var world_links: RefCounted
 var camp_kits: RefCounted
 var territories: RefCounted
+var sigil: RefCounted
 var gate_buttons: Array = []
 var display: RefCounted
 var fps_label: Label
@@ -316,6 +318,7 @@ func _ready() -> void:
 	world_links = WorldLinks.new(self)
 	camp_kits = CampKits.new(self)
 	territories = Territories.new(self)
+	sigil = Sigil.new(self)
 	# Scripted tests start at the camp itself; players step out of the world's arrival building.
 	camp_kits.use_door = not test_mode
 	warp = Warp.new(self)
@@ -331,6 +334,7 @@ func _ready() -> void:
 	_build_ui()
 	warp.attach(ui)
 	territories.attach(ui, hud_title)
+	sigil.attach(ui, territories.hud_row)
 	_build_world()
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
@@ -1938,6 +1942,7 @@ func _process(delta: float) -> void:
 	if world_links != null: world_links.update()
 	if camp_kits != null: camp_kits.update()
 	if territories != null: territories.update()
+	if sigil != null: sigil.update()
 	if display != null and hud != null: display.immersion(delta)
 	if terrain_stream != null and camera != null and player != null: terrain_stream.update(camera.global_position, player.position, 4.0)
 	if wild_flora != null and camera != null: wild_flora.update(camera.global_position, 3.0)
@@ -2414,6 +2419,12 @@ func _touch_held(action: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	controls.observe(event)
+	# Typing a name or motto: the keys are letters, not actions; Esc leaves the field.
+	if event is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit:
+		if event.is_action_pressed("menu"):
+			get_viewport().gui_get_focus_owner().release_focus()
+			get_viewport().set_input_as_handled()
+		return
 	# Any press except walking, looking and jumping brings the immersive HUD back.
 	if (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo():
 		var quiet := event is InputEventMouseButton and (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT
@@ -2460,7 +2471,9 @@ func _input(event: InputEvent) -> void:
 		_look(event.relative * .004 * float(settings.look))
 	if event.is_action_pressed("menu"): _toggle_menu()
 	if event.is_action_pressed("map"): _toggle_map()
-	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_T and not photo: territories.toggle()
+	if event.is_action_pressed("identity") and not photo:
+		if sigil.editor_open(): sigil.close()
+		else: territories.toggle()
 	if event.is_action_pressed("eye") and not menu_open and not photo: eye.toggle()
 	for slot in range(4):
 		if event.is_action_pressed("ult%d" % (slot + 1)): ultimates.cast(slot)
@@ -2646,6 +2659,7 @@ func _build_ui() -> void:
 	world_select.select(selected_world)
 	world_select.item_selected.connect(_switch_world)
 	campaign_button = _button("", journey, _travel_to_next_objective)
+	_button("Dein Wappen gestalten · I", journey, func() -> void: sigil.open())
 	# Sternentor: one jump per realm and planet, with the level it is meant for.
 	var gate_title := _label("STERNENTOR · REICHE UND PLANETEN", journey, 14)
 	gate_title.add_theme_color_override("font_color", Color("#ffd27a"))
@@ -3328,7 +3342,7 @@ func _refresh_ui() -> void:
 	photo_panel.visible = photo
 	for enemy in enemies: enemy.label.visible = not photo
 	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
-	menu.visible = menu_open and not shop_open and not world_map.visible and not photo and not territories.panel_open()
+	menu.visible = menu_open and not shop_open and not world_map.visible and not photo and not territories.panel_open() and not sigil.editor_open()
 	shop.visible = shop_open and not photo
 	var pads := touch_seen or DisplayServer.is_touchscreen_available()
 	movement_pad.visible = pads and not menu_open and not photo
@@ -3430,6 +3444,8 @@ func _toggle_map() -> void:
 	world_map.set_travel(_travel_rows(), _fast_travel)
 	world_map.continent = world_links.continent_rows()
 	world_map.specs = territories.specs
+	world_map.owner_spec = sigil.spec
+	world_map.secured = progress.keys().filter(func(id: String) -> bool: return bool(progress[id].get("claimed", false)))
 	world_map.on_territory = territories.toggle
 	world_map.territory_edge = world_links.tile_size() * .5 if world_links.seamless() else 0.0
 	world_map.show_region(worlds[selected_world], open_world.radius, marks, foes, player.position, visual.global_basis.z, legend)
@@ -3509,6 +3525,9 @@ func _boss_status() -> Dictionary:
 		"sub": str(worlds[selected_world].name), "ratio": float(best.health) / float(best.max_health), "color": Color(worlds[selected_world].accent)}
 
 func _toggle_menu() -> void:
+	if sigil.editor_open():
+		sigil.close()
+		return
 	if territories.panel_open():
 		territories.close()
 		return
@@ -3632,7 +3651,8 @@ func _save_progress() -> void:
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
 			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
-			"companion": companions.companion_id if companions != null else "", "dragons": riding.to_save() if riding != null else {}}))
+			"companion": companions.companion_id if companions != null else "", "dragons": riding.to_save() if riding != null else {},
+			"sigil": sigil.to_save() if sigil != null else {}}))
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(save_path): return
@@ -3651,6 +3671,9 @@ func _load_progress() -> void:
 		for style in class_styles:
 			if style.id==str(data.get("class_style","Scout")):selected_class=style.id
 		if heroes != null: heroes.select(selected_class)
+		if sigil != null:
+			if data.has("sigil"): sigil.load_save(data.sigil)
+			else: sigil.spec = sigil.fallback()
 		selected_world = clampi(int(data.get("world", 0)), 0, worlds.size() - 1)
 		quality = clampi(int(data.get("quality", quality)), 0, 2)
 		reduced_motion = bool(data.get("reduced_motion", false))
@@ -3870,7 +3893,38 @@ func _smoke_test() -> void:
 	territories.update()
 	var golden: Array = territories.banners.filter(func(b: Dictionary) -> bool: return str(b.id) == "frostspire" and float((b.material as ShaderMaterial).get_shader_parameter("glow")) > .5)
 	_check(not golden.is_empty() and territories.card.entered.contains("GESICHERT"), "securing a territory turns its banners gold and the card says so")
+	_check(world_root.get_node_or_null("PlayerBanner") != null and not territories.rising.is_empty(), "the traveler's own banner is raised over the secured territory")
+	_toggle_map()
+	_check(world_map.secured.has("frostspire") and world_map.owner_spec == sigil.spec, "the map marks the secured territory with the traveler's sigil")
+	_toggle_map()
 	progress["frostspire"] = stash_claim
+	# The traveler's own identity: I opens it (T stays the weapon), the editor designs the sigil live, and the
+	# new design flies on every banner and on the back standard.
+	_check(Controls.keys_of("identity") == [KEY_I] and Controls.keys_of("weapon") == [KEY_T], "I is the identity, T stays the weapon")
+	sigil.open()
+	_check(sigil.editor_open() and menu_open and not menu.visible and sigil.editor.tiles.size() == 5 + 20 + 30, "the sigil editor offers 5 shields, 20 glyphs and 30 colours")
+	var first_version: int = sigil.version
+	sigil.editor.pick("shape", "kite")
+	sigil.editor.pick("glyph", "crown")
+	sigil.editor.pick("charge", Sigil.CHARGES[5])
+	sigil.editor._text("epithet", "Haus Probe")
+	_check(sigil.editor.dirty() and sigil.version == first_version, "choices change the preview, not yet the world")
+	sigil.apply(sigil.editor.draft)
+	var mine: Array = territories.banners.filter(func(b: Dictionary) -> bool: return str(b.id) == Sigil.PLAYER)
+	_check(sigil.version == first_version + 1 and sigil.spec.glyph == "crown" and sigil.house() == "Haus Probe" and not mine.is_empty()
+		and (territories.users.has(territories._key(Sigil.PLAYER)) or territories.baked.has(territories._key(Sigil.PLAYER)) or territories.pending.any(func(e: Array) -> bool: return e[1] == territories._key(Sigil.PLAYER))),
+		"applying the sigil re-dresses the traveler's banners")
+	sigil.editor.roll_design()
+	_check(Sigil.sanitize(sigil.editor.draft).size() == 5, "a roll of the dice gives a valid design")
+	sigil.close()
+	_check(not sigil.editor_open() and not menu_open, "closing the editor returns to the game")
+	sigil.update()
+	_check(is_instance_valid(sigil.back) and sigil.back.get_parent() == visual, "the traveler carries the standard on their back")
+	sigil.set_standard(false)
+	_check(not is_instance_valid(sigil.back) or sigil.back.is_queued_for_deletion(), "the back standard can be put away")
+	sigil.set_standard(true)
+	var saved: Dictionary = sigil.to_save()
+	_check(str(saved.spec.glyph) == "crown" and Sigil.sanitize({"shape": "x", "glyph": "y", "colors": ["#000", "#fff", "zz"]}).is_empty(), "the sigil is saved and unknown designs are refused")
 	_toggle_map()
 	_check(world_map.hits.size() == worlds.size() and world_map.territory_edge > 1000.0, "the map shows every territory's emblem and the territory's square")
 	var tap := InputEventMouseButton.new()

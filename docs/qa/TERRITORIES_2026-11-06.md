@@ -54,7 +54,7 @@ Die Regionen hingen über offene Grenzen zusammen, blieben aber einzelne Höhenf
   - Am Pass hängen die Banner von hier und von drüben.
   - Auf dem Kamm an der Kachelkante steht eine Grenzmarke: ein Obelisk mit doppelseitigem Banner. Von jeder Seite zeigt er das Wappen des Landes vor einem, dazu „AURALIS BASIN ⇄ VERDANT CANOPY“.
 - **Ankunftskarte** beim Betreten eines Territoriums mit Wappen, Name, Beiname, Leitspruch und Stand (Anker und Wächter). Dazu steht, wie man kam: „Über die Grenze aus Auralis Basin“ oder über welches Tor. Ein Tippen öffnet die Identität.
-- **Wappen im HUD** vor dem Regionsnamen. Ein Tippen darauf oder die Taste T öffnet das Identitäts-Panel.
+- **Wappen im HUD** vor dem Regionsnamen. Ein Tippen darauf oder die Taste I öffnet das Identitäts-Panel. (Zuerst lag es auf T, das schon „Waffe wechseln“ war; seit dem 07.11. ist es die eigene, umbelegbare Aktion „Identität“.)
 - **Gesichert:** Wird ein Territorium gesichert, werden seine Banner golden, das Wappen bekommt einen goldenen Schein, und die Karte meldet „Territorium gesichert“.
 - **Karte:**
   - Das Territorium ist als goldenes Quadrat eingezeichnet. Das Relief zeigt jenseits davon das Land der Nachbarn.
@@ -86,7 +86,7 @@ Der Smoke-Test (`--smoke-test`) prüft unter anderem:
 - Die Ankunftskarte nennt Territorium und Herkunft.
 - Die Grenzmarke steht auf dem Kamm.
 - Das HUD trägt das Wappen, und es gibt 20 Identitäten.
-- T öffnet das Panel; ein Nachbarwappen zeigt dessen Identität; Schließen kehrt ins Spiel zurück.
+- I öffnet das Panel; ein Nachbarwappen zeigt dessen Identität; Schließen kehrt ins Spiel zurück.
 - Sichern macht die Banner golden.
 - Die Karte zeigt alle 20 Wappen, und ein Tippen öffnet die Identität.
 

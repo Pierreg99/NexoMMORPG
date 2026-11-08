@@ -25,6 +25,9 @@ var continent: Array = []
 ## Territory identities by region id (connections.json "territories"); tapping one calls `on_territory`.
 var specs: Dictionary = {}
 var on_territory := Callable()
+## The traveler's sigil, marked on every territory they have secured.
+var owner_spec: Dictionary = {}
+var secured: Array = []
 var hits: Array = []
 ## Half the side of the territory (the tile edge, where neighbours begin); 0 for a region on its own.
 var territory_edge := 0.0
@@ -246,6 +249,7 @@ func _draw_continent(font: Font, _rect: Rect2, _x: float) -> void:
 			if specs.has(id): Emblem.draw(self, cell.get_center(), cell_size.y * .92, specs[id], false, bool(tile[4]))
 			else: draw_string(font, cell.position + Vector2(3, 18), str(tile[1]).left(4), HORIZONTAL_ALIGNMENT_LEFT, cell_size.x - 4, 10, Color.WHITE)
 			if tile[3]: draw_rect(cell.grow(2), Color.WHITE, false, 2.0)
+			if not owner_spec.is_empty() and secured.has(id): Emblem.draw(self, cell.end - Vector2.ONE * cell_size.y * .2, cell_size.y * .5, owner_spec)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and on_territory.is_valid():

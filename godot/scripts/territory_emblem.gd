@@ -74,6 +74,7 @@ static func draw(ci: CanvasItem, center: Vector2, size: float, spec: Dictionary,
 
 ## The territory's charge: one of GLYPHS, about `s` pixels from the centre to its edge.
 static func glyph(ci: CanvasItem, kind: String, c: Vector2, s: float, charge: Color, field: Color, rim: Color) -> void:
+	if kind.is_empty(): return
 	var at := func(x: float, y: float) -> Vector2: return c + Vector2(x, y) * s
 	var poly := func(list: Array) -> PackedVector2Array:
 		var out := PackedVector2Array()
