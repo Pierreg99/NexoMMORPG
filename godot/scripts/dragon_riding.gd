@@ -212,7 +212,7 @@ func _restore_rider() -> void:
 	game.player.collision_mask = 1 | 4 | 8
 	if is_instance_valid(game.visual): game.visual.rotation = Vector3(0, game.visual.rotation.y, 0)
 	game.camera_arm.spring_length = float(game.settings.distance)
-	game.camera.fov = 62.0
+	game.camera.fov = game.base_fov()
 
 func _dismount() -> void:
 	var node: Node3D = mount.node
@@ -371,7 +371,7 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(mount.yaw) + PI, minf(1.0, delta * 3.0))
 	game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2 - float(mount.pitch) * .5, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 14.0 + ratio * 7.0, minf(1.0, delta * 2.5))
-	game.camera.fov = lerpf(game.camera.fov, 64.0 + ratio * 10.0 + (8.0 if boost and throttle > 0 else 0.0), minf(1.0, delta * 3.0))
+	game.camera.fov = lerpf(game.camera.fov, game.base_fov() + 2.0 + ratio * 10.0 + (8.0 if boost and throttle > 0 else 0.0), minf(1.0, delta * 3.0))
 
 ## Fire breath from the dragon's mouth: a cone ahead and below that burns what it reaches.
 func _breathe(delta: float, held: bool, node: Node3D, forward: Vector3) -> void:

@@ -70,6 +70,18 @@ func set_quality(quality: int) -> void:
 	far_material.set_shader_parameter("fade_start", ranges[0] - 30.0)
 	focus = Vector3.INF
 
+## Scales the vegetation (graphics setting) on top of the detail level; a change regrows the cells.
+var density_factor := 1.0
+
+func set_density_factor(factor: float) -> void:
+	density = float(game.worldscale.densityByProfile[clampi(game.quality, 0, 2)]) * factor
+	if is_equal_approx(factor, density_factor): return
+	density_factor = factor
+	for key in cells.keys():
+		(cells[key] as Node).queue_free()
+	cells.clear()
+	focus = Vector3.INF
+
 ## 0..1: woods where high, meadows where low; the region bias thickens or thins its forests.
 func woods(x: float, z: float) -> float:
 	return smoothstep(-.2, .35, forest.get_noise_2d(x, z) + bias)
@@ -157,7 +169,7 @@ func _build(key: String, spec: Array) -> Node3D:
 		var kind: String = item.kind
 		var entry: Dictionary = item.entry
 		var tree: bool = kind in TREES
-		var expected: float = float(item.density) * size * size * (2.0 if tree or kind == "shrub" else 1.0) * (density if item.small else 1.0)
+		var expected: float = float(item.density) * size * size * (2.0 if tree or kind == "shrub" else 1.0) * (density if item.small else density_factor)
 		var tries := int(expected) + (1 if random.randf() < expected - floorf(expected) else 0)
 		var placed: Array = []
 		for t in range(tries):

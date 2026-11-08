@@ -16,6 +16,9 @@ const GEAR := 0.05
 const ENTER_DISTANCE := 5.0
 const SUMMON_COOLDOWN := 15.0
 const GUN_RATE := .11
+## How fast the plane rolls into a bank and back out of it (radians per second).
+const ROLL_IN := 2.2
+const ROLL_OUT := 3.0
 
 var game: Node3D
 var catalog: Array = []
@@ -147,7 +150,8 @@ func _place(data: Dictionary, at: Vector2, yaw: float) -> Dictionary:
 		root.add_child(trail)
 		trails.append(trail)
 	var plane := {"data": data, "root": root, "built": built, "body": body, "yaw": yaw, "speed": 0.0, "climb": 0.0,
-		"throttle": 0.0, "boosting": false, "roll": 0.0, "pitch": 0.0, "trails": trails, "parked": root.position, "arriving": false}
+		"throttle": 0.0, "boosting": false, "roll": 0.0, "pitch": 0.0, "turn": 0.0, "trails": trails, "parked": root.position, "arriving": false,
+		"landing": false}
 	planes.append(plane)
 	return plane
 
@@ -238,11 +242,18 @@ func prompt() -> String:
 	var plane := _nearest()
 	return "" if plane.is_empty() else "E / Y · %s fliegen" % plane.data.name
 
+## Low and slow enough to step out.
+func landed() -> bool:
+	return flying() and _altitude() < 2.5 and float(current.speed) < 10
+
 func try_interact() -> bool:
 	if flying():
-		if _altitude() < 2.5 and float(current.speed) < 10:
-			_leave()
-		else: game.notice = "Zum Aussteigen landen: sinken (Z, Block, LT) und Tempo drosseln."
+		if landed(): _leave()
+		else:
+			# In the air the same button lands the plane: it slows down and sinks onto the ground;
+			# pressed again (or climbing) it flies on.
+			current.landing = not bool(current.landing)
+			game.notice = "Landeanflug · erneut drücken oder steigen: weiterfliegen" if current.landing else "Landung abgebrochen"
 		return true
 	var plane := _nearest()
 	if plane.is_empty() or bool(plane.get("arriving", false)): return false
@@ -268,10 +279,13 @@ func _leave() -> void:
 		(plane.body as StaticBody3D).collision_layer = 1
 		plane.speed = 0.0
 		plane.climb = 0.0
+		plane.roll = 0.0
+		plane.turn = 0.0
+		plane.landing = false
 		for trail in plane.trails: (trail as CPUParticles3D).emitting = false
 	game.player.velocity = Vector3.ZERO
 	game.camera_arm.spring_length = float(game.settings.distance)
-	game.camera.fov = 62.0
+	game.camera.fov = game.base_fov()
 
 func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: bool, fire: bool = false) -> void:
 	var plane := current
@@ -282,6 +296,12 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 		return
 	var throttle := clampf(move.y, -1, 1)
 	var turn := clampf(move.x, -1, 1)
+	# Landing: slow down and sink until on the ground; climbing takes the controls back.
+	if bool(plane.landing):
+		if climb: plane.landing = false
+		else:
+			throttle = -.6 if float(plane.speed) > 8.0 else 0.0
+			descend = true
 	var top := float(data.maxSpeed) * (float(data.boostFactor) if boost and throttle > 0 else 1.0)
 	plane.boosting = boost and throttle > 0
 	var target := top * maxf(0.0, throttle) if throttle >= 0 else 0.0
@@ -294,9 +314,21 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 	var altitude := root.position.y - ground
 	var airborne := altitude > 1.2
 	var vertical := (1.0 if climb else 0.0) - (1.0 if descend else 0.0)
+	# A landing sinks faster while high up and settles at the normal rate near the ground.
+	if bool(plane.landing) and altitude > 20.0: vertical *= 1.6
 	plane.climb = move_toward(float(plane.climb), vertical * float(data.climb), 22.0 * delta)
 	if not airborne and float(plane.climb) <= 0: plane.speed = move_toward(float(plane.speed), 0.0, 20.0 * delta)
-	if airborne: plane.yaw = float(plane.yaw) - turn * float(data.turnRate) * delta * (.6 + .4 * clampf(float(plane.speed) / 30.0, 0, 1))
+	# Coordinated turns: the stick sets the bank, and the plane turns with its bank, so it rolls in
+	# before it swings round and rolls out as it straightens. Slow, it turns on the spot like a VTOL.
+	var ratio := clampf(float(plane.speed) / float(data.maxSpeed), 0, 1)
+	var max_bank := .45 + .35 * ratio
+	var bank_target := turn * max_bank if airborne else 0.0
+	var rolling_in := absf(bank_target) > absf(float(plane.roll))
+	plane.roll = move_toward(float(plane.roll), bank_target, (ROLL_IN if rolling_in else ROLL_OUT) * delta)
+	var hover := 1.0 - clampf((float(plane.speed) - 4.0) / 16.0, 0.0, 1.0)
+	var steer := lerpf(float(plane.roll) / max_bank, turn, hover) if airborne else 0.0
+	plane.turn = float(data.turnRate) * steer * (.6 + .4 * clampf(float(plane.speed) / 30.0, 0, 1))
+	if airborne: plane.yaw = float(plane.yaw) - float(plane.turn) * delta
 	var forward := Vector3(sin(plane.yaw), 0, cos(plane.yaw))
 	var position := root.position + forward * float(plane.speed) * delta + Vector3.UP * float(plane.climb) * delta
 	# Airspace: ceiling above the terrain and a soft wall beyond 1.6 times the region radius.
@@ -313,9 +345,12 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 		plane.yaw = lerp_angle(float(plane.yaw), atan2(-planar.x, -planar.y), delta * 1.5)
 		game.notice = "Grenze des Luftraums · zurück zur Region"
 	root.position = position
-	var ratio := clampf(float(plane.speed) / float(data.maxSpeed), 0, 1)
-	plane.roll = lerpf(float(plane.roll), (turn * (.5 + .3 * ratio)) if airborne else 0.0, minf(1.0, delta * 3.0))
-	plane.pitch = lerpf(float(plane.pitch), clampf(float(plane.climb) / 30.0, -.35, .35) + (.04 * ratio if airborne else 0.0), minf(1.0, delta * 3.0))
+	# Down: the landing is done the moment the plane sits on the ground.
+	if bool(plane.landing) and landed():
+		plane.landing = false
+		game.notice = "Gelandet · E / Y aussteigen"
+	# The nose rises a little in a banked turn, as a pilot pulls through it.
+	plane.pitch = lerpf(float(plane.pitch), clampf(float(plane.climb) / 30.0, -.35, .35) + (.04 * ratio + absf(float(plane.roll)) * .08 if airborne else 0.0), minf(1.0, delta * 3.0))
 	root.rotation = Vector3(-float(plane.pitch), float(plane.yaw), float(plane.roll))
 	plane.throttle = throttle
 	# Wing cannons, left and right in turn, auto-aimed in a narrow cone ahead.
@@ -326,15 +361,17 @@ func physics(delta: float, move: Vector2, boost: bool, climb: bool, descend: boo
 		var muzzle: Vector3 = root.global_transform * Vector3(gun_side * minf(span * .22, 2.2), 1.0, float(data.length) * .15)
 		var ahead: Vector3 = root.global_basis.z.normalized()
 		game.vehicles.spawn_bolt(muzzle, game.vehicles.aim(muzzle, ahead, 90.0), Color(str(data.get("glow", "#4ff3ff"))), float(data.get("guns", 1.4)))
-	for trail in plane.trails: (trail as CPUParticles3D).emitting = airborne and float(plane.speed) > 30 and not game.reduced_motion
+	# Wingtip vapour at speed and in hard turns.
+	var vapour := float(plane.speed) > 30 or (absf(float(plane.roll)) > .45 and float(plane.speed) > 18)
+	for trail in plane.trails: (trail as CPUParticles3D).emitting = airborne and vapour and not game.reduced_motion
 	game.player.position = root.position
 	game.player.velocity = Vector3.ZERO
 	game.camera_rig.position = root.position + Vector3(0, 3.0, 0)
 	if game.clock - float(game.looked_at) > game.vehicles.LOOK_HOLD:
-		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(plane.yaw) + PI, minf(1.0, delta * 3.0))
+		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(plane.yaw) + PI - float(plane.roll) * .25, minf(1.0, delta * 3.0))
 		game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.18 - float(plane.pitch) * .5, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 13.0 + ratio * 5.0, minf(1.0, delta * 2.5))
-	game.camera.fov = lerpf(game.camera.fov, 64.0 + ratio * 10.0 + (10.0 if plane.boosting else 0.0), minf(1.0, delta * 3.0))
+	game.camera.fov = lerpf(game.camera.fov, game.base_fov() + 2.0 + ratio * 10.0 + (10.0 if plane.boosting else 0.0), minf(1.0, delta * 3.0))
 
 func update(_delta: float) -> void:
 	for plane in planes:
@@ -360,6 +397,8 @@ func update(_delta: float) -> void:
 		lights.set_shader_parameter("energy", 1.0 if active else .5)
 		for plume in plane.built.plumes:
 			var stretch := .3 + throttle * 2.2 + (1.5 if active and plane.boosting else 0.0) if active else .1
+			# The outer engine pushes harder in a turn (+X is the left wing).
+			if active: stretch *= 1.0 + .3 * clampf(float(plane.turn) / maxf(float(plane.data.turnRate), .1), -1.0, 1.0) * signf((plume as Node3D).position.x)
 			(plume as Node3D).scale = Vector3(1, stretch, 1)
 			(plume as Node3D).position.z = float(plume.get_meta("nozzle")) - stretch * .5
 

@@ -31,6 +31,13 @@ const HOP_SPEED := 7.5
 const SUMMON_COOLDOWN := 12.0
 ## Seconds the chase camera waits after the player looked around before it swings back behind.
 const LOOK_HOLD := 1.4
+## Steering speed toward the stick or key (per second) and back to centre; the largest bank in a turn.
+const STEER_RATE := 5.5
+const STEER_RELEASE := 8.0
+const MAX_BANK := .3
+## Touch and pad steering: a small straight-ahead zone (radians of stick angle), then a gentle curve.
+const STEER_DEAD := .08
+const STEER_CURVE := 1.25
 
 var game: Node3D
 var catalog: Array = []
@@ -185,7 +192,7 @@ func _spawn(data: Dictionary, at: Vector3, yaw: float) -> void:
 	body.add_child(dust)
 	for plume in built.plumes: plume.set_meta("nozzle", (plume as Node3D).position.z + .5)
 	cars.append({"data": data, "body": body, "model": model, "built": built, "yaw": yaw, "velocity": Vector3.ZERO, "throttle": 0.0,
-		"steer": 0.0, "boost": float(data.get("boostSeconds", 3.0)), "boosting": false, "braking": false, "pitch": 0.0, "roll": 0.0,
+		"steer": 0.0, "turn": 0.0, "lead": 0.0, "boost": float(data.get("boostSeconds", 3.0)), "boosting": false, "braking": false, "pitch": 0.0, "roll": 0.0,
 		"light": light, "dust": dust, "rammed": {}, "phase": randf() * TAU, "seat": CarMesh.seat(str(data.id), length),
 		"lift": 0.0, "lift_velocity": 0.0, "hop_ready": 0.0, "gun_side": 1.0, "arriving": false})
 
@@ -252,8 +259,15 @@ static func drive_input(device: String, move: Vector2, gas: float = 0.0, brake: 
 	var tilt := minf(1.0, move.length())
 	if tilt < .12: return Vector2.ZERO
 	var angle := atan2(move.x, -move.y)
-	if absf(angle) <= 2.3: return Vector2(clampf(angle / 1.1, -1, 1), tilt)
-	return Vector2(clampf((PI - absf(angle)) * signf(angle) / 1.1, -1, 1) * .5, -tilt)
+	if absf(angle) <= 2.3: return Vector2(steer_curve(angle), tilt)
+	return Vector2(steer_curve((PI - absf(angle)) * signf(angle)) * .5, -tilt)
+
+## Stick angle (radians off straight ahead) to steering: straight within the dead zone, then a curve
+## that is fine near the centre and full at a right angle.
+static func steer_curve(angle: float) -> float:
+	var off := absf(angle)
+	if off < STEER_DEAD: return 0.0
+	return signf(angle) * pow(minf((off - STEER_DEAD) / (1.1 - STEER_DEAD), 1.0), STEER_CURVE)
 
 func _leave(place_player: bool) -> void:
 	var car := current
@@ -273,6 +287,8 @@ func _leave(place_player: bool) -> void:
 			game.safety.place(body.position + side, 1.5, float(car.yaw), 6.0)
 		car.velocity = Vector3.ZERO
 		car.throttle = 0.0
+		car.steer = 0.0
+		car.turn = 0.0
 		car.boosting = false
 		# A car left mid-hop settles back onto its hover height.
 		car.lift = 0.0
@@ -281,7 +297,7 @@ func _leave(place_player: bool) -> void:
 		if car.light != null: car.light.light_energy = 0.0
 	game.player.velocity = Vector3.ZERO
 	game.camera_arm.spring_length = float(game.settings.distance)
-	game.camera.fov = 62.0
+	game.camera.fov = game.base_fov()
 
 # ---------------------------------------------------------------- driving
 
@@ -295,7 +311,10 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 		current = {}
 		return
 	var throttle := clampf(move.y, -1, 1)
-	var steer := clampf(move.x, -1, 1)
+	# Steering eases in (keys are all or nothing) and lets go a little faster than it bites.
+	var wanted := clampf(move.x, -1, 1)
+	var settling := absf(wanted) < absf(float(car.steer)) or signf(wanted) != signf(float(car.steer))
+	var steer := move_toward(float(car.steer), wanted, (STEER_RELEASE if settling else STEER_RATE) * delta)
 	var max_speed := float(data.maxSpeed)
 	var accel := float(data.acceleration)
 	var forward := Vector3(sin(car.yaw), 0, cos(car.yaw))
@@ -315,7 +334,8 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	var bite := clampf(absf(along) / 7.0, 0.0, 1.0) * (1.0 - clampf(absf(along) / (max_speed * 2.5), 0.0, .35))
 	# Hover pads turn the car slowly even from a standstill while the driver gives gas.
 	bite = maxf(bite, .35 * absf(throttle))
-	car.yaw = float(car.yaw) - float(data.turnRate) * steer * bite * delta * (1.0 if along >= -.1 else -1.0)
+	car.turn = float(data.turnRate) * steer * bite * (1.0 if along >= -.1 else -1.0)
+	car.yaw = float(car.yaw) - float(car.turn) * delta
 	forward = Vector3(sin(car.yaw), 0, cos(car.yaw))
 	lateral = Vector3(cos(car.yaw), 0, -sin(car.yaw))
 	# Hover grip pulls the slide back in line; drift (Space) lets it slide.
@@ -381,10 +401,14 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	else: body.position.y = lerpf(body.position.y, ground + float(data.hoverHeight) + bob, minf(1.0, delta * 9.0))
 	var ratio := clampf(speed / float(data.maxSpeed), 0.0, 1.0)
 	var pitch := atan2(front - back, length * .8) + (.05 if car.braking else 0.0) - (.025 * throttle if throttle > 0 else 0.0)
-	var roll := atan2(left - right, half_width * 2.0) + steer * ratio * .16
+	# The hull banks into the turn with the sideways pull (turn rate times speed) and its nose leads
+	# into it; on the ground it follows the slope.
+	var bank := clampf(float(car.turn) * speed * .011, -MAX_BANK, MAX_BANK)
+	var roll := atan2(left - right, half_width * 2.0) + bank
 	car.pitch = lerpf(float(car.pitch), pitch, minf(1.0, delta * 6.0))
 	car.roll = lerpf(float(car.roll), roll, minf(1.0, delta * 5.0))
-	(car.model as Node3D).rotation = Vector3(-float(car.pitch), 0, float(car.roll))
+	car.lead = lerpf(float(car.get("lead", 0.0)), -steer * .07 * clampf(speed / 12.0, 0.0, 1.0), minf(1.0, delta * 6.0))
+	(car.model as Node3D).rotation = Vector3(-float(car.pitch), float(car.lead), float(car.roll))
 	car.throttle = throttle
 	car.steer = steer
 	car.boosting = boosting
@@ -406,15 +430,17 @@ func physics(delta: float, move: Vector2, boost: bool, drift: bool, fire: bool =
 	game.player.velocity = Vector3.ZERO
 	if is_instance_valid(game.visual):
 		game.visual.position = Vector3.ZERO
-		game.visual.rotation = Vector3(-float(car.pitch), float(car.yaw), float(car.roll))
+		# The driver leans a little further into the turn than the hull.
+		game.visual.rotation = Vector3(-float(car.pitch), float(car.yaw) + float(car.lead), float(car.roll) * 1.3)
 		game._play_animation(game.visual, "Idle")
 	game.camera_rig.position = body.position + Vector3(0, 1.7, 0)
 	# The chase camera swings back behind the car unless the player just looked around.
 	if game.clock - float(game.looked_at) > LOOK_HOLD:
-		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(car.yaw) + PI, minf(1.0, delta * 4.0))
+		# ... looking a little into the turn.
+		game.camera_rig.rotation.y = lerp_angle(game.camera_rig.rotation.y, float(car.yaw) + PI - steer * ratio * .2, minf(1.0, delta * 4.0))
 		game.camera_pitch.rotation.x = lerpf(game.camera_pitch.rotation.x, -.2, minf(1.0, delta * 3.0))
 	game.camera_arm.spring_length = lerpf(game.camera_arm.spring_length, 6.8 + ratio * 2.2, minf(1.0, delta * 3.0))
-	game.camera.fov = lerpf(game.camera.fov, 62.0 + ratio * 8.0 + (12.0 if boosting else 0.0), minf(1.0, delta * 4.0))
+	game.camera.fov = lerpf(game.camera.fov, game.base_fov() + ratio * 8.0 + (12.0 if boosting else 0.0), minf(1.0, delta * 4.0))
 
 ## Fires one cannon (left and right alternate), auto-aimed at the closest enemy in a narrow cone ahead.
 func _fire(car: Dictionary) -> void:
@@ -544,8 +570,11 @@ func update(delta: float) -> void:
 		lights.set_shader_parameter("energy", 1.0 if active else .55)
 		lights.set_shader_parameter("tail_energy", 1.4 if car.braking and active else .6)
 		lights.set_shader_parameter("head_energy", 1.2 if active else .45)
+		var steer := float(car.steer) if active else 0.0
 		for plume in car.built.plumes:
 			var stretch := .25 + throttle * 1.1 + boost * 1.6 if active else .12
+			# The outer thrusters push harder in a turn (+X is the car's left).
+			stretch *= 1.0 + .45 * steer * signf((plume as Node3D).position.x)
 			(plume as Node3D).scale = Vector3(1, stretch, 1)
 			(plume as Node3D).position.z = float(plume.get_meta("nozzle")) - stretch * .5
 		if car.light != null: (car.light as SpotLight3D).light_energy = 2.4 if active else 0.0

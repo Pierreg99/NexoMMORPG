@@ -4,6 +4,9 @@ extends RefCounted
 ##   toggles); on Android immersive fullscreen with or without the system bars.
 ## - Graphics profiles from battery saving on Android to Ultra on PC: detail level (game.quality),
 ##   3D render resolution, frame-rate limit and anti-aliasing; any change by hand makes it "Custom".
+## - Finer graphics variables on top of the detail level: view distance (terrain horizon and far
+##   plane), vegetation density, shadows (off, near, far) and the field of view. "Auto" follows the
+##   detail level; a profile sets them back to Auto.
 ##   On the first start the profile follows the device (CPU cores and memory).
 ## - Controller: stick dead zone, vibration (the phone vibrates on touch) and button labels in
 ##   Xbox, PlayStation or Nintendo style, chosen automatically from the controller's name.
@@ -24,6 +27,13 @@ const FPS := [30, 45, 60, 90, 120, 0]
 const FPS_NAMES := ["30", "45", "60", "90", "120", "Unbegrenzt"]
 const MSAA_NAMES := ["Aus", "2×", "4×"]
 const DETAIL_NAMES := ["Niedrig", "Mittel", "Hoch"]
+## Index 0 of each list is Auto: the value the detail level brings.
+const VIEW := [1500.0, 2600.0, 5000.0, 8000.0]
+const VIEW_NAMES := ["Auto · nach Detailstufe", "1,5 km", "2,6 km", "5 km", "8 km"]
+const FLORA := [.35, .65, 1.0, 1.3]
+const FLORA_NAMES := ["Auto · nach Detailstufe", "Spärlich", "Licht", "Normal", "Dicht"]
+const SHADOW_NAMES := ["Auto · nach Detailstufe", "Aus", "Nah", "Weit"]
+const FOV_RANGE := Vector2(55.0, 80.0)
 const PAD_STYLES := ["Automatisch", "Xbox", "PlayStation", "Nintendo"]
 ## Button names per label style; the Exo 2 font has no PlayStation symbols, so they are words.
 const PAD_LABELS := {
@@ -60,7 +70,8 @@ static func window_names() -> Array:
 ## Default settings this module owns.
 static func defaults() -> Dictionary:
 	return {"profile": -1, "window_mode": 1 if mobile() else 0, "render_scale": 1.0, "fps_limit": 0 if mobile() else 2, "vsync": true, "msaa": 0 if mobile() else 1,
-		"show_fps": false, "pad_deadzone": .2, "vibration": true, "vibration_strength": .7, "pad_style": 0, "hud_mode": 1}
+		"show_fps": false, "pad_deadzone": .2, "vibration": true, "vibration_strength": .7, "pad_style": 0, "hud_mode": 1,
+		"view_distance": 0, "flora_density": 0, "shadows": 0, "fov": 62.0}
 
 ## Reads saved values, clamped.
 static func load_into(settings: Dictionary, saved: Dictionary) -> void:
@@ -76,6 +87,25 @@ static func load_into(settings: Dictionary, saved: Dictionary) -> void:
 	settings.vibration_strength = clampf(float(saved.get("vibration_strength", settings.vibration_strength)), .1, 1.0)
 	settings.pad_style = clampi(int(saved.get("pad_style", settings.pad_style)), 0, PAD_STYLES.size() - 1)
 	settings.hud_mode = clampi(int(saved.get("hud_mode", settings.hud_mode)), 0, HUD_MODES.size() - 1)
+	settings.view_distance = clampi(int(saved.get("view_distance", settings.view_distance)), 0, VIEW_NAMES.size() - 1)
+	settings.flora_density = clampi(int(saved.get("flora_density", settings.flora_density)), 0, FLORA_NAMES.size() - 1)
+	settings.shadows = clampi(int(saved.get("shadows", settings.shadows)), 0, SHADOW_NAMES.size() - 1)
+	settings.fov = clampf(float(saved.get("fov", settings.fov)), FOV_RANGE.x, FOV_RANGE.y)
+
+## Terrain horizon and far plane in metres: the setting, else what the detail level brings.
+static func view_metres(settings: Dictionary, quality: int) -> float:
+	var pick := int(settings.get("view_distance", 0))
+	return float(VIEW[pick - 1]) if pick > 0 else [2600.0, 5000.0, 8000.0][clampi(quality, 0, 2)]
+
+## Vegetation per square metre relative to the detail level's own density.
+static func flora_factor(settings: Dictionary) -> float:
+	var pick := int(settings.get("flora_density", 0))
+	return float(FLORA[pick - 1]) if pick > 0 else 1.0
+
+## Shadows: 0 off, 1 near (sharp, close by), 2 far.
+static func shadow_level(settings: Dictionary, quality: int) -> int:
+	var pick := int(settings.get("shadows", 0))
+	return pick - 1 if pick > 0 else clampi(quality, 0, 2)
 
 ## The device's memory in GiB (0 when unknown).
 static func memory_gib() -> float:
@@ -109,6 +139,9 @@ func use_profile(index: int) -> void:
 	game.settings.render_scale = float(profile.render_scale)
 	game.settings.fps_limit = int(profile.fps_limit)
 	game.settings.msaa = int(profile.msaa)
+	game.settings.view_distance = 0
+	game.settings.flora_density = 0
+	game.settings.shadows = 0
 
 ## Frame-rate limit, vsync, anti-aliasing and 3D resolution; called from game._apply_quality.
 func apply_rendering() -> void:

@@ -439,9 +439,13 @@ func _create_player() -> void:
 	camera_pitch.add_child(arm)
 	camera = Camera3D.new()
 	camera.current = true
-	camera.fov = 62
+	camera.fov = base_fov()
 	arm.add_child(camera)
 	_apply_avatar()
+
+## The field of view on foot (graphics setting); vehicles widen it with speed from here.
+func base_fov() -> float:
+	return float(settings.get("fov", 62.0))
 
 func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -1816,7 +1820,7 @@ func _physics_process(delta: float) -> void:
 			dungeons.update(delta)
 			story.update()
 		else: _hold_actors()
-		_refresh_ui()
+		_tick_ui()
 		return
 	var moving := camera_rig.global_basis * Vector3(direction.x, 0, direction.y)
 	moving.y = 0
@@ -1913,7 +1917,7 @@ func _physics_process(delta: float) -> void:
 		dungeons.update(delta)
 		story.update()
 	else: _hold_actors()
-	_refresh_ui()
+	_tick_ui()
 
 ## True where water stands more than `depth` metres deep (the region's water level; never in lava regions).
 func _deep(x: float, z: float, depth: float) -> bool:
@@ -1997,8 +2001,15 @@ func _update_enemies(delta: float) -> void:
 				body.collision_mask = 1
 				_play_animation(enemy.visual, "Death")
 			continue
-		enemy.label.text = ("Nexus-Wächter" if enemy.boss else "Ankerwächter") + " · %d" % int(enemy.health)
 		var distance := body.position.distance_to(player.position)
+		if distance < 34.0: enemy.label.text = ("Nexus-Wächter" if enemy.boss else "Ankerwächter") + " · %d" % int(enemy.health)
+		# Far from the traveler a guardian stands at its anchor; it is looked at twice a second.
+		if distance > 150.0 and body.position.distance_to(enemy.home) < 2.0:
+			if clock < float(enemy.get("rest_until", -1.0)) and clock >= float(enemy.get("rest_from", 0.0)): continue
+			enemy.rest_until = clock + .5
+			enemy.rest_from = clock
+			enemy_roles.drive(enemy, Vector3.ZERO, 0.0, delta, Vector3.ZERO)
+			continue
 		var slowed := clock < float(enemy.get("slow_until", 0.0))
 		var engaged: bool = not safety.guarded()
 		var busy := _attack_step(enemy, distance, 24.0 if enemy.boss else 12.0, (1.1 if enemy.boss else 1.6) * (1.5 if slowed else 1.0), engaged)
@@ -2062,10 +2073,15 @@ func _update_patrols(delta: float) -> void:
 				enemy_roles.revive(patrol)
 			elif not patrol.has("dungeon"): enemy_roles.corpse(patrol)
 			continue
-		patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
 		var distance := body.position.distance_to(player.position)
-		# Out past the collision window a patrol rests on the ground until the traveler comes near.
+		# Labels show within 30 m (_refresh_ui); further out their text need not be written.
+		if distance < 34.0: patrol.label.text = "%s · Stufe %d · %d" % [patrol.name, patrol.level, int(patrol.health)]
+		# Out past the collision window a patrol rests on the ground until the traveler comes near;
+		# resting patrols are looked at twice a second.
 		if distance > 150.0 and not patrol.has("dungeon"):
+			if clock < float(patrol.get("rest_until", -1.0)) and clock >= float(patrol.get("rest_from", 0.0)): continue
+			patrol.rest_until = clock + .5
+			patrol.rest_from = clock
 			body.velocity = Vector3.ZERO
 			body.position.y = _ground(body.position.x, body.position.z) + .05
 			_play_animation(patrol.visual, "Idle")
@@ -2370,18 +2386,26 @@ func _apply_quality() -> void:
 	if is_instance_valid(visual):_rim_quality(visual)
 	# Frame-rate limit, vsync, anti-aliasing and 3D resolution come from the graphics profile (display.gd).
 	if display != null: display.apply_rendering()
-	if sunlight != null: sunlight.shadow_enabled = quality > 0
+	var shadow := Display.shadow_level(settings, quality)
+	if sunlight != null: sunlight.shadow_enabled = shadow > 0
 	if fill_light != null: fill_light.visible = quality > 0
 	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
 	if terrain_material != null: terrain_material.set_shader_parameter("detail_enabled", quality > 0)
 	for material in territory_materials.values(): (material as ShaderMaterial).set_shader_parameter("detail_enabled", quality > 0)
 	# The large regions are seen to the horizon: far plane, shadow reach and terrain detail follow the profile.
-	if camera != null: camera.far = [2600.0, 5000.0, 8000.0][quality] if terrain_field != null else 4000.0
+	var view := Display.view_metres(settings, quality)
+	if camera != null: camera.far = view if terrain_field != null else 4000.0
 	if sunlight != null:
-		sunlight.directional_shadow_max_distance = [45.0, 90.0, 140.0][quality] if terrain_field != null else 45.0
-		sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality == 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	if terrain_stream != null: terrain_stream.set_quality(quality)
-	if wild_flora != null: wild_flora.set_quality(quality)
+		# Near shadows stay sharp close by; far shadows reach across the region.
+		sunlight.directional_shadow_max_distance = ([50.0, 140.0][clampi(shadow - 1, 0, 1)] if shadow > 0 else 45.0) if terrain_field != null else 45.0
+		sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if shadow == 2 and quality == 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if terrain_stream != null:
+		terrain_stream.set_quality(quality)
+		terrain_stream.horizon = view
+	if wild_flora != null:
+		wild_flora.set_quality(quality)
+		wild_flora.set_density_factor(Display.flora_factor(settings))
+	if camera != null and vehicles != null and aircraft != null and riding != null and not vehicles.driving() and not aircraft.flying() and not riding.riding() and not photo: camera.fov = base_fov()
 	if weather != null: weather.set_quality(quality, reduced_motion)
 	for material in water_materials:
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
@@ -2767,6 +2791,11 @@ func _build_ui() -> void:
 	quality_select = _selector("Detailstufe · Schatten, Vegetation, Sichtweite, Effekte", Display.DETAIL_NAMES, graphics)
 	quality_select.select(quality)
 	quality_select.item_selected.connect(func(i: int): quality = i; _custom_graphics())
+	_setting_select("view_distance", "Sichtweite · Gelände bis zum Horizont", Display.VIEW_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_select("flora_density", "Vegetationsdichte · Bäume, Büsche, Gras", Display.FLORA_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_select("shadows", "Schatten", Display.SHADOW_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_slider("fov", "Sichtfeld", Display.FOV_RANGE.x, Display.FOV_RANGE.y, 1.0, graphics)
+	(settings_widgets["fov"] as HSlider).value_changed.connect(func(_v: float) -> void: _apply_quality())
 	_setting_slider("render_scale", "3D-Auflösung", .5, 1.0, .05, graphics)
 	(settings_widgets["render_scale"] as HSlider).value_changed.connect(func(_v: float) -> void: _custom_graphics())
 	_setting_select("fps_limit", "Bildraten-Limit (FPS)", Display.FPS_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
@@ -2872,7 +2901,7 @@ func _setting_slider(key: String, title: String, low: float, high: float, step: 
 	# Sliders draw no focus frame: the caption lights up while the gamepad is on the slider.
 	slider.focus_entered.connect(func() -> void: caption.add_theme_color_override("font_color", Holo.GOLD))
 	slider.focus_exited.connect(func() -> void: caption.remove_theme_color_override("font_color"))
-	var show := func(value: float) -> void: caption.text = "%s · %s" % [title, ("%.1f m" % value) if key == "distance" else ("%d %%" % roundi(value * 100))]
+	var show := func(value: float) -> void: caption.text = "%s · %s" % [title, ("%.1f m" % value) if key == "distance" else ("%d°" % roundi(value)) if key == "fov" else ("%d %%" % roundi(value * 100))]
 	show.call(slider.value)
 	slider.value_changed.connect(func(value: float) -> void:
 		settings[key] = value
@@ -2905,6 +2934,7 @@ func _select_profile(index: int) -> void:
 	applying_profile = false
 	(settings_widgets["fps_limit"] as OptionButton).select(int(settings.fps_limit))
 	(settings_widgets["msaa"] as OptionButton).select(int(settings.msaa))
+	for key in ["view_distance", "flora_density", "shadows"]: (settings_widgets[key] as OptionButton).select(int(settings[key]))
 	_apply_quality()
 	notice = "Grafikprofil: " + str(Display.PROFILES[index].name)
 
@@ -3273,8 +3303,19 @@ func _layout_ui() -> void:
 	photo_panel.position = Vector2(maxf(left_edge, right_edge - 354), top_edge + 60)
 	photo_panel.size = Vector2(minf(354, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
 
+## The HUD's texts, bars and markers refresh 12 times a second; the compass heading, the hurt vignette
+## and the title fade follow every physics tick (they move with the camera and the clock).
+const UI_INTERVAL := 1.0 / 12.0
+var ui_refreshed_at := -10.0
+var ui_max_health := 100.0
+
+func _tick_ui() -> void:
+	if clock - ui_refreshed_at >= UI_INTERVAL or clock < ui_refreshed_at: _refresh_ui()
+	elif hud_text != null: _refresh_motion()
+
 func _refresh_ui() -> void:
 	if hud_text == null or worlds.is_empty(): return
+	ui_refreshed_at = clock
 	if fps_label != null:
 		fps_label.visible = bool(settings.get("show_fps", false)) and not photo
 		if fps_label.visible: fps_label.text = "%d FPS · 3D %d %%" % [Engine.get_frames_per_second(), roundi(float(settings.render_scale) * 100.0)]
@@ -3379,7 +3420,7 @@ func _refresh_ui() -> void:
 
 ## Compass bearings, damage vignette and the region title card.
 func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool) -> void:
-	compass.heading = wrapf(-camera_rig.rotation.y, -PI, PI)
+	ui_max_health = max_health
 	var marks: Array = []
 	if objective.has("position"):
 		var to: Vector3 = objective.position - player.position
@@ -3388,9 +3429,13 @@ func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool)
 		var to: Vector3 = mark[0] - player.position
 		if Vector2(to.x, to.z).length() < 60: marks.append([atan2(to.x, -to.z), mark[1]])
 	compass.marks = marks
+	_refresh_motion()
+
+func _refresh_motion() -> void:
+	compass.heading = wrapf(-camera_rig.rotation.y, -PI, PI)
 	if compass.visible: compass.queue_redraw()
 	var hurt := clampf(1.0 - (clock - float(combat.flinch_at)) / .6, 0, 1)
-	var danger := clampf(1.0 - health / (max_health * .3), 0, 1) if health > 0 else 0.0
+	var danger := clampf(1.0 - health / (ui_max_health * .3), 0, 1) if health > 0 else 0.0
 	vignette.visible = (hurt > 0 or danger > 0) and not photo
 	if vignette.visible:
 		vignette.material.set_shader_parameter("hurt", hurt)
@@ -3556,7 +3601,7 @@ func _toggle_photo() -> void:
 	else:
 		camera_rig.rotation.y = float(photo_snapshot.get("yaw", camera_rig.rotation.y))
 		camera_pitch.rotation.x = float(photo_snapshot.get("pitch", -.18))
-		camera.fov = float(photo_snapshot.get("fov", 62))
+		camera.fov = float(photo_snapshot.get("fov", base_fov()))
 		camera_arm.spring_length = float(photo_snapshot.get("distance", 5.4))
 		var animator := _animation_player(visual)
 		if animator != null: animator.speed_scale = 1.0
@@ -4432,6 +4477,23 @@ func _smoke_test() -> void:
 		var yaw_before := float(summoned.yaw)
 		for tick in range(20): vehicles.physics(.05, Vehicles.drive_input("touch", Vector2(1, 0)), false, false, false, false)
 		_check(absf(float(summoned.yaw) - yaw_before) > .3 and (summoned.velocity as Vector3).length() > 2.0, "a stick pushed sideways turns and drives the car")
+		# Steering eases in; the hull banks into the turn, its nose leads and the outer thrusters push harder.
+		summoned.steer = 0.0
+		summoned.velocity = Vector3(sin(float(summoned.yaw)), 0, cos(float(summoned.yaw))) * 25.0
+		vehicles.physics(.05, Vector2(1, 1), false, false)
+		var first_steer := float(summoned.steer)
+		for tick in range(12): vehicles.physics(.05, Vector2(1, 1), false, false)
+		_check(first_steer > .1 and first_steer < .5 and float(summoned.steer) > .99, "steering eases in instead of snapping")
+		_check(float(summoned.turn) > 0.0 and float(summoned.roll) > .05 and float(summoned.lead) < 0.0, "turning right banks the hull into the turn and leads with the nose")
+		vehicles.update(.05)
+		var plumes: Array = summoned.built.plumes
+		var outer := -1.0
+		var inner := -1.0
+		for plume in plumes:
+			if (plume as Node3D).position.x > .01: outer = (plume as Node3D).scale.y
+			elif (plume as Node3D).position.x < -.01: inner = (plume as Node3D).scale.y
+		_check(outer < 0.0 or outer > inner, "the outer thrusters flare in a turn")
+		_check(Vehicles.drive_input("touch", Vector2(.05, -1)).x == 0.0 and Vehicles.drive_input("touch", Vector2(.5, -1)).x < Vehicles.drive_input("touch", Vector2(1, -1)).x, "the touch stick drives straight near the centre and steers finer around it")
 		_touch_pad_mode()
 		_check(pad_mode == "car" and touch_buttons.attack.text == "Kanone" and touch_buttons.interact.text == "Aussteigen" and not touch_buttons.cast.visible, "the touch pad shows the car's controls")
 		vehicles.try_interact()
@@ -4571,12 +4633,53 @@ func _smoke_test() -> void:
 			var kept_speed := float(aircraft.current.speed)
 			for tick in range(10): aircraft.physics(.1, Vector2.ZERO, false, false, true)
 			_check(cruise_speed > 10.0 and kept_speed > cruise_speed * .9 and float(aircraft._altitude()) < cruise_height - 1.0, "a released stick cruises and the plane sinks on command")
+			# Coordinated turns: the plane rolls in first and turns with its bank.
+			for tick in range(20): aircraft.physics(.1, Vector2(0, 1), false, true, false)
+			var turn_start := float(aircraft.current.yaw)
+			aircraft.physics(.1, Vector2(1, 1), false, false, false)
+			var early_turn := absf(float(aircraft.current.yaw) - turn_start)
+			for tick in range(10): aircraft.physics(.1, Vector2(1, 1), false, false, false)
+			var later_turn := absf(float(aircraft.current.yaw) - turn_start)
+			_check(float(aircraft.current.roll) > .4 and early_turn < .05 and later_turn > .5, "the plane banks first, then turns with its bank")
+			for tick in range(15): aircraft.physics(.1, Vector2(0, 1), false, false, false)
+			_check(absf(float(aircraft.current.roll)) < .05, "letting go rolls the wings level")
+			# The interact button lands the plane in the air; once down it steps out.
+			aircraft.try_interact()
+			_check(bool(aircraft.current.landing) and aircraft.flying(), "in the air the button starts the landing")
+			for tick in range(250):
+				aircraft.physics(.1, Vector2.ZERO, false, false, false)
+				if aircraft.landed(): break
+			_check(aircraft.landed() and not bool(aircraft.current.landing), "the plane slows and sinks until it has landed")
 			aircraft._leave()
 		else: _check(false, "the called plane can be boarded")
 		player.position = Vector3(CAMP.x, _ground(CAMP.x, CAMP.y) + .2, CAMP.y)
 	# Display and controller settings: graphics profiles set detail, 3D resolution, frame rate and
 	# anti-aliasing; a change by hand makes the profile custom; the menu scrolls to the focused control;
 	# controller labels follow the chosen style; the stick dead zone reaches the input map.
+	# Finer graphics variables: view distance, vegetation, shadows and field of view override the detail level.
+	var fine_before := {"view_distance": settings.view_distance, "flora_density": settings.flora_density, "shadows": settings.shadows, "fov": settings.fov}
+	settings.view_distance = 1
+	settings.flora_density = 1
+	settings.shadows = 1
+	settings.fov = 74.0
+	_apply_quality()
+	_check(camera.far == 1500.0 and (terrain_stream == null or terrain_stream.horizon == 1500.0), "the view distance setting sets the horizon")
+	_check(not sunlight.shadow_enabled and (wild_flora == null or is_equal_approx(wild_flora.density_factor, .35)), "shadows can be switched off and vegetation thinned")
+	_check(is_equal_approx(camera.fov, 74.0) and is_equal_approx(base_fov(), 74.0), "the field of view setting applies on foot")
+	for key in fine_before: settings[key] = fine_before[key]
+	_apply_quality()
+	_check(is_equal_approx(camera.fov, 62.0) and (terrain_field == null or camera.far == Display.view_metres(settings, quality)), "Auto follows the detail level again")
+	# Performance: the HUD's texts refresh 12 times a second; far patrols rest between checks.
+	_refresh_ui()
+	var refreshed := ui_refreshed_at
+	_tick_ui()
+	_check(ui_refreshed_at == refreshed, "the HUD text is not rebuilt every physics tick")
+	var far_patrol: Dictionary = {}
+	for patrol in patrols:
+		if not patrol.has("dungeon") and not patrol.get("tyrant", false) and not patrol.get("scripted", false) and float(patrol.health) > 0 and (patrol.body as Node3D).position.distance_to(player.position) > 160.0: far_patrol = patrol
+	if not far_patrol.is_empty():
+		_update_patrols(.016)
+		_check(float(far_patrol.get("rest_until", -1.0)) > clock, "a far patrol rests between checks")
 	var gfx_before := {"quality": quality, "profile": settings.profile, "render_scale": settings.render_scale, "fps_limit": settings.fps_limit, "msaa": settings.msaa}
 	_select_profile(0)
 	_check(quality == 0 and is_equal_approx(get_viewport().scaling_3d_scale, .6) and Engine.max_fps == 30 and get_viewport().msaa_3d == Viewport.MSAA_DISABLED, "the battery profile lowers detail, 3D resolution and frame rate")
