@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./styles/auralis.css">
 <link rel="stylesheet" href="./styles/world-hud.css">
+<link rel="stylesheet" href="./styles/combat-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -59,6 +60,7 @@ import {
 } from './logic/atmosphere-cycle.mjs';
 import { createAtmosphereSync,createWorldLandmarks } from './graphics/atmosphere-sync.mjs';
 import { createWorldHud } from './presentation/world-hud.mjs';
+import { createCombatHud } from './presentation/combat-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
@@ -321,7 +323,8 @@ for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('poin
 for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
 hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
 $('region').addEventListener('change',()=>{const next=new URL(location.href);next.searchParams.set('region',$('region').value);next.searchParams.set('avatar',hero.value);next.searchParams.delete('dragon');next.searchParams.delete('capture');location.assign(next.href);});
-try{const [response,pilotResponse,regionsResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json'),fetch('../data/world-regions.json').catch(()=>null)]);
+let combatHud=null;
+try{const [response,pilotResponse,regionsResponse,overdriveResponse,dragonsResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json'),fetch('../data/world-regions.json').catch(()=>null),fetch('../data/precision-overdrive.json').catch(()=>({ok:false})),fetch('../data/dragons.json').catch(()=>({ok:false}))]);
 if(!response.ok)throw Error('Catalog HTTP '+response.status);
 const data=await response.json(),pilotData=pilotResponse.ok?await pilotResponse.json():{assets:[]};
 const regionsData=regionsResponse&&regionsResponse.ok?await regionsResponse.json():{regions:Object.entries(REGION_DEFINITIONS).map(([id,def],idx)=>({id,name:def.name,element:def.type,stage:'3D-Erkundung',pois:[def.name],creatures:[def.dragon],pin:{x:180+idx*110,y:260+(idx%2)*140},color:'#58f4ec'}))};
@@ -331,6 +334,9 @@ const avatars=allAssets.filter(e=>safe(e,'avatar')),creatures=allAssets.filter(e
 if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
 const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill(dragon,creatures,params.get('dragon')||regionDefinition.dragon);
 await Promise.all([load('hero',a),load('dragon',d),loadWorldProps(allAssets),environment.ready]);
+const overdriveData=overdriveResponse.ok?await overdriveResponse.json():null;
+const dragonsData=dragonsResponse.ok?await dragonsResponse.json():null;
+combatHud=createCombatHud({mount:document.body,overdriveData,dragonsData,getPlayerPosition:()=>gameState.position,getRegionId:()=>currentRegion});
 }catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
 let lastTarget=new THREE.Vector3(position.x,position.y+1.5,position.z),time=0,count=0;function frame(){
 requestAnimationFrame(frame);if(renderPaused){clock.getDelta();return;}const frameDt=clock.getDelta(),dt=Math.min(frameDt,.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
@@ -349,6 +355,7 @@ if(worldState){
  worldLandmarks?.update(dt,clock.elapsedTime,$('reduceMotion').checked);
  worldHud?.update({nearbyPortal});
 }
+combatHud?.update(dt,gameState.position);
 for(const actor of sceneryActors)actor.mixer?.update(dt);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){const still=$('reduceMotion').checked;item.root.position.y=.1+(still?0:Math.sin(clock.elapsedTime*2+item.index)*.12);if(!still)item.root.rotation.y+=dt*.7;}}
 const target=new THREE.Vector3(position.x,position.y+1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
