@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./styles/auralis.css">
 <link rel="stylesheet" href="./styles/world-hud.css">
 <link rel="stylesheet" href="./styles/combat-hud.css">
+<link rel="stylesheet" href="./styles/rpg-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -24,7 +25,7 @@
 <label for="atmosphere">Lichtstimmung</label><select id="atmosphere"><option value="golden">Goldene Stunde</option><option value="daylight">Klares Tageslicht</option><option value="bluehour">Blaue Stunde</option><option value="rain">Regen</option></select>
 <label class="check"><input type="checkbox" id="reduceMotion"> Weniger Umgebungsbewegung</label>
 <button id="photoMode" type="button">Fotomodus · H</button></details>
-<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
+<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>I / J / C / K &nbsp; RPG-Menü (Inventar, Quests, Crafting, Talente)<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
 </aside>
 <button id="photoExit" type="button" hidden>HUD anzeigen · H / Esc</button>
 <div id="rightHud">
@@ -61,6 +62,12 @@ import {
 import { createAtmosphereSync,createWorldLandmarks } from './graphics/atmosphere-sync.mjs';
 import { createWorldHud } from './presentation/world-hud.mjs';
 import { createCombatHud } from './presentation/combat-hud.mjs';
+import {
+ RPG_SAVE_STORAGE_KEY,createRpgState,grantXp,unlockTalent,addItem,equipItem,unequipSlot,
+ useConsumable,acceptQuest,recordQuestProgress,completeQuest,craftRecipe,upgradeEquippedItem,
+ serializeRpgSave,deserializeRpgSave
+} from './logic/progression-rpg.mjs';
+import { createRpgHud } from './presentation/rpg-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
@@ -141,6 +148,23 @@ $('atmosphere').addEventListener('change',()=>{dynamicAtmoActive=false;environme
 let atmosphereState=createAtmosphereState({timeOfDayHours:10.0,weather:'clear',timeScale:1.0});
 let dynamicAtmoActive=params.get('qa')!=='1'&&!params.has('atmosphere');
 let worldState=null,worldLandmarks=null,worldHud=null,nearbyPortal=null,playerHeading=0;
+let rpgState=createRpgState();
+try{const rawRpg=localStorage.getItem(RPG_SAVE_STORAGE_KEY);if(rawRpg){const loaded=deserializeRpgSave(rawRpg);if(loaded.ok)rpgState=loaded.state;}}catch{}
+function persistRpgState(){try{localStorage.setItem(RPG_SAVE_STORAGE_KEY,serializeRpgSave(rpgState));}catch{}}
+const rpgHud=createRpgHud({
+ getRpgState:()=>rpgState,
+ onEquipItem:(id)=>{const r=equipItem(rpgState,id);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Item equipped.'};}return r;},
+ onUnequipSlot:(slot)=>{const r=unequipSlot(rpgState,slot);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Item unequipped.'};}return r;},
+ onUseConsumable:(itemId)=>{const r=useConsumable(rpgState,itemId);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Consumable used.'};}return r;},
+ onAcceptQuest:(qid)=>{const r=acceptQuest(rpgState,qid);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Quest accepted: '+r.quest.title};}return r;},
+ onCompleteQuest:(qid)=>{const r=completeQuest(rpgState,qid);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Quest completed: '+r.quest.title+(r.levelsGained?' (Level Up!)':'')};}return r;},
+ onCraftRecipe:(rid)=>{const r=craftRecipe(rpgState,rid);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Crafted '+r.crafted.quantity+'x '+r.crafted.itemId};}return r;},
+ onUpgradeSlot:(slot)=>{const r=upgradeEquippedItem(rpgState,slot);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Upgraded '+slot+' to +'+r.newTier};}return r;},
+ onUnlockTalent:(tid)=>{const r=unlockTalent(rpgState,tid);if(r.ok){rpgState=r.state;persistRpgState();return {ok:true,message:'Talent unlocked (Rank '+r.rank+').'};}return r;},
+ onSaveNow:()=>{persistRpgState();return {ok:true,message:'RPG state saved locally.'};},
+ onImportJson:(raw)=>{const r=deserializeRpgSave(raw);if(!r.ok)return r;rpgState=r.state;persistRpgState();return {ok:true,message:'Imported RPG save (Lv. '+rpgState.level+').'};},
+ onResetRpg:()=>{rpgState=createRpgState();persistRpgState();return {ok:true,message:'RPG progression reset.'};}
+});
 const atmosphereSync=createAtmosphereSync(scene,renderer,{regionColor:'#58f4ec'});
 function persistWorldState(){if(!worldState)return;try{localStorage.setItem(WORLD_SAVE_KEY,serializeWorldState(worldState));}catch{}}
 function navigateToRegion(targetRegionId,spawn){
@@ -302,7 +326,15 @@ function interact(){
   'invalid-target':'Hier gibt es nichts zum Aufnehmen.'
  };
  refreshQuestUi(messages[result.event]||'');
- if(result.changed)persistProgress(true);
+ if(result.changed){
+  persistProgress(true);
+  if(result.event==='shard-collected'){
+   const added=addItem(rpgState,'aether_shard',1);if(added.ok)rpgState=added.state;
+   const xpRes=grantXp(rpgState,25);if(xpRes.ok)rpgState=xpRes.state;
+   rpgState=recordQuestProgress(rpgState,'gather_shard',1).state;
+   persistRpgState();rpgHud.update();
+  }
+ }
 }
 $('interact').addEventListener('click',interact);
 $('resetProgress').addEventListener('click',()=>{
@@ -313,6 +345,11 @@ $('resetProgress').addEventListener('click',()=>{
 refreshQuestUi();
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
+if(e.code==='Escape'&&rpgHud.isOpen()){rpgHud.setOpen(false);e.preventDefault();return;}
+if(e.code==='KeyI'&&!e.repeat){rpgHud.toggleTab('inventory');e.preventDefault();return;}
+if(e.code==='KeyJ'&&!e.repeat){rpgHud.toggleTab('quests');e.preventDefault();return;}
+if(e.code==='KeyC'&&!e.repeat){rpgHud.toggleTab('crafting');e.preventDefault();return;}
+if(e.code==='KeyK'&&!e.repeat){rpgHud.toggleTab('talents');e.preventDefault();return;}
 if(e.code==='Escape'&&worldHud?.isWorldMapOpen()){worldHud.setWorldMapOpen(false);e.preventDefault();return;}
 if(e.code==='KeyM'&&!e.repeat){worldHud?.toggleWorldMap();e.preventDefault();return;}
 if(e.code==='Escape'&&document.body.classList.contains('photo-mode')){photoMode(false);return;}
@@ -348,7 +385,7 @@ dragonActor?.mixer?.update(dt);environment.update(dt,clock.elapsedTime,gameState
 if(worldState){
  worldState=updatePlayerPose(worldState,{x:position.x,z:position.z,heading:playerHeading});
  const disc=discoverNearbyShrines(worldState,4.2);
- if(disc.newlyUnlocked.length){worldState=disc.state;persistWorldState();worldLandmarks?.syncUnlockedShrines(worldState.unlockedShrines);worldHud?.showToast('Wegschrein entdeckt: '+disc.newlyUnlocked[0].name);}
+ if(disc.newlyUnlocked.length){worldState=disc.state;persistWorldState();worldLandmarks?.syncUnlockedShrines(worldState.unlockedShrines);worldHud?.showToast('Wegschrein entdeckt: '+disc.newlyUnlocked[0].name);const sx=grantXp(rpgState,35*disc.newlyUnlocked.length);if(sx.ok)rpgState=sx.state;rpgState=recordQuestProgress(rpgState,'discover_shrine',disc.newlyUnlocked.length).state;persistRpgState();rpgHud.update();}
  nearbyPortal=findNearbyPortal(worldState,3.6);
  if(dynamicAtmoActive){atmosphereState=stepAtmosphere(atmosphereState,dt);atmosphereSync.applyLighting(atmosphereState.lighting);}
  atmosphereSync.update(dt,clock.elapsedTime,position);
