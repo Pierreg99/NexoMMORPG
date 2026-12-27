@@ -5,6 +5,9 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // MultiMesh custom data: rgb = per-instance tint, a = wind phase.
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool use_texture = false;
+uniform bool bark_detail = false;
+uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D bark_rough : filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float sway = 0.12;
 uniform float sway_height = 3.0;
@@ -31,9 +34,25 @@ void vertex() {
 void fragment() {
 	// Authored vertex colors are sRGB; light them in linear space like texture albedo.
 	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)) * tint.rgb;
-	if (use_texture) base *= texture(albedo_map, UV).rgb * 2.2;
-	ALBEDO = base;
 	ROUGHNESS = roughness;
+	if (use_texture) {
+		// Bark is already a photograph. Preserve its grain under the canopy;
+		// the vertex colours add root occlusion and species tint.
+		base = texture(albedo_map, UV).rgb * (vec3(0.29) + COLOR.rgb * 1.38);
+		if (bark_detail) {
+			// Tapered procedural branches have UVs but no tangent stream.
+			// Build a cotangent frame from their screen-space derivatives.
+			vec3 dx = cross(dFdy(VERTEX), NORMAL);
+			vec3 dy = cross(NORMAL, dFdx(VERTEX));
+			vec3 u = dx * dFdx(UV.x) + dy * dFdy(UV.x);
+			vec3 v = dx * dFdx(UV.y) + dy * dFdy(UV.y);
+			float scale = inversesqrt(max(1e-10, max(dot(u, u), dot(v, v))));
+			vec2 groove = texture(bark_normal, UV).rg * 2.0 - 1.0;
+			NORMAL = normalize(NORMAL + (u * groove.x - v * groove.y) * scale * 0.85);
+			ROUGHNESS = mix(roughness, texture(bark_rough, UV).r, 0.75);
+		}
+	}
+	ALBEDO = base;
 	SPECULAR = 0.3;
 	BACKLIGHT = base * translucency;
 	EMISSION = emission_color.rgb * emission_strength * (0.4 + tip * 0.6);

@@ -253,6 +253,61 @@
     300
    ],
    "text": "Ein Pfad aus Irrlichtern führt aus der Unterwelt in die Fantasiewelt."
+  },
+  {
+   "a": "selene",
+   "b": "borealis",
+   "kind": "starlift",
+   "name": "Polarbogen",
+   "bearing": [
+    295,
+    115
+   ],
+   "text": "Die alte Messstation peilt das Eisarchiv von Borealis IX an."
+  },
+  {
+   "a": "borealis",
+   "b": "ferrum",
+   "kind": "starlift",
+   "name": "Schlackenspur",
+   "bearing": [
+    225,
+    45
+   ],
+   "text": "Die Frachter der Eisforscher bringen Kühlwasser nach Ferrum."
+  },
+  {
+   "a": "ferrum",
+   "b": "vespera",
+   "kind": "starlift",
+   "name": "Kupferroute",
+   "bearing": [
+    170,
+    350
+   ],
+   "text": "Eine Fährte aus Kupferstaub endet in der Abendsonne."
+  },
+  {
+   "a": "vespera",
+   "b": "thalassa",
+   "kind": "starlift",
+   "name": "Sonnenkurs",
+   "bearing": [
+    115,
+    295
+   ],
+   "text": "Richte den Strahl der Sonnenuhr auf das Riff."
+  },
+  {
+   "a": "thalassa",
+   "b": "xeno-prime",
+   "kind": "starlift",
+   "name": "Gezeitenbrücke",
+   "bearing": [
+    90,
+    270
+   ],
+   "text": "Die beiden Ozeane teilen sich eine Gezeitenuhr."
   }
  ],
  "continent": {
@@ -365,6 +420,22 @@
      "xeno-prime": [
       2,
       0
+     ],
+     "borealis": [
+      1,
+      1
+     ],
+     "ferrum": [
+      3,
+      1
+     ],
+     "thalassa": [
+      0,
+      2
+     ],
+     "vespera": [
+      2,
+      2
      ]
     }
    }
@@ -590,6 +661,50 @@
    ],
    "motto": "Fremd, aber lebendig.",
    "epithet": "Die leuchtende Fremde"
+  },
+  "borealis": {
+   "shape": "diamond",
+   "glyph": "mountain",
+   "colors": [
+    "#101f3e",
+    "#73ece0",
+    "#ddecff"
+   ],
+   "motto": "Im Eis bleibt jede Stimme.",
+   "epithet": "Das Eisarchiv"
+  },
+  "ferrum": {
+   "shape": "hex",
+   "glyph": "flame",
+   "colors": [
+    "#310f16",
+    "#ff9550",
+    "#ffca87"
+   ],
+   "motto": "Was wir gießen, bleibt.",
+   "epithet": "Die Doppelschmiede"
+  },
+  "thalassa": {
+   "shape": "round",
+   "glyph": "wave",
+   "colors": [
+    "#063549",
+    "#57f2c8",
+    "#ffefcf"
+   ],
+   "motto": "Die Flut trägt uns heim.",
+   "epithet": "Der Riffbogen"
+  },
+  "vespera": {
+   "shape": "kite",
+   "glyph": "sun",
+   "colors": [
+    "#361947",
+    "#ffd27a",
+    "#df956f"
+   ],
+   "motto": "Unser Schatten weist den Weg.",
+   "epithet": "Die lange Dämmerung"
   }
  }
 }

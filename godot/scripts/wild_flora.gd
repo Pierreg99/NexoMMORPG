@@ -12,6 +12,8 @@ extends Node3D
 
 const BiomeFlora = preload("res://scripts/biome_flora.gd")
 const FarTreeShader = preload("res://shaders/far_tree.gdshader")
+const TreelineShader = preload("res://shaders/treeline.gdshader")
+const FOREST_SLOT := {"broadleaf": 0, "conifer": 2, "palm": 3}
 const NEAR := 48.0
 const SMALL := 24.0
 const FAR := 256.0
@@ -31,6 +33,7 @@ var queue: Array = []
 var focus := Vector3.INF
 var ranges := [170.0, 60.0, 1100.0]
 var density := 1.0
+var detail := -1
 var tree_line := 100000.0
 var bias := 0.0
 var zones: Array = []
@@ -65,9 +68,19 @@ func setup(owner: Node3D, flora_state: Dictionary, world: Dictionary, world_inde
 	set_quality(quality)
 
 func set_quality(quality: int) -> void:
-	ranges = [[110.0, 40.0, 650.0], [170.0, 60.0, 1100.0], [240.0, 85.0, 1800.0]][clampi(quality, 0, 2)]
-	density = float(game.worldscale.densityByProfile[clampi(quality, 0, 2)])
+	var next := clampi(quality, 0, 2)
+	if detail == next: return
+	detail = next
+	ranges = [[110.0, 40.0, 650.0], [170.0, 60.0, 1100.0], [240.0, 85.0, 1800.0]][detail]
+	density = float(game.worldscale.densityByProfile[detail]) * density_factor
+	# Small, non-colliding plants bake the profile's density and visibility
+	# range into each batch. Do not retain PC-scale batches on a switch to low.
+	for key in cells.keys():
+		if key.begins_with("s:"):
+			(cells[key] as Node).queue_free()
+			cells.erase(key)
 	far_material.set_shader_parameter("fade_start", ranges[0] - 30.0)
+	_forest_quality(quality > 0)
 	focus = Vector3.INF
 
 ## Scales the vegetation (graphics setting) on top of the detail level; a change regrows the cells.
@@ -256,9 +269,42 @@ func _far_kinds(accent: Color) -> void:
 		if kind in ["crystal", "spike"]:
 			leaf = entry.get("glow", colors[0]) if entry.get("glow") is Color else colors[0]
 			glow = 1.0
-		far_kinds.append({"kind": kind, "mesh": _silhouette(kind, bark, leaf, glow), "weight": float(weights[kind])})
+		far_kinds.append({"kind": kind, "mesh": null, "weight": float(weights[kind]),
+			"leaf": leaf, "bark": bark, "glow": glow, "snow": entry.get("snow", false)})
 	if far_kinds.any(func(k: Dictionary) -> bool: return k.kind in ["crystal", "spike"]):
 		far_material.set_shader_parameter("glow", accent * .6)
+
+## Switch the meshes of resident cells too, without reseeding or regrowing the forest.
+func _forest_quality(detailed: bool) -> void:
+	var replacements := {}
+	for tree in far_kinds:
+		var card: bool = detailed and tree.kind in FOREST_SLOT
+		var previous: Mesh = tree.mesh
+		if previous == null or card != (previous is QuadMesh):
+			tree.mesh = _tree_card(tree) if card else _silhouette(tree.kind, tree.bark, tree.leaf, tree.glow)
+			if previous != null: replacements[previous] = tree.mesh
+		if card:
+			tree.mesh.material.set_shader_parameter("fade_start", ranges[0] - 30.0)
+	if replacements.is_empty(): return
+	for key in cells:
+		if not key.begins_with("f:"): continue
+		for node in cells[key].get_children():
+			var batch: MultiMesh = node.multimesh
+			if replacements.has(batch.mesh): batch.mesh = replacements[batch.mesh]
+
+func _tree_card(tree: Dictionary) -> QuadMesh:
+	var material := ShaderMaterial.new()
+	material.shader = TreelineShader
+	material.set_shader_parameter("silhouettes", load("res://landscape/treeline.png"))
+	material.set_shader_parameter("crown", tree.leaf)
+	material.set_shader_parameter("wood", tree.bark)
+	material.set_shader_parameter("frost", .85 if tree.snow else 0.0)
+	material.set_shader_parameter("slot", float(FOREST_SLOT[tree.kind]))
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2.ONE * 10.5
+	mesh.center_offset = Vector3.UP * 5.25
+	mesh.material = material
+	return mesh
 
 func _silhouette(kind: String, bark: Color, leaf: Color, glow: float) -> ArrayMesh:
 	var st := SurfaceTool.new()

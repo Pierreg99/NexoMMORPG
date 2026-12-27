@@ -43,7 +43,7 @@ func flying() -> bool:
 	return not current.is_empty()
 
 func reset() -> void:
-	if flying(): _leave()
+	if flying(): _leave(false)
 	planes.clear()
 	last_plane = {}
 
@@ -266,13 +266,14 @@ func try_interact() -> bool:
 	game.notice = "%s · %s" % [plane.data.name, "Sprung abheben · Stick Schub und Kurve · Block sinken" if game.controls.device != "kbm" else "Leertaste abheben · W/S Schub · A/D Kurve · Z sinken · Shift Boost"]
 	return true
 
-func _leave() -> void:
+func _leave(disembark := true) -> void:
 	var plane := current
 	current = {}
 	game.visual.visible = true
 	game.player.collision_layer = 2
 	game.player.collision_mask = 1 | 4 | 8
-	if is_instance_valid(plane.get("root")):
+	# During a region change the old terrain and plane have already left the tree.
+	if disembark and is_instance_valid(plane.get("root")):
 		var root: Node3D = plane.root
 		var spot := root.position + root.global_basis.x * (float(plane.data.get("span", 7.0)) * .5 + 1.2)
 		game.safety.place(spot, 1.5, NAN, 6.0)

@@ -5,6 +5,8 @@ uniform vec4 horizon : source_color = vec4(0.65, 0.77, 0.8, 1.0);
 uniform vec4 cloud_tint : source_color = vec4(0.85, 0.9, 0.96, 1.0);
 uniform vec3 sun_direction = vec3(0.3, 0.7, 0.6);
 uniform bool cloud_detail = true;
+uniform bool daylight = false;
+uniform sampler2D sky_map : source_color, filter_linear_mipmap, repeat_enable;
 // Realm skies: up to two bodies (kind 0 moon, 1 blue planet, 2 gas giant, 3 eclipse), a star field,
 // rays around the sun, the 22° halo and a rainbow opposite the sun. Size 0 hides a body.
 uniform vec3 body_a_dir = vec3(0.0, 1.0, 0.0);
@@ -112,7 +114,18 @@ void sky() {
 	color = mix(color, a.rgb, a.a);
 	vec4 b = body(direction, body_b_dir, body_b_size, body_b_color.rgb, body_b_second.rgb, body_b_kind, body_b_ring, sun_dir);
 	color = mix(color, b.rgb, b.a);
-	if (cloud_detail && direction.y > 0.02) {
+	if (daylight && direction.y > 0.0) {
+		// Upper hemisphere of Kloofendal. Match the solar azimuth to the key light
+		// and bend the elevation between horizon, sun (48 degrees) and zenith.
+		vec2 axis = normalize(sun_dir.xz);
+		float az = atan(dot(direction.xz, vec2(-axis.y, axis.x)), dot(direction.xz, axis));
+		float angle = asin(clamp(direction.y, 0.0, 1.0));
+		float solar = asin(clamp(sun_dir.y, 0.01, 0.99));
+		float v = angle + (radians(48.0) - solar) * min(angle / solar, (1.570796 - angle) / (1.570796 - solar));
+		vec2 uv = vec2(0.596 + az / 6.283185, clamp(1.0 - v / 1.570796, 0.003, 0.997));
+		vec3 daylight_sky = textureLod(sky_map, uv, AT_CUBEMAP_PASS ? 2.0 : 0.0).rgb;
+		color = mix(color, daylight_sky * 0.94 + color * 0.1, smoothstep(0.0, 0.12, direction.y));
+	} else if (cloud_detail && direction.y > 0.02) {
 		// Static layered clouds: no TIME and no per-frame radiance recapture on mobile.
 		vec2 p = direction.xz / (direction.y + 0.24) * 2.2;
 		float shape = noise2(p) * 0.57 + noise2(p * 2.03 + 13.2) * 0.28 + noise2(p * 4.07) * 0.15;

@@ -39,7 +39,7 @@ func _new_game() -> bool:
 	# Combat remains production code; scripted positioning/clock progression avoids
 	# frame-rate dependent chasing and waiting minutes for all spell cooldowns.
 	game.set_physics_process(false)
-	return _require(game.campaign_count == 12 and game.worlds.size() == 20, "All twelve campaign regions and eight realms load.")
+	return _require(game.campaign_count == 12 and game.worlds.size() == 24, "Twelve campaign regions, six realms and six planets load.")
 
 func _next_cast() -> void:
 	for ready_at in game.cooldowns.values():
