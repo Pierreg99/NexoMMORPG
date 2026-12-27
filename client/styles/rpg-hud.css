@@ -1,0 +1,300 @@
+/* NexoMMORPG Slice N3 — RPG Progression Bar & Tabbed Character Drawer */
+
+body.photo-mode .n3-rpg-bar,
+body.photo-mode .n3-drawer-backdrop {
+  display: none !important;
+}
+
+.n3-rpg-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  max-width: calc(100vw - 440px);
+  flex-wrap: wrap;
+}
+
+.n3-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.n3-level-badge {
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid #d4b67b80;
+  background: #2a2417cc;
+  color: #f4d898;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.n3-xp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.n3-xp-track {
+  width: 72px;
+  height: 6px;
+  border-radius: 3px;
+  background: #0b1210;
+  border: 1px solid #b99b624d;
+  overflow: hidden;
+}
+
+.n3-xp-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #58f4ec, #d4b67b);
+  transition: width 0.2s ease;
+}
+
+.n3-meta-text {
+  color: #d6dfd8;
+  white-space: nowrap;
+}
+
+.n3-gold-text {
+  color: #f0cf85;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.n3-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.n3-bar-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.n3-bar-btn.active {
+  border-color: #58f4ec;
+  color: #eaf7ff;
+}
+
+.n3-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  background: rgba(8, 14, 13, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.n3-drawer {
+  position: relative;
+  width: min(860px, 95vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.n3-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #b99b6238;
+  padding-bottom: 10px;
+}
+
+.n3-drawer-title {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0e8d7;
+}
+
+.n3-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.n3-tab-btn {
+  padding: 6px 11px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.n3-tab-btn[aria-selected="true"] {
+  border-color: #d4b67b;
+  background: linear-gradient(160deg, #4b432b, #2b2718);
+  color: #fff6df;
+}
+
+.n3-feedback {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  border: 1px solid #58f4ec55;
+  background: #0d1d1c;
+  color: #b7f5ef;
+}
+
+.n3-feedback.error {
+  border-color: #e07b6780;
+  background: #241310;
+  color: #f5bfb3;
+}
+
+.n3-drawer-body {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.n3-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.n3-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.n3-section {
+  border: 1px solid #b99b6238;
+  border-radius: 4px;
+  background: rgba(12, 20, 19, 0.78);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.n3-section-title {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #d4b67b;
+}
+
+.n3-card {
+  border: 1px solid #b99b622e;
+  border-radius: 4px;
+  background: rgba(21, 31, 28, 0.85);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.n3-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.n3-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f0e8d7;
+}
+
+.n3-rarity-common { color: #d8ddd8; }
+.n3-rarity-uncommon { color: #7ee3a2; }
+.n3-rarity-rare { color: #6bc8ff; }
+.n3-rarity-epic { color: #d396ff; }
+.n3-rarity-legendary { color: #f6c86e; }
+
+.n3-sub {
+  font-size: 11px;
+  color: #aeb8ae;
+}
+
+.n3-btn-sm {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.n3-btn-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.n3-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.n3-stat-box {
+  border: 1px solid #b99b622e;
+  border-radius: 3px;
+  padding: 7px 9px;
+  background: rgba(15, 24, 22, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.n3-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a9b4aa;
+}
+
+.n3-stat-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: #eaf7ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.n3-textarea {
+  width: 100%;
+  min-height: 96px;
+  background: #0d1514;
+  color: #e8efe8;
+  border: 1px solid #b99b624d;
+  border-radius: 4px;
+  padding: 8px;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  resize: vertical;
+}
+
+.n3-row-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 980px) {
+  .n3-rpg-bar {
+    top: auto;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
