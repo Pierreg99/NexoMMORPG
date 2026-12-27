@@ -27,8 +27,9 @@ a{color:#d4b67b}label{display:inline-block}input{accent-color:#d4b67b}select:foc
   <label>Style: <select id="styleSelect"><option value="">all</option></select></label><br>
   <label>Model: <select id="modelSelect"><option value="">-- select --</option></select></label>
   <label>Clip: <select id="clipSelect" disabled><option value="">--</option></select></label>
-  <br><label>Grafik: <select id="renderQuality"><option value="cinematic">Cinematic</option><option value="balanced" selected>Ausgewogen</option><option value="performance">Performance · Mobil</option></select></label>
+  <br><label>Grafik: <select id="renderQuality"><option value="hyperreal">Hyperreal · Ultra</option><option value="cinematic">Cinematic</option><option value="balanced" selected>Ausgewogen</option><option value="performance">Performance · Mobil</option></select></label>
   <label><input id="showGrid" type="checkbox"> Raster</label>
+  <label><input id="hyperrealStudio" type="checkbox" checked> Hyperreal Studio IBL</label>
   <div id="status">Loading catalog…</div>
 </div>
 <script type="module">
@@ -39,6 +40,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createRenderPipeline } from './graphics/renderPipeline.mjs';
 import { createModelSurfaces } from './graphics/modelSurfaces.mjs';
 import { GRAPHICS_PROFILES, inspectGraphics } from './graphics/graphicsProfiles.mjs';
+import { createHyperrealEnvironmentIbl, enhanceSceneMaterialsForHyperrealism } from './graphics/hyperreal-pbr.mjs';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x252e29); scene.fog = new THREE.Fog(0x252e29, 18, 65);
@@ -52,11 +54,30 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const capabilities = inspectGraphics(renderer), surfaces = createModelSurfaces({simplified:capabilities.software});
 const pipeline = createRenderPipeline(renderer, scene, camera);
+let roomEnvTexture = null;
+let hyperrealIbl = null;
 if (!capabilities.software && capabilities.hdr) {
   const room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
-  const studio = pmrem.fromScene(room, .04); scene.environment = studio.texture; scene.environmentIntensity = .65;
+  const studio = pmrem.fromScene(room, .04); roomEnvTexture = studio.texture;
   room.dispose(); pmrem.dispose();
+  hyperrealIbl = createHyperrealEnvironmentIbl(renderer, { intensity: 1.25 });
+  hyperrealIbl.updateRadiance({ zenithColor: '#254a84', horizonColor: '#b9cde2', groundColor: '#2e332d', sunColor: '#fff2da', targetScene: scene, nextIntensity: 1.25 });
 }
+const studioToggle = document.getElementById('hyperrealStudio');
+function applyStudioLighting() {
+  if (!capabilities.software && capabilities.hdr) {
+    if (studioToggle.checked && hyperrealIbl) {
+      scene.environment = hyperrealIbl.getTexture();
+      scene.environmentIntensity = quality.value === 'hyperreal' ? 1.35 : 1.1;
+      renderer.toneMappingExposure = quality.value === 'hyperreal' ? 1.08 : 1.02;
+    } else if (roomEnvTexture) {
+      scene.environment = roomEnvTexture;
+      scene.environmentIntensity = 0.65;
+      renderer.toneMappingExposure = 1.0;
+    }
+  }
+}
+studioToggle.addEventListener('change', applyStudioLighting);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1, 0);
@@ -83,7 +104,7 @@ function applyQuality() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, capabilities.software ? 1 : profile.pixelRatio));
   renderer.shadowMap.enabled = profile.shadows && !capabilities.software;
   if (dir.shadow.mapSize.x !== profile.shadowSize) { dir.shadow.map?.dispose(); dir.shadow.map = null; dir.shadow.mapSize.setScalar(profile.shadowSize); }
-  surfaces.setQuality(quality.value); pipeline.setQuality(quality.value); pipeline.resize(innerWidth, innerHeight);
+  surfaces.setQuality(quality.value); pipeline.setQuality(quality.value); pipeline.resize(innerWidth, innerHeight); applyStudioLighting();
 }
 quality.addEventListener('change', applyQuality); applyQuality();
 
@@ -159,7 +180,7 @@ function loadModel(id) {
     (gltf) => {
       if (version !== loadVersion) { disposeModel(gltf.scene); return; }
       current = gltf.scene;
-      surfaces.enhance(current, entry.category);
+      surfaces.enhance(current, entry.category); enhanceSceneMaterialsForHyperrealism(current, { renderer, qualityId: quality.value, category: entry.category });
       scene.add(current);
       // center
       const box = new THREE.Box3().setFromObject(current);

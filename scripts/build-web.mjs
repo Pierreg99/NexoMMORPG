@@ -41,7 +41,7 @@ function tree(directory,filter=()=>true){
   }
 }
 function json(path,value){mkdirSync(dirname(resolve(output,path)),{recursive:true});writeFileSync(resolve(output,path),JSON.stringify(value,null,2)+'\n');copied.add(path);}
-for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','client/styles/combat-hud.css','client/styles/rpg-hud.css','client/styles/mmo-hud.css','data/world-regions.json','data/character-skins.json','data/precision-overdrive.json','data/dragons.json'])copy(file);
+for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','client/styles/combat-hud.css','client/styles/rpg-hud.css','client/styles/mmo-hud.css','client/styles/hyperreal-hud.css','data/world-regions.json','data/character-skins.json','data/precision-overdrive.json','data/dragons.json'])copy(file);
 tree('client/quick');tree('client/graphics',path=>path.endsWith('.mjs'));tree('client/logic',path=>path.endsWith('.mjs'));tree('client/presentation',path=>path.endsWith('.mjs'));tree('client/vendor/three');
 copy('assets/previews/world/auralis.png');
 
@@ -56,7 +56,7 @@ json('data/character-pilot-models.json',{...pilots,assets:pilots.assets.map(with
 
 tree('assets/textures/auralis');
 const physical=JSON.parse(readFileSync(resolve(root,'assets/textures/physical/manifest.json'),'utf8'));
-const grounds=new Set(Object.values(REGION_DEFINITIONS).map(region=>region.ground).filter(Boolean));grounds.add('dark_rock_02');
+const grounds=new Set(Object.values(REGION_DEFINITIONS).map(region=>region.ground).filter(Boolean));for(const extra of ['dark_rock_02','metal_plate','denim_fabric','brown_leather'])grounds.add(extra);
 const selectedTextures={};
 for(const ground of grounds){
   const record=physical.assets[ground];if(!record)throw Error('Unknown environment texture set '+ground);

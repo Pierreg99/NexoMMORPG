@@ -196,9 +196,10 @@ export function createAuralisEnvironment(scene, renderer, { forceFull = false } 
     shader.vertexShader = 'uniform float auralisWind;\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(auralisWind*.7+instanceMatrix[3].x*.2+instanceMatrix[3].z*.3)*(position.y+.5)*.045;');
   };
-  const grass = new THREE.InstancedMesh(bladeGeometry, grassMaterial, GRAPHICS_PROFILES.cinematic.grass);
+  const maxGrass = Math.max(GRAPHICS_PROFILES.hyperreal?.grass || 0, GRAPHICS_PROFILES.cinematic.grass);
+  const grass = new THREE.InstancedMesh(bladeGeometry, grassMaterial, maxGrass);
   const tint = new THREE.Color();
-  for (let i = 0; i < GRAPHICS_PROFILES.cinematic.grass; i++) {
+  for (let i = 0; i < maxGrass; i++) {
     let x, z;
     do { x = (random() - 0.5) * 65; z = (random() - 0.5) * 65; } while ((Math.abs(x) < 2.3 && z < 10 && z > -17) || lakeDistance(x, z) < 1.08);
     transform.position.set(x, terrainHeight(x, z), z);
@@ -270,8 +271,9 @@ export function createAuralisEnvironment(scene, renderer, { forceFull = false } 
     grass.count = softwareRenderer ? Math.min(profile.grass, 700) : profile.grass;
     trunks.count = crownShadows.count = softwareRenderer ? AURALIS_TREES.length : Math.min(treeLayout.length, profile.trees);
     foliage.count = trunks.count * cardsPerTree;
-    grass.receiveShadow = !softwareRenderer && quality === 'cinematic';
-    foliage.castShadow = !softwareRenderer && quality === 'cinematic';
+    const ultraOrCinematic = quality === 'cinematic' || quality === 'hyperreal';
+    grass.receiveShadow = !softwareRenderer && ultraOrCinematic;
+    foliage.castShadow = !softwareRenderer && ultraOrCinematic;
     crownShadows.castShadow = !foliage.castShadow;
     crownShadows.visible = renderer.shadowMap.enabled && crownShadows.castShadow;
     details.setQuality(quality);

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./styles/combat-hud.css">
 <link rel="stylesheet" href="./styles/rpg-hud.css">
 <link rel="stylesheet" href="./styles/mmo-hud.css">
+<link rel="stylesheet" href="./styles/hyperreal-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -21,12 +22,12 @@
 <label for="hero">Reisender</label><select id="hero"><option>Lade Modellkatalog …</option></select>
 <label for="dragon">Begleiter</label><select id="dragon"><option>Lade Modellkatalog …</option></select>
 <label for="region">Region</label><select id="region" aria-label="Region erkunden"></select>
-<label for="renderQuality">Grafikqualität</label><select id="renderQuality"><option value="cinematic">Cinematic</option><option value="balanced">Ausgewogen</option><option value="performance">Performance · Mobil</option></select><small id="graphicsStatus" role="status"></small>
+<label for="renderQuality">Grafikqualität</label><select id="renderQuality"><option value="hyperreal">Hyperreal · Ultra</option><option value="cinematic">Cinematic</option><option value="balanced">Ausgewogen</option><option value="performance">Performance · Mobil</option></select><small id="graphicsStatus" role="status"></small>
 <details id="visualOptions"><summary>Licht &amp; Fotomodus</summary>
 <label for="atmosphere">Lichtstimmung</label><select id="atmosphere"><option value="golden">Goldene Stunde</option><option value="daylight">Klares Tageslicht</option><option value="bluehour">Blaue Stunde</option><option value="rain">Regen</option></select>
 <label class="check"><input type="checkbox" id="reduceMotion"> Weniger Umgebungsbewegung</label>
 <button id="photoMode" type="button">Fotomodus · P</button></details>
-<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>I / J / C / K &nbsp; RPG-Menü · V &nbsp; Garderobe · H &nbsp; Reittier · F &nbsp; Flug<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
+<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>I / J / C / K &nbsp; RPG-Menü · V &nbsp; Garderobe · H &nbsp; Reittier · F &nbsp; Flug<br>G &nbsp; Grafikstudio · Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
 </aside>
 <button id="photoExit" type="button" hidden>HUD anzeigen · P / Esc</button>
 <div id="rightHud">
@@ -71,6 +72,15 @@ import {
 import { createRpgHud } from './presentation/rpg-hud.mjs';
 import { createMountAvatarSync } from './graphics/mount-avatar-sync.mjs';
 import { createMmoHud } from './presentation/mmo-hud.mjs';
+import {
+ HYPERREAL_STORAGE_KEY,createDefaultHyperrealismSettings,validateHyperrealismSettings,
+ serializeHyperrealismSettings,deserializeHyperrealismSettings,resolveHyperrealTier
+} from './logic/hyperrealism.mjs';
+import { createHyperrealSkyWater } from './graphics/hyperreal-sky-water.mjs';
+import {
+ createHyperrealEnvironmentIbl,enhanceSceneMaterialsForHyperrealism,createHyperrealPostFx
+} from './graphics/hyperreal-pbr.mjs';
+import { createHyperrealHud } from './presentation/hyperreal-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
@@ -144,7 +154,38 @@ $('atmosphere').value=params.get('atmosphere')||settings.atmosphere;
 if(!$('atmosphere').value)$('atmosphere').value='golden';
 $('reduceMotion').checked=settings.reducedMotion;
 function saveGraphics(){try{localStorage.setItem(GRAPHICS_SAVE_KEY,JSON.stringify({quality:quality.value,atmosphere:$('atmosphere').value,reducedMotion:$('reduceMotion').checked}));}catch{}}
-function applyQuality(){environment.setQuality(quality.value);surfaces.setQuality(quality.value);pipeline.setQuality(quality.value);pipeline.resize(viewportWidth(),viewportHeight());}
+let hyperrealSettings=(()=>{let raw=null;try{raw=localStorage.getItem(HYPERREAL_STORAGE_KEY);}catch{}const loaded=raw?deserializeHyperrealismSettings(raw,quality.value):{ok:false,settings:createDefaultHyperrealismSettings(quality.value)};return validateHyperrealismSettings({...loaded.settings,quality:quality.value},quality.value);})();
+const hyperrealSkyWater=createHyperrealSkyWater(scene,{quality:hyperrealSettings.quality,reducedMotion:$('reduceMotion').checked});
+const hyperrealIbl=(!environment.diagnostics().simplifiedRenderer&&Boolean(renderer.getContext().getExtension('EXT_color_buffer_float')))?createHyperrealEnvironmentIbl(renderer,{intensity:resolveHyperrealTier(hyperrealSettings.quality).envMapIntensity}):null;
+const hyperrealPostFx=createHyperrealPostFx(renderer,pipeline,{initialExposure:hyperrealSettings.exposure,autoExposure:hyperrealSettings.autoExposure});
+let hyperrealHud=null;
+function persistHyperrealSettings(){try{localStorage.setItem(HYPERREAL_STORAGE_KEY,serializeHyperrealismSettings(hyperrealSettings));}catch{}}
+function syncHyperrealAtmosphere(elevRad=0.38,azimRad=2.45,weather='clear',turbidity=4){
+ const skyData=hyperrealSkyWater.syncAtmosphere({sunElevationRad:elevRad,sunAzimuthRad:azimRad,weather,turbidity});
+ const tier=resolveHyperrealTier(hyperrealSettings.quality);
+ if(hyperrealIbl&&hyperrealSettings.iblEnabled&&tier.iblResolution>0){
+  hyperrealIbl.updateRadiance({
+   zenithColor:skyData.zenithColor,horizonColor:skyData.horizonColor,
+   groundColor:skyData.groundColor,sunColor:skyData.sunHaloColor,
+   targetScene:scene,nextIntensity:tier.envMapIntensity
+  });
+ }else if(!hyperrealSettings.iblEnabled){scene.environmentIntensity=0.35;}
+}
+function applyHyperrealSettings(next){
+ hyperrealSettings=validateHyperrealismSettings(next,quality.value);
+ if(quality.value!==hyperrealSettings.quality){quality.value=hyperrealSettings.quality;saveGraphics();}
+ environment.setQuality(hyperrealSettings.quality);
+ surfaces.setQuality(hyperrealSettings.quality);
+ pipeline.setQuality(hyperrealSettings.quality);
+ pipeline.resize(viewportWidth(),viewportHeight());
+ hyperrealSkyWater.setSettings(hyperrealSettings);
+ hyperrealPostFx.applySettings(hyperrealSettings);
+ syncHyperrealAtmosphere(0.42,2.35,atmosphereState?.weather||'clear',4);
+ persistHyperrealSettings();
+ hyperrealHud?.syncControls(hyperrealSettings);
+ hyperrealHud?.updateStats();
+}
+function applyQuality(){applyHyperrealSettings({...hyperrealSettings,quality:quality.value});}
 applyQuality();environment.setAtmosphere($('atmosphere').value);environment.setReducedMotion($('reduceMotion').checked);
 quality.addEventListener('change',()=>{applyQuality();saveGraphics();});
 $('atmosphere').addEventListener('change',()=>{dynamicAtmoActive=false;environment.setAtmosphere($('atmosphere').value);saveGraphics();});
@@ -169,6 +210,11 @@ const rpgHud=createRpgHud({
  onResetRpg:()=>{rpgState=createRpgState();persistRpgState();return {ok:true,message:'RPG progression reset.'};}
 });
 const atmosphereSync=createAtmosphereSync(scene,renderer,{regionColor:'#58f4ec'});
+hyperrealHud=createHyperrealHud({
+ getSettings:()=>hyperrealSettings,
+ onChange:applyHyperrealSettings,
+ getStats:()=>({shadowMapSize:environment.diagnostics().shadowMapSize,exposure:hyperrealPostFx.getExposure(),weather:atmosphereState.weather})
+});
 function persistWorldState(){if(!worldState)return;try{localStorage.setItem(WORLD_SAVE_KEY,serializeWorldState(worldState));}catch{}}
 function navigateToRegion(targetRegionId,spawn){
  persistWorldState();persistProgress(true);
@@ -227,7 +273,7 @@ function initN1World(regionsData){
  if(dynamicAtmoActive)atmosphereSync.applyLighting(atmosphereState.lighting);
  worldHud.update({nearbyPortal:null});
 }
-$('reduceMotion').addEventListener('change',()=>{environment.setReducedMotion($('reduceMotion').checked);atmosphereSync.setReducedMotion($('reduceMotion').checked);saveGraphics();});
+$('reduceMotion').addEventListener('change',()=>{const rm=$('reduceMotion').checked;environment.setReducedMotion(rm);atmosphereSync.setReducedMotion(rm);hyperrealSkyWater.setReducedMotion(rm);saveGraphics();});
 motionPreference.addEventListener('change',event=>{$('reduceMotion').checked=event.matches;environment.setReducedMotion(event.matches);saveGraphics();});
 function photoMode(active){document.body.classList.toggle('photo-mode',active);$('photoExit').hidden=!active;keys.clear();if(active)renderer.domElement.focus();else $('photoMode').focus();}
 if(params.get('qa')==='1'&&params.get('capture')==='1'){freezeNextFrame=true;photoMode(true);}
@@ -250,7 +296,7 @@ async function loadWorldProps(catalog){
  await Promise.all(placements.map(async p=>{
   const entry=catalog.find(e=>e.id===p.id&&safe(e,p.category));if(!entry)return;
   try{
-   const gltf=await loader.loadAsync('../'+entry.file);surfaces.enhance(gltf.scene,p.category);
+   const gltf=await loader.loadAsync('../'+entry.file);surfaces.enhance(gltf.scene,p.category);enhanceSceneMaterialsForHyperrealism(gltf.scene,{renderer,qualityId:hyperrealSettings.quality,category:p.category});
    let root=gltf.scene;
    if(p.shard){const item=shardActors.get(p.shard.id);const old=item.root.children[0];item.root.remove(old);old.geometry.dispose();old.material.dispose();item.root.add(root);root.scale.setScalar(1.6);root.position.y=.3;}
    else{root.position.set(p.x,0,p.z);root.rotation.y=.4;scene.add(root);}
@@ -295,7 +341,7 @@ function qaActor(a){
 }
 function qaSnapshot(){
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
- return {renderPaused,graphics:{...environment.diagnostics(),...pipeline.diagnostics()},loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
+ return {renderPaused,graphics:{...environment.diagnostics(),...pipeline.diagnostics(),hyperrealism:hyperrealSkyWater.diagnostics()},loaded:document.body.dataset.loaded,hero:qaActor(heroActor),dragon:qaActor(dragonActor),
   region:currentRegion,gameplay:{position:{...gameState.position},height:position.y,quest:{...gameState.quest},inventory:{...gameState.inventory},collectedShards:[...gameState.collectedShards]},
   webgl2:typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,
   gpu:{vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null},
@@ -309,7 +355,7 @@ setLoaded();const entry=assets.find(x=>x.id===id&&x.category===(player?'avatar':
 if(!entry){report('Ungültige Modell-ID',true);return;}report(player?'Reisender wird vorbereitet …':'Begleiter wird vorbereitet …');
 try{const gltf=await loader.loadAsync('../'+entry.file);
 if(version!==(player?heroVersion:dragonVersion)){dispose({root:gltf.scene});return;}
-const root=gltf.scene;root.position.copy(pos);surfaces.enhance(root,entry.category);scene.add(root);const clips=gltf.animations||[];
+const root=gltf.scene;root.position.copy(pos);surfaces.enhance(root,entry.category);enhanceSceneMaterialsForHyperrealism(root,{renderer,qualityId:hyperrealSettings.quality,category:entry.category});scene.add(root);const clips=gltf.animations||[];
 const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null,assetId:id};animation(actor,'Idle');
 if(player){heroActor=actor;heroOK=true;const activeSkin=mmoHud?.getActiveSkin();if(activeSkin)mountAvatarSync.applySkinPalette(heroActor.root,activeSkin);}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
@@ -413,6 +459,13 @@ if(worldState){
  nearbyPortal=findNearbyPortal(worldState,3.6);
  if(dynamicAtmoActive){atmosphereState=stepAtmosphere(atmosphereState,dt);atmosphereSync.applyLighting(atmosphereState.lighting);}
  atmosphereSync.update(dt,clock.elapsedTime,position);
+ if(dynamicAtmoActive&&atmosphereState?.lighting){
+  const sunElev=Math.asin(Math.max(-1,Math.min(1,atmosphereState.lighting.sunElevation||0.38)));
+  hyperrealSkyWater.syncAtmosphere({sunElevationRad:sunElev,sunAzimuthRad:2.35,weather:atmosphereState.weather||'clear',turbidity:4});
+ }
+ hyperrealSkyWater.update(dt,clock.elapsedTime,camera.position);
+ const estLum=Math.max(0.18,Math.min(0.95,(atmosphereState?.lighting?.sunIntensity||1.8)*0.22));
+ hyperrealPostFx.stepExposure(dt,estLum);
  worldLandmarks?.update(dt,clock.elapsedTime,$('reduceMotion').checked);
  worldHud?.update({nearbyPortal});
 }
@@ -420,7 +473,7 @@ combatHud?.update(dt,gameState.position);
 for(const actor of sceneryActors)actor.mixer?.update(dt);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){const still=$('reduceMotion').checked;item.root.position.y=.1+(still?0:Math.sin(clock.elapsedTime*2+item.index)*.12);if(!still)item.root.rotation.y+=dt*.7;}}
 const target=new THREE.Vector3(position.x,position.y+1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);
-pipeline.render(dt);if(freezeNextFrame){renderPaused=true;freezeNextFrame=false;}count++;time+=frameDt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report(regionDefinition.name+' · '+Math.round(count/time)+' FPS');time=0;count=0;}}
+pipeline.render(dt);if(freezeNextFrame){renderPaused=true;freezeNextFrame=false;}count++;time+=frameDt;if(time>1){if(heroOK&&dragonOK&&!status.classList.contains('error'))report(regionDefinition.name+' · '+Math.round(count/time)+' FPS');hyperrealHud?.updateStats();time=0;count=0;}}
 function resizeViewport(){const width=viewportWidth(),height=viewportHeight();camera.aspect=width/Math.max(height,1);camera.updateProjectionMatrix();renderer.setSize(width,height,false);pipeline.resize(width,height);}
 frame();window.addEventListener('resize',resizeViewport);window.visualViewport?.addEventListener('resize',resizeViewport);
 </script>

@@ -105,11 +105,11 @@ export function createLandscapeDetails(scene, { random, terrainHeight, rockMater
   const motes = new THREE.Points(moteGeometry, moteMaterial); root.add(motes);
   function refresh() {
     const profile = GRAPHICS_PROFILES[quality];
-    ferns.count = softwareRenderer ? 35 : quality === 'cinematic' ? 380 : quality === 'balanced' ? 180 : 45;
+    ferns.count = softwareRenderer ? 35 : (quality === 'hyperreal' || quality === 'cinematic') ? 380 : quality === 'balanced' ? 180 : 45;
     pebbles.count = softwareRenderer ? 80 : quality === 'performance' ? 160 : 520;
     rain.visible = rainy && quality !== 'performance' && !softwareRenderer && motion.value > 0;
-    rainGeometry.setDrawRange(0, (quality === 'cinematic' ? 1000 : 400) * 2);
-    motes.visible = !rainy && !softwareRenderer && quality !== 'performance'; moteGeometry.setDrawRange(0, profile.particles);
+    rainGeometry.setDrawRange(0, ((quality === 'hyperreal' || quality === 'cinematic') ? 1000 : 400) * 2);
+    motes.visible = !rainy && !softwareRenderer && quality !== 'performance'; moteGeometry.setDrawRange(0, Math.min(profile.particles, moteGeometry.attributes.position.count));
     moteMaterial.uniforms.pointScale.value = Math.min(globalThis.devicePixelRatio || 1, profile.pixelRatio);
   }
   return {

@@ -65,5 +65,5 @@ export function createModelSurfaces({simplified=false}={}) {
     for (const original of replacements.keys()) original.dispose();
     return replacements.size;
   }
-  return { enhance, setQuality: value => { detail.value = GRAPHICS_PROFILES[graphicsProfile(value)].detail; } };
+  return { enhance, setQuality: value => { const p = GRAPHICS_PROFILES[graphicsProfile(value)]; detail.value = Math.min(1.5, p.detail); } };
 }

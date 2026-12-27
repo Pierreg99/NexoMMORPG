@@ -1,6 +1,5 @@
 /**
- * NexoMMORPG Animation, World & Combat Logic – barrel export.
- * Import everything needed for character, vehicle, skill, ambient animations, N1 world expansion and N2 combat.
+ * NexoMMORPG Animation, World, Combat, RPG, Avatar/Mount & Hyperrealism Logic – barrel export.
  */
 
 export * from './animationCore.mjs';
@@ -14,6 +13,7 @@ export * from './world-expansion.mjs';
 export * from './combat-overdrive.mjs';
 export * from './progression-rpg.mjs';
 export * from './avatar-mounts.mjs';
+export * from './hyperrealism.mjs';
 
 /**
  * Convenience factory that returns a ready-to-use animation controller.
