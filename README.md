@@ -9,7 +9,7 @@
 Ein Fantasy-MMORPG in Entwicklung mit **Godot für Android**, einer **MJS-Webversion**, einem neuen **Unity-6-Client** und der **Unreal-Engine-5.6-Migration**.
 Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüfstand ist unten getrennt beschrieben.
 
-**[Android / Godot](docs/GODOT_ANDROID.md) &nbsp; · &nbsp; [MJS schnell deployen](docs/WEB_DEPLOY.md) &nbsp; · &nbsp; [Unity](unity/README.md) &nbsp; · &nbsp; [Unreal](#unreal-engine-5) &nbsp; · &nbsp; [Roadmap](docs/UNREAL_ROADMAP.md) &nbsp; · &nbsp; [Wochenberichte](docs/status/README.md)**
+**[Android / Godot](docs/GODOT_ANDROID.md) &nbsp; · &nbsp; [MJS schnell deployen](docs/WEB_DEPLOY.md) &nbsp; · &nbsp; [Unity](unity/README.md) &nbsp; · &nbsp; [Unreal](#unreal-engine-5) &nbsp; · &nbsp; [Roadmap](docs/UNREAL_ROADMAP.md) &nbsp; · &nbsp; [Wochenberichte](docs/status/README.md) &nbsp; · &nbsp; [Picture Gallery](client/gallery.html)**
 
 [![Auralis Basin – tatsächliche WebGL-Aufnahme des Startgebiets mit Nexus, Wald und Spielerfigur](assets/previews/world/auralis.png)](#spielen)
 
