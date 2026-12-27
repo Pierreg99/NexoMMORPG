@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101614" />
+  <title>NEXO · Picture Gallery</title>
+  <meta name="description" content="Complete visual archive of NexoMMORPG artwork, avatars, skins, 3D previews, world maps, textures and QA captures." />
+  <link rel="stylesheet" href="./gallery.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">NEXO</span>
+        <span class="brand-sub">Picture Gallery</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="./play-glb.html">Auralis 3D</a>
+        <a href="./models-viewer.html">Model Viewer</a>
+        <a href="./gallery.html" aria-current="page">Picture Gallery</a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="gallery-heading">
+      <div>
+        <p class="eyebrow">Auralis Visual Archive</p>
+        <h1 id="gallery-heading">Picture Gallery</h1>
+        <p class="lead">Every indexed image in NexoMMORPG: concept art, character skins, 3D renders, world maps, PBR textures and QA gameplay captures — searchable, filterable and inspectable at full resolution.</p>
+      </div>
+      <div class="stats" aria-label="Archive summary">
+        <div class="stat-pill">
+          <strong id="stat-total">--</strong>
+          <span>Images</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="stat-categories">--</strong>
+          <span>Categories</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="stat-showing">--</strong>
+          <span>Showing</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Gallery filters">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <label class="sr-only" for="gallery-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search images</label>
+          <input id="gallery-search" class="control-input" type="search" placeholder="Search by title, path, folder, tag or format..." autocomplete="off" />
+        </div>
+        <select id="gallery-format" class="control-select" aria-label="Filter by image format">
+          <option value="all">All formats</option>
+          <option value="png">PNG</option>
+          <option value="svg">SVG</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WEBP</option>
+        </select>
+        <select id="gallery-sort" class="control-select" aria-label="Sort images">
+          <option value="category">Sort: Category</option>
+          <option value="name">Sort: Name A-Z</option>
+          <option value="largest">Sort: Largest</option>
+          <option value="resolution">Sort: Resolution</option>
+        </select>
+        <button id="gallery-reset" class="btn" type="button">Reset</button>
+      </div>
+      <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
+    </section>
+
+    <div class="results-bar">
+      <span id="results-summary" aria-live="polite">Loading gallery index...</span>
+      <span id="index-timestamp"></span>
+    </div>
+
+    <main id="gallery-root">
+      <div id="gallery-grid" class="gallery-grid" aria-label="Image gallery"></div>
+      <div id="gallery-empty" class="state-box" hidden>
+        <h2>No matching images</h2>
+        <p>Try clearing the search query or switching category and format filters.</p>
+        <button id="empty-reset" class="btn btn-accent" type="button">Reset all filters</button>
+      </div>
+      <div id="gallery-error" class="state-box is-error" hidden role="alert">
+        <h2>Gallery index unavailable</h2>
+        <p id="gallery-error-msg">Could not load data/gallery-index.json.</p>
+      </div>
+      <div id="load-more-wrap" class="load-more-wrap" hidden>
+        <button id="btn-load-more" class="btn btn-accent" type="button">Load more</button>
+        <button id="btn-show-all" class="btn" type="button">Show all</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-stage">
+        <div class="lightbox-toolbar">
+          <span id="lb-counter" class="lightbox-counter">1 / 1</span>
+          <div class="lightbox-actions">
+            <button id="lb-zoom" class="btn" type="button" aria-pressed="false">Zoom 1:1</button>
+            <button id="lb-close" class="btn" type="button" aria-label="Close lightbox">Close (Esc)</button>
+          </div>
+        </div>
+        <div id="lb-viewport" class="lightbox-viewport">
+          <button id="lb-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">&lsaquo;</button>
+          <img id="lb-img" alt="" decoding="async" />
+          <button id="lb-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next image">&rsaquo;</button>
+        </div>
+      </div>
+      <aside class="lightbox-sidebar" aria-label="Image details">
+        <h2 id="lb-title">Image</h2>
+        <dl class="meta-list">
+          <div class="meta-row">
+            <dt>Category</dt>
+            <dd id="lb-category"></dd>
+          </div>
+          <div class="meta-row">
+            <dt>Path</dt>
+            <dd id="lb-path" class="meta-path"></dd>
+          </div>
+          <div class="meta-row">
+            <dt>Resolution</dt>
+            <dd id="lb-resolution"></dd>
+          </div>
+          <div class="meta-row">
+            <dt>File Size</dt>
+            <dd id="lb-size"></dd>
+          </div>
+          <div class="meta-row">
+            <dt>Format</dt>
+            <dd id="lb-format"></dd>
+          </div>
+          <div class="meta-row">
+            <dt>Tags</dt>
+            <dd id="lb-tags" class="tag-list"></dd>
+          </div>
+        </dl>
+        <div class="sidebar-links">
+          <a id="lb-raw" class="btn btn-accent" href="#" target="_blank" rel="noopener noreferrer">Open Raw Image</a>
+          <button id="lb-copy" class="btn" type="button">Copy Path</button>
+        </div>
+        <p class="kbd-hint">Keys: Left / Right (prev/next), Home / End (first/last), Esc (close).</p>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="./gallery.mjs"></script>
+</body>
+</html>

@@ -41,7 +41,7 @@ function tree(directory,filter=()=>true){
   }
 }
 function json(path,value){mkdirSync(dirname(resolve(output,path)),{recursive:true});writeFileSync(resolve(output,path),JSON.stringify(value,null,2)+'\n');copied.add(path);}
-for(const file of ['client/play-glb.html','client/models-viewer.html','client/styles/auralis.css','client/styles/world-hud.css','data/world-regions.json'])copy(file);
+for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','data/world-regions.json'])copy(file);
 tree('client/quick');tree('client/graphics',path=>path.endsWith('.mjs'));tree('client/logic',path=>path.endsWith('.mjs'));tree('client/presentation',path=>path.endsWith('.mjs'));tree('client/vendor/three');
 copy('assets/previews/world/auralis.png');
 
@@ -65,6 +65,7 @@ for(const ground of grounds){
 json('assets/textures/physical/manifest.json',{...physical,assets:selectedTextures,distribution:'Environment texture subset; additional material textures are embedded in GLBs.'});
 writeFileSync(resolve(output,'assets/textures/physical/README.md'),'# Physical environment textures\n\nCC0 1.0, Poly Haven. The accompanying manifest retains original source URLs and SHA256 for the included environment subset. Other model textures are embedded in the GLBs.\n');
 copied.add('assets/textures/physical/README.md');
+if(existsSync(resolve(root,'data/gallery-index.json'))){const gi=JSON.parse(readFileSync(resolve(root,'data/gallery-index.json'),'utf8'));const included=gi.items.filter(item=>copied.has(item.path));const counts=new Map();for(const item of included)counts.set(item.categoryId,(counts.get(item.categoryId)||0)+1);json('data/gallery-index.json',{...gi,totalCount:included.length,categories:gi.categories.filter(c=>counts.has(c.id)).map(c=>({...c,count:counts.get(c.id)})),items:included,distribution:options.profile});}
 writeFileSync(resolve(output,'index.html'),'<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=./client/quick/"><title>NEXO</title><link rel="icon" href="data:,"></head><body><a href="./client/quick/">NEXO · Expedition starten</a></body></html>\n');
 copied.add('index.html');
 
