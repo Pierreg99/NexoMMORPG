@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T19:25:48.516Z",
-  "totalCount": 682,
+  "generatedAt": "2026-12-27T20:17:28.751Z",
+  "totalCount": 685,
   "categories": [
     {
       "id": "avatars-skins",
@@ -25,7 +25,7 @@
     {
       "id": "qa-screenshots",
       "label": "Gameplay & QA Captures",
-      "count": 171
+      "count": 174
     },
     {
       "id": "textures-materials",
@@ -11700,6 +11700,69 @@
         "2026",
         "10",
         "27",
+        "gameplay",
+        "captures"
+      ]
+    },
+    {
+      "id": "docs-qa-nexo-n5-landing",
+      "path": "docs/qa/nexo-n5-landing.png",
+      "title": "nexo n5 landing",
+      "category": "Gameplay & QA Captures",
+      "categoryId": "qa-screenshots",
+      "folder": "docs/qa",
+      "ext": "png",
+      "bytes": 59114,
+      "width": 1280,
+      "height": 800,
+      "tags": [
+        "qa",
+        "nexo",
+        "n5",
+        "landing",
+        "gameplay",
+        "captures"
+      ]
+    },
+    {
+      "id": "docs-qa-nexo-n5-picture-gallery",
+      "path": "docs/qa/nexo-n5-picture-gallery.png",
+      "title": "nexo n5 picture gallery",
+      "category": "Gameplay & QA Captures",
+      "categoryId": "qa-screenshots",
+      "folder": "docs/qa",
+      "ext": "png",
+      "bytes": 423741,
+      "width": 1280,
+      "height": 800,
+      "tags": [
+        "qa",
+        "nexo",
+        "n5",
+        "picture",
+        "gallery",
+        "gameplay",
+        "captures"
+      ]
+    },
+    {
+      "id": "docs-qa-nexo-n5-play-maximum-expansion",
+      "path": "docs/qa/nexo-n5-play-maximum-expansion.png",
+      "title": "nexo n5 play maximum expan ion",
+      "category": "Gameplay & QA Captures",
+      "categoryId": "qa-screenshots",
+      "folder": "docs/qa",
+      "ext": "png",
+      "bytes": 919954,
+      "width": 1280,
+      "height": 800,
+      "tags": [
+        "qa",
+        "nexo",
+        "n5",
+        "play",
+        "maximum",
+        "expansion",
         "gameplay",
         "captures"
       ]
