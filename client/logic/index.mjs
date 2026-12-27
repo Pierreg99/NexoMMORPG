@@ -1,6 +1,6 @@
 /**
- * NexoMMORPG Animation Logic – barrel export.
- * Import everything needed for character, vehicle, skill and ambient animations.
+ * NexoMMORPG Animation & World Logic – barrel export.
+ * Import everything needed for character, vehicle, skill, ambient animations and N1 world expansion.
  */
 
 export * from './animationCore.mjs';
@@ -9,6 +9,8 @@ export * from './vehicleAnimations.mjs';
 export * from './skillAnimations.mjs';
 export * from './regionEffects.mjs';
 export * from './auralisSlice.mjs';
+export * from './atmosphere-cycle.mjs';
+export * from './world-expansion.mjs';
 
 /**
  * Convenience factory that returns a ready-to-use animation controller.

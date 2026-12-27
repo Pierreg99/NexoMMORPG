@@ -6,6 +6,7 @@
 <meta name="description" content="Auralis GLB-Solo-Slice mit Kollision, Quest, Loot und lokalem Spielstand.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./styles/auralis.css">
+<link rel="stylesheet" href="./styles/world-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -22,7 +23,7 @@
 <label for="atmosphere">Lichtstimmung</label><select id="atmosphere"><option value="golden">Goldene Stunde</option><option value="daylight">Klares Tageslicht</option><option value="bluehour">Blaue Stunde</option><option value="rain">Regen</option></select>
 <label class="check"><input type="checkbox" id="reduceMotion"> Weniger Umgebungsbewegung</label>
 <button id="photoMode" type="button">Fotomodus · H</button></details>
-<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
+<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
 </aside>
 <button id="photoExit" type="button" hidden>HUD anzeigen · H / Esc</button>
 <div id="rightHud">
@@ -48,12 +49,26 @@ import {
  createAuralisState,getNearbyAuralisTarget,interactWithAuralis,moveAuralisPlayer,
  readAuralisSave,serializeAuralisSave
 } from './logic/auralisSlice.mjs';
+import {
+ WORLD_SAVE_KEY,createWorldState,restoreWorldState,serializeWorldState,
+ updatePlayerPose,findNearbyPortal,travelThroughPortal,discoverNearbyShrines,
+ fastTravelToShrine,setWaypoint,clearWaypoint
+} from './logic/world-expansion.mjs';
+import {
+ createAtmosphereState,stepAtmosphere,setTimeOfDay,setWeather,setAtmospherePaused
+} from './logic/atmosphere-cycle.mjs';
+import { createAtmosphereSync,createWorldLandmarks } from './graphics/atmosphere-sync.mjs';
+import { createWorldHud } from './presentation/world-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
 $('region').value=currentRegion;document.querySelector('header strong span').textContent=regionDefinition.name.toUpperCase();document.title='NEXO · '+regionDefinition.name;
 const restoredSave=(()=>{if(exploring)return {state:createAuralisState(),status:'exploration'};try{return readAuralisSave(localStorage.getItem(AURALIS_SAVE_KEY));}catch{return {state:createAuralisState(),status:'unavailable'};}})();
 let gameState=restoredSave.state,localSaveAvailable=restoredSave.status!=='unavailable',saveTimer=null;
+const spawnXParam=Number(params.get('spawnX')),spawnZParam=Number(params.get('spawnZ'));
+if(params.has('spawnX')&&params.has('spawnZ')&&Number.isFinite(spawnXParam)&&Number.isFinite(spawnZParam)){
+ gameState={...gameState,position:{x:Math.max(-22,Math.min(22,spawnXParam)),z:Math.max(-22,Math.min(22,spawnZParam))}};
+}
 const position=new THREE.Vector3(gameState.position.x,0,gameState.position.z),dragonPosition=new THREE.Vector3(AURALIS_DRAGON_POSITION.x,0,AURALIS_DRAGON_POSITION.z);
 let heroActor=null,dragonActor=null,heroVersion=0,dragonVersion=0,heroOK=false,dragonOK=false;
 let renderPaused=false,freezeNextFrame=false;
@@ -120,8 +135,70 @@ function saveGraphics(){try{localStorage.setItem(GRAPHICS_SAVE_KEY,JSON.stringif
 function applyQuality(){environment.setQuality(quality.value);surfaces.setQuality(quality.value);pipeline.setQuality(quality.value);pipeline.resize(viewportWidth(),viewportHeight());}
 applyQuality();environment.setAtmosphere($('atmosphere').value);environment.setReducedMotion($('reduceMotion').checked);
 quality.addEventListener('change',()=>{applyQuality();saveGraphics();});
-$('atmosphere').addEventListener('change',()=>{environment.setAtmosphere($('atmosphere').value);saveGraphics();});
-$('reduceMotion').addEventListener('change',()=>{environment.setReducedMotion($('reduceMotion').checked);saveGraphics();});
+$('atmosphere').addEventListener('change',()=>{dynamicAtmoActive=false;environment.setAtmosphere($('atmosphere').value);saveGraphics();});
+let atmosphereState=createAtmosphereState({timeOfDayHours:10.0,weather:'clear',timeScale:1.0});
+let dynamicAtmoActive=params.get('qa')!=='1'&&!params.has('atmosphere');
+let worldState=null,worldLandmarks=null,worldHud=null,nearbyPortal=null,playerHeading=0;
+const atmosphereSync=createAtmosphereSync(scene,renderer,{regionColor:'#58f4ec'});
+function persistWorldState(){if(!worldState)return;try{localStorage.setItem(WORLD_SAVE_KEY,serializeWorldState(worldState));}catch{}}
+function navigateToRegion(targetRegionId,spawn){
+ persistWorldState();persistProgress(true);
+ const next=new URL(location.href);
+ next.searchParams.set('region',targetRegionId);
+ if(hero.value)next.searchParams.set('avatar',hero.value);
+ next.searchParams.delete('dragon');next.searchParams.delete('capture');
+ if(spawn&&Number.isFinite(spawn.x)&&Number.isFinite(spawn.z)){
+  next.searchParams.set('spawnX',String(Math.round(spawn.x*100)/100));
+  next.searchParams.set('spawnZ',String(Math.round(spawn.z*100)/100));
+ }else{next.searchParams.delete('spawnX');next.searchParams.delete('spawnZ');}
+ location.assign(next.href);
+}
+function handlePortalTravel(portalId){
+ if(!worldState)return false;
+ const res=travelThroughPortal(worldState,portalId);
+ if(!res.ok)return false;
+ worldState=res.state;
+ navigateToRegion(res.toRegionId,res.state.position);
+ return true;
+}
+function handleFastTravel(shrineId){
+ if(!worldState)return;
+ const res=fastTravelToShrine(worldState,shrineId);
+ if(!res.ok){worldHud?.showToast('Wegschrein ist noch nicht entdeckt.');return;}
+ worldState=res.state;
+ persistWorldState();
+ if(res.toRegionId===currentRegion){
+  gameState={...gameState,position:{...res.state.position}};
+  const y=exploring?environment.sampleHeight(res.state.position.x,res.state.position.z):0;
+  position.set(res.state.position.x,y,res.state.position.z);
+  worldHud?.showToast('Schnellreise: '+res.shrine.name);
+ }else{
+  navigateToRegion(res.toRegionId,res.state.position);
+ }
+}
+function initN1World(regionsData){
+ let rawWorld=null;try{rawWorld=localStorage.getItem(WORLD_SAVE_KEY);}catch{}
+ worldState=restoreWorldState(rawWorld,regionsData,{startRegionId:currentRegion,startPosition:gameState.position});
+ const activeRegion=worldState.graph.regionById.get(currentRegion);
+ const sampleY=(x,z)=>exploring?environment.sampleHeight(x,z):0;
+ worldLandmarks=createWorldLandmarks(scene,activeRegion,sampleY);
+ worldLandmarks.syncUnlockedShrines(worldState.unlockedShrines);
+ worldHud=createWorldHud({
+  getWorldState:()=>worldState,
+  getAtmosphereState:()=>atmosphereState,
+  onTravelPortal:handlePortalTravel,
+  onFastTravelShrine:handleFastTravel,
+  onSetWaypoint:(wp)=>{worldState=setWaypoint(worldState,wp);persistWorldState();worldHud?.showToast('Wegpunkt gesetzt: '+wp.label);},
+  onClearWaypoint:()=>{worldState=clearWaypoint(worldState);persistWorldState();},
+  onSetTimeOfDay:(hour)=>{dynamicAtmoActive=true;atmosphereState=setTimeOfDay(atmosphereState,hour);atmosphereSync.applyLighting(atmosphereState.lighting);},
+  onSetWeather:(weather)=>{dynamicAtmoActive=true;atmosphereState=setWeather(atmosphereState,weather);atmosphereSync.applyLighting(atmosphereState.lighting);},
+  onTogglePause:()=>{dynamicAtmoActive=true;atmosphereState=setAtmospherePaused(atmosphereState,!atmosphereState.paused);}
+ });
+ atmosphereSync.setReducedMotion($('reduceMotion').checked);
+ if(dynamicAtmoActive)atmosphereSync.applyLighting(atmosphereState.lighting);
+ worldHud.update({nearbyPortal:null});
+}
+$('reduceMotion').addEventListener('change',()=>{environment.setReducedMotion($('reduceMotion').checked);atmosphereSync.setReducedMotion($('reduceMotion').checked);saveGraphics();});
 motionPreference.addEventListener('change',event=>{$('reduceMotion').checked=event.matches;environment.setReducedMotion(event.matches);saveGraphics();});
 function photoMode(active){document.body.classList.toggle('photo-mode',active);$('photoExit').hidden=!active;keys.clear();if(active)renderer.domElement.focus();else $('photoMode').focus();}
 if(params.get('qa')==='1'&&params.get('capture')==='1'){freezeNextFrame=true;photoMode(true);}
@@ -234,6 +311,8 @@ $('resetProgress').addEventListener('click',()=>{
 refreshQuestUi();
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
+if(e.code==='Escape'&&worldHud?.isWorldMapOpen()){worldHud.setWorldMapOpen(false);e.preventDefault();return;}
+if(e.code==='KeyM'&&!e.repeat){worldHud?.toggleWorldMap();e.preventDefault();return;}
 if(e.code==='Escape'&&document.body.classList.contains('photo-mode')){photoMode(false);return;}
 if(e.code==='KeyH'&&!e.repeat){photoMode(!document.body.classList.contains('photo-mode'));e.preventDefault();return;}
 if(e.code==='KeyE'&&!e.repeat){interact();e.preventDefault();return;}if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}});
@@ -242,9 +321,11 @@ for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('poin
 for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
 hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
 $('region').addEventListener('change',()=>{const next=new URL(location.href);next.searchParams.set('region',$('region').value);next.searchParams.set('avatar',hero.value);next.searchParams.delete('dragon');next.searchParams.delete('capture');location.assign(next.href);});
-try{const [response,pilotResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json')]);
+try{const [response,pilotResponse,regionsResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json'),fetch('../data/world-regions.json').catch(()=>null)]);
 if(!response.ok)throw Error('Catalog HTTP '+response.status);
 const data=await response.json(),pilotData=pilotResponse.ok?await pilotResponse.json():{assets:[]};
+const regionsData=regionsResponse&&regionsResponse.ok?await regionsResponse.json():{regions:Object.entries(REGION_DEFINITIONS).map(([id,def],idx)=>({id,name:def.name,element:def.type,stage:'3D-Erkundung',pois:[def.name],creatures:[def.dragon],pin:{x:180+idx*110,y:260+(idx%2)*140},color:'#58f4ec'}))};
+initN1World(regionsData);
 const allAssets=[...(data.assets||[]),...(pilotData.assets||[])];
 const avatars=allAssets.filter(e=>safe(e,'avatar')),creatures=allAssets.filter(e=>safe(e,'creature'));
 if(!avatars.length||!creatures.length)throw Error('Keine gültigen Avatar-/Drachen-Modelle');assets.push(...avatars,...creatures);
@@ -255,8 +336,19 @@ let lastTarget=new THREE.Vector3(position.x,position.y+1.5,position.z),time=0,co
 requestAnimationFrame(frame);if(renderPaused){clock.getDelta();return;}const frameDt=clock.getDelta(),dt=Math.min(frameDt,.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
 const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const next=exploring?moveRegionPlayer(currentRegion,gameState.position,{x,z,sprint},dt):moveAuralisPlayer(gameState.position,{x,z,sprint},dt);
  if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};position.set(next.x,exploring?environment.sampleHeight(next.x,next.z):0,next.z);persistProgress();updateInteractionHint();}}
+if(len)playerHeading=Math.atan2(x,-z);
 if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=Math.atan2(-x,-z);animation(heroActor,len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
 dragonActor?.mixer?.update(dt);environment.update(dt,clock.elapsedTime,gameState.quest.accepted,position);
+if(worldState){
+ worldState=updatePlayerPose(worldState,{x:position.x,z:position.z,heading:playerHeading});
+ const disc=discoverNearbyShrines(worldState,4.2);
+ if(disc.newlyUnlocked.length){worldState=disc.state;persistWorldState();worldLandmarks?.syncUnlockedShrines(worldState.unlockedShrines);worldHud?.showToast('Wegschrein entdeckt: '+disc.newlyUnlocked[0].name);}
+ nearbyPortal=findNearbyPortal(worldState,3.6);
+ if(dynamicAtmoActive){atmosphereState=stepAtmosphere(atmosphereState,dt);atmosphereSync.applyLighting(atmosphereState.lighting);}
+ atmosphereSync.update(dt,clock.elapsedTime,position);
+ worldLandmarks?.update(dt,clock.elapsedTime,$('reduceMotion').checked);
+ worldHud?.update({nearbyPortal});
+}
 for(const actor of sceneryActors)actor.mixer?.update(dt);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){const still=$('reduceMotion').checked;item.root.position.y=.1+(still?0:Math.sin(clock.elapsedTime*2+item.index)*.12);if(!still)item.root.rotation.y+=dt*.7;}}
 const target=new THREE.Vector3(position.x,position.y+1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);

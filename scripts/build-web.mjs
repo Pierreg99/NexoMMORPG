@@ -41,8 +41,8 @@ function tree(directory,filter=()=>true){
   }
 }
 function json(path,value){mkdirSync(dirname(resolve(output,path)),{recursive:true});writeFileSync(resolve(output,path),JSON.stringify(value,null,2)+'\n');copied.add(path);}
-for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css'])copy(file);
-tree('client/quick');tree('client/graphics',path=>path.endsWith('.mjs'));tree('client/logic',path=>path.endsWith('.mjs'));tree('client/vendor/three');
+for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','data/world-regions.json'])copy(file);
+tree('client/quick');tree('client/graphics',path=>path.endsWith('.mjs'));tree('client/logic',path=>path.endsWith('.mjs'));tree('client/presentation',path=>path.endsWith('.mjs'));tree('client/vendor/three');
 copy('assets/previews/world/auralis.png');
 
 const catalog=JSON.parse(readFileSync(resolve(root,'assets/models/catalog.json'),'utf8'));
