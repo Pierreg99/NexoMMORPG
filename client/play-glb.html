@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./styles/world-hud.css">
 <link rel="stylesheet" href="./styles/combat-hud.css">
 <link rel="stylesheet" href="./styles/rpg-hud.css">
+<link rel="stylesheet" href="./styles/mmo-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
@@ -24,10 +25,10 @@
 <details id="visualOptions"><summary>Licht &amp; Fotomodus</summary>
 <label for="atmosphere">Lichtstimmung</label><select id="atmosphere"><option value="golden">Goldene Stunde</option><option value="daylight">Klares Tageslicht</option><option value="bluehour">Blaue Stunde</option><option value="rain">Regen</option></select>
 <label class="check"><input type="checkbox" id="reduceMotion"> Weniger Umgebungsbewegung</label>
-<button id="photoMode" type="button">Fotomodus · H</button></details>
-<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>I / J / C / K &nbsp; RPG-Menü (Inventar, Quests, Crafting, Talente)<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
+<button id="photoMode" type="button">Fotomodus · P</button></details>
+<p>W A S D &nbsp; Bewegung<br>Shift &nbsp; Sprint &nbsp;·&nbsp; E &nbsp; Interaktion &nbsp;·&nbsp; M &nbsp; Weltkarte<br>I / J / C / K &nbsp; RPG-Menü · V &nbsp; Garderobe · H &nbsp; Reittier · F &nbsp; Flug<br>Maus ziehen &nbsp; Kamera &nbsp;·&nbsp; Rad &nbsp; Zoom</p>
 </aside>
-<button id="photoExit" type="button" hidden>HUD anzeigen · H / Esc</button>
+<button id="photoExit" type="button" hidden>HUD anzeigen · P / Esc</button>
 <div id="rightHud">
 <div id="touch" aria-label="Bewegung">
 <i></i><button data-key="KeyW" aria-label="Vorwärts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button><i></i>
@@ -68,6 +69,8 @@ import {
  serializeRpgSave,deserializeRpgSave
 } from './logic/progression-rpg.mjs';
 import { createRpgHud } from './presentation/rpg-hud.mjs';
+import { createMountAvatarSync } from './graphics/mount-avatar-sync.mjs';
+import { createMmoHud } from './presentation/mmo-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
@@ -308,7 +311,7 @@ try{const gltf=await loader.loadAsync('../'+entry.file);
 if(version!==(player?heroVersion:dragonVersion)){dispose({root:gltf.scene});return;}
 const root=gltf.scene;root.position.copy(pos);surfaces.enhance(root,entry.category);scene.add(root);const clips=gltf.animations||[];
 const actor={root,clips,mixer:clips.length?new THREE.AnimationMixer(root):null,action:null,current:null,assetId:id};animation(actor,'Idle');
-if(player){heroActor=actor;heroOK=true;}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
+if(player){heroActor=actor;heroOK=true;const activeSkin=mmoHud?.getActiveSkin();if(activeSkin)mountAvatarSync.applySkinPalette(heroActor.root,activeSkin);}else{dragonActor=actor;dragonOK=true;}setLoaded();report('Avatar '+(heroOK?'✓':'…')+' · Drache '+(dragonOK?'✓':'…'));
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
 setLoaded();report(entry.id+' konnte nicht geladen werden · Platzhalter aktiv',true);console.error(e);}}
 function interact(){
@@ -353,15 +356,16 @@ if(e.code==='KeyK'&&!e.repeat){rpgHud.toggleTab('talents');e.preventDefault();re
 if(e.code==='Escape'&&worldHud?.isWorldMapOpen()){worldHud.setWorldMapOpen(false);e.preventDefault();return;}
 if(e.code==='KeyM'&&!e.repeat){worldHud?.toggleWorldMap();e.preventDefault();return;}
 if(e.code==='Escape'&&document.body.classList.contains('photo-mode')){photoMode(false);return;}
-if(e.code==='KeyH'&&!e.repeat){photoMode(!document.body.classList.contains('photo-mode'));e.preventDefault();return;}
+if(e.code==='KeyP'&&!e.repeat){photoMode(!document.body.classList.contains('photo-mode'));e.preventDefault();return;}
 if(e.code==='KeyE'&&!e.repeat){interact();e.preventDefault();return;}if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(b.dataset.key);b.setPointerCapture(e.pointerId);});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.key));}
-hero.addEventListener('change',()=>load('hero',hero.value));dragon.addEventListener('change',()=>load('dragon',dragon.value));
+hero.addEventListener('change',()=>{mmoHud?.syncAvatarSelection(hero.value);load('hero',hero.value);});dragon.addEventListener('change',()=>load('dragon',dragon.value));
 $('region').addEventListener('change',()=>{const next=new URL(location.href);next.searchParams.set('region',$('region').value);next.searchParams.set('avatar',hero.value);next.searchParams.delete('dragon');next.searchParams.delete('capture');location.assign(next.href);});
-let combatHud=null;
-try{const [response,pilotResponse,regionsResponse,overdriveResponse,dragonsResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json'),fetch('../data/world-regions.json').catch(()=>null),fetch('../data/precision-overdrive.json').catch(()=>({ok:false})),fetch('../data/dragons.json').catch(()=>({ok:false}))]);
+let combatHud=null,mmoHud=null,mountAltitude=0,heroFacingY=0;
+const mountAvatarSync=createMountAvatarSync({scene,loader,surfaces});
+try{const [response,pilotResponse,regionsResponse,overdriveResponse,dragonsResponse,skinsResponse]=await Promise.all([fetch(catalogPath),fetch('../data/character-pilot-models.json'),fetch('../data/world-regions.json').catch(()=>null),fetch('../data/precision-overdrive.json').catch(()=>({ok:false})),fetch('../data/dragons.json').catch(()=>({ok:false})),fetch('../data/character-skins.json').catch(()=>({ok:false}))]);
 if(!response.ok)throw Error('Catalog HTTP '+response.status);
 const data=await response.json(),pilotData=pilotResponse.ok?await pilotResponse.json():{assets:[]};
 const regionsData=regionsResponse&&regionsResponse.ok?await regionsResponse.json():{regions:Object.entries(REGION_DEFINITIONS).map(([id,def],idx)=>({id,name:def.name,element:def.type,stage:'3D-Erkundung',pois:[def.name],creatures:[def.dragon],pin:{x:180+idx*110,y:260+(idx%2)*140},color:'#58f4ec'}))};
@@ -373,14 +377,34 @@ const a=fill(hero,avatars,params.get('avatar')||'nexus-scout-full-pilot'),d=fill
 await Promise.all([load('hero',a),load('dragon',d),loadWorldProps(allAssets),environment.ready]);
 const overdriveData=overdriveResponse.ok?await overdriveResponse.json():null;
 const dragonsData=dragonsResponse.ok?await dragonsResponse.json():null;
+const skinsData=skinsResponse.ok?await skinsResponse.json():null;
 combatHud=createCombatHud({mount:document.body,overdriveData,dragonsData,getPlayerPosition:()=>gameState.position,getRegionId:()=>currentRegion});
+mmoHud=createMmoHud({
+ mount:document.body,
+ pilotModelsData:pilotData,
+ catalogData:data,
+ skinsData,
+ dragonsData,
+ initialAvatarId:a,
+ onSelectAvatar:(avatar)=>{if(hero.value!==avatar.id)hero.value=avatar.id;load('hero',avatar.id);},
+ onSelectSkin:(skin)=>{if(heroActor?.root)mountAvatarSync.applySkinPalette(heroActor.root,skin);}
+});
+const initialSkin=mmoHud.getActiveSkin();
+if(initialSkin&&heroActor?.root)mountAvatarSync.applySkinPalette(heroActor.root,initialSkin);
 }catch(e){report('Katalog nicht geladen. Bitte HTTP-Server im Repository-Root starten.',true);document.body.dataset.loaded='error';console.error(e);}
 let lastTarget=new THREE.Vector3(position.x,position.y+1.5,position.z),time=0,count=0;function frame(){
 requestAnimationFrame(frame);if(renderPaused){clock.getDelta();return;}const frameDt=clock.getDelta(),dt=Math.min(frameDt,.05),x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),len=Math.hypot(x,z);
-const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');if(len){const next=exploring?moveRegionPlayer(currentRegion,gameState.position,{x,z,sprint},dt):moveAuralisPlayer(gameState.position,{x,z,sprint},dt);
- if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};position.set(next.x,exploring?environment.sampleHeight(next.x,next.z):0,next.z);persistProgress();updateInteractionHint();}}
-if(len)playerHeading=Math.atan2(x,-z);
-if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=Math.atan2(-x,-z);animation(heroActor,len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
+const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');
+const moveMods=mmoHud?mmoHud.getMovementModifiers():{speedMultiplier:1,altitudeOffset:0,mounted:false,flying:false};
+const targetAlt=moveMods.altitudeOffset||0;
+mountAltitude+=(targetAlt-mountAltitude)*Math.min(1,dt*6);
+if(len){const moveDt=dt*(moveMods.speedMultiplier||1);const next=exploring?moveRegionPlayer(currentRegion,gameState.position,{x,z,sprint},moveDt):moveAuralisPlayer(gameState.position,{x,z,sprint},moveDt);
+ if(next.x!==gameState.position.x||next.z!==gameState.position.z){gameState={...gameState,position:next};persistProgress();updateInteractionHint();}}
+const groundY=exploring?environment.sampleHeight(gameState.position.x,gameState.position.z):0;
+position.set(gameState.position.x,groundY+mountAltitude,gameState.position.z);
+if(len){playerHeading=Math.atan2(x,-z);heroFacingY=Math.atan2(-x,-z);}
+if(heroActor){heroActor.root.position.copy(position);if(len)heroActor.root.rotation.y=heroFacingY;animation(heroActor,moveMods.mounted?'Idle':len?(sprint?'Run':'Walk'):'Idle');heroActor.mixer?.update(dt);}
+if(mmoHud){mountAvatarSync.update(mmoHud.getState(),mmoHud.getCatalog(),position,heroFacingY,dt,clock.elapsedTime,$('reduceMotion').checked);mmoHud.update(dt);}
 dragonActor?.mixer?.update(dt);environment.update(dt,clock.elapsedTime,gameState.quest.accepted,position);
 if(worldState){
  worldState=updatePlayerPose(worldState,{x:position.x,z:position.z,heading:playerHeading});
