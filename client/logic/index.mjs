@@ -13,6 +13,7 @@ export * from './atmosphere-cycle.mjs';
 export * from './world-expansion.mjs';
 export * from './combat-overdrive.mjs';
 export * from './progression-rpg.mjs';
+export * from './avatar-mounts.mjs';
 
 /**
  * Convenience factory that returns a ready-to-use animation controller.
