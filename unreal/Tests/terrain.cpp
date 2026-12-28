@@ -11,7 +11,8 @@ int main(int Argc, char** Argv)
     std::ifstream List(Argv[1]);
     int Regions = 0;
     List >> Regions;
-    assert(Regions == 12);
+    // verify.py also checks the exact set of IDs in the two catalogs.
+    assert(Regions == 24);
     for (int R = 0; R < Regions; ++R)
     {
         std::string Name, Path, Kind;
@@ -19,6 +20,7 @@ int main(int Argc, char** Argv)
         int Probes = 0;
         NexoTerrain::FField Field;
         List >> Name >> Path >> Field.Min >> Field.Max >> Kind >> Level >> Probes;
+        assert(List && Probes > 0);
         Field.WaterKind = Kind;
         Field.WaterLevel = Kind == "none" ? NAN : Level;
         std::ifstream Raw(Path, std::ios::binary);
@@ -28,6 +30,7 @@ int main(int Argc, char** Argv)
         {
             double X = 0, Z = 0, H = 0;
             List >> X >> Z >> H;
+            assert(List && std::isfinite(Field.Height(X, Z)));
             if (std::abs(Field.Height(X, Z) - H) > 1e-3)
             {
                 std::cerr << Name << " probe " << X << "," << Z << " " << Field.Height(X, Z) << " != " << H << "\n";
@@ -43,6 +46,6 @@ int main(int Argc, char** Argv)
         assert(std::abs(Field.Height(1179.999, 10) - Field.Height(1180.001, 10)) < .05);
         assert(std::isfinite(Field.Height(9000, -9000)));
     }
-    std::cout << "PASS portable terrain: 12 regions sample the shared heightfields\n";
+    std::cout << "PASS portable terrain: " << Regions << " regions sample the shared heightfields\n";
     return 0;
 }

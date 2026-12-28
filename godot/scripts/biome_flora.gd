@@ -232,7 +232,7 @@ static func grass(seed_value: int, bottom: Color, top: Color, height: float = .5
 	for i in range(22):
 		var angle := random.randf() * TAU
 		var axis := Vector3(cos(angle), 0, sin(angle))
-		var base := axis * random.randf_range(.04, .87)
+		var base := axis * random.randf_range(.04, .58)
 		var side := axis.cross(Vector3.UP) * .035 * random.randf_range(.35, .76)
 		var h := height * random.randf_range(.28, .92)
 		var lean := axis * random.randf_range(.22, 1.25) * .22
@@ -332,11 +332,14 @@ static func _leaf_cluster(st: SurfaceTool, at: Vector3, size: float, seed_value:
 		var color := _shade(leaf, rng.randf_range(.8, 1.1) * (.8 + .25 * axis.y))
 		_spray(st, at, end, lateral * size * .39, n, Color(color, 0.0), false)
 
-static func _whorls(st: SurfaceTool, rng: RandomNumberGenerator, height: float, needles: Color, snow: bool) -> void:
-	# Nine staggered whorls, eight sprays each, same 144 triangles as the solid tiers.
-	for i in range(72):
-		var k := floorf(i / 8.0) / 8.0
-		var angle := i * TAU / 8.0 + k * 4.7 + rng.randf_range(-.17, .17)
+static func _whorls(st: SurfaceTool, rng: RandomNumberGenerator, height: float, needles: Color, snow: bool, detailed: bool) -> void:
+	# The mobile crown uses 42 short sprays instead of overlapping solid cones.
+	# Stagger them around the same trunk at either quality.
+	var levels := 9 if detailed else 7
+	var branches := 8 if detailed else 6
+	for i in range(levels * branches):
+		var k := floorf(float(i) / branches) / (levels - 1)
+		var angle := i * TAU / branches + k * 4.7 + rng.randf_range(-.17, .17)
 		var radial := Vector3(cos(angle), 0.0, sin(angle))
 		var length := height * lerpf(.32, .06, k) * rng.randf_range(.82, 1.16)
 		var base := Vector3.UP * height * (.31 + .62 * k + rng.randf_range(-.025, .025))
@@ -370,8 +373,7 @@ static func broadleaf(seed_value: int, bark: Color, leaf: Color, height: float =
 	for i in range(ends.size()):
 		var size := height * random.randf_range(.2, .26) * (1.2 if i == 0 else 1.0)
 		var shade := _shade(leaf, random.randf_range(.86, 1.08))
-		if detailed: _leaf_cluster(canopy, ends[i], size, seed_value + i * 17, shade)
-		else: _blob(canopy, ends[i], Vector3(size, size * .78, size), seed_value + i * 17, shade, 44, .34)
+		_leaf_cluster(canopy, ends[i], size, seed_value + i * 17, shade, 82 if detailed else 28)
 	mesh = _commit(wood, mesh)
 	_commit(canopy, mesh)
 	return mesh
@@ -384,31 +386,7 @@ static func conifer(seed_value: int, bark: Color, needles: Color, snow: bool = f
 	var crown := SurfaceTool.new()
 	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_tube(wood, [Vector3(0, -.3, 0), Vector3(0, height * .3, 0), Vector3(0, height * .95, 0)], [.36, .24, .05], 8, _shade(bark, .55), bark)
-	if detailed:
-		_whorls(crown, random, height, needles, snow)
-	else:
-		var tiers := 6
-		for t in range(tiers):
-			var k := float(t) / tiers
-			var top := height * lerpf(.42, 1.04, k) + .6
-			var bottom := height * lerpf(.18, .78, k)
-			var radius := height * lerpf(.3, .07, k) * random.randf_range(.92, 1.08)
-			var segments := 12
-			var apex := Vector3(random.randf_range(-.05, .05), top, random.randf_range(-.05, .05))
-			var rim: Array = []
-			for s in range(segments):
-				var a := TAU * s / segments + t * .4
-				var r := radius * (1.0 if s % 2 == 0 else .74) * random.randf_range(.9, 1.1)
-				rim.append(Vector3(cos(a) * r, bottom - (.35 if s % 2 == 0 else 0.0) * radius * .5, sin(a) * r))
-			var inner := Vector3(0, bottom + (top - bottom) * .25, 0)
-			for s in range(segments):
-				var n := (s + 1) % segments
-				var c_top := _shade(needles, 1.12)
-				if snow: c_top = Color("#e9f1f4")
-				var c_rim := _shade(needles, .9)
-				if snow and s % 2 == 1: c_rim = Color("#cfdde2")
-				_flat_tri(crown, apex, rim[n], rim[s], c_top, c_rim, c_rim, Vector3(0, bottom - radius, 0))
-				_flat_tri(crown, inner, rim[s], rim[n], _shade(needles, .38), _shade(needles, .55), _shade(needles, .55), inner + Vector3.UP * radius)
+	_whorls(crown, random, height, needles, snow, detailed)
 	mesh = _commit(wood, mesh)
 	_commit(crown, mesh)
 	return mesh
@@ -677,13 +655,18 @@ static func _plant(entry: Dictionary, seed_value: int, v: int, detailed: bool, m
 			return grass(seed_value, colors[0], colors[1], .55 * scale, mesh)
 	return null
 
+# Retain the compressed canopy maps for nearby trees in both mobile profiles.
+# Grass and bushes stay opaque on low to limit fill cost at ground level.
+static func _uses_cutout(kind: String, detailed: bool) -> bool:
+	return kind in ["conifer", "broadleaf"] or (detailed and CUTOUTS.has(kind))
+
 static func _cutout_material(kind: String, detailed: bool) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = BranchShader
 	material.set_shader_parameter("fir", kind == "conifer")
 	material.set_shader_parameter("grass", kind == "grass")
 	material.set_shader_parameter("sway_height", .55 if kind == "grass" else (1.1 if kind == "shrub" else 9.0))
-	if detailed: material.set_shader_parameter("branch_map", load(CUTOUTS[kind]))
+	if _uses_cutout(kind, detailed): material.set_shader_parameter("branch_map", load(CUTOUTS[kind]))
 	return material
 
 static func _bark_quality(material: ShaderMaterial, detailed: bool) -> void:
@@ -699,7 +682,7 @@ static func _plant_quality(state: Dictionary, detailed: bool) -> void:
 		var kind: String = item.kind
 		if not CUTOUTS.has(kind): continue
 		var material: ShaderMaterial = state.cutouts[kind]
-		material.set_shader_parameter("branch_map", load(CUTOUTS[kind]) if detailed else null)
+		material.set_shader_parameter("branch_map", load(CUTOUTS[kind]) if _uses_cutout(kind, detailed) else null)
 		for v in range(item.meshes.size()):
 			var mesh: ArrayMesh = item.meshes[v]
 			_plant(item.entry, item.seed_value + v * 7919, v, detailed, mesh)
@@ -923,7 +906,7 @@ static func _assign_materials(mesh: ArrayMesh, kind: String, entry: Dictionary, 
 			else: material.albedo_color = Color("#d6d0c8")
 			if kind != "columns": material.vertex_color_use_as_albedo = false
 			mesh.surface_set_material(0, material)
-	if state.detailed and CUTOUTS.has(kind):
+	if _uses_cutout(kind, state.detailed):
 		mesh.surface_set_material(mesh.get_surface_count() - 1, state.cutouts[kind])
 
 static func apply_quality(state: Dictionary, quality: int, reduced_motion: bool) -> void:

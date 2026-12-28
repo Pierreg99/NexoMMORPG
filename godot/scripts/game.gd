@@ -65,6 +65,8 @@ const HoloWidgets = preload("res://scripts/holo_widgets.gd")
 const VignetteShader = preload("res://shaders/holo_vignette.gdshader")
 const AtmosphereShader = preload("res://shaders/atmosphere.gdshader")
 const SAVE_PATH := "user://nexo_progress_v1.json"
+const MAX_STACK := 999
+const MAX_GOLD := 9999999
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
@@ -253,6 +255,7 @@ var hud: PanelContainer
 var hud_text: Label
 var message_text: Label
 var objective_text: Label
+var timeline_text: Label
 var journal_text: Label
 var campaign_button: Button
 var objective_marker: MeshInstance3D
@@ -308,6 +311,7 @@ func _ready() -> void:
 	heroes = Heroes.new(self)
 	heroes.classes = class_styles
 	heroes.select(selected_class)
+	health = _max_health(_player_level())
 	open_world = OpenWorld.new(self)
 	fx = PowerFX.new(self)
 	skill_fx = SkillFX.new(self, fx)
@@ -401,6 +405,9 @@ func _bind_inputs() -> void:
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
 	var axes := {"forward": [JOY_AXIS_LEFT_Y, -1.0], "back": [JOY_AXIS_LEFT_Y, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0]}
+	# Some Godot builds ship keyboard-only ui_* bindings. Keep the
+	# navigator operable with either the left stick or the D-pad and A.
+	axes.merge({"ui_up": axes.forward, "ui_down": axes.back, "ui_left": axes.left, "ui_right": axes.right})
 	for action in axes:
 		var event := InputEventJoypadMotion.new()
 		event.axis = axes[action][0]
@@ -417,6 +424,8 @@ func _bind_inputs() -> void:
 	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_Y, "attack": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER,
 		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT,
 		"overdrive": JOY_BUTTON_TOUCHPAD, "class_skill": JOY_BUTTON_MISC1}
+	buttons.merge({"ui_accept": JOY_BUTTON_A, "ui_left": JOY_BUTTON_DPAD_LEFT, "ui_right": JOY_BUTTON_DPAD_RIGHT,
+		"ui_up": JOY_BUTTON_DPAD_UP, "ui_down": JOY_BUTTON_DPAD_DOWN})
 	if not InputMap.has_action("overdrive"): InputMap.add_action("overdrive", .18)
 	for action in buttons:
 		var event := InputEventJoypadButton.new()
@@ -943,39 +952,14 @@ func _build_world() -> void:
 		weather.setup(str(world.id), accent, quality, world.get("weather", []))
 	var random := RandomNumberGenerator.new()
 	random.seed = 8171 + selected_world * 137
-	var rock_shapes: Array[ArrayMesh] = []
-	for variant in range(8): rock_shapes.append(_rock_mesh(8171 + variant * 137))
+	var planet: bool = world.get("group", "") == "planet"
 	var reach := OW.explorable_radius(int(world.biome))
 	var points: Array = open_world.layout_for(selected_world).duplicate()
 	var outpost: Variant = _outpost_site()
 	if outpost != null: points.append({"kind": "camp", "at": outpost})
 	var rift: Variant = dungeons.site()
 	if rift != null: points.append({"kind": "rift", "at": rift})
-	var rock_body := StaticBody3D.new()
-	rock_body.name = "RockColliders"
-	world_root.add_child(rock_body)
-	for i in range(66):
-		var angle := i * 2.399963
-		var radius := random.randf_range(34, 76)
-		var x := cos(angle) * radius
-		var z := sin(angle) * radius
-		var size := random.randf_range(2, 6)
-		var tilt := Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
-		var inside := radius < reach + 4
-		if inside and _near_poi(points, Vector2(x, z), size * .5 + 2.5): continue
-		var stone := _mesh(world_root, rock_shapes[i % rock_shapes.size()], Vector3(x, _ground(x, z) + size * .12, z), Vector3(size, size * .7, size * .85), rock)
-		stone.rotation = tilt
-		if not inside:
-			decorative.append(stone)
-			continue
-		# Boulders the traveler can reach are solid and drawn in every profile.
-		var shape := CylinderShape3D.new()
-		shape.radius = size * .4
-		shape.height = size * .7
-		var collider := CollisionShape3D.new()
-		collider.shape = shape
-		collider.position = stone.position
-		rock_body.add_child(collider)
+	if not planet: _create_boulders(random, rock, points, reach)
 	if terrain_field is TerrainField.Continent: _create_territory_water(terrain_field)
 	elif terrain_field != null:
 		if terrain_field.has_water(): _create_water(terrain_field.water_kind == "lava", terrain_field.water_level)
@@ -1033,6 +1017,9 @@ func _build_world() -> void:
 	# Gates to the neighbouring worlds (connections.json) and the world's own arrival building.
 	world_links.build(points)
 	camp_kits.build(points)
+	# On planets the time anchor moves each era. Respect the same clear zones
+	# as the forest, without changing existing campaign landmark RNG streams.
+	if planet: _create_boulders(random, rock, points, reach, realm_sets.zones + world_links.zones + camp_kits.zones)
 	# The territory's banners: at its door, at every pass and on the ridge at the tile edge.
 	territories.build()
 	_solidify(world_root.get_node_or_null("RealmArchitecture"))
@@ -1172,7 +1159,7 @@ func _create_lighting(world: Dictionary) -> void:
 		environment.fog_height_density = .02 if biome in [5, 9] else .008
 		environment.fog_aerial_perspective = .45
 		environment.fog_sky_affect = .3
-		environment.fog_sun_scatter = .25
+		environment.fog_sun_scatter = .025 if str(world.id) == "ferrum" else .25
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Bloom lifts energy, lights and effects above 1.0; a light grade per region keeps colours rich.
 	environment.glow_enabled = quality > 0
@@ -1304,6 +1291,41 @@ func _extra_markers() -> Array:
 	if world_links != null: marks.append_array(world_links.markers())
 	marks.append_array(chronicle.markers())
 	return marks
+
+func _create_boulders(random: RandomNumberGenerator, rock: Material, points: Array, reach: float, zones: Array = []) -> void:
+	var rock_shapes: Array[ArrayMesh] = []
+	for variant in range(8): rock_shapes.append(_rock_mesh(8171 + variant * 137))
+	var rock_body := StaticBody3D.new()
+	rock_body.name = "RockColliders"
+	world_root.add_child(rock_body)
+	for i in range(66):
+		var angle := i * 2.399963
+		var radius := random.randf_range(34, 76)
+		var x := cos(angle) * radius
+		var z := sin(angle) * radius
+		var size := random.randf_range(2, 6)
+		var tilt := Vector3(random.randf_range(-.4, .4), angle, random.randf_range(-.3, .3))
+		var inside := radius < reach + 4
+		if inside and _near_poi(points, Vector2(x, z), size * .5 + 2.5): continue
+		var obstructs := false
+		for zone in zones:
+			if Vector2(x, z).distance_to(zone[0]) < float(zone[1]) + size * .5:
+				obstructs = true
+				break
+		if obstructs: continue
+		var stone := _mesh(world_root, rock_shapes[i % rock_shapes.size()], Vector3(x, _ground(x, z) + size * .12, z), Vector3(size, size * .7, size * .85), rock)
+		stone.rotation = tilt
+		if not inside:
+			decorative.append(stone)
+			continue
+		# Boulders the traveler can reach are solid and drawn in every profile.
+		var shape := CylinderShape3D.new()
+		shape.radius = size * .4
+		shape.height = size * .7
+		var collider := CollisionShape3D.new()
+		collider.shape = shape
+		collider.position = stone.position
+		rock_body.add_child(collider)
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
 	for poi in points:
@@ -2245,13 +2267,17 @@ func _current_objective() -> Dictionary:
 		if enemy.boss and enemy.health > 0: return {"kind": "boss", "position": enemy.body.position}
 	return {"kind": "portal", "position": Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)}
 
+func _bearing(position: Vector3) -> String:
+	var relative: Vector3 = camera_rig.global_basis.inverse() * (position - player.position)
+	if absf(relative.z) >= absf(relative.x): return "↑" if relative.z <= 0 else "↓"
+	return "→" if relative.x > 0 else "←"
+
 func _objective_hint(objective: Dictionary) -> String:
 	if objective.kind == "complete": return "Kampagne abgeschlossen · alle zwölf Regionen gesichert!"
 	if objective.kind == "travel": return "Weiter nach %s · Kampagnenjournal im Menü" % worlds[_next_campaign_world()].name
 	var position: Vector3 = objective.position
 	var distance := player.position.distance_to(position)
-	var relative: Vector3 = camera_rig.global_basis.inverse() * (position - player.position)
-	var direction := "↑" if absf(relative.z) >= absf(relative.x) and relative.z <= 0 else "↓" if absf(relative.z) >= absf(relative.x) else "→" if relative.x > 0 else "←"
+	var direction := _bearing(position)
 	var action := ""
 	match objective.kind:
 		"boss": action = "Nexus-Wächter besiegen · Q"
@@ -2286,7 +2312,7 @@ func _refresh_journal() -> void:
 		world_select.set_item_text(index, ("✓ " if realm_state.get("claimed", false) else "") + _world_label(realm))
 		if index - campaign_count < gate_buttons.size():
 			var gate: Button = gate_buttons[index - campaign_count]
-			gate.text = "%s%s · %s · ab Stufe %d" % ["● " if index == selected_world else "", realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", 1 + int(realm.get("difficulty", 0)) * 2]
+			gate.text = "%s%s\n%s · ab Stufe %d" % ["● " if index == selected_world else "", realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", 1 + int(realm.get("difficulty", 0)) * 2]
 			gate.disabled = index == selected_world
 		realm_rows.append(("● " if index == selected_world else "") + "%s · %s · %s" % [realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", "gesichert" if realm_state.get("claimed", false) else "empfohlen ab Stufe %d" % (1 + int(realm.get("difficulty", 0)) * 2)])
 	var ways: String = world_links.journal()
@@ -2336,7 +2362,7 @@ func _interact() -> void:
 			if Rules.activate(state, i, distance):
 				state.defeated = int(state.get("defeated", 0)) | (1 << i)
 				var item: Dictionary = items[(i + selected_world * 3) % items.size()]
-				inventory[item.id] = mini(999, int(inventory.get(item.id, 0)) + 1)
+				inventory[item.id] = mini(MAX_STACK, int(inventory.get(item.id, 0)) + 1)
 				notice = "Anker aktiviert · " + _item_label(str(item.id)) + " aufgenommen."
 				_save_progress()
 			else: notice = "Diesen Anker hast du bereits aktiviert."
@@ -2573,7 +2599,10 @@ func _input(event: InputEvent) -> void:
 			if look_pointer == event.index: look_pointer = -1
 			return
 		if photo and photo_panel.get_global_rect().has_point(event.position): return
-		if not menu_open and not menu_button.get_global_rect().has_point(event.position) and not restore_button.get_global_rect().has_point(event.position) and not territories.covers(event.position) and look_pointer < 0:
+		# Let the UI receive the emulated mouse press before capturing a look drag.
+		for button in [menu_button, map_button, restore_button]:
+			if button.visible and button.get_global_rect().has_point(event.position): return
+		if not menu_open and not territories.covers(event.position) and look_pointer < 0:
 			look_pointer = event.index
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == look_pointer:
@@ -2699,6 +2728,8 @@ func _build_ui() -> void:
 	xp_bar = _bar(hud_column, Holo.VIOLET, 5, 30)
 	objective_text = _label("", hud_column, 15)
 	objective_text.add_theme_color_override("font_color", Holo.GOLD)
+	timeline_text = _label("", hud_column, 14)
+	timeline_text.visible = false
 	combat_text = _label("", hud_column, 13)
 	combat_text.add_theme_color_override("font_color", Color("#bfe9ff"))
 	message_text = _label(notice, hud_column, 13)
@@ -2930,6 +2961,7 @@ func _build_ui() -> void:
 	ui.add_child(minimap)
 	minimap.draw.connect(_draw_minimap)
 	world_map = WorldMap.new()
+	world_map.close_requested.connect(_toggle_map)
 	ui.add_child(world_map)
 	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	prompt_text = _label("", ui, 17)
@@ -3091,7 +3123,7 @@ func _buy(id: String) -> bool:
 		notice = "Nicht genug Gold für %s." % _item_label(id)
 		return false
 	gold -= price
-	inventory[id] = mini(999, int(inventory.get(id, 0)) + 1)
+	inventory[id] = mini(MAX_STACK, int(inventory.get(id, 0)) + 1)
 	notice = "Gekauft: %s · −%d Gold" % [_item_label(id), price]
 	_save_progress()
 	_refresh_shop()
@@ -3188,6 +3220,12 @@ func _draw_minimap() -> void:
 		if target.health <= 0: continue
 		var point := _map_point(target.body.position, center, scale)
 		if point.distance_to(center) < radius - 3: minimap.draw_circle(point, 4.0 if target.get("boss", false) or target.get("elite", false) else 2.5, Color("#ff5a4a"))
+	# The outlined marker distinguishes a time anchor from a resonance anchor.
+	if is_instance_valid(chronicle.beacon):
+		var point := _map_point(chronicle.beacon.global_position, center, scale)
+		point = center + (point - center).limit_length(radius - 9)
+		minimap.draw_arc(point, 7.0, 0, TAU, 20, Color("#09242c"), 3.5, true)
+		minimap.draw_arc(point, 7.0, 0, TAU, 20, chronicle.caption.modulate, 1.8, true)
 	# The arrow follows the avatar's facing; up is the camera's view direction.
 	var facing: Vector3 = camera_rig.global_basis.inverse() * visual.global_basis.z
 	var forward := Vector2(facing.x, facing.z).normalized()
@@ -3349,6 +3387,7 @@ func _layout_ui() -> void:
 	restore_button.size = menu_button.size
 	menu.position = Vector2(maxf(left_edge, right_edge - 460), top_edge + 60)
 	menu.size = Vector2(minf(460, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
+	star_chart.layout_preview()
 	shop.position = menu.position
 	shop.size = menu.size
 	var map_size := clampf(size.y * .26, 96, 160)
@@ -3439,6 +3478,10 @@ func _refresh_ui() -> void:
 	xp_bar.set_value(1.0 if level >= Rules.MAX_LEVEL else float(xp - level_floor) / maxf(1, next_xp - level_floor))
 	var objective := _current_objective()
 	objective_text.text = _objective_hint(objective)
+	if is_instance_valid(chronicle.caption): chronicle.caption.visible = not photo
+	timeline_text.text = chronicle.guidance()
+	timeline_text.visible = not timeline_text.text.is_empty()
+	if timeline_text.visible: timeline_text.modulate = chronicle.caption.modulate
 	if is_instance_valid(objective_marker):
 		objective_marker.visible = objective.has("position") and not photo
 		objective_caption.visible = objective_marker.visible
@@ -3470,10 +3513,11 @@ func _refresh_ui() -> void:
 	_refresh_instruments(objective, max_health, touch)
 	hud.reset_size()
 	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
-	hud.visible = not photo
+	hud.visible = not photo and not menu_open
+	if (menu_open or photo) and territories.card != null: territories.card.visible = false
 	hotbar_view.visible = not photo and not menu_open and not touch
 	compass.visible = not photo and not menu_open and compass.size.x >= 160
-	menu_button.visible = not photo
+	menu_button.visible = not photo and not menu_open
 	map_button.visible = not photo and not menu_open
 	restore_button.visible = photo
 	restore_button.text = "Zurück zum Spiel"
@@ -3524,7 +3568,8 @@ func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool)
 		marks.append([atan2(to.x, -to.z), Holo.GOLD])
 	for mark in open_world.markers() + _extra_markers():
 		var to: Vector3 = mark[0] - player.position
-		if Vector2(to.x, to.z).length() < 60: marks.append([atan2(to.x, -to.z), mark[1]])
+		if Vector2(to.x, to.z).length() < 60 or (is_instance_valid(chronicle.beacon) and mark[0] == chronicle.beacon.global_position):
+			marks.append([atan2(to.x, -to.z), mark[1]])
 	compass.marks = marks
 	_refresh_motion()
 
@@ -3585,6 +3630,7 @@ func _toggle_map() -> void:
 		[Color("#7fe9a8"), "Händlerin"], [Color("#9fc8ff"), "Kopfgeld"], [Color("#ffd166"), "Truhe"], [Color("#d6a8ff"), "Erinnerungsstein"],
 		[Color("#ff6a5a"), "Feindlager"], [Color("#ff5a4a"), "Gegner"], [Color("#ff8c5a"), "Grenze der Region"]]
 	if world_links.seamless(): legend.append([Holo.GOLD, "Grenze des Territoriums"])
+	if is_instance_valid(chronicle.beacon): legend.append([chronicle.caption.modulate, "Zeitanker"])
 	world_map.set_travel(_travel_rows(), _fast_travel)
 	world_map.continent = world_links.continent_rows()
 	world_map.specs = territories.specs
@@ -3834,14 +3880,14 @@ func _load_progress() -> void:
 					if claimed: essence += 50
 		var saved_inventory: Variant = data.get("inventory", {})
 		if saved_inventory is Dictionary:
-			for item in items: inventory[item.id] = clampi(int(saved_inventory.get(item.id, 0)), 0, 999)
+			for item in items: inventory[item.id] = clampi(int(saved_inventory.get(item.id, 0)), 0, MAX_STACK)
 			for id in realm_items:
-				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 999)
+				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, MAX_STACK)
 			for id in DragonRiding.ITEMS:
 				if saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 99)
 			# Bought weapons outside the item catalog (Plasmaklinge, Gravhammer, Pulsspeer) used to vanish here.
 			for id in CombatRules.WEAPONS:
-				if id != CombatRules.UNARMED and saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, 999)
+				if id != CombatRules.UNARMED and saved_inventory.has(id): inventory[id] = clampi(int(saved_inventory[id]), 0, MAX_STACK)
 		var saved_equipped := str(data.get("equipped", ""))
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
@@ -3850,7 +3896,7 @@ func _load_progress() -> void:
 		var saved_hotbar: Variant = data.get("hotbar", [])
 		if saved_hotbar is Array and saved_hotbar.size() == 2:
 			hotbar = [clampi(int(saved_hotbar[0]), 0, skills.size() - 1), clampi(int(saved_hotbar[1]), 0, skills.size() - 1)]
-		gold = clampi(int(data.get("gold", 0)), 0, 9999999)
+		gold = clampi(int(data.get("gold", 0)), 0, MAX_GOLD)
 		var saved_world: Variant = data.get("world_state", {})
 		if saved_world is Dictionary:
 			for world in worlds:

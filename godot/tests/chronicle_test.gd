@@ -22,7 +22,13 @@ func _at_anchor() -> bool:
 	if not _check(is_instance_valid(history.beacon), "Missing time anchor on " + history.id()): return false
 	var at := history.beacon.global_position
 	_check(at.y > game.terrain_field.water_level, "Dry time anchor on " + history.id())
+	var stones: Node3D = game.world_root.get_node("RockColliders")
+	_check(stones.get_child_count() > 0, "Solid rocks on " + history.id())
+	for rock in stones.get_children():
+		var offset: Vector3 = rock.global_position - at
+		_check(Vector2(offset.x, offset.z).length() > Chronicle.REACH + rock.shape.radius, "Rock clear of the time anchor on " + history.id())
 	game.player.position = at + Vector3.UP * .25
+	_check(history.guidance().is_empty(), "Prompt replaces guidance in reach")
 	_check(game._interaction_prompt().begins_with("E / Y"), "Context action at the time anchor")
 	_check(game._extra_markers().any(func(m: Array) -> bool: return str(m[3]).begins_with("Zeitanker")), "Time anchor map marker")
 	return true
@@ -52,8 +58,19 @@ func _visit(index: int) -> void:
 		if not _at_anchor(): return
 		sky.append(game.env.environment.sky.sky_material.get_shader_parameter("zenith"))
 		places.append(str(history.beacon.position))
+		_check(history.lens.get_shader_parameter("stage") == float(phase), "Clock displays progress on arrival")
+		if phase == Chronicle.FUTURE:
+			game.inventory[material] = game.MAX_STACK
+			game._interact()
+			_check(history.stage(planet) == phase and game.inventory[material] == game.MAX_STACK and game.gold == money and game.xp == initial_xp, "Full stack keeps the reward pending")
+			game.inventory[material] = before
+			game.gold = game.MAX_GOLD
+			game._interact()
+			_check(history.stage(planet) == phase and game.inventory[material] == before and game.gold == game.MAX_GOLD and game.xp == initial_xp, "Gold cap keeps the reward pending")
+			game.gold = money
 		game._interact()
 		_check(history.stage(planet) == phase + 1, "Advance exactly one stage on " + planet)
+		_check(history.lens.get_shader_parameter("stage") == float(phase + 1), "Clock records the intervention")
 		if phase != Chronicle.FUTURE: game._interact()
 		await process_frame
 	_check(sky[0] != sky[1] and sky[0] != sky[2] and sky[1] != sky[2], "Distinct skies on " + planet)
@@ -66,6 +83,90 @@ func _visit(index: int) -> void:
 	rows.append({"planet": planet, "eras": 3, "relic": material, "sites": places, "gates": game.world_links.gates.size()})
 	print("Checked ", rows[-1])
 
+func _pad(code: JoyButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = code
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func _tap(button: Button) -> void:
+	# Android turns taps into left button events for the menu. Dispatch them
+	# through the viewport so the layout and scroll bounds are exercised too.
+	var center := button.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = center
+		event.global_position = center
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func _chart(planets: Array) -> void:
+	var chart = game.star_chart
+	var previous := int(game.selected_world)
+	_check(chart.planets.keys() == planets and chart.eras.size() == 3, "All destinations in Reise")
+	game.test_mode = false
+	game.camp_kits.use_door = true
+	game.reduced_motion = false
+	game.controls.device = "pad"
+	game._toggle_menu()
+	await process_frame
+	chart.opener.grab_focus()
+	_pad(JOY_BUTTON_A)
+	for i in 3: await process_frame
+	_check(chart.panel.visible and root.gui_get_focus_owner() == chart.planets[planets[0]], "Open the planet grid with the controller")
+	_check(not game.hud.visible and not game.territories.card.visible, "Arrival and status do not overlap Reise")
+	_check(chart.preview.is_visible_in_tree() and not chart.preview.get_global_rect().intersects(game.menu.get_global_rect()), "Timeline sits beside Reise")
+	# Simulate safe insets leaving too little room for a second panel.
+	var original_menu_position: Vector2 = game.menu.position
+	game.menu.position.x = game.hud.position.x + 450
+	chart.layout_preview()
+	_check(not chart.preview.visible and chart.disc.is_visible_in_tree(), "Fallback portrait on narrow screens")
+	game.menu.position = original_menu_position
+	chart.layout_preview()
+	for i in 2: await process_frame
+	for button in chart.planets.values() + chart.eras + [chart.launch]:
+		var rect: Rect2 = button.get_global_rect()
+		_check(rect.size.y >= 48 and game.menu_tabs.get_child(0).get_global_rect().encloses(rect), "Planet chart fits the scroll area: " + button.text)
+	# Navigate across the three-column grid to Vespera and then down
+	# to the future, without using mouse focus or emitting signals directly.
+	for code in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+		_pad(code)
+	_check(chart.selected == planets[-1] and chart.era == Chronicle.FUTURE and game.selected_world == previous, "Browsing does not jump")
+	_pad(JOY_BUTTON_DPAD_DOWN)
+	_pad(JOY_BUTTON_A)
+	_check(not game.menu_open and not chart.panel.visible and not chart.preview.visible and game.warp.active() and game.warp.overlay.visible, "Animated launch closes Reise")
+	_check(not game.warp.start(planets[1]), "Block competing jumps")
+	game.warp.phase_start -= game.warp.RISE + .1
+	game.warp.update()
+	_check(game.selected_world == planets[-1] and history.era == Chronicle.FUTURE and game.warp.arrived, "Warp keeps its destination and era")
+	game.warp.phase_start -= game.warp.FADE + .1
+	game.warp.update()
+	_check(not game.warp.active() and not game.warp.overlay.visible, "Arrival fades out")
+	game.controls.device = "touch"
+	game.reduced_motion = true
+	if not game.menu_open: game._toggle_menu()
+	await process_frame
+	_tap(chart.opener)
+	for i in 3: await process_frame
+	_tap(chart.planets[planets[0]])
+	_tap(chart.eras[Chronicle.PAST])
+	_tap(chart.launch)
+	_check(not game.menu_open and game.selected_world == planets[0] and history.era == Chronicle.PAST and not game.warp.active() and not game.warp.overlay.visible, "Tap to jump without a flash in reduced motion")
+	var position: Vector3 = game.player.position
+	var goal: Dictionary = game._current_objective()
+	if not game.menu_open: game._toggle_menu()
+	await process_frame
+	_tap(chart.opener)
+	for i in 3: await process_frame
+	_tap(chart.launch)
+	_check(not game.menu_open and position == game.player.position and history.guidance().begins_with("↑ Zeitanker"), "Align the camera without moving")
+	_check(game.objective_text.text == game._objective_hint(goal) and game.timeline_text.visible, "Time guidance keeps the campaign objective")
+	if game.menu_open: game._toggle_menu()
+	game.test_mode = true
+	game.camp_kits.use_door = false
+
 func _run() -> void:
 	game = load("res://main.tscn").instantiate()
 	game.test_mode = true
@@ -75,12 +176,14 @@ func _run() -> void:
 	game.set_physics_process(false)
 	game.display.use_profile(0)
 	history = game.chronicle
+	_check(game.health == game._max_health(game._player_level()), "First arrival starts at the selected class health cap")
 	_check(not game.warp.start(0, Chronicle.PAST) and not game.warp.start(11), "No time jump into campaign or sealed Endworld")
 	_check(not game.warp.start(-1) and not game.warp.start(game.worlds.size()), "Invalid world")
 	var planets := []
 	for i in range(game.worlds.size()):
 		if game.worlds[i].get("group", "") == "planet": planets.append(i)
 	_check(planets.size() == 6 and planets.size() == Chronicle.TALES.size(), "Six planet stories")
+	await _chart(planets)
 	for i in planets:
 		await _visit(i)
 		await process_frame

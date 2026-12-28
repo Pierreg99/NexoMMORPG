@@ -51,7 +51,7 @@ func _run() -> void:
 		game.reduced_motion = false
 		if not require(game._switch_world(index), "Region loads: " + id): return
 		for frame in range(24): await physics_frame
-		if not require(game.player.is_on_floor() and game.health == 100, "Camp stays safe and grounded: " + id): return
+		if not require(game.player.is_on_floor() and game.health == game._max_health(game._player_level()), "Camp stays safe and grounded: " + id): return
 		game.set_physics_process(false)
 		game.set_process(false)
 		game.clock = 4.0

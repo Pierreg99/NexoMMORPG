@@ -21,6 +21,10 @@ on:
       - '.github/workflows/godot-android.yml'
   workflow_dispatch:
     inputs:
+      build_desktop:
+        description: 'Package Windows and Linux x86_64 releases after the runtime checks'
+        type: boolean
+        default: false
       build_android:
         description: 'Export a signed ARM64 development APK after the runtime checks'
         type: boolean
@@ -33,7 +37,7 @@ concurrency:
 jobs:
   runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.6.3'
       GODOT_LINUX_SHA256: d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3
@@ -59,6 +63,8 @@ jobs:
         run: timeout 60s godot --headless --path godot --script res://tests/rules_test.gd
       - name: Check terrain, water and forest resources across all five display profiles
         run: timeout 120s godot --headless --path godot --script res://tests/landscape_test.gd
+      - name: Check fast travel, controller focus and all 24 map destinations
+        run: timeout 180s godot --headless --path godot --script res://tests/map_travel_test.gd
       - name: Check all six planetary timelines and save compatibility
         run: |
           mkdir -p build/godot
@@ -142,3 +148,30 @@ jobs:
             build/android-godot/*.json
             build/android-godot/*.log
           if-no-files-found: warn
+  desktop:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_desktop }}
+    needs: runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: barichello/godot-ci:4.6.3@sha256:d5af2e2b6e0c1e3c4232103578be316856e2215e4273cc17cebb72822eefa29b
+    env:
+      XDG_DATA_HOME: /root/.local/share
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export Windows and Linux release archives
+        run: |
+          if ! command -v python3 >/dev/null; then
+            apt-get update
+            apt-get install --no-install-recommends -y python3
+          fi
+          python3 scripts/export-godot-desktop.py
+      - name: Start the exported Linux client without touching player saves
+        run: timeout 120s build/linux-godot/Nexo.x86_64 --headless --quit-after 3 -- --visual-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexo-godot-desktop
+          path: |
+            build/windows-godot/*.zip*
+            build/linux-godot/*.zip*
+          if-no-files-found: error

@@ -422,7 +422,7 @@ func update() -> void:
 	var now := float(game.clock)
 	if card != null and card.visible:
 		card.now = now
-		if now - card.shown_at > CARD_TIME or game.photo: card.visible = false
+		if now - card.shown_at > CARD_TIME or game.photo or game.menu_open: card.visible = false
 		card.queue_redraw()
 	if badge != null:
 		badge.glow = .5 + .5 * sin(now * 2.2)

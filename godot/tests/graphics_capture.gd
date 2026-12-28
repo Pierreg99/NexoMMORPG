@@ -34,7 +34,7 @@ func _capture() -> void:
 		game.quality = 1
 		if not _require(game._switch_world(index), "Capture region must load."): return
 		for frame in range(24): await physics_frame
-		if not _require(game.player.is_on_floor() and game.health == 100, "Capture camp must have safe terrain contact."): return
+		if not _require(game.player.is_on_floor() and game.health == game._max_health(game._player_level()), "Capture camp must have safe terrain contact."): return
 		game.set_physics_process(false)
 		game.set_process(false)
 		game.clock = 4.0
