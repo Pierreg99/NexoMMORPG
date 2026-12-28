@@ -14,11 +14,13 @@ extends RefCounted
 ## - Mond Selene: a base of habitat domes joined by tubes, a landing pad with a lander, an antenna dish,
 ##   solar arrays and a rocket on its launch tower.
 ## - Xeno Prime: organic pods with glowing slits, twisted spore towers and a ribbed hive dome.
+## Borealis IX, Ferrum, Thalassa and Vespera: see planet_sites.gd for their landmarks.
 ## Near buildings stand 34–110 m from the Nexus, clear of every point of interest, parking spot, patrol
 ## home and of the paths from the camp to the anchors and the portal; landmarks stand 160–620 m out.
 ## Everything standing on the ground is solid. The sky shader draws each realm's moons and planets, the
 ## black sun of Hell, stars, rays, the 22° halo and a rainbow opposite the sun.
 
+const Display = preload("res://scripts/display.gd")
 const PlanetSites = preload("res://scripts/planet_sites.gd")
 const OW = preload("res://scripts/open_world_rules.gd")
 const Architecture = preload("res://scripts/architecture.gd")
@@ -32,12 +34,12 @@ const SKIES := {
 	"hoelle": {"rays": .35, "stars": .12, "bodies": [[3, .075, Vector3.UP, "#0a0204", "#ff6a1a", 0.0]]},
 	"daemonenwelt": {"stars": .5, "bodies": [[0, .22, Vector3(.3, .3, -.9), "#d0262e", "#5a0812", 0.0], [0, .035, Vector3(-.6, .5, -.6), "#e0d0e0", "#9a8aa0", 0.0]]},
 	"fantasia": {"rainbow": 1.0, "stars": .12, "bodies": [[0, .06, Vector3(-.4, .5, -.75), "#ffc8ea", "#d890c8", 0.0], [0, .035, Vector3(-.12, .64, -.76), "#c4f6ff", "#80c0d8", 0.0]]},
-	"selene": {"stars": 1.0, "bodies": [[1, .16, Vector3(-.35, .42, -.84), "#1d4fa8", "#5a8a3e", 0.0]]},
-	"xeno-prime": {"stars": .3, "bodies": [[2, .26, Vector3(.45, .36, -.8), "#d89a5a", "#8a4a6a", .9], [0, .04, Vector3(-.5, .6, -.6), "#a8f0d8", "#5a9a8a", 0.0]]},
-	"borealis": {"stars": .82, "halo": .77, "bodies": [[2, .29, Vector3(-.33, .54, -.88), "#82e9f5", "#4d63a6", 1.0], [0, .065, Vector3(.58, .34, -.74), "#cddddf", "#697a97", 0.0]]},
-	"ferrum": {"stars": .5, "rays": .57, "bodies": [[3, .068, Vector3.UP, "#190b19", "#ff9145", 0.0], [0, .18, Vector3(.46, .4, -.79), "#e08042", "#5a2722", 0.0]]},
-	"thalassa": {"stars": .18, "rainbow": .64, "bodies": [[1, .19, Vector3(.34, .41, -.9), "#166ab4", "#35b883", 0.0], [0, .07, Vector3(-.23, .3, -.9), "#ffe2b4", "#ce9271", 0.0]]},
-	"vespera": {"stars": .85, "bodies": [[2, .32, Vector3(.22, .52, -.86), "#f8be74", "#b56159", 1.0], [0, .043, Vector3(-.46, .44, -.72), "#c3a0ff", "#8364a7", 0.0]]},
+	"selene": {"stars": 1.0, "clouds": 0.0, "bodies": [[1, .16, Vector3(-.35, .42, -.84), "#1d4fa8", "#5a8a3e", 0.0]]},
+	"xeno-prime": {"stars": .3, "clouds": .62, "axis": Vector2(12, 16), "bodies": [[2, .26, Vector3(.45, .36, -.8), "#d89a5a", "#8a4a6a", .9], [0, .04, Vector3(-.5, .6, -.6), "#a8f0d8", "#5a9a8a", 0.0]]},
+	"borealis": {"stars": .82, "clouds": .32, "axis": Vector2(-19, 20), "aurora": true, "halo": .77, "bodies": [[2, .29, Vector3(-.33, .54, -.88), "#82e9f5", "#4d63a6", 1.0], [0, .065, Vector3(.58, .34, -.74), "#cddddf", "#697a97", 0.0]]},
+	"ferrum": {"stars": .5, "clouds": .5, "rays": .57, "bodies": [[3, .068, Vector3.UP, "#190b19", "#ff9145", 0.0], [0, .18, Vector3(.46, .4, -.79), "#e08042", "#5a2722", 0.0]]},
+	"thalassa": {"stars": .18, "clouds": .9, "rainbow": .64, "bodies": [[1, .19, Vector3(.34, .41, -.9), "#166ab4", "#35b883", 0.0], [0, .07, Vector3(-.23, .3, -.9), "#ffe2b4", "#ce9271", 0.0]]},
+	"vespera": {"stars": .85, "clouds": .26, "axis": Vector2(-31, 12), "bodies": [[2, .32, Vector3(.22, .52, -.86), "#f8be74", "#b56159", 1.0], [0, .043, Vector3(-.38, .68, -.75), "#c3a0ff", "#8364a7", 0.0]]},
 }
 
 var game: Node3D
@@ -107,6 +109,17 @@ func build(world: Dictionary, points: Array) -> void:
 ## The realm's moons, planets and light effects in the sky shader (all off for the campaign regions).
 func sky(material: ShaderMaterial, world: Dictionary) -> void:
 	var spec: Dictionary = SKIES.get(str(world.get("structures", "")), {})
+	var is_planet: bool = world.get("group", "") == "planet"
+	material.set_shader_parameter("planetary", is_planet)
+	if is_planet:
+		# Tilt on the sky and opening angle, in degrees. The rings and the
+		# atmosphere rotate about the same axis in the observer's local frame.
+		var axis: Vector2 = spec.get("axis", Vector2(0, 0))
+		var pole := Vector3.UP.rotated(Vector3.RIGHT, -deg_to_rad(axis.y)).rotated(Vector3.BACK, deg_to_rad(axis.x))
+		material.set_shader_parameter("pole", pole)
+		material.set_shader_parameter("cloud_density", float(spec.get("clouds", 1.0)))
+		material.set_shader_parameter("aurora", spec.get("aurora", false))
+		material.set_shader_parameter("desktop_sky", not Display.mobile())
 	var bodies: Array = spec.get("bodies", [])
 	for i in range(2):
 		var key: String = ["body_a_", "body_b_"][i]
@@ -115,7 +128,7 @@ func sky(material: ShaderMaterial, world: Dictionary) -> void:
 			continue
 		var row: Array = bodies[i]
 		var direction: Vector3 = row[2]
-		if world.get("group", "") == "planet":
+		if is_planet:
 			direction = direction.rotated(Vector3.UP, (game.chronicle.era - 1) * .46)
 		material.set_shader_parameter(key + "kind", float(row[0]))
 		material.set_shader_parameter(key + "size", float(row[1]))

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Asset and profile contracts only. Actual rendered frames use landscape_profiles.gd.
 const Flora = preload("res://scripts/biome_flora.gd")
-const CROWNS := {"conifer": 144, "broadleaf": 820}
+const CROWNS := {"conifer": [84, 144], "broadleaf": [280, 820]}
 var failures := 0
 
 func _initialize() -> void:
@@ -71,15 +71,16 @@ func _run() -> void:
 			var mesh: ArrayMesh = meshes[kind]
 			_check(mesh.get_surface_count() == 2, "One trunk and one shared crown surface")
 			var crown: Array = mesh.surface_get_arrays(1)
-			_check(crown[Mesh.ARRAY_VERTEX].size() == CROWNS[kind] * 3, "Crown triangle budget")
+			_check(crown[Mesh.ARRAY_VERTEX].size() == CROWNS[kind][int(detailed)] * 3, "Crown triangle budget")
 			var key := str(kind) + str(detailed)
 			var fingerprint := hash(crown[Mesh.ARRAY_VERTEX])
 			_check(hashes.get(key, fingerprint) == fingerprint, "Stable crown geometry across profile changes")
 			hashes[key] = fingerprint
 			var mat := mesh.surface_get_material(1) as ShaderMaterial
-			_check((mat.shader == Flora.BranchShader) == detailed, "Existing shared tree updates in place")
+			_check(mat.shader == Flora.BranchShader, "Existing shared tree updates in place")
 			_check(mat.get_shader_parameter("motion_enabled") == not game.reduced_motion, "Freeze branches")
-			_check((game.flora.cutouts[kind].get_shader_parameter("branch_map") != null) == detailed, "Release atlas on low")
+			_check(game.flora.cutouts[kind].get_shader_parameter("branch_map") != null, "Compressed canopy on every profile")
+		_check((game.flora.cutouts.grass.get_shader_parameter("branch_map") != null) == detailed, "Opaque grass on low")
 		_check(game.flora.positions == positions, "Keep all vegetation transforms")
 	_check(game._switch_world(2), "Emberforge fixture")
 	game.display.use_profile(3)

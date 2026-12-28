@@ -3,6 +3,8 @@ extends RefCounted
 ## collision builder and reduced-motion handling. Distances are in metres.
 const Chronicle = preload("res://scripts/chronicle.gd")
 
+const Lens = preload("res://shaders/chronolens.gdshader")
+
 static func build(kit: RefCounted, id: String) -> void:
 	var history: Chronicle = kit.game.chronicle
 	var restored := history.stage(id) >= history.era
@@ -49,6 +51,20 @@ static func _anchor(kit: RefCounted, history: Chronicle, id: String, restored: b
 		kit._spin(gyro, Vector3.UP, .48)
 		kit._bob(gyro, .14, 1.2)
 	kit._spin(dial, Vector3.BACK, .055)
+	# Keep the engraved dial facing the arch, independent of the spinning rings.
+	# In the decorative layer it never seals the walkable centre with a collider.
+	var face := QuadMesh.new()
+	face.size = Vector2.ONE * 3.28
+	var material := ShaderMaterial.new()
+	material.shader = Lens
+	material.set_shader_parameter("era", float(phase))
+	material.set_shader_parameter("motion_enabled", not kit.game.reduced_motion)
+	var holder: Node3D = kit._float(site, Vector3(0, 2.18, .025))
+	var disc: MeshInstance3D = kit._add(holder, face, Transform3D.IDENTITY, material)
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.visibility_range_end = 75.0
+	kit.game.quantum_fields.append(material)
+	history.lens = material
 	history.bind(site, lamp)
 
 ## Radio array built in the ice. Only the old receiving dishes survive when

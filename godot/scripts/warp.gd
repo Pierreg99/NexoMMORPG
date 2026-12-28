@@ -58,7 +58,10 @@ func start(index: int, era: int = Chronicle.PRESENT) -> bool:
 	target_era = era
 	arrived = false
 	phase_start = now()
-	var tint := Color(str(game.worlds[index].accent)) if era == Chronicle.PRESENT else Color(Chronicle.LIGHT[era])
+	var origin: int = game.chronicle.era if index == game.selected_world else Chronicle.PRESENT
+	var direction := signf(float(era - origin))
+	material.set_shader_parameter("direction", direction)
+	var tint := Color(str(game.worlds[index].accent)) if direction == 0.0 else Color(Chronicle.LIGHT[era])
 	material.set_shader_parameter("tint", tint)
 	material.set_shader_parameter("progress", 0.0)
 	overlay.visible = true

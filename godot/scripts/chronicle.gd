@@ -49,6 +49,7 @@ var stages := {}
 var beacon: Node3D
 var caption: Label3D
 var signal_light: StandardMaterial3D
+var lens: ShaderMaterial
 
 func _init(owner: Node3D) -> void:
 	game = owner
@@ -103,6 +104,7 @@ func environment(base: Dictionary) -> Dictionary:
 	beacon = null
 	caption = null
 	signal_light = null
+	lens = null
 	if not TALES.has(str(base.id)) or era == PRESENT: return base
 	var world := base.duplicate()
 	var dawn := era == PAST
@@ -142,19 +144,61 @@ func _update_beacon() -> void:
 	caption.modulate = tint.lightened(.3)
 	signal_light.emission = tint
 	signal_light.albedo_color = tint.darkened(.4)
+	if lens != null:
+		lens.set_shader_parameter("tint", tint)
+		lens.set_shader_parameter("stage", float(stage(planet)))
 
 func markers() -> Array:
 	if not is_instance_valid(beacon): return []
 	return [[beacon.global_position, caption.modulate, 6.0, "Zeitanker · " + str(TALES[id()].sites[era])]]
 
+func can_guide() -> bool:
+	return is_instance_valid(beacon) and not game.warp.active() and not game.dungeons.inside() \
+		and not game.vehicles.driving() and not game.aircraft.flying() and not game.riding.riding()
+
+## Campaign guidance stays in the gold row. This second bearing is useful
+## until the context prompt takes over, or the traveler is back home.
+func guidance() -> String:
+	if not can_guide() or _near(): return ""
+	var step := stage(id())
+	if step == ERAS.size() and era == PRESENT: return ""
+	var at := beacon.global_position
+	var goal: String = str(TALES[id()].sites[era]) if step == era else "Sprung zur " + ERAS[step if step < ERAS.size() else PRESENT]
+	return "%s Zeitanker · %s · %.0f m" % [game._bearing(at), goal, game.player.position.distance_to(at)]
+
+func look_at_anchor() -> void:
+	if not can_guide(): return
+	var aim: Vector3 = beacon.global_position - game.player.position
+	var distance := Vector2(aim.x, aim.z).length()
+	if distance > .1:
+		game.camera_rig.rotation.y = atan2(-aim.x, -aim.z)
+		# Sight the dial above the 1.5 m camera pivot, even after a steep climb.
+		game.camera_pitch.rotation.x = clampf(atan2(aim.y + .68, distance), -.95, .35)
+		game.looked_at = game.clock
+	game.notice = "Zeitanker · " + str(TALES[id()].sites[era])
+	game.immersion_wake = game.clock
+	if game.menu_open: game._toggle_menu()
+
 func _near() -> bool:
 	return is_instance_valid(beacon) and not game.warp.active() and game.player.position.distance_to(beacon.global_position) <= REACH
+
+# Wait for the player to make room instead of losing a one-time reward on reload.
+func _capacity_hint() -> String:
+	var relic := str(game.worlds[game.selected_world].material)
+	if int(game.inventory.get(relic, 0)) >= game.MAX_STACK:
+		return "Stapel voll · Verkaufe 1× " + str(game.realm_items[relic].name)
+	if game.gold > game.MAX_GOLD - REWARD_GOLD:
+		return "Goldlimit · Gib vor der Abholung etwas Gold aus"
+	return ""
 
 func prompt() -> String:
 	if not _near(): return ""
 	var step := stage(id())
 	if step == ERAS.size():
 		return "Zeitlinie gesichert" if era == PRESENT else "E / Y · Zur Gegenwart"
+	if step == FUTURE and era == FUTURE:
+		var hint := _capacity_hint()
+		if not hint.is_empty(): return hint
 	return "E / Y · " + (str(TALES[id()].actions[era]) if step == era else "Sprung · " + ERAS[step])
 
 func interact() -> bool:
@@ -168,6 +212,11 @@ func interact() -> bool:
 		if target != era: game.warp.start(game.selected_world, target)
 		else: game.notice = TALES[planet].end
 		return true
+	if era == FUTURE:
+		var hint := _capacity_hint()
+		if not hint.is_empty():
+			game.notice = hint
+			return true
 	stages[planet] = step + 1
 	_update_beacon()
 	if era == FUTURE:

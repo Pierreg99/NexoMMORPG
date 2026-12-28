@@ -16,6 +16,7 @@ var globe: ShaderMaterial
 var planet_title: Label
 var summary: Label
 var mission: Label
+var hint: Label
 var launch: Button
 
 func setup(owner: Node3D) -> void:
@@ -24,6 +25,7 @@ func setup(owner: Node3D) -> void:
 	add_theme_constant_override("separation", 6)
 	opener = game._button("", self, _toggle)
 	opener.add_theme_color_override("font_color", Holo.GOLD)
+	opener.custom_minimum_size.y = 48
 	panel = VBoxContainer.new()
 	panel.visible = false
 	panel.add_theme_constant_override("separation", 6)
@@ -59,17 +61,25 @@ func setup(owner: Node3D) -> void:
 	var phases := HBoxContainer.new()
 	panel.add_child(phases)
 	for i in range(Chronicle.ERAS.size()):
-		eras.append(_choice(Chronicle.ERAS[i], phases, choose_era.bind(i)))
+		var era_button := _choice(Chronicle.ERAS[i], phases, choose_era.bind(i))
+		var tint := Color(Chronicle.LIGHT[i])
+		era_button.add_theme_stylebox_override("pressed", Holo._button(Color(tint, .26), tint, 2))
+		era_button.add_theme_stylebox_override("hover_pressed", Holo._button(Color(tint, .31), tint, 2))
+		eras.append(era_button)
 	mission = game._label("", panel, 14)
 	launch = game._button("", panel, _launch)
-	var hint: Label = game._label("Am Zeitanker interagieren. Die Aktion in jeder Epoche verändert die nächste. Rucksack und Kampagne reisen mit.", panel, 13)
+	launch.custom_minimum_size.y = 48
+	launch.add_theme_font_size_override("font_size", 15)
+	hint = game._label("", panel, 13)
 	hint.add_theme_color_override("font_color", Holo.MUTED)
 	visible = selected >= 0
 	sync()
 
 func _choice(text: String, parent: Control, handler: Callable) -> Button:
 	var button: Button = game._button(text, parent, handler)
-	button.add_theme_font_size_override("font_size", 13)
+	button.custom_minimum_size.y = 48
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 	button.add_theme_color_override("font_pressed_color", Color.WHITE)
 	button.toggle_mode = true
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -78,7 +88,14 @@ func _choice(text: String, parent: Control, handler: Callable) -> Button:
 func _toggle() -> void:
 	panel.visible = not panel.visible
 	sync()
-	if panel.visible and game.controls.device == "pad": planets[selected].grab_focus()
+	if not panel.visible: return
+	# Wait for the grid to have real coordinates. Otherwise the first gamepad
+	# focus can be clipped and the launch button can fall below the phone screen.
+	await get_tree().process_frame
+	if not panel.is_visible_in_tree(): return
+	var scroll := game.menu_tabs.get_current_tab_control() as ScrollContainer
+	scroll.ensure_control_visible(panel)
+	if game.controls.device == "pad": planets[selected].grab_focus()
 
 func sync() -> void:
 	if selected == -1: return
@@ -89,7 +106,7 @@ func choose_planet(index: int) -> void:
 	if not planets.has(index): return
 	selected = index
 	var step: int = game.chronicle.stage(str(game.worlds[index].id))
-	choose_era(step if step < 3 else Chronicle.PRESENT)
+	choose_era(step if step < Chronicle.ERAS.size() else Chronicle.PRESENT)
 
 func choose_era(phase: int) -> void:
 	if not game.chronicle.supports(selected, phase): return
@@ -102,8 +119,12 @@ func choose_era(phase: int) -> void:
 	var completed := 0
 	for index in planets:
 		planets[index].set_pressed_no_signal(index == selected)
-		if history.stage(str(game.worlds[index].id)) == 3: completed += 1
-	for i in range(eras.size()): eras[i].set_pressed_no_signal(i == era)
+		var done := history.stage(str(game.worlds[index].id)) == Chronicle.ERAS.size()
+		if done: completed += 1
+		planets[index].text = ("✓ " if done else "") + str(game.worlds[index].name)
+	for i in range(eras.size()):
+		eras[i].set_pressed_no_signal(i == era)
+		eras[i].text = ("✓ " if i < step else "") + str(Chronicle.ERAS[i])
 	opener.text = "Zeitreise   ·   %d/%d Zeitlinien   %s" % [completed, planets.size(), "−" if panel.visible else "+"]
 	planet_title.text = str(world.name).to_upper()
 	planet_title.add_theme_color_override("font_color", Color(world.accent).lightened(.28))
@@ -114,11 +135,25 @@ func choose_era(phase: int) -> void:
 	globe.set_shader_parameter("rings", planet in ["borealis", "vespera"])
 	globe.set_shader_parameter("planet_seed", float(selected) * 13.42)
 	globe.set_shader_parameter("era", float(era))
-	mission.text = "%s  ·  %d/3\n%s" % [tale.sites[era], step, history.next_action(planet)]
-	launch.disabled = game.selected_world == selected and history.era == era
-	launch.text = "Du bist hier" if launch.disabled else "Sprung nach %s · %s" % [world.name, Chronicle.ERAS[era]]
+	var here: bool = game.selected_world == selected and history.era == era
+	var phase_color := Color(Chronicle.LIGHT[era]).lightened(.28)
+	mission.add_theme_color_override("font_color", phase_color)
+	var instruction: String = tale.actions[era]
+	if step == Chronicle.ERAS.size():
+		instruction = tale.end
+	elif step != era:
+		instruction = "Weiter in der %s · %s" % [Chronicle.ERAS[step], tale.sites[step]]
+	mission.text = "Zeitanker · %s   ·   %d/3\n%s" % [tale.sites[era], step, instruction]
+	launch.disabled = here and not history.can_guide()
+	if here:
+		launch.text = "Du bist hier" if launch.disabled else "Kamera zum Zeitanker ausrichten"
+	else:
+		launch.text = "Sprung nach %s · %s" % [world.name, Chronicle.ERAS[era]]
+	hint.text = "Am Zeitanker zu Fuß interagieren. Rucksack und Fortschritt bleiben in jeder Epoche erhalten."
 
 func _launch() -> void:
-	if game.warp.start(selected, era):
-		panel.visible = false
-		sync()
+	if game.selected_world == selected and game.chronicle.era == era:
+		game.chronicle.look_at_anchor()
+	elif not game.warp.start(selected, era): return
+	panel.visible = false
+	sync()
