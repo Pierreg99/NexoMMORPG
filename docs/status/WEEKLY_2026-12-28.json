@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-28",
+  "capturedAtUtc": "2026-12-28T18:14:12+00:00",
+  "week": {
+    "from": "2026-12-28",
+    "to": "2027-01-03"
+  },
+  "source": {
+    "commit": "25bbf28bbe4a7fe122845aee60b9107bb7f56379",
+    "branch": "automation/weekly-2026-12-28",
+    "workingTreeHasChanges": false,
+    "changedEntries": 0,
+    "commitHistoryAvailable": true
+  },
+  "counts": {
+    "browserRegions": 8,
+    "catalogAndPilotModels": 46,
+    "categories": {
+      "avatar": 4,
+      "creature": 15,
+      "mount": 3,
+      "prop": 7,
+      "fauna": 4,
+      "item": 13
+    },
+    "unrealWorldDefinitions": 12,
+    "unrealModelRecords": 46,
+    "unrealAbilityDefinitions": 9,
+    "runtimePalettePresets": 100,
+    "fullSkinConcepts": 100,
+    "miniSkinConcepts": 100,
+    "preparedLocalFbxRecords": 0,
+    "generatedLocalUnrealMaps": 0
+  },
+  "worlds": [
+    {
+      "id": "auralis",
+      "name": "Auralis Basin"
+    },
+    {
+      "id": "frostspire",
+      "name": "Frostspire Peaks"
+    },
+    {
+      "id": "emberforge",
+      "name": "Emberforge Range"
+    },
+    {
+      "id": "tideglass",
+      "name": "Tideglass Isles"
+    },
+    {
+      "id": "verdant",
+      "name": "Verdant Canopy"
+    },
+    {
+      "id": "umbral",
+      "name": "Umbral Mire"
+    },
+    {
+      "id": "sunscar",
+      "name": "Sunscar Expanse"
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial Reaches"
+    },
+    {
+      "id": "hyper-dimension",
+      "name": "Hyper Dimension"
+    },
+    {
+      "id": "quantum-realms",
+      "name": "Quantum Realms"
+    },
+    {
+      "id": "devil-haze-sky",
+      "name": "Devil Haze Sky"
+    },
+    {
+      "id": "endworld",
+      "name": "Endworld"
+    }
+  ],
+  "unreal": {
+    "targetVersion": "5.6",
+    "editorDetected": false,
+    "moduleBuild": "unverified",
+    "editorRuntime": "unverified",
+    "multiplayerRuntime": "unverified",
+    "physicalDevices": "unverified"
+  },
+  "checks": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iunreal/Source/NexoMMORPG/Public",
+        "unreal/Tests/rules.cpp",
+        "-o",
+        "/tmp/nexo-weekly-iew4erc_/nexo-rules"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "",
+      "name": "Portable C++-Spielregeln kompilieren"
+    },
+    {
+      "command": [
+        "<temporary native rules executable>"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "PASS native terrain, bounded walkable slopes, distance checks, unique anchors/rewards, cooldowns and the 30-level experience curve\n",
+      "name": "Portable C++-Spielregeln ausführen"
+    },
+    {
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "unreal/Tests/test_data.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "test_abilities (__main__.MigrationData.test_abilities) ... ok\ntest_balance (__main__.MigrationData.test_balance) ... ok\ntest_dragons_if_present (__main__.MigrationData.test_dragons_if_present) ... ok\ntest_dungeons_if_present (__main__.MigrationData.test_dungeons_if_present) ... ok\ntest_heroes_if_present (__main__.MigrationData.test_heroes_if_present) ... ok\ntest_models (__main__.MigrationData.test_models) ... ok\ntest_prepared_fbx_if_present (__main__.MigrationData.test_prepared_fbx_if_present) ... skipped 'Prepared FBX sources absent; asset conversion not checked'\ntest_skin_scope (__main__.MigrationData.test_skin_scope) ... ok\ntest_story_if_present (__main__.MigrationData.test_story_if_present) ... ok\ntest_superpowers_if_present (__main__.MigrationData.test_superpowers_if_present) ... ok\ntest_vehicles_if_present (__main__.MigrationData.test_vehicles_if_present) ... ok\ntest_worlds (__main__.MigrationData.test_worlds) ... ok\ntest_worldscale (__main__.MigrationData.test_worldscale) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.089s\n\nOK (skipped=1)\n",
+      "name": "Unreal-Migrationsdaten und Quellprüfsummen"
+    },
+    {
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+        "scripts/update-project-status.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "output": "README status matches the committed migration catalogs; no engine test inferred.\n",
+      "name": "README-Status entspricht den Daten"
+    }
+  ],
+  "dataReadErrors": [],
+  "commitWindow": {
+    "daysIncludingReportDate": 7,
+    "maximumListedCommits": 30
+  },
+  "commitsLastSevenDays": [
+    {
+      "sha": "25bbf28",
+      "date": "2026-12-28",
+      "subject": "Merge pull request #73 from Pierreg99/codex/godot-planetary-expeditions"
+    },
+    {
+      "sha": "4b4b246",
+      "date": "2026-12-28",
+      "subject": "Document planetary expeditions, matched landscape captures and platform builds"
+    },
+    {
+      "sha": "520cbc7",
+      "date": "2026-12-28",
+      "subject": "Show orbital previews and anchor timelines without obscuring the travel controls"
+    },
+    {
+      "sha": "71bb965",
+      "date": "2026-12-28",
+      "subject": "Detail the polar dishes, foundries, lighthouse and moving orrery"
+    },
+    {
+      "sha": "6fef06b",
+      "date": "2026-12-28",
+      "subject": "Package verified Windows and Linux archives and test travel controls in CI"
+    },
+    {
+      "sha": "2d6b515",
+      "date": "2026-12-28",
+      "subject": "Refine planetary skies and foliage, guide travelers to safe anchors and preserve full-inventory rewards"
+    },
+    {
+      "sha": "0d82f47",
+      "date": "2026-12-28",
+      "subject": "Validate all 24 heightfields against the two shared catalogs and C++ probes"
+    },
+    {
+      "sha": "3d9bb82",
+      "date": "2026-12-28",
+      "subject": "Merge pull request #68 from Pierreg99/feat/n5-qa-screenshots-gallery-refresh"
+    },
+    {
+      "sha": "b9ecaec",
+      "date": "2026-12-28",
+      "subject": "Merge pull request #70 from Pierreg99/codex/godot-landscape-realism"
+    },
+    {
+      "sha": "e42d99e",
+      "date": "2026-12-27",
+      "subject": "Expand Godot landscapes, four planets and six playable timelines for PC and Android"
+    },
+    {
+      "sha": "d0c5464",
+      "date": "2026-12-27",
+      "subject": "chore(n5): add verified live screenshots and refresh gallery index (685 images)"
+    },
+    {
+      "sha": "2ad2913",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #67 from Pierreg99/feat/n4-avatars-mounts-hud"
+    },
+    {
+      "sha": "9831989",
+      "date": "2026-12-27",
+      "subject": "feat(n4): 3D GLB Avatar & Skin Switcher, Dragon Mounts & Companions, and MMORPG HUD"
+    },
+    {
+      "sha": "952468e",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #66 from Pierreg99/feat/n3-progression-inventory-quests"
+    },
+    {
+      "sha": "2c515a4",
+      "date": "2026-12-27",
+      "subject": "feat(n3): RPG Progression, Inventory & Gear, Quests, Crafting Workbench & Versioned Local Save"
+    },
+    {
+      "sha": "666f4aa",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #65 from Pierreg99/feat/n2-combat-overdrive-bosses"
+    },
+    {
+      "sha": "fdfb43c",
+      "date": "2026-12-27",
+      "subject": "feat(n2): Action Combat, 6-Slot Skill Hotbar, Precision Overdrive & Dragon Boss Encounters"
+    },
+    {
+      "sha": "d0f7a9e",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #64 from Pierreg99/feat/n1-world-minimap-daynight"
+    },
+    {
+      "sha": "648f5c6",
+      "date": "2026-12-27",
+      "subject": "Merge remote-tracking branch 'origin/main' into feat/n1-world-minimap-daynight"
+    },
+    {
+      "sha": "b03f0c0",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #63 from Pierreg99/feat/picture-gallery"
+    },
+    {
+      "sha": "890eba6",
+      "date": "2026-12-27",
+      "subject": "feat(n1): world region portals, live minimap, world-map overlay & dynamic day/night weather"
+    },
+    {
+      "sha": "62ea30b",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #62 from Pierreg99/grok-build/asset-interactions"
+    },
+    {
+      "sha": "fff508e",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #61 from Pierreg99/automation/weekly-2026-12-07"
+    },
+    {
+      "sha": "53cc82d",
+      "date": "2026-12-27",
+      "subject": "Merge pull request #60 from Pierreg99/automation/weekly-2026-11-02"
+    },
+    {
+      "sha": "74fdf33",
+      "date": "2026-12-27",
+      "subject": "fix(gallery): restore full README.md from main and keep only Picture Gallery link"
+    },
+    {
+      "sha": "4659379",
+      "date": "2026-12-27",
+      "subject": "feat(gallery): add full Picture Gallery with auto-indexer, filters & lightbox"
+    }
+  ],
+  "scope": "Repository snapshot, portable native rules and data checks. No Unreal module, editor, networking or device acceptance is inferred."
+}
