@@ -311,6 +311,7 @@ func _ready() -> void:
 	heroes = Heroes.new(self)
 	heroes.classes = class_styles
 	heroes.select(selected_class)
+	health = _max_health(_player_level())
 	open_world = OpenWorld.new(self)
 	fx = PowerFX.new(self)
 	skill_fx = SkillFX.new(self, fx)
@@ -3386,6 +3387,7 @@ func _layout_ui() -> void:
 	restore_button.size = menu_button.size
 	menu.position = Vector2(maxf(left_edge, right_edge - 460), top_edge + 60)
 	menu.size = Vector2(minf(460, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
+	star_chart.layout_preview()
 	shop.position = menu.position
 	shop.size = menu.size
 	var map_size := clampf(size.y * .26, 96, 160)
@@ -3511,10 +3513,11 @@ func _refresh_ui() -> void:
 	_refresh_instruments(objective, max_health, touch)
 	hud.reset_size()
 	for i in range(anchor_nodes.size()): anchor_nodes[i].scale.y = .6 if bits & (1 << i) else 1.7
-	hud.visible = not photo
+	hud.visible = not photo and not menu_open
+	if (menu_open or photo) and territories.card != null: territories.card.visible = false
 	hotbar_view.visible = not photo and not menu_open and not touch
 	compass.visible = not photo and not menu_open and compass.size.x >= 160
-	menu_button.visible = not photo
+	menu_button.visible = not photo and not menu_open
 	map_button.visible = not photo and not menu_open
 	restore_button.visible = photo
 	restore_button.text = "Zurück zum Spiel"

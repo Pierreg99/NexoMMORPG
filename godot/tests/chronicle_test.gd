@@ -116,6 +116,16 @@ func _chart(planets: Array) -> void:
 	_pad(JOY_BUTTON_A)
 	for i in 3: await process_frame
 	_check(chart.panel.visible and root.gui_get_focus_owner() == chart.planets[planets[0]], "Open the planet grid with the controller")
+	_check(not game.hud.visible and not game.territories.card.visible, "Arrival and status do not overlap Reise")
+	_check(chart.preview.is_visible_in_tree() and not chart.preview.get_global_rect().intersects(game.menu.get_global_rect()), "Timeline sits beside Reise")
+	# Simulate safe insets leaving too little room for a second panel.
+	var original_menu_position: Vector2 = game.menu.position
+	game.menu.position.x = game.hud.position.x + 450
+	chart.layout_preview()
+	_check(not chart.preview.visible and chart.disc.is_visible_in_tree(), "Fallback portrait on narrow screens")
+	game.menu.position = original_menu_position
+	chart.layout_preview()
+	for i in 2: await process_frame
 	for button in chart.planets.values() + chart.eras + [chart.launch]:
 		var rect: Rect2 = button.get_global_rect()
 		_check(rect.size.y >= 48 and game.menu_tabs.get_child(0).get_global_rect().encloses(rect), "Planet chart fits the scroll area: " + button.text)
@@ -126,7 +136,7 @@ func _chart(planets: Array) -> void:
 	_check(chart.selected == planets[-1] and chart.era == Chronicle.FUTURE and game.selected_world == previous, "Browsing does not jump")
 	_pad(JOY_BUTTON_DPAD_DOWN)
 	_pad(JOY_BUTTON_A)
-	_check(not game.menu_open and not chart.panel.visible and game.warp.active() and game.warp.overlay.visible, "Animated launch closes Reise")
+	_check(not game.menu_open and not chart.panel.visible and not chart.preview.visible and game.warp.active() and game.warp.overlay.visible, "Animated launch closes Reise")
 	_check(not game.warp.start(planets[1]), "Block competing jumps")
 	game.warp.phase_start -= game.warp.RISE + .1
 	game.warp.update()
@@ -166,6 +176,7 @@ func _run() -> void:
 	game.set_physics_process(false)
 	game.display.use_profile(0)
 	history = game.chronicle
+	_check(game.health == game._max_health(game._player_level()), "First arrival starts at the selected class health cap")
 	_check(not game.warp.start(0, Chronicle.PAST) and not game.warp.start(11), "No time jump into campaign or sealed Endworld")
 	_check(not game.warp.start(-1) and not game.warp.start(game.worlds.size()), "Invalid world")
 	var planets := []

@@ -8,7 +8,7 @@ const SITES := {
 	"ferrum": ["Schmelzwerk 1", 23.0, 5.5, 9.2, .46],
 	"thalassa": ["Gezeitenturm", 31.0, 6.9, 12.0, -.52],
 	"vespera": ["Große Sonnenuhr", 25.0, 3.3, 10.1, .41],
-	"selene": ["Basis Selene", 27.0, 4.5, 6.4, .36],
+	"selene": ["Basis Selene", 24.0, 8.3, 5.2, -.28],
 	"xeno-prime": ["Alienkapsel", 17.0, 4.0, 6.0, -.38],
 }
 var out := ProjectSettings.globalize_path("res://../build/expeditions")

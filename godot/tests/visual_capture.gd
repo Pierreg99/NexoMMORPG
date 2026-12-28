@@ -30,7 +30,7 @@ func _capture() -> void:
 		if not _require(game._switch_world(index), "Cannot select the capture world."): return
 		for frame in range(35):
 			await process_frame
-			if not _require(game.health == 100, "The expedition camp must remain safe while viewing or loading."): return
+			if not _require(game.health == game._max_health(game._player_level()), "The expedition camp must remain safe while viewing or loading."): return
 		if not _require(game.player.is_on_floor(), "Player must contact the actual terrain collision."): return
 		# The large regions stream their terrain as patches; the first patch stands for all of them.
 		var terrain: MeshInstance3D = null
