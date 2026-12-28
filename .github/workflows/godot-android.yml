@@ -33,7 +33,7 @@ concurrency:
 jobs:
   runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       GODOT_VERSION: '4.6.3'
       GODOT_LINUX_SHA256: d0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3
@@ -57,36 +57,54 @@ jobs:
           timeout 300s godot --headless --path godot --import
       - name: Check terrain, progression and cooldown rules
         run: timeout 60s godot --headless --path godot --script res://tests/rules_test.gd
-      - name: Exercise the actual Godot game and all twelve worlds
+      - name: Check terrain, water and forest resources across all five display profiles
+        run: timeout 120s godot --headless --path godot --script res://tests/landscape_test.gd
+      - name: Check all six planetary timelines and save compatibility
+        run: |
+          mkdir -p build/godot
+          set -o pipefail
+          timeout 300s godot --headless --path godot --script res://tests/chronicle_test.gd -- --chronicle-report="$PWD/build/godot/chronicle-report.json" 2>&1 | tee build/godot/chronicle.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('build/godot/chronicle-report.json').read_text())
+          assert report['status']=='pass' and len(report['planets'])==6
+          assert all(row['eras']==3 for row in report['planets'])
+          assert 'ERROR:' not in Path('build/godot/chronicle.log').read_text()
+          PY
+      - name: Exercise the actual Godot game and all 24 worlds
         run: |
           mkdir -p build/godot
           rm -f build/godot/runtime-smoke.json
-          timeout 240s godot --headless --path godot -- --smoke-test --smoke-report="$PWD/build/godot/runtime-smoke.json"
+          set -o pipefail
+          timeout 360s godot --headless --path godot -- --smoke-test --smoke-report="$PWD/build/godot/runtime-smoke.json" 2>&1 | tee build/godot/runtime-smoke.log
           python3 - <<'PY'
           import json
           from pathlib import Path
           report=json.loads(Path('build/godot/runtime-smoke.json').read_text())
-          assert report['status']=='pass' and len(report['worlds'])==12
+          assert report['status']=='pass' and len(report['worlds'])==24
+          log=Path('build/godot/runtime-smoke.log').read_text()
+          assert 'SCRIPT ERROR:' not in log and 'ERROR:' not in log
           PY
       - name: Complete the twelve-region campaign through gameplay methods
         run: |
           rm -f build/godot/campaign-report.json
-          timeout 120s godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report="$PWD/build/godot/campaign-report.json"
+          timeout 240s godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report="$PWD/build/godot/campaign-report.json"
           python3 - <<'PY'
           import json
           from pathlib import Path
           report=json.loads(Path('build/godot/campaign-report.json').read_text())
-          assert report['status']=='pass' and report['essence']==600
+          assert report['status']=='pass' and report['worldCount']==12 and report['essence']==600
           PY
       - name: Build every region's Worldscale flora and walk to all objectives
         run: |
           rm -f build/godot/worldscale-report.json
-          timeout 300s godot --headless --path godot --script res://tests/worldscale_test.gd -- --worldscale-report="$PWD/build/godot/worldscale-report.json"
+          timeout 600s godot --headless --path godot --script res://tests/worldscale_test.gd -- --worldscale-report="$PWD/build/godot/worldscale-report.json"
           python3 - <<'PY'
           import json
           from pathlib import Path
           report=json.loads(Path('build/godot/worldscale-report.json').read_text())
-          assert report['status']=='pass' and len(report['worlds'])==12
+          assert report['status']=='pass' and len(report['worlds'])==24
           assert all(row['walkedTargets']==4 for row in report['worlds'])
           PY
       - uses: actions/upload-artifact@v4

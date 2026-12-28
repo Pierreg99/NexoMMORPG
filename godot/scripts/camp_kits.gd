@@ -35,6 +35,10 @@ const THEMES := {
 	"fantasia": ["mushroom", "#f2e6cc", "#e05aa8", "#ffd27a", "Oberon", "Feenkönig", "Alles hier ist ein wenig verzaubert, auch du."],
 	"selene": ["lander", "#e8ecf2", "#7fb8ff", "#9fc8ff", "Vega", "Kommandantin", "Spring nicht zu weit. Wirklich nicht."],
 	"xeno-prime": ["dome", "#5a3a7a", "#7aff6a", "#7aff6a", "Xa'thul", "Schwarmbote", "Der Schwarm sieht dich, bevor du ihn siehst."],
+	"borealis": ["lander", "#bccada", "#335e80", "#79e5df", "Runa", "Eisforscherin", "Der Zeitanker empfängt noch die Stimmen der ersten Expedition."],
+	"ferrum": ["forge", "#3b3233", "#9d4929", "#ff9141", "Orun", "Gießer", "Das Kühlventil ist vor dem Ausbruch noch intakt."],
+	"thalassa": ["boathouse", "#c5ab86", "#226b75", "#6cedd3", "Marea", "Lotsin", "Wenn du die Linse suchst, reise vor die große Flut zurück."],
+	"vespera": ["observatory", "#d4a778", "#6e4071", "#ffd99a", "Senn", "Kartograf", "Die Sonnenuhr wartet seit Jahrhunderten auf ihren Zeiger."],
 }
 
 var game: Node3D
@@ -115,6 +119,7 @@ func _blockers(points: Array) -> Array:
 	for spot in game.vehicles._spots(): rows.append([spot[0] as Vector2, 4.5])
 	for spot in game.aircraft._spots(2): rows.append([spot[0] as Vector2, 9.0])
 	for home in game._patrol_homes(): rows.append([home as Vector2, 6.0])
+	for site in game.realm_sets.taken: rows.append([site[0], float(site[1]) + 1.0])
 	return rows
 
 ## Beside the camp, away from the portal side, on flat dry ground clear of everything around.
@@ -125,7 +130,8 @@ func _site(points: Array) -> Variant:
 	for target in OW.ANCHORS + [OW.PORTAL]: trails.append([OW.CAMP, target as Vector2])
 	var field: Variant = game.terrain_field
 	var water := float(field.water_level) if field != null and field.has_water() else -INF
-	for r in [13.0, 16.0, 11.0, 19.0, 22.0]:
+	# Use a wider arc on crowded landing sites, keeping every clearance check.
+	for r in [13.0, 16.0, 11.0, 19.0, 22.0, 24.0, 27.0, 29.0]:
 		for degrees in [180.0, 155.0, 205.0, 130.0, 230.0, 105.0, 255.0, 80.0, 280.0]:
 			var a := deg_to_rad(degrees)
 			var p: Vector2 = OW.CAMP + Vector2(cos(a), sin(a)) * r

@@ -112,7 +112,7 @@ func reset() -> void:
 	game.notice = "Tastenbelegung zurückgesetzt."
 
 static func key_name(physical: int) -> String:
-	var logical := DisplayServer.keyboard_get_keycode_from_physical(physical)
+	var logical := KEY_NONE if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(physical)
 	var text := OS.get_keycode_string(logical if logical != KEY_NONE else physical)
 	return {"Space": "Leertaste", "Shift": "Shift", "Ctrl": "Strg", "Escape": "Esc", "Tab": "Tab", "Up": "↑", "Down": "↓", "Left": "←", "Right": "→"}.get(text, text)
 

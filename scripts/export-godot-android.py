@@ -141,11 +141,22 @@ def main() -> int:
                 abis = sorted({name.split("/")[1] for name in names if name.startswith("lib/") and name.endswith(".so")})
                 if abis != ["arm64-v8a"]:
                     raise RuntimeError("APK must contain only ARM64 native libraries, found: " + repr(abis))
-                for name in ["worlds", "models", "skins", "abilities", "overdrive", "worldscale"]:
+                for name in ["worlds", "models", "skins", "abilities", "overdrive", "worldscale",
+                             "realms", "connections", "terrain"]:
                     relative = f"Data/{name}.json"
                     exported = archive.read("assets/" + relative)
                     if exported != (project / relative).read_bytes():
                         raise RuntimeError("APK contains stale or mismatched catalog " + relative)
+                worlds = json.loads(archive.read("assets/Data/worlds.json"))["worlds"]
+                realms = json.loads(archive.read("assets/Data/realms.json"))["realms"]
+                regions = json.loads(archive.read("assets/Data/terrain.json"))["regions"]
+                if set(regions) != {world["id"] for world in worlds + realms}:
+                    raise RuntimeError("The terrain catalog must cover every world")
+                for region in regions:
+                    relative = f"Data/terrain/{region}.bin.gz"
+                    if archive.read("assets/" + relative) != (project / relative).read_bytes():
+                        raise RuntimeError("APK contains a stale heightfield: " + relative)
+                report["heightfieldsVerified"] = sorted(regions)
                 models = json.loads(archive.read("assets/Data/models.json"))["models"]
                 for model in models:
                     metadata = archive.read("assets/Assets/Models/" + model["id"] + ".glb.import").decode("utf-8")
@@ -161,8 +172,21 @@ def main() -> int:
                     if not imported or archive.read("assets/" + imported.group(1)) != (project / imported.group(1)).read_bytes():
                         raise RuntimeError("APK is missing or contains a stale architecture texture: " + relative)
                     report["architectureTexturesVerified"].append(relative)
+                report["landscapeTexturesVerified"] = []
+                manifest = "landscape/manifest.json"
+                if archive.read("assets/" + manifest) != (project / manifest).read_bytes():
+                    raise RuntimeError("APK contains a stale landscape manifest")
+                for name in sorted(json.loads(archive.read("assets/" + manifest))["files"]):
+                    relative = "landscape/" + name
+                    metadata = archive.read("assets/" + relative + ".import").decode("utf-8")
+                    imported = re.search(r'path(?:\.etc2)?="res://([^"]+)"', metadata)
+                    if not imported or archive.read("assets/" + imported.group(1)) != (project / imported.group(1)).read_bytes():
+                        raise RuntimeError("APK is missing or contains a stale landscape texture: " + relative)
+                    report["landscapeTexturesVerified"].append(relative)
                 report["bundledShaderResourcesVerified"] = []
-                for shader in sorted((project / "shaders").glob("*.gdshader")):
+                for shader in sorted((project / "shaders").glob("*.gdshader*")):
+                    if shader.suffix not in {".gdshader", ".gdshaderinc"}:
+                        continue
                     relative = shader.relative_to(project).as_posix()
                     direct = "assets/" + relative
                     if direct in names:
@@ -198,6 +222,8 @@ def main() -> int:
                                  "certificateSha256": signature_match.group(1) if signature_match else None}
             report["package"] = PACKAGE
             report["targetSdk"] = 36
+            if "android.permission.INTERNET" in badging:
+                raise RuntimeError("Offline client unexpectedly requests Internet access")
             digest = hashlib.sha256()
             with candidate.open("rb") as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b""):

@@ -153,7 +153,7 @@ func _run() -> void:
 		_require(game.xp == 0 and game.health == game._max_health(1), "Saves without experience load at level 1")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	var report := {"status": "pass" if failures.is_empty() else "fail", "engine": Engine.get_version_info().string, "failures": failures, "worlds": rows,
-		"scope": "Actual Godot scene builds for all twelve regions: authored flora counts, profile budgets, clearings/trails, collider presence, physical CharacterBody3D walks from camp to every anchor and portal, wild patrol experience/respawn rules and isolated save continuation. Headless: no rendered-frame, FPS, thermal or Android acceptance."}
+		"scope": "Actual Godot scene builds for all catalog regions: authored flora counts, profile budgets, clearings/trails, collider presence, physical CharacterBody3D walks from camp to every anchor and portal, wild patrol experience/respawn rules and isolated save continuation. Headless: no rendered-frame, FPS, thermal or Android acceptance."}
 	DirAccess.make_dir_recursive_absolute(report_path.get_base_dir())
 	var out := FileAccess.open(report_path, FileAccess.WRITE)
 	if out != null: out.store_string(JSON.stringify(report, "  "))

@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="NEXO"
 config/icon="res://branding/icon.svg"
-config/description="Twelve connected fantasy expeditions with local progression."
+config/description="Explore 24 worlds and travel through three eras on six planets with local progression."
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 

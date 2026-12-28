@@ -43,8 +43,9 @@ HUB_IN, HUB_OUT = 45.0, 150.0
 REGIONS = ['auralis', 'frostspire', 'emberforge', 'tideglass', 'verdant', 'umbral', 'sunscar', 'celestial',
            'hyper-dimension', 'quantum-realms', 'devil-haze-sky', 'endworld',
            # Realms and planets (realms.json), reached through the star gate.
-           'unterwelt', 'ueberwelt', 'himmel', 'hoelle', 'daemonenwelt', 'fantasia', 'selene', 'xeno-prime']
-BIOMES = [0, 1, 2, 3, 0, 5, 4, 6, 7, 8, 9, 10, 5, 6, 6, 9, 2, 0, 10, 3]
+           'unterwelt', 'ueberwelt', 'himmel', 'hoelle', 'daemonenwelt', 'fantasia', 'selene', 'xeno-prime',
+           'borealis', 'ferrum', 'thalassa', 'vespera']
+BIOMES = [0, 1, 2, 3, 0, 5, 4, 6, 7, 8, 9, 10, 5, 6, 6, 9, 2, 0, 10, 3, 1, 2, 3, 4]
 
 # ---------------------------------------------------------------- noise
 
@@ -349,6 +350,42 @@ def land(region, X, Z, s):
         h = np.maximum(h + pillars, -24)
         h = 1.8 + (h - 1.8) * calm
         return h - smoothstep(940, 1200, Rw) * 40
+    if region == 'borealis':
+        # Parallel ice ridges scoured by a broad glacier. The central corridor
+        # and a second pass between the ice walls keep the basin traversable.
+        x, z = warp(X, Z, 135, 780, s)
+        moraine = np.abs(x * .82 + z * .39 + 95 * np.sin(z / 246))
+        walls = smoothstep(110, 475, moraine) * (1 - smoothstep(520, 800, moraine))
+        seracs = ridged(x * 1.8, z * .65, 305, 5, s + 1)
+        h = fbm(x, z, 280, 5, s + 2) * 11 + walls * (64 + seracs * 136)
+        return 2.0 + calm * h + rim_at * (185 + 225 * ridged(x, z, 560, 5, s + 3))
+    if region == 'ferrum':
+        # Basalt terraces and two nested calderas split by a lava channel.
+        x, z = warp(X, Z, 120, 650, s)
+        lava = terrace(fbm(x, z, 480, 5, s + 1) * 28 + 9, 7.5, .52)
+        for cx, cz, r, h in [(-480, -440, 470, 190), (580, 280, 325, 128)]:
+            _, d = cone(x, z, cx, cz, r, 1)
+            lava += h * np.clip(1 - np.abs(d / r - .34) / .66, 0, 1) ** 1.6
+            lava -= h * np.clip(1 - d / (.28 * r), 0, 1)
+        return 2.0 + lava * calm + far * ridged(x, z, 240, 4, s + 2) * 13 + rim_at * (65 + 180 * ridged(x, z, 450, 4, s + 3))
+    if region == 'thalassa':
+        # An eroded ring atoll, with sheltered shallows between the landing
+        # island and the outer reef. Breaks in the rim open onto a deep ocean.
+        x, z = warp(X, Z, 135, 550, s)
+        reef = np.exp(-((np.hypot(x, z) - 590) / 135) ** 2)
+        swells = fbm(x, z, 340, 5, s + 1)
+        bank = 13 * np.exp(-(Rw / 240) ** 2)
+        h = bank + reef * (19 + swells * 43) + swells * 9 - 6
+        h += reef * ridged(x, z, 160, 4, s + 2) ** 5 * 78
+        return 1.4 + (h - 1.4) * smoothstep(110, 270, R) - 28 * rim_at
+    if region == 'vespera':
+        # Windblown copper dunes, broken table mountains and a winding canyon.
+        x, z = warp(X, Z, 140, 755, s)
+        sand = 3.8 * np.sin(x / 21 + z / 48) + fbm(x, z, 160, 4, s + 1) * 9
+        plateau = smoothstep(.02, .22, fbm(x, z, 590, 4, s + 2))
+        mesas = terrace(plateau * (92 + 35 * fbm(x, z, 320, 3, s + 3)), 15, .41)
+        gorge = np.exp(-((z - np.sin(x / 260) * 180 + 260) / 53) ** 2)
+        return 1.8 + calm * (sand + mesas * (1 - gorge) - gorge * 37) + rim_at * plateau * 135
     raise ValueError(region)
 
 
@@ -364,7 +401,8 @@ def carve(region, X, Z, s, H):
             'umbral': [(1200, .012, .03, -2.6, 1.0)], 'sunscar': [(1700, .01, .04, -2.0, 1.0)],
             'celestial': [(1500, .03, .05, -95.0, 1.6)],
             'unterwelt': [(1300, .014, .04, -3.5, 1.0)], 'fantasia': [(1900, .012, .05, -4.0, .8)],
-            'daemonenwelt': [(1400, .01, .03, -1.0, 1.0)], 'himmel': [(1700, .02, .04, -60.0, 1.6)]}
+            'daemonenwelt': [(1400, .01, .03, -1.0, 1.0)], 'himmel': [(1700, .02, .04, -60.0, 1.6)],
+            'borealis': [(1450, .011, .035, -9.0, .85)], 'ferrum': [(1900, .015, .034, -2.5, 1.0)]}
     for wavelength, width, valley, floor, power in cuts.get(region, []):
         wide = channel(x, z, wavelength, valley, s + 6) * calm
         H = H + (np.minimum(H, floor + 7.0) - H) * smoothstep(0, 1, wide) * .75
@@ -382,7 +420,9 @@ SETTINGS = {  # erosion strength (coarse, fine), talus, water level and kind
     'devil-haze-sky': (.6, .5, True, .65, 'lava'), 'endworld': (.5, .4, True, None, 'none'),
     'unterwelt': (.7, .5, True, -2.0, 'water'), 'ueberwelt': (.4, .3, False, None, 'none'), 'himmel': (.3, .2, False, None, 'none'),
     'hoelle': (.6, .5, True, .65, 'lava'), 'daemonenwelt': (.6, .5, True, .65, 'lava'), 'fantasia': (1.0, .8, True, -3.0, 'water'),
-    'selene': (.2, .15, False, None, 'none'), 'xeno-prime': (.8, .6, True, -.7, 'water')}
+    'selene': (.2, .15, False, None, 'none'), 'xeno-prime': (.8, .6, True, -.7, 'water'),
+    'borealis': (.7, .55, True, -6.0, 'water'), 'ferrum': (.45, .35, True, .65, 'lava'),
+    'thalassa': (.5, .35, True, -.7, 'water'), 'vespera': (.3, .2, False, None, 'none')}
 
 
 # ---------------------------------------------------------------- erosion

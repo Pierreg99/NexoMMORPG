@@ -1,5 +1,5 @@
 extends RefCounted
-## Buildings and skies of the eight realms and planets (realms.json → "structures"):
+## Buildings and skies of the realms and planets (realms.json → "structures"):
 ## - Unterwelt: a rib-cage bone gate, skull mausoleums, rows of soul lanterns, Charon's ferry landing at
 ##   the lake, rune obelisks and a titan's skull on the horizon.
 ## - Überwelt: wind temples (rotundas with domes), windmill towers with turning sails, wind spires and
@@ -19,6 +19,7 @@ extends RefCounted
 ## Everything standing on the ground is solid. The sky shader draws each realm's moons and planets, the
 ## black sun of Hell, stars, rays, the 22° halo and a rainbow opposite the sun.
 
+const PlanetSites = preload("res://scripts/planet_sites.gd")
 const OW = preload("res://scripts/open_world_rules.gd")
 const Architecture = preload("res://scripts/architecture.gd")
 
@@ -33,6 +34,10 @@ const SKIES := {
 	"fantasia": {"rainbow": 1.0, "stars": .12, "bodies": [[0, .06, Vector3(-.4, .5, -.75), "#ffc8ea", "#d890c8", 0.0], [0, .035, Vector3(-.12, .64, -.76), "#c4f6ff", "#80c0d8", 0.0]]},
 	"selene": {"stars": 1.0, "bodies": [[1, .16, Vector3(-.35, .42, -.84), "#1d4fa8", "#5a8a3e", 0.0]]},
 	"xeno-prime": {"stars": .3, "bodies": [[2, .26, Vector3(.45, .36, -.8), "#d89a5a", "#8a4a6a", .9], [0, .04, Vector3(-.5, .6, -.6), "#a8f0d8", "#5a9a8a", 0.0]]},
+	"borealis": {"stars": .82, "halo": .77, "bodies": [[2, .29, Vector3(-.33, .54, -.88), "#82e9f5", "#4d63a6", 1.0], [0, .065, Vector3(.58, .34, -.74), "#cddddf", "#697a97", 0.0]]},
+	"ferrum": {"stars": .5, "rays": .57, "bodies": [[3, .068, Vector3.UP, "#190b19", "#ff9145", 0.0], [0, .18, Vector3(.46, .4, -.79), "#e08042", "#5a2722", 0.0]]},
+	"thalassa": {"stars": .18, "rainbow": .64, "bodies": [[1, .19, Vector3(.34, .41, -.9), "#166ab4", "#35b883", 0.0], [0, .07, Vector3(-.23, .3, -.9), "#ffe2b4", "#ce9271", 0.0]]},
+	"vespera": {"stars": .85, "bodies": [[2, .32, Vector3(.22, .52, -.86), "#f8be74", "#b56159", 1.0], [0, .043, Vector3(-.46, .44, -.72), "#c3a0ff", "#8364a7", 0.0]]},
 }
 
 var game: Node3D
@@ -96,6 +101,7 @@ func build(world: Dictionary, points: Array) -> void:
 		"fantasia": _fantasia()
 		"selene": _selene()
 		"xeno-prime": _xeno()
+	if world.get("group", "") == "planet": PlanetSites.build(self, kind)
 	game._solidify(root)
 
 ## The realm's moons, planets and light effects in the sky shader (all off for the campaign regions).
@@ -109,6 +115,8 @@ func sky(material: ShaderMaterial, world: Dictionary) -> void:
 			continue
 		var row: Array = bodies[i]
 		var direction: Vector3 = row[2]
+		if world.get("group", "") == "planet":
+			direction = direction.rotated(Vector3.UP, (game.chronicle.era - 1) * .46)
 		material.set_shader_parameter(key + "kind", float(row[0]))
 		material.set_shader_parameter(key + "size", float(row[1]))
 		material.set_shader_parameter(key + "dir", direction.normalized())

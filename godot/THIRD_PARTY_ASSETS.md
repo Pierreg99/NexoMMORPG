@@ -16,4 +16,6 @@ Die beiden Legierungskarten in `assets/textures/architecture/` sind unverändert
 
 Fotografische PBR-Texturen: [Poly Haven](https://polyhaven.com/), [CC0 1.0](https://polyhaven.com/license). Verwendet werden `metal_plate`, `denim_fabric`, `brown_leather`, `snow_02`, `coast_sand_01`, `dark_rock_02`, `brown_mud_02`, Rinde aus `bark_brown_02` sowie die Nadelkarten aus `fir_tree_01`. Die vollständigen Download-URLs und SHA256-Prüfsummen liegen im Quellrepository unter `assets/textures/physical/manifest.json` und `assets/textures/auralis/manifest.json`.
 
+Für die Landschaften stammen `leafy_grass`, `aerial_rocks_02`, `jacaranda_tree`, `grass_medium_01`, `fir_tree_01` und `kloofendal_48d_partly_cloudy_puresky` von [Poly Haven](https://polyhaven.com/) unter [CC0 1.0](https://polyhaven.com/license). `landscape/manifest.json` nennt die Originaldateien, SHA-256-Prüfsummen und Bearbeitungsschritte. Die Baumfernsicht entsteht mit `tests/bake_forest.gd` aus den Bäumen des Spiels. `tests/bake_ripples.gd` erzeugt die Wellenkarte. Alle Daten liegen lokal vor.
+
 Repository: https://github.com/Pierreg99/NexoMMORPG

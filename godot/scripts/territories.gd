@@ -44,6 +44,7 @@ func _init(owner: Node3D) -> void:
 
 func reset() -> void:
 	banners.clear()
+	rising.clear()
 
 # ---------------------------------------------------------------- identity
 
@@ -443,10 +444,13 @@ func update() -> void:
 				badge.queue_redraw()
 		claimed_seen[id] = secured
 	for entry in rising.duplicate():
+		if not is_instance_valid(entry[0]):
+			rising.erase(entry)
+			continue
 		var node: Node3D = entry[0]
 		var t := clampf((now - float(entry[1])) / 2.4, 0.0, 1.0)
-		if is_instance_valid(node): node.position.y = float(entry[2]) - 8.5 * (1.0 - ease(t, .35))
-		if t >= 1.0 or not is_instance_valid(node): rising.erase(entry)
+		node.position.y = float(entry[2]) - 8.5 * (1.0 - ease(t, .35))
+		if t >= 1.0: rising.erase(entry)
 	_atmosphere()
 
 ## Toward a border the air takes on the neighbour's colour, half and half at the tile edge itself.

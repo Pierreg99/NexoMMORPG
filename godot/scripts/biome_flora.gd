@@ -1,9 +1,10 @@
 extends RefCounted
-## Procedural vegetation and set dressing for all twelve regions.
+## Procedural vegetation and set dressing for the streamed regions.
 ## Every kind is real geometry with baked vertex color/occlusion, scattered with chunked
 ## MultiMeshes. Gameplay clearings, trails, water lines and landmark districts stay free.
 
 const FoliageShader = preload("res://shaders/foliage.gdshader")
+const BranchShader = preload("res://shaders/branches.gdshader")
 const FLORA_LAYER := 8
 
 # ---------------------------------------------------------------- geometry helpers
@@ -191,16 +192,76 @@ static func _prism(st: SurfaceTool, base: Vector3, axis: Vector3, radius: float,
 
 # ---------------------------------------------------------------- flora kinds
 
-static func grass(seed_value: int, bottom: Color, top: Color, blades: int = 11, height: float = .55, width: float = .035, spread: float = .28, bend: float = .22) -> ArrayMesh:
+# A scan contains several different clumps. Stagger crossed pairs in a disc, including
+# some shorter outer ones. Roots stay below the terrain as the wind moves their tips.
+static func _tufts(seed_value: int, bottom: Color, top: Color, height: float, mesh: ArrayMesh) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var patches := [Rect2(193, 13, 310, 139), Rect2(593, 23, 222, 103), Rect2(593, 159, 208, 106)]
+	for j in range(10):
+		var angle := j * 2.399963 + rng.randf_range(-.5, .5)
+		var radius := sqrt((j + .25) * .1)
+		var center := Vector3(cos(angle), 0.0, sin(angle)) * radius * .94
+		var h := height * rng.randf_range(.52, 1.05) * (1.0 - radius * .33)
+		for cross_index in range(2):
+			var a := angle + cross_index * 1.57 + rng.randf_range(-.45, .45)
+			var side := Vector3(cos(a), 0, sin(a)) * h * rng.randf_range(.96, 1.46)
+			var n := side.normalized().cross(Vector3.UP)
+			var tip := center + Vector3.UP * h + n * h * rng.randf_range(-.4, .4)
+			var rect: Rect2 = patches[rng.randi_range(0, patches.size() - 1)]
+			var uv := rect.position / Vector2(1024, 272)
+			var end := rect.end / Vector2(1024, 272)
+			var shade := _shade(top, rng.randf_range(.77, 1.08))
+			n = (n * .25 + Vector3.UP).normalized()
+			_vert(st, center - side, n, bottom, Vector2(uv.x, end.y))
+			_vert(st, center + side, n, bottom, end)
+			_vert(st, tip + side, n, shade, Vector2(end.x, uv.y))
+			_vert(st, center - side, n, bottom, Vector2(uv.x, end.y))
+			_vert(st, tip + side, n, shade, Vector2(end.x, uv.y))
+			_vert(st, tip - side, n, shade, uv)
+	return _commit(st, mesh)
+
+# 22 tapered, bent blades on the low tier, still 66 triangles per tuft.
+static func grass(seed_value: int, bottom: Color, top: Color, height: float = .55, mesh: ArrayMesh = null) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
-	for i in range(blades):
+	for i in range(22):
+		var angle := random.randf() * TAU
+		var axis := Vector3(cos(angle), 0, sin(angle))
+		var base := axis * random.randf_range(.04, .87)
+		var side := axis.cross(Vector3.UP) * .035 * random.randf_range(.35, .76)
+		var h := height * random.randf_range(.28, .92)
+		var lean := axis * random.randf_range(.22, 1.25) * .22
+		var knee := base + Vector3.UP * h * .55 + lean * .22
+		var n := (Vector3.UP - axis * .48).normalized()
+		var root := bottom.lerp(top, .32)
+		var mid := bottom.lerp(top, .63)
+		var end := _shade(top, random.randf_range(.68, .93))
+		_vert(st, base - side, n, root)
+		_vert(st, base + side, n, root)
+		_vert(st, knee + side * .56, n, mid)
+		_vert(st, base - side, n, root)
+		_vert(st, knee + side * .56, n, mid)
+		_vert(st, knee - side * .56, n, mid)
+		_vert(st, knee - side * .56, n, mid)
+		_vert(st, knee + side * .56, n, mid)
+		_vert(st, base + lean + Vector3.UP * h, n, end)
+	return _commit(st, mesh)
+
+static func _fern(seed_value: int, bottom: Color, top: Color) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_value
+	for i in range(8):
 		var a := random.randf() * TAU
 		var dir := Vector2(cos(a), sin(a))
-		var base := Vector3(dir.x, 0, dir.y) * random.randf() * spread
-		_blade(st, base, dir, height * random.randf_range(.6, 1.15), width * random.randf_range(.8, 1.2), bend * random.randf_range(.5, 1.4), _shade(bottom, random.randf_range(.85, 1.1)), _shade(top, random.randf_range(.85, 1.12)))
+		var base := Vector3(dir.x, 0, dir.y) * random.randf() * .08
+		_blade(st, base, dir, .5 * random.randf_range(.6, 1.15), .085 * random.randf_range(.8, 1.2), .55 * random.randf_range(.5, 1.4), _shade(bottom, random.randf_range(.85, 1.1)), _shade(top, random.randf_range(.85, 1.12)))
 	return _commit(st)
 
 static func flower(seed_value: int, petal: Color, center: Color, stem: Color) -> ArrayMesh:
@@ -228,7 +289,7 @@ static func flower(seed_value: int, petal: Color, center: Color, stem: Color) ->
 			_blade(st, base + Vector3.UP * .02, Vector2(cos(a), sin(a)), .14, .02, .08, _shade(stem, .7), stem, 2)
 	return _commit(st)
 
-static func shrub(seed_value: int, leaf: Color, lumps: int = 4) -> ArrayMesh:
+static func shrub(seed_value: int, leaf: Color, lumps: int = 4, detailed := false, mesh: ArrayMesh = null) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var random := RandomNumberGenerator.new()
@@ -237,10 +298,55 @@ static func shrub(seed_value: int, leaf: Color, lumps: int = 4) -> ArrayMesh:
 		var a := TAU * i / lumps + random.randf() * .6
 		var r := random.randf_range(.15, .4)
 		var size := random.randf_range(.38, .58)
-		_blob(st, Vector3(cos(a) * r, size * .72, sin(a) * r), Vector3(size, size * .8, size), seed_value + i * 31, _shade(leaf, random.randf_range(.88, 1.1)), 16, .16)
-	return _commit(st)
+		var at := Vector3(cos(a) * r, size * .72, sin(a) * r)
+		var shade := _shade(leaf, random.randf_range(.88, 1.1))
+		if detailed: _leaf_cluster(st, at, size, seed_value + i * 31, shade, 38)
+		else: _blob(st, at, Vector3(size, size * .8, size), seed_value + i * 31, shade, 16, .16)
+	return _commit(st, mesh)
 
-static func broadleaf(seed_value: int, bark: Color, leaf: Color, height: float = 6.5) -> ArrayMesh:
+# The atlas rectangle runs from the stem to the tip. Use rounded crown normals
+# instead of the flat card normal, so crossed sprays read as one mass of leaves.
+static func _spray(st: SurfaceTool, start: Vector3, end: Vector3, side: Vector3, n: Vector3, tint: Color, fir: bool) -> void:
+	var a := Vector2(.275, .79) if fir else Vector2(.15, .005)
+	var b := Vector2(.655, .79) if fir else Vector2(.15, .46)
+	var c := Vector2(.655, .295) if fir else Vector2(.995, .46)
+	var d := Vector2(.275, .295) if fir else Vector2(.995, .005)
+	var root := tint.darkened(.32)
+	_vert(st, start - side, n, root, a)
+	_vert(st, start + side, n, root, b)
+	_vert(st, end + side, n, tint, c)
+	_vert(st, start - side, n, root, a)
+	_vert(st, end + side, n, tint, c)
+	_vert(st, end - side, n, tint, d)
+
+static func _leaf_cluster(st: SurfaceTool, at: Vector3, size: float, seed_value: int, leaf: Color, sprays := 82) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	# 82 two-triangle branches replace 120 shell triangles + 44 spikes per lobe.
+	for i in range(sprays):
+		var angle := i * 2.399963 + rng.randf_range(-.24, .24)
+		var axis := Vector3(cos(angle), rng.randf_range(-.65, 1.2), sin(angle)).normalized()
+		var lateral := axis.cross(Vector3.UP).normalized().rotated(axis, rng.randf_range(-1.3, 1.3))
+		var end := at + axis * size * rng.randf_range(.8, 1.35)
+		var n := (axis + Vector3.UP * .72).normalized()
+		var color := _shade(leaf, rng.randf_range(.8, 1.1) * (.8 + .25 * axis.y))
+		_spray(st, at, end, lateral * size * .39, n, Color(color, 0.0), false)
+
+static func _whorls(st: SurfaceTool, rng: RandomNumberGenerator, height: float, needles: Color, snow: bool) -> void:
+	# Nine staggered whorls, eight sprays each, same 144 triangles as the solid tiers.
+	for i in range(72):
+		var k := floorf(i / 8.0) / 8.0
+		var angle := i * TAU / 8.0 + k * 4.7 + rng.randf_range(-.17, .17)
+		var radial := Vector3(cos(angle), 0.0, sin(angle))
+		var length := height * lerpf(.32, .06, k) * rng.randf_range(.82, 1.16)
+		var base := Vector3.UP * height * (.31 + .62 * k + rng.randf_range(-.025, .025))
+		var axis := (radial + Vector3.UP * lerpf(-.45, .85, k) + Vector3.UP * rng.randf_range(-.18, .18)).normalized()
+		var side := radial.cross(Vector3.UP).rotated(axis, rng.randf_range(-1.0, 1.0))
+		var shade := _shade(needles, .78 + .34 * k + rng.randf_range(-.13, .13))
+		var frost := rng.randf_range(.14, .75) if snow else 0.0
+		_spray(st, base, base + axis * length, side * length * .53, radial + Vector3.UP, Color(shade, frost), true)
+
+static func broadleaf(seed_value: int, bark: Color, leaf: Color, height: float = 6.5, detailed := false, mesh: ArrayMesh = null) -> ArrayMesh:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var wood := SurfaceTool.new()
@@ -263,12 +369,14 @@ static func broadleaf(seed_value: int, bark: Color, leaf: Color, height: float =
 		ends.append(limb[limb.size() - 1])
 	for i in range(ends.size()):
 		var size := height * random.randf_range(.2, .26) * (1.2 if i == 0 else 1.0)
-		_blob(canopy, ends[i], Vector3(size, size * .78, size), seed_value + i * 17, _shade(leaf, random.randf_range(.86, 1.08)), 44, .34)
-	var mesh := _commit(wood)
+		var shade := _shade(leaf, random.randf_range(.86, 1.08))
+		if detailed: _leaf_cluster(canopy, ends[i], size, seed_value + i * 17, shade)
+		else: _blob(canopy, ends[i], Vector3(size, size * .78, size), seed_value + i * 17, shade, 44, .34)
+	mesh = _commit(wood, mesh)
 	_commit(canopy, mesh)
 	return mesh
 
-static func conifer(seed_value: int, bark: Color, needles: Color, snow: bool = false, height: float = 9.0) -> ArrayMesh:
+static func conifer(seed_value: int, bark: Color, needles: Color, snow: bool = false, height: float = 9.0, detailed := false, mesh: ArrayMesh = null) -> ArrayMesh:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var wood := SurfaceTool.new()
@@ -276,29 +384,32 @@ static func conifer(seed_value: int, bark: Color, needles: Color, snow: bool = f
 	var crown := SurfaceTool.new()
 	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_tube(wood, [Vector3(0, -.3, 0), Vector3(0, height * .3, 0), Vector3(0, height * .95, 0)], [.36, .24, .05], 8, _shade(bark, .55), bark)
-	var tiers := 6
-	for t in range(tiers):
-		var k := float(t) / tiers
-		var top := height * lerpf(.42, 1.04, k) + .6
-		var bottom := height * lerpf(.18, .78, k)
-		var radius := height * lerpf(.3, .07, k) * random.randf_range(.92, 1.08)
-		var segments := 12
-		var apex := Vector3(random.randf_range(-.05, .05), top, random.randf_range(-.05, .05))
-		var rim: Array = []
-		for s in range(segments):
-			var a := TAU * s / segments + t * .4
-			var r := radius * (1.0 if s % 2 == 0 else .74) * random.randf_range(.9, 1.1)
-			rim.append(Vector3(cos(a) * r, bottom - (.35 if s % 2 == 0 else 0.0) * radius * .5, sin(a) * r))
-		var inner := Vector3(0, bottom + (top - bottom) * .25, 0)
-		for s in range(segments):
-			var n := (s + 1) % segments
-			var c_top := _shade(needles, 1.12)
-			if snow: c_top = Color("#e9f1f4")
-			var c_rim := _shade(needles, .9)
-			if snow and s % 2 == 1: c_rim = Color("#cfdde2")
-			_flat_tri(crown, apex, rim[n], rim[s], c_top, c_rim, c_rim, Vector3(0, bottom - radius, 0))
-			_flat_tri(crown, inner, rim[s], rim[n], _shade(needles, .38), _shade(needles, .55), _shade(needles, .55), inner + Vector3.UP * radius)
-	var mesh := _commit(wood)
+	if detailed:
+		_whorls(crown, random, height, needles, snow)
+	else:
+		var tiers := 6
+		for t in range(tiers):
+			var k := float(t) / tiers
+			var top := height * lerpf(.42, 1.04, k) + .6
+			var bottom := height * lerpf(.18, .78, k)
+			var radius := height * lerpf(.3, .07, k) * random.randf_range(.92, 1.08)
+			var segments := 12
+			var apex := Vector3(random.randf_range(-.05, .05), top, random.randf_range(-.05, .05))
+			var rim: Array = []
+			for s in range(segments):
+				var a := TAU * s / segments + t * .4
+				var r := radius * (1.0 if s % 2 == 0 else .74) * random.randf_range(.9, 1.1)
+				rim.append(Vector3(cos(a) * r, bottom - (.35 if s % 2 == 0 else 0.0) * radius * .5, sin(a) * r))
+			var inner := Vector3(0, bottom + (top - bottom) * .25, 0)
+			for s in range(segments):
+				var n := (s + 1) % segments
+				var c_top := _shade(needles, 1.12)
+				if snow: c_top = Color("#e9f1f4")
+				var c_rim := _shade(needles, .9)
+				if snow and s % 2 == 1: c_rim = Color("#cfdde2")
+				_flat_tri(crown, apex, rim[n], rim[s], c_top, c_rim, c_rim, Vector3(0, bottom - radius, 0))
+				_flat_tri(crown, inner, rim[s], rim[n], _shade(needles, .38), _shade(needles, .55), _shade(needles, .55), inner + Vector3.UP * radius)
+	mesh = _commit(wood, mesh)
 	_commit(crown, mesh)
 	return mesh
 
@@ -546,6 +657,61 @@ static func kit(data: Dictionary, world_id: String, accent: Color) -> Array:
 		entries.append(entry)
 	return entries
 
+# Keep the resource identity: every MultiMesh in camp and in streamed cells points at
+# these shared variants. Rebuild only when crossing the low-detail boundary.
+const CUTOUTS := {
+	"grass": "res://landscape/tufts.png", "conifer": "res://landscape/fir.png",
+	"broadleaf": "res://landscape/bough.png", "shrub": "res://landscape/bough.png",
+}
+
+static func _plant(entry: Dictionary, seed_value: int, v: int, detailed: bool, mesh: ArrayMesh = null) -> ArrayMesh:
+	if mesh != null: mesh.clear_surfaces()
+	var scale := float(entry.get("height", 1.0))
+	var colors: Array = entry.colors
+	match entry.kind:
+		"broadleaf": return broadleaf(seed_value, colors[0], colors[1], 6.5 + v * .8, detailed, mesh)
+		"conifer": return conifer(seed_value, colors[0], colors[1], entry.get("snow", false), (8.0 + v * 1.4) * scale, detailed, mesh)
+		"shrub": return shrub(seed_value, colors[0], 3 + v, detailed, mesh)
+		"grass":
+			if detailed: return _tufts(seed_value, colors[0], colors[1], .55 * scale, mesh)
+			return grass(seed_value, colors[0], colors[1], .55 * scale, mesh)
+	return null
+
+static func _cutout_material(kind: String, detailed: bool) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = BranchShader
+	material.set_shader_parameter("fir", kind == "conifer")
+	material.set_shader_parameter("grass", kind == "grass")
+	material.set_shader_parameter("sway_height", .55 if kind == "grass" else (1.1 if kind == "shrub" else 9.0))
+	if detailed: material.set_shader_parameter("branch_map", load(CUTOUTS[kind]))
+	return material
+
+static func _bark_quality(material: ShaderMaterial, detailed: bool) -> void:
+	material.set_shader_parameter("bark_detail", detailed)
+	material.set_shader_parameter("bark_normal", load("res://Assets/Textures/bark-normal.jpg") if detailed else null)
+	material.set_shader_parameter("bark_rough", load("res://Assets/Textures/bark-roughness.jpg") if detailed else null)
+
+static func _plant_quality(state: Dictionary, detailed: bool) -> void:
+	if state.detailed == detailed: return
+	state.detailed = detailed
+	_bark_quality(state.surfaces.bark, detailed)
+	for item in state.kit:
+		var kind: String = item.kind
+		if not CUTOUTS.has(kind): continue
+		var material: ShaderMaterial = state.cutouts[kind]
+		material.set_shader_parameter("branch_map", load(CUTOUTS[kind]) if detailed else null)
+		for v in range(item.meshes.size()):
+			var mesh: ArrayMesh = item.meshes[v]
+			_plant(item.entry, item.seed_value + v * 7919, v, detailed, mesh)
+			_assign_materials(mesh, kind, item.entry, state.surfaces, state)
+			mesh.set_meta("triangles", mesh.get_faces().size() / 3)
+	# Count the actual geometry when a profile switches between blades and paired cutouts.
+	state.triangles = 0
+	for chunk in state.chunks:
+		if CUTOUTS.has(chunk.kind):
+			chunk.triangles = chunk.node.multimesh.mesh.get_meta("triangles")
+		state.triangles += chunk.triangles * chunk.total
+
 static func _variants(entry: Dictionary, seed_value: int, game: Node3D) -> Array:
 	var kind: String = entry.kind
 	var colors: Array = entry.get("colors", [])
@@ -554,12 +720,9 @@ static func _variants(entry: Dictionary, seed_value: int, game: Node3D) -> Array
 	for v in range(3 if kind in ["broadleaf", "conifer", "dead", "palm", "cactus", "crystal", "columns", "spike", "shrub", "coral"] else 2):
 		var s := seed_value + v * 7919
 		match kind:
-			"grass": meshes.append(grass(s, colors[0], colors[1], 11, .55 * height_scale))
-			"fern": meshes.append(grass(s, colors[0], colors[1], 8, .5, .085, .08, .55))
+			"grass", "shrub", "broadleaf", "conifer": meshes.append(_plant(entry, s, v, game.quality > 0))
+			"fern": meshes.append(_fern(s, colors[0], colors[1]))
 			"flower": meshes.append(flower(s, colors[0], colors[1], colors[2]))
-			"shrub": meshes.append(shrub(s, colors[0], 3 + v))
-			"broadleaf": meshes.append(broadleaf(s, colors[0], colors[1], 6.5 + v * .8))
-			"conifer": meshes.append(conifer(s, colors[0], colors[1], entry.get("snow", false), (8.0 + v * 1.4) * height_scale))
 			"dead": meshes.append(dead_tree(s, colors[0], 5.0 + v * .9))
 			"palm": meshes.append(palm(s, colors[0], colors[1], 6.4 + v * .9))
 			"cactus": meshes.append(cactus(s, colors[0], 2.6 + v * .6))
@@ -621,6 +784,10 @@ static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index
 	noise.seed = 913 + world_index
 	noise.frequency = .045
 	var entries := kit(data, str(world.id), accent)
+	state.surfaces = materials
+	state.detailed = game.quality > 0
+	_bark_quality(materials.bark, state.detailed)
+	state.cutouts = {}
 	var colliders: Dictionary = data.collidersMetres
 	var solid_radius := maxf(float(data.colliderRadiusMetres), collider_radius)
 	for e in range(entries.size()):
@@ -628,11 +795,16 @@ static func build(game: Node3D, data: Dictionary, world: Dictionary, world_index
 		var kind: String = entry.kind
 		var solid: bool = kind in data.solidKinds or entry.get("solid", false)
 		var small: bool = kind in data.smallKinds
-		var meshes := _variants(entry, random.randi(), game)
+		if CUTOUTS.has(kind) and not state.cutouts.has(kind):
+			var material := _cutout_material(kind, state.detailed)
+			state.cutouts[kind] = material
+			state.materials.append(material)
+		var seed_value := random.randi()
+		var meshes := _variants(entry, seed_value, game)
 		for mesh in meshes: _assign_materials(mesh, kind, entry, materials, state)
 		# The streamed wilds (wild_flora.gd) reuse the kit at the same density per square metre.
 		var min_r: float = entry.get("min", 0.0)
-		state.kit.append({"entry": entry, "meshes": meshes, "kind": kind, "solid": solid, "small": small,
+		state.kit.append({"entry": entry, "seed_value": seed_value, "meshes": meshes, "kind": kind, "solid": solid, "small": small,
 			"density": float(entry.count) / (PI * maxf(span * span - min_r * min_r, 1.0))})
 		var target: int = int(entry.count)
 		var placed: Array = []
@@ -751,8 +923,11 @@ static func _assign_materials(mesh: ArrayMesh, kind: String, entry: Dictionary, 
 			else: material.albedo_color = Color("#d6d0c8")
 			if kind != "columns": material.vertex_color_use_as_albedo = false
 			mesh.surface_set_material(0, material)
+	if state.detailed and CUTOUTS.has(kind):
+		mesh.surface_set_material(mesh.get_surface_count() - 1, state.cutouts[kind])
 
 static func apply_quality(state: Dictionary, quality: int, reduced_motion: bool) -> void:
+	if state.has("cutouts"): _plant_quality(state, quality > 0)
 	for chunk in state.get("chunks", []):
 		var node: MultiMeshInstance3D = chunk.node
 		if not is_instance_valid(node): continue

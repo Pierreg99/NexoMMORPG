@@ -1,0 +1,107 @@
+{
+  "photographicSource": "https://polyhaven.com/",
+  "photographicLicense": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "files": {
+    "bough.png": {
+      "sha256": "b0a1ccd4b4da3a06d338ef393677d88b5c376b1def4a05e2a2eef6c0a7bb85f2",
+      "method": "Diffuse with opacity from the second image, RGBA8",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_diff_1k.jpg",
+          "sha256": "6fe80c1f514ef690cccefb90b7e559fbd1aa9c8935fdc02523cc8ab83c22f7c2"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_alpha_1k.jpg",
+          "sha256": "e040c86c4bd9ce703244e33a6b9cf25d2ac65c618be88178b8be3297f5d41960"
+        }
+      ]
+    },
+    "cliff-diff.jpg": {
+      "sha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac",
+      "method": "original",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_diff_1k.jpg",
+          "sha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac"
+        }
+      ]
+    },
+    "cliff-nor_gl.jpg": {
+      "sha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25",
+      "method": "original",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_nor_gl_1k.jpg",
+          "sha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25"
+        }
+      ]
+    },
+    "daylight.jpg": {
+      "sha256": "f9c5075397d1058ea58a39e85af2d8f8b350ed6121a34492e93b1d3d11910e0c",
+      "method": "Upper hemisphere, crop 8192x2048+0+0, resize 3072x768, JPEG 4:4:4 quality 94",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy_puresky.jpg",
+          "sha256": "2bdd7abe32f1d2f7a626e0a6e45bb808313f29bd41d758eacbdba91560e93f04"
+        }
+      ]
+    },
+    "fir.png": {
+      "sha256": "21b5b51af7a210ca9625844e8498f3bbb33f9b46744e6d31204c9680de40ffa7",
+      "method": "Diffuse with opacity from the second image, RGBA8",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg",
+          "sha256": "8c0833a10e4fd44498d848cf9e659fe250a3813984cbd679f42430eb98c61fb8"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_alpha_1k.jpg",
+          "sha256": "1f0607dd457c32406717daffe5049b1d2248c497589c83795c623c5e8b03e542"
+        }
+      ]
+    },
+    "grass-diff.jpg": {
+      "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+      "method": "original",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+          "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+        }
+      ]
+    },
+    "grass-nor_gl.jpg": {
+      "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6",
+      "method": "original",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+          "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
+        }
+      ]
+    },
+    "ripples.png": {
+      "sha256": "9e6c6fb3f1a8b76e9f64f4bd9a7c4a3004f691336a75903c17a6357da62ef9f7",
+      "method": "Deterministic wave synthesis in godot/tests/bake_ripples.gd"
+    },
+    "treeline.png": {
+      "sha256": "73f9bfb31ba4b3c3ed2672ab00c77a97104cf45b5e50b2c847ade267054bc8f4",
+      "method": "Orthographic render of the game trees in godot/tests/bake_forest.gd using bough.png and fir.png"
+    },
+    "tufts.png": {
+      "sha256": "83a2125fa51047b1da853d58ec610bd55235e21df3a409709f7a3095fe776160",
+      "method": "Diffuse with opacity from the second image, crop 1024x272+0+752, RGBA8",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg",
+          "sha256": "71495bd6a11fddcab0aaff38246fea1a7b802a705483f1c7cbca53955daa8050"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_alpha_1k.jpg",
+          "sha256": "90ad8db2b471de6b61597c60bc218d1295c4bf68230be9083aa2001b9067b2e2"
+        }
+      ]
+    }
+  }
+}

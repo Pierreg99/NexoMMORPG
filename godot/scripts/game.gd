@@ -4,11 +4,17 @@ extends Node3D
 const Rules = preload("res://scripts/world_rules.gd")
 const TerrainShader = preload("res://shaders/terrain.gdshader")
 const WaterShader = preload("res://shaders/water.gdshader")
+const CoastalShader = preload("res://shaders/coastal_water.gdshader")
+const ReflectiveShader = preload("res://shaders/reflective_water.gdshader")
+const DAYLIGHT := ["auralis", "verdant", "frostspire", "tideglass", "sunscar", "umbral"]
+const MEADOWS := ["auralis", "verdant", "umbral"]
 const EnergyShader = preload("res://shaders/energy.gdshader")
 const QuantumFieldShader = preload("res://shaders/quantum_field.gdshader")
 const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const RealmSets = preload("res://scripts/realm_sets.gd")
+const StarChart = preload("res://scripts/star_chart.gd")
+const Chronicle = preload("res://scripts/chronicle.gd")
 const Warp = preload("res://scripts/warp.gd")
 const Safety = preload("res://scripts/safety.gd")
 const WorldLinks = preload("res://scripts/world_links.gd")
@@ -122,6 +128,8 @@ var title_at := -100.0
 var touch_seen := false
 var hotbar_select: Array = []
 var open_world: RefCounted
+var chronicle: Chronicle
+var star_chart: StarChart
 var fx: RefCounted
 ## Class skill set pieces (skill_fx.gd), one per hero class.
 var skill_fx: RefCounted
@@ -209,6 +217,7 @@ var equipment: Node3D
 var camera_rig: Node3D
 var camera_pitch: Node3D
 var camera: Camera3D
+var contact_shade: MeshInstance3D
 var env: WorldEnvironment
 var sunlight: DirectionalLight3D
 var fill_light: DirectionalLight3D
@@ -321,6 +330,7 @@ func _ready() -> void:
 	sigil = Sigil.new(self)
 	# Scripted tests start at the camp itself; players step out of the world's arrival building.
 	camp_kits.use_door = not test_mode
+	chronicle = Chronicle.new(self)
 	warp = Warp.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -443,6 +453,24 @@ func _create_player() -> void:
 	arm.add_child(camera)
 	_apply_avatar()
 
+## Render short contact shadows before transparent surfaces. No extra pass
+## on phones, the two lower detail levels or when shadows are switched off.
+func _contact_quality(enabled: bool) -> void:
+	if enabled and contact_shade == null:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(2, 2)
+		var material := ShaderMaterial.new()
+		material.shader = load("res://shaders/contact_shade.gdshader")
+		material.render_priority = -100
+		quad.material = material
+		contact_shade = MeshInstance3D.new()
+		contact_shade.name = "ContactShade"
+		contact_shade.mesh = quad
+		contact_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		contact_shade.position.z = -1.0
+		camera.add_child(contact_shade)
+	if contact_shade != null: contact_shade.visible = enabled
+
 ## The field of view on foot (graphics setting); vehicles widen it with speed from here.
 func base_fov() -> float:
 	return float(settings.get("fov", 62.0))
@@ -477,13 +505,13 @@ func _terrain_material(world: Dictionary, source: TerrainField.Field = null) -> 
 	if source == null: source = terrain_field
 	var material := ShaderMaterial.new()
 	material.shader = TerrainShader
+	material.set_meta("meadow", str(world.id) in MEADOWS)
 	var base := "res://Assets/Textures/" + str(world.ground)
 	material.set_shader_parameter("albedo_map", load(base + "-diff.jpg"))
 	material.set_shader_parameter("normal_map", load(base + "-nor_gl.jpg"))
 	material.set_shader_parameter("roughness_map", load(base + "-rough.jpg"))
 	material.set_shader_parameter("roughness_bias", -.18 if int(world.biome) == 5 else .04)
-	material.set_shader_parameter("rock_albedo", load("res://Assets/Textures/dark_rock_02-diff.jpg"))
-	material.set_shader_parameter("rock_normal", load("res://Assets/Textures/dark_rock_02-nor_gl.jpg"))
+	material.set_meta("cliff", str(world.id) in DAYLIGHT or world.get("group", "") == "planet")
 	# Region ground layers: patch tint, exposed-rock color and the damp shoreline band.
 	var layers := {"auralis": ["#7f9a52", .55, "#a49f96"], "verdant": ["#5b8a3a", .75, "#8f9a86"],
 		"frostspire": ["#dfe8ec", .2, "#8d97a3"], "tideglass": ["#d8c79a", .25, "#b7aa98"],
@@ -515,6 +543,10 @@ func _terrain_material(world: Dictionary, source: TerrainField.Field = null) -> 
 		material.set_shader_parameter("shore_band", float(look[4]) if source.water_kind == "water" else 0.0)
 		material.set_shader_parameter("snow_line", float(look[5]))
 		material.set_shader_parameter("wet_level", source.water_level if source.water_kind == "water" else -100.0)
+		if str(world.id) in DAYLIGHT:
+			material.set_shader_parameter("albedo_scale", .64 if int(world.biome) in [3, 4] else .80)
+			material.set_shader_parameter("slope_start", .115)
+			material.set_shader_parameter("slope_end", .275)
 		# Bright snow would blow out under the midday sun; mountain faces show their rock.
 		material.set_shader_parameter("snow_tint", Color("#c9d2dc"))
 		if int(world.biome) == 1:
@@ -546,9 +578,22 @@ func _territory_material(home: String, other: String) -> Material:
 			for name in PALETTE_B:
 				var value: Variant = b.get_shader_parameter(name)
 				if value != null: material.set_shader_parameter(name + "_b", value)
-	material.set_shader_parameter("detail_enabled", quality > 0)
+	_terrain_quality(material)
 	territory_materials[key] = material
 	return material
+
+# Newly streamed border pairs and cached patches must use the same detail level.
+func _terrain_quality(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("detail_enabled", quality > 0)
+	var cliff := quality > 0 and bool(material.get_meta("cliff", false))
+	var stone := "res://landscape/cliff" if cliff else "res://Assets/Textures/dark_rock_02"
+	material.set_shader_parameter("cliff", cliff)
+	material.set_shader_parameter("rock_albedo", load(stone + "-diff.jpg"))
+	material.set_shader_parameter("rock_normal", load(stone + "-nor_gl.jpg"))
+	var meadow := quality > 0 and bool(material.get_meta("meadow", false))
+	material.set_shader_parameter("meadow", meadow)
+	material.set_shader_parameter("sward_color", load("res://landscape/grass-diff.jpg") if meadow else null)
+	material.set_shader_parameter("sward_normal", load("res://landscape/grass-nor_gl.jpg") if meadow else null)
 
 func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, size: Vector3, material: Material = null) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -876,10 +921,13 @@ func _build_world() -> void:
 	if fx != null: fx.reset()
 	if eye != null: eye.reset()
 	if ultimates != null: ultimates.reset()
-	var world: Dictionary = worlds[selected_world]
+	var world := chronicle.environment(worlds[selected_world])
 	# The region's shared heightfield, joined with the other territories of its layer into one landscape;
 	# every _ground() call below reads it.
-	terrain_field = TerrainField.activate_continent(str(world.id), world_links.layer_regions(str(world.id)))
+	# Planets have separate horizons. Their positions on the orbital map
+	# never bring another planet's sea or volcano into this one's heightfield.
+	var tiles: Dictionary = {} if world.get("group", "") == "planet" else world_links.layer_regions(str(world.id))
+	terrain_field = TerrainField.activate_continent(str(world.id), tiles)
 	territory_materials.clear()
 	terrain_stream = null
 	var accent := Color(world.accent)
@@ -1091,7 +1139,7 @@ func _create_lighting(world: Dictionary) -> void:
 	sky_material.shader=AtmosphereShader
 	var biome := int(world.biome)
 	var sky_colors := {
-		0: ["#305978", "#b6c9b7"], 1: ["#425e7a", "#dae4e5"],
+		0: ["#294f7b", "#bbcfda"], 1: ["#425e7a", "#dae4e5"],
 		2: ["#311f32", "#b37562"], 3: ["#285c83", "#b9d9d8"],
 		4: ["#496078", "#ddc59b"], 5: ["#263943", "#718986"],
 		6: ["#211e4a", "#a29ac3"], 7: ["#0c102d", "#605c86"],
@@ -1101,7 +1149,7 @@ func _create_lighting(world: Dictionary) -> void:
 	sky_material.set_shader_parameter("zenith",Color(sky_pair[0]))
 	sky_material.set_shader_parameter("horizon",Color(sky_pair[1]))
 	sky_material.set_shader_parameter("cloud_tint",Color(str(world.cloud)) if world.has("cloud") else Color("#d9e1ea") if biome<7 else Color(sky_pair[1]).lightened(.25))
-	sky_material.set_shader_parameter("cloud_detail",quality>0)
+	sky_material.set_shader_parameter("cloud_detail", quality > 0)
 	sky.sky_material = sky_material
 	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 	environment.background_mode = Environment.BG_SKY
@@ -1143,14 +1191,31 @@ func _create_lighting(world: Dictionary) -> void:
 		environment.ambient_light_energy = float(world.get("ambientEnergy", environment.ambient_light_energy))
 	if world.has("fogDensity"): environment.fog_density = float(world.fogDensity)
 	if world.has("saturation"): environment.adjustment_saturation = float(world.saturation)
+	if str(world.id) in DAYLIGHT:
+		# Cool skylight in the valleys. Keep the warm key and the authored realm palettes.
+		environment.adjustment_saturation = 1.0
+		environment.adjustment_contrast = 1.04
+		environment.adjustment_brightness = 1.0
+		environment.fog_light_color = Color(str(world.fog)).lerp(Color("#aec5de"), .52)
+		environment.fog_aerial_perspective = .65
+		environment.fog_sky_affect = .12
+		environment.fog_height_density = 0.0
+		environment.fog_density *= .83
+		environment.ambient_light_energy = .49
+		environment.glow_bloom = 0.0
 	env.environment = environment
 	world_root.add_child(env)
 	sunlight = DirectionalLight3D.new()
 	sunlight.rotation_degrees = Vector3(-28 if biome >= 6 else -38, -35, 0)
+	if chronicle.era != Chronicle.PRESENT:
+		sunlight.rotation_degrees = Vector3(-19, -68, 0) if chronicle.era == Chronicle.PAST else Vector3(-33, 54, 0)
 	sunlight.light_energy = 1.0 if biome >= 6 else 1.4
 	# Snowfields under the full sun read as blank white; the high valleys get a softer light.
 	if biome == 1 and terrain_field != null: sunlight.light_energy = 1.05
 	sunlight.light_color = Color("#ffad7a") if biome in [2, 9] else Color("#f5e7cf")
+	if str(world.id) in DAYLIGHT:
+		sunlight.light_color = Color("#ffe4c5")
+		sunlight.light_energy = .93 if biome == 1 else 1.22
 	if world.has("sun"):
 		sunlight.light_color = Color(str(world.sun))
 		sunlight.light_energy = float(world.get("sunEnergy", sunlight.light_energy))
@@ -1162,6 +1227,7 @@ func _create_lighting(world: Dictionary) -> void:
 	fill_light.rotation_degrees = Vector3(-24, 145, 0)
 	fill_light.light_color = Color("#8cb8e8") if biome != 9 else Color("#b5a2ed")
 	fill_light.light_energy = .36 if biome >= 6 else .30
+	if str(world.id) in DAYLIGHT: fill_light.light_energy = .18
 	if world.has("fill"): fill_light.light_color = Color(str(world.fill))
 	fill_light.shadow_enabled = false
 	world_root.add_child(fill_light)
@@ -1236,6 +1302,7 @@ func _extra_markers() -> Array:
 	if mythic_ai != null: marks.append_array(mythic_ai.markers())
 	if dungeons != null: marks.append_array(dungeons.markers())
 	if world_links != null: marks.append_array(world_links.markers())
+	marks.append_array(chronicle.markers())
 	return marks
 
 func _near_poi(points: Array, at: Vector2, clearance: float) -> bool:
@@ -2194,9 +2261,10 @@ func _objective_hint(objective: Dictionary) -> String:
 	return "%s %s · %.0f m" % [direction, action, distance]
 
 func _refresh_journal() -> void:
-	var signature := "%d:%s" % [selected_world, JSON.stringify(progress)]
+	var signature := "%d:%d:%s" % [selected_world, chronicle.era, JSON.stringify(progress)]
 	if signature == journal_signature: return
 	journal_signature = signature
+	star_chart.sync()
 	var rows: PackedStringArray = []
 	var completed := 0
 	for index in range(campaign_count):
@@ -2223,6 +2291,8 @@ func _refresh_journal() -> void:
 		realm_rows.append(("● " if index == selected_world else "") + "%s · %s · %s" % [realm.name, "Planet" if str(realm.get("group", "")) == "planet" else "Reich", "gesichert" if realm_state.get("claimed", false) else "empfohlen ab Stufe %d" % (1 + int(realm.get("difficulty", 0)) * 2)])
 	var ways: String = world_links.journal()
 	journal_text.text = "KAMPAGNE · %d / %d REGIONEN\n%s\n\n%s\n\nREICHE UND PLANETEN · STERNENTOR\n%s\n\nWEGE AUS %s\n%s\n\nGESCHICHTE\n%s" % [completed, campaign_count, worlds[selected_world].objective, "\n".join(rows), "\n".join(realm_rows), str(worlds[selected_world].name).to_upper(), ways if not ways.is_empty() else "keine", story.journal()]
+	if not chronicle.header().is_empty():
+		journal_text.text = "ZEITREISE · %s\n%s\n\n" % [Chronicle.TALES[chronicle.id()].title, chronicle.next_action(chronicle.id())] + journal_text.text
 	var next := _next_campaign_world()
 	campaign_button.text = "Alle Regionen abgeschlossen" if next < 0 else "Nächstes Ziel: " + str(worlds[next].name)
 	campaign_button.disabled = next < 0 or next == selected_world
@@ -2253,7 +2323,7 @@ func _interact() -> void:
 		riding.try_interact()
 		return
 	if dungeons.interact() or dungeons.inside(): return
-	if world_links.try_interact(): return
+	if world_links.try_interact() or chronicle.interact(): return
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(3):
 		var a: Vector2 = ANCHORS[i]
@@ -2305,6 +2375,8 @@ func _interaction_prompt() -> String:
 	if not rift.is_empty() or dungeons.inside(): return rift
 	var gate: String = world_links.prompt()
 	if not gate.is_empty(): return gate
+	var temporal := chronicle.prompt()
+	if not temporal.is_empty(): return temporal
 	var state := _progress_for(str(worlds[selected_world].id))
 	for i in range(ANCHORS.size()):
 		var a: Vector2 = ANCHORS[i]
@@ -2369,13 +2441,15 @@ func _cast(index: int) -> bool:
 	_grant_xp(earned)
 	return true
 
-func _switch_world(index: int) -> bool:
-	if index < 0 or index >= worlds.size(): return false
+func _switch_world(index: int, era: int = Chronicle.PRESENT) -> bool:
+	if not chronicle.supports(index, era): return false
 	if worlds[index].id == "endworld" and not Rules.endworld_unlocked(progress):
 		notice = "Endworld: Schließe Hyper Dimension, Quantum Realms und Devil Haze Sky ab."
 		world_select.select(selected_world)
 		return false
 	selected_world = index
+	chronicle.era = era
+	journal_signature = ""
 	world_select.select(index)
 	_build_world()
 	_save_progress()
@@ -2387,11 +2461,12 @@ func _apply_quality() -> void:
 	# Frame-rate limit, vsync, anti-aliasing and 3D resolution come from the graphics profile (display.gd).
 	if display != null: display.apply_rendering()
 	var shadow := Display.shadow_level(settings, quality)
+	_contact_quality(quality == 2 and shadow > 0 and not Display.mobile())
 	if sunlight != null: sunlight.shadow_enabled = shadow > 0
 	if fill_light != null: fill_light.visible = quality > 0
 	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
-	if terrain_material != null: terrain_material.set_shader_parameter("detail_enabled", quality > 0)
-	for material in territory_materials.values(): (material as ShaderMaterial).set_shader_parameter("detail_enabled", quality > 0)
+	if terrain_material != null: _terrain_quality(terrain_material)
+	for material in territory_materials.values(): _terrain_quality(material)
 	# The large regions are seen to the horizon: far plane, shadow reach and terrain detail follow the profile.
 	var view := Display.view_metres(settings, quality)
 	if camera != null: camera.far = view if terrain_field != null else 4000.0
@@ -2408,6 +2483,14 @@ func _apply_quality() -> void:
 	if camera != null and vehicles != null and aircraft != null and riding != null and not vehicles.driving() and not aircraft.flying() and not riding.riding() and not photo: camera.fov = base_fov()
 	if weather != null: weather.set_quality(quality, reduced_motion)
 	for material in water_materials:
+		# Only the detailed water variant requests a depth copy. Lava stays on the basic shader.
+		var coastal := quality > 0 and not bool(material.get_shader_parameter("lava"))
+		var target := CoastalShader if coastal else WaterShader
+		if coastal and quality == 2 and not Display.mobile(): target = ReflectiveShader
+		if material.shader != target:
+			if not coastal: material.set_shader_parameter("ripple_map", null)
+			material.shader = target
+			if coastal: material.set_shader_parameter("ripple_map", load("res://landscape/ripples.png"))
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
 	for material in quantum_fields: material.set_shader_parameter("motion_enabled", not reduced_motion)
@@ -2417,7 +2500,12 @@ func _apply_quality() -> void:
 	if env != null and env.environment.sky != null:
 		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
 		env.environment.glow_enabled = quality > 0
-		if env.environment.sky.sky_material is ShaderMaterial:env.environment.sky.sky_material.set_shader_parameter("cloud_detail",quality>0)
+		var sky_material := env.environment.sky.sky_material as ShaderMaterial
+		if sky_material != null:
+			var daylight := quality > 0 and str(worlds[selected_world].id) in DAYLIGHT
+			sky_material.set_shader_parameter("cloud_detail", quality > 0)
+			sky_material.set_shader_parameter("daylight", daylight)
+			sky_material.set_shader_parameter("sky_map", load("res://landscape/daylight.jpg") if daylight else null)
 	for i in range(decorative.size()):
 		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
 	BiomeFlora.apply_quality(flora, quality, reduced_motion)
@@ -2520,6 +2608,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.pressed: combat.press("attack")
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not photo:
 			camera_arm.spring_length = clampf(camera_arm.spring_length + (-.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else .5), 2.5, 9.0)
+
+func _exit_tree() -> void:
+	# Active effects hold callbacks to their own controller. Release the callbacks
+	# even if the player leaves mid-cast before the next region reset.
+	if fx != null: fx.reset()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -2683,6 +2776,9 @@ func _build_ui() -> void:
 	world_select.select(selected_world)
 	world_select.item_selected.connect(_switch_world)
 	campaign_button = _button("", journey, _travel_to_next_objective)
+	star_chart = StarChart.new()
+	journey.add_child(star_chart)
+	star_chart.setup(self)
 	_button("Dein Wappen gestalten · I", journey, func() -> void: sigil.open())
 	# Sternentor: one jump per realm and planet, with the level it is meant for.
 	var gate_title := _label("STERNENTOR · REICHE UND PLANETEN", journey, 14)
@@ -3334,6 +3430,7 @@ func _refresh_ui() -> void:
 	var xp_text := "max." if level >= Rules.MAX_LEVEL else "%d / %d EP" % [xp, next_xp]
 	var max_health := _max_health(level)
 	hud_title.text = str(world.name).to_upper()
+	if not chronicle.header().is_empty(): hud_title.text += " · " + chronicle.header()
 	hud_text.text = "%s · Stufe %d · Gold %d · Essenz %d" % [status, level, gold, essence]
 	health_bar.set_value(health / max_health)
 	health_bar.set_text("LEBEN", "%d / %d" % [health, max_health])
@@ -3450,6 +3547,8 @@ func _show_title() -> void:
 	title_main.text = str(world.name).to_upper()
 	var chapter: String = story.chapter_title() if story != null else ""
 	title_sub.text = chapter if not chapter.is_empty() else ("%s · %s · %s" % ["PLANET" if str(world.get("group", "")) == "planet" else "REICH", world.get("title", ""), world.objective] if is_realm() else "REGION %d / %d · %s" % [selected_world + 1, campaign_count, world.objective])
+	if not chronicle.header().is_empty():
+		title_sub.text = "%s · %s · %s" % [chronicle.header(), chronicle.date(world.id, chronicle.era), Chronicle.TALES[world.id].title]
 	title_at = clock
 	if territories != null: territories.arrive()
 
@@ -3695,7 +3794,7 @@ func _save_progress() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
-			"gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
+			"chronicle": chronicle.to_save(), "gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
 			"companion": companions.companion_id if companions != null else "", "dragons": riding.to_save() if riding != null else {},
 			"sigil": sigil.to_save() if sigil != null else {}}))
 
@@ -3746,6 +3845,7 @@ func _load_progress() -> void:
 		var saved_equipped := str(data.get("equipped", ""))
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
+		chronicle.load_save(data.get("chronicle"))
 		xp = clampi(int(data.get("xp", 0)), 0, Rules.xp_for_level(Rules.MAX_LEVEL))
 		var saved_hotbar: Variant = data.get("hotbar", [])
 		if saved_hotbar is Array and saved_hotbar.size() == 2:
@@ -3785,7 +3885,7 @@ func _load_progress() -> void:
 
 func _smoke_test() -> void:
 	await get_tree().process_frame
-	_check(campaign_count == 12 and worlds.size() == 20 and avatars.size() == 4 and palettes.size() == 116 and skills.size() == 9 and items.size() == 13, "catalog counts")
+	_check(campaign_count == 12 and worlds.size() == 24 and avatars.size() == 4 and palettes.size() == 116 and skills.size() == 9 and items.size() == 13, "catalog counts")
 	_check(not _switch_world(11), "Endworld rejects missing campaign requirements")
 	var imported_clips := 0
 	for model in models:
@@ -3924,7 +4024,7 @@ func _smoke_test() -> void:
 		if not aircraft.current.is_empty(): aircraft.try_interact()
 	_check(world_links.crossings >= 3, "three border crossings counted")
 	# Visual identity: emblems, the HUD badge, the identity panel with browsable neighbours, gold banners.
-	_check(territories.specs.size() == 20 and territories.badge.spec == territories.spec("frostspire"), "every territory has its identity and the HUD wears Frostspire's emblem")
+	_check(territories.specs.size() == worlds.size() and territories.badge.spec == territories.spec("frostspire"), "every territory has its identity and the HUD wears Frostspire's emblem")
 	_check(territories.banners.size() >= 4, "banners of here and beyond stand at the passes: %d" % territories.banners.size())
 	territories.toggle()
 	_check(territories.panel_open() and territories.viewing == "frostspire" and menu_open and not menu.visible, "T opens Frostspire's identity")
@@ -4764,7 +4864,7 @@ func _smoke_test() -> void:
 	_check(essence == expected_essence, "repeated reload does not duplicate essence")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	save_path = SAVE_PATH
-	var report := {"status": "pass" if test_failures == 0 else "fail", "failures": test_failures, "engine": Engine.get_version_info().string, "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance", "worlds": checked, "avatars": 4, "models": models.size(), "importedAnimationClips": imported_clips, "palettes": palettes.size(), "abilities": skills.size(), "items": items.size(), "checks": ["all %d imported models and animation clips" % models.size(), "12 native scene builds with actual terrain floor contact", "Endworld gate", "four imported avatars instantiated", "unique anchors and rewards", "all nine ability cooldowns", "all %d carried items" % items.size(), "multitouch routing and focus reset", "actual isolated disk save/reload without duplicate essence", "headless physics frames"]}
+	var report := {"status": "pass" if test_failures == 0 else "fail", "failures": test_failures, "engine": Engine.get_version_info().string, "scope": "Actual Godot headless scene/asset load and scripted gameplay; no rendered-frame or Android-device acceptance", "worlds": checked, "avatars": 4, "models": models.size(), "importedAnimationClips": imported_clips, "palettes": palettes.size(), "abilities": skills.size(), "items": items.size(), "checks": ["all %d imported models and animation clips" % models.size(), "%d native scene builds with actual terrain floor contact" % checked.size(), "Endworld gate", "four imported avatars instantiated", "unique anchors and rewards", "all nine ability cooldowns", "all %d carried items" % items.size(), "multitouch routing and focus reset", "actual isolated disk save/reload without duplicate essence", "headless physics frames"]}
 	var path := "user://smoke-report.json"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--smoke-report="): path = arg.trim_prefix("--smoke-report=")

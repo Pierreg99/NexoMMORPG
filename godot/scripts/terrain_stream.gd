@@ -6,7 +6,7 @@ extends Node3D
 ## are built within a per-frame time budget, and retired ones go once the new set is complete.
 ## Collision uses HeightMapShape3D windows on the 2.5 m grid. A fixed window covers the Nexus clearing and
 ## a moving window follows the traveler.
-## Vertex colour carries the field masks to terrain.gdshader (R flow, G sediment).
+## Vertex colour carries the field masks to terrain.gdshader (R flow, G sediment, A valley occlusion).
 ## On the continent (TerrainField.Continent) every patch wears the ground of the territory it lies in;
 ## where a patch crosses a territory edge, B carries the neighbour's share for the shader's second palette.
 
@@ -20,6 +20,7 @@ const NEAR_SAMPLES := 81
 var field: TerrainField.Field
 var material: Material
 var detail := 2.0
+var full_grid_limit := 320.0
 var horizon := 8000.0
 var patches := {}
 var wanted := {}
@@ -46,6 +47,8 @@ func setup(source: TerrainField.Field, surface: Material, quality: int) -> void:
 ## Cinematic keeps fine patches farther out than Balanced or Performance.
 func set_quality(quality: int) -> void:
 	detail = [1.1, 1.4, 1.9][clampi(quality, 0, 2)]
+	# A finer outline for distant ridges on PC. Both Android tiers keep their grid.
+	full_grid_limit = 1280.0 if quality == 2 else 320.0
 	horizon = [2600.0, 5000.0, 8000.0][clampi(quality, 0, 2)]
 	focus = Vector3.INF
 
@@ -56,7 +59,7 @@ func update(eye: Vector3, walker: Vector3, budget_ms: float) -> void:
 	var started := Time.get_ticks_usec()
 	while not queue.is_empty() and (budget_ms <= 0.0 or (Time.get_ticks_usec() - started) < budget_ms * 1000.0):
 		var key: String = queue.pop_front()
-		if wanted.has(key) and not patches.has(key): patches[key] = _patch(wanted[key][0], wanted[key][1])
+		if wanted.has(key) and not patches.has(key): patches[key] = _patch(wanted[key][0], wanted[key][1], wanted[key][2])
 	if queue.is_empty():
 		for key in patches.keys():
 			if not wanted.has(key):
@@ -96,11 +99,11 @@ func _visit(origin: Vector2, size: float, eye: Vector3) -> void:
 	if size > MIN_SIZE and distance < size * detail:
 		for k in range(4): _visit(origin + Vector2((k % 2) * half, (k / 2) * half), half, eye)
 	else:
-		wanted["%d:%d:%d" % [int(origin.x), int(origin.y), int(size)]] = [origin, size]
+		# Include resolution so switching detail replaces only the affected meshes.
+		var cells := CELLS if size <= full_grid_limit else CELLS / 2
+		wanted["%d:%d:%d:%d" % [int(origin.x), int(origin.y), int(size), cells]] = [origin, size, cells]
 
-func _patch(origin: Vector2, size: float) -> MeshInstance3D:
-	# Patches past 320 m carry half the cells: at that distance a 40 m cell is still below a pixel or two.
-	var cells := CELLS if size <= 320.0 else CELLS / 2
+func _patch(origin: Vector2, size: float, cells: int) -> MeshInstance3D:
 	var step := size / cells
 	var n := cells + 1
 	# Heights with a one-sample border for normals.
@@ -148,7 +151,10 @@ func _patch(origin: Vector2, size: float) -> MeshInstance3D:
 			vertices[index] = Vector3(i * step, heights[k], j * step)
 			normals[index] = Vector3(heights[k - 1] - heights[k + 1], 2.0 * step, heights[k - n - 2] - heights[k + n + 2]).normalized()
 			var mask := field.masks(origin.x + i * step, origin.y + j * step)
-			colors[index] = Color(mask.x, mask.y, float(shares[index]) if not shares.is_empty() else 0.0, 1.0)
+			# Reuse the normal's four samples. Concave ground receives less sky light.
+			var rise := heights[k - 1] + heights[k + 1] + heights[k - n - 2] + heights[k + n + 2] - 4.0 * heights[k]
+			var openness := 1.0 - clampf(rise / step * .44, 0.0, .54)
+			colors[index] = Color(mask.x, mask.y, float(shares[index]) if not shares.is_empty() else 0.0, openness)
 	for j in range(cells):
 		for i in range(cells):
 			var a := j * n + i
