@@ -169,6 +169,7 @@ func _advance_attack() -> void:
 		combo_buffer = false
 
 func _melee_hit() -> void:
+	game.soundscape.cue("slash", .44, .78 if attack.heavy else 1.05)
 	var profile := CombatRules.weapon(str(attack.weapon))
 	var heavy: bool = attack.heavy
 	var level_scale: float = Rules.damage_scale(game._player_level())

@@ -14,6 +14,12 @@ godot --path godot
 
 The preparation script stages generated assets in `godot/Assets/` and `godot/Data/`. It verifies the local [landscape sources](landscape/manifest.json) before import. The project uses GL Compatibility.
 
+## Sternwacht
+
+Open **Menü → Reise → Sternwacht** to start a local story in any of the 24 worlds. Read the marked stone, then follow a second signal at night (19:00–05:00) or defeat two patrols. Switch the tracked route at any time. On foot at the fire, use **E**, **Y** or **Aktion** to finish the story. Interact again to rest or open **Inventar → Lagerküche**. Time, recipes in effect and regional progress persist in the existing local save. Adjust ambience and effects in **Steuerung**.
+
+[Controls, rewards, captures and test commands](../docs/qa/GODOT_STERNWACHT.md)
+
 ## Package the game
 
 Install Godot 4.6.3 Standard with matching export templates. Run these commands from the repository root with Godot on PATH.

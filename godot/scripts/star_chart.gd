@@ -104,6 +104,8 @@ func _choice(text: String, parent: Control, handler: Callable) -> Button:
 	return button
 
 func _toggle() -> void:
+	game.watch_panel.panel.hide()
+	game.watch_panel.refresh()
 	panel.visible = not panel.visible
 	sync()
 	if not panel.visible: return

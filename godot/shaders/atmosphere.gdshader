@@ -22,6 +22,7 @@ uniform vec4 body_b_second : source_color = vec4(1.0);
 uniform float body_b_kind = 0.0;
 uniform float body_b_ring = 0.0;
 uniform float stars = 0.0;
+uniform vec2 solar_phase = vec2(0.0);
 uniform float rays = 0.0;
 uniform float halo = 0.0;
 uniform float rainbow = 0.0;
@@ -298,5 +299,28 @@ void sky() {
 	}
 	// Below the horizon (seen past the far plane over open sea) the haze continues instead of a dark band.
 	if (direction.y < 0.0) color = mix(horizon.rgb, horizon.rgb * 0.82, clamp(-direction.y * 2.5, 0.0, 1.0));
+	// Keep the realm's own eclipse, rings and moons visible through twilight.
+	float night = solar_phase.x;
+	float dusk = solar_phase.y;
+	if (night + dusk > 0.0) {
+		float low = exp(-elevation * 3.8);
+		vec3 amber = mix(vec3(0.16, 0.12, 0.26), vec3(1.0, 0.37, 0.11), low);
+		color = mix(color, amber * (0.46 + 0.54 * sun) + color * 0.34, dusk * 0.81);
+		vec3 dark = mix(vec3(0.006, 0.012, 0.047), vec3(0.048, 0.086, 0.15), low);
+		dark += color * (planetary ? 0.39 : 0.093);
+		if (!planetary && direction.y > 0.0) {
+			vec2 coords = direction.xz / (1.0 + elevation) * 184.0;
+			float h = hash21(floor(coords));
+			float spark = 1.0 - smoothstep(0.01, 0.16, length(fract(coords) - 0.5));
+			dark += vec3(0.58, 0.81, 1.0) * spark * step(0.957, h) * smoothstep(0.04, 0.32, elevation);
+			if (body_a_size < 0.001 && body_b_size < 0.001) {
+				float radius = length(direction - sun_dir);
+				float moon = 1.0 - smoothstep(0.044, 0.047, radius);
+				float rock = noise2(direction.xz * 91.0) * 0.24 + 0.65;
+				dark += vec3(0.7, 0.82, 1.0) * (moon * rock + 0.23 * exp(-radius * 10.0));
+			}
+		}
+		color = mix(color, dark, night);
+	}
 	COLOR = color;
 }

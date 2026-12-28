@@ -467,7 +467,7 @@ func _atmosphere() -> void:
 		var edge: float = game.world_links.tile_size() * .5
 		var share := smoothstep(edge - 360.0, edge, planar.dot(dir)) * .5
 		if to >= 0 and share > 0.0: color = fog_base.lerp(Color(str(game.worlds[to].fog)), share)
-	game.env.environment.fog_light_color = color
+	game.env.environment.fog_light_color = game.solar.fog(color)
 
 # ---------------------------------------------------------------- controls
 

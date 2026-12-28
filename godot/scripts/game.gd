@@ -14,6 +14,11 @@ const Architecture = preload("res://scripts/architecture.gd")
 const RealmArt = preload("res://scripts/realm_art.gd")
 const RealmSets = preload("res://scripts/realm_sets.gd")
 const StarChart = preload("res://scripts/star_chart.gd")
+const CampKitchen = preload("res://scripts/camp_kitchen.gd")
+const WorldClock = preload("res://scripts/world_clock.gd")
+const Soundscape = preload("res://scripts/soundscape.gd")
+const StarWatch = preload("res://scripts/star_watch.gd")
+const WatchPanel = preload("res://scripts/watch_panel.gd")
 const Chronicle = preload("res://scripts/chronicle.gd")
 const Warp = preload("res://scripts/warp.gd")
 const Safety = preload("res://scripts/safety.gd")
@@ -130,6 +135,12 @@ var title_at := -100.0
 var touch_seen := false
 var hotbar_select: Array = []
 var open_world: RefCounted
+var kitchen: CampKitchen
+var solar: WorldClock
+var soundscape: Soundscape
+var watch: StarWatch
+var watch_panel: WatchPanel
+var watch_text: Label
 var chronicle: Chronicle
 var star_chart: StarChart
 var fx: RefCounted
@@ -335,6 +346,10 @@ func _ready() -> void:
 	# Scripted tests start at the camp itself; players step out of the world's arrival building.
 	camp_kits.use_door = not test_mode
 	chronicle = Chronicle.new(self)
+	solar = WorldClock.new(self)
+	soundscape = Soundscape.new(self)
+	watch = StarWatch.new(self)
+	kitchen = CampKitchen.new(self)
 	warp = Warp.new(self)
 	companions = Companions.new(self)
 	dungeons = Dungeons.new(self)
@@ -1008,8 +1023,8 @@ func _build_world() -> void:
 	var camp := ["prop-crate", "prop-barrel", "prop-signpost", "prop-lantern", "prop-banner", "prop-campfire"]
 	var clips := ["", "", "", "", "Wave", "Loop"]
 	for i in range(camp.size()):
-		var x := -4.5 + (i % 3) * 1.5
-		var z := 2.0 + (i / 3) * 1.5
+		var x := WorldClock.FIRE_XZ.x if camp[i] == "prop-campfire" else -4.5 + (i % 3) * 1.5
+		var z := WorldClock.FIRE_XZ.y if camp[i] == "prop-campfire" else 2.0 + (i / 3) * 1.5
 		_model(camp[i], world_root, Vector3(x, _ground(x, z), z), clips[i])
 	# Realms raise their own buildings; the campaign regions keep their landmarks.
 	if is_realm(): realm_sets.build(world, points)
@@ -1054,6 +1069,10 @@ func _build_world() -> void:
 		if not camp_kits.door.is_empty():
 			story.queue.push_front(camp_kits.greeting())
 			story.next_at = clock + 3.2
+	solar.bind()
+	kitchen.build()
+	watch.bind()
+	soundscape.bind()
 	_apply_quality()
 	_show_title()
 	_refresh_ui()
@@ -1290,6 +1309,7 @@ func _extra_markers() -> Array:
 	if dungeons != null: marks.append_array(dungeons.markers())
 	if world_links != null: marks.append_array(world_links.markers())
 	marks.append_array(chronicle.markers())
+	marks.append_array(watch.markers())
 	return marks
 
 func _create_boulders(random: RandomNumberGenerator, rock: Material, points: Array, reach: float, zones: Array = []) -> void:
@@ -1874,6 +1894,8 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 func _physics_process(delta: float) -> void:
 	if player == null or worlds.is_empty(): return
 	clock += delta
+	solar.tick(delta)
+	kitchen.tick(delta)
 	var direction := Input.get_vector("left", "right", "forward", "back")
 	for entry in touch_points.values():
 		match entry.action:
@@ -2031,6 +2053,7 @@ func _edge_notice(text: String) -> void:
 
 func _process(delta: float) -> void:
 	if warp != null: warp.update()
+	if soundscape != null and player != null: soundscape.update(delta)
 	if safety != null and player != null: safety.update()
 	if world_links != null: world_links.update()
 	if camp_kits != null: camp_kits.update()
@@ -2380,6 +2403,7 @@ func _interact() -> void:
 			_save_progress()
 		else: notice = "Aktiviere drei Anker. Gebietsbelohnungen gibt es einmalig."
 		return
+	if watch.interact(): return
 	if riding.try_interact(): return
 	if fairy_ring.interact(): return
 	if open_world.interact(): return
@@ -2411,6 +2435,8 @@ func _interaction_prompt() -> String:
 		return "Anker %d · aktiv" % (i + 1) if int(state.anchors) & (1 << i) else "E / Y · Anker %d aktivieren" % (i + 1)
 	if player.position.distance_to(Vector3(PORTAL.x, _ground(PORTAL.x, PORTAL.y), PORTAL.y)) <= 3:
 		return "Portal · abgeschlossen" if state.claimed else "E / Y · Portal abschließen"
+	var fire := watch.prompt()
+	if not fire.is_empty(): return fire
 	var bond: String = riding.prompt()
 	if not bond.is_empty(): return bond
 	var blessing: String = fairy_ring.prompt()
@@ -2429,6 +2455,7 @@ func _cast(index: int) -> bool:
 		notice = "Die Fähigkeit lädt noch auf."
 		return false
 	var mode := int(skill.mode)
+	soundscape.cue("spell")
 	var tuning := CombatRules.ability(mode)
 	var level_scale := Rules.damage_scale(_player_level())
 	cooldowns[skill.id] = clock + heroes.ability_cooldown(float(skill.cooldown), _player_level())
@@ -2507,6 +2534,7 @@ func _apply_quality() -> void:
 		wild_flora.set_quality(quality)
 		wild_flora.set_density_factor(Display.flora_factor(settings))
 	if camera != null and vehicles != null and aircraft != null and riding != null and not vehicles.driving() and not aircraft.flying() and not riding.riding() and not photo: camera.fov = base_fov()
+	kitchen.quality()
 	if weather != null: weather.set_quality(quality, reduced_motion)
 	for material in water_materials:
 		# Only the detailed water variant requests a depth copy. Lava stays on the basic shader.
@@ -2648,7 +2676,7 @@ func _notification(what: int) -> void:
 		touch_points.clear()
 		look_pointer = -1
 		if combat != null: combat.mouse_attack = false
-	if what == NOTIFICATION_WM_CLOSE_REQUEST: _save_progress()
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED] and kitchen != null: _save_progress()
 
 func _panel(accent: Color = Holo.CYAN) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -2730,6 +2758,9 @@ func _build_ui() -> void:
 	objective_text.add_theme_color_override("font_color", Holo.GOLD)
 	timeline_text = _label("", hud_column, 14)
 	timeline_text.visible = false
+	watch_text = _label("", hud_column, 14)
+	watch_text.modulate = StarWatch.TINT
+	watch_text.visible = false
 	combat_text = _label("", hud_column, 13)
 	combat_text.add_theme_color_override("font_color", Color("#bfe9ff"))
 	message_text = _label(notice, hud_column, 13)
@@ -2810,6 +2841,8 @@ func _build_ui() -> void:
 	star_chart = StarChart.new()
 	journey.add_child(star_chart)
 	star_chart.setup(self)
+	watch_panel = WatchPanel.new()
+	journey.add_child(watch_panel)
 	_button("Dein Wappen gestalten · I", journey, func() -> void: sigil.open())
 	# Sternentor: one jump per realm and planet, with the level it is meant for.
 	var gate_title := _label("STERNENTOR · REICHE UND PLANETEN", journey, 14)
@@ -2837,6 +2870,7 @@ func _build_ui() -> void:
 	item_text = _label("", gear, 12)
 	_button("Ausgewähltes Item tragen", gear, _equip_selected)
 	_button("Benutzen · Trank, Nahrung, Schriftrolle", gear, _use_selected)
+	kitchen.setup(gear)
 	# Fähigkeiten: slot assignment and the tuned effect of every ability.
 	var powers := _menu_tab("Fähigkeiten")
 	names = []
@@ -2876,6 +2910,7 @@ func _build_ui() -> void:
 	palette_select.item_selected.connect(func(i: int): selected_palette = i - 1; _apply_avatar(); _save_progress())
 	# Steuerung: camera feel, sprint mode and every binding.
 	var steering := _menu_tab("Steuerung")
+	watch_panel.setup(self, steering)
 	_setting_slider("look", "Kamera · Maus und Touch", .3, 2.5, .05, steering)
 	_setting_slider("stick", "Kamera · rechter Stick", .3, 2.5, .05, steering)
 	_setting_slider("distance", "Kameraabstand", 2.5, 9.0, .1, steering)
@@ -3388,6 +3423,7 @@ func _layout_ui() -> void:
 	menu.position = Vector2(maxf(left_edge, right_edge - 460), top_edge + 60)
 	menu.size = Vector2(minf(460, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
 	star_chart.layout_preview()
+	watch_panel.layout_chart()
 	shop.position = menu.position
 	shop.size = menu.size
 	var map_size := clampf(size.y * .26, 96, 160)
@@ -3470,7 +3506,7 @@ func _refresh_ui() -> void:
 	var max_health := _max_health(level)
 	hud_title.text = str(world.name).to_upper()
 	if not chronicle.header().is_empty(): hud_title.text += " · " + chronicle.header()
-	hud_text.text = "%s · Stufe %d · Gold %d · Essenz %d" % [status, level, gold, essence]
+	hud_text.text = "%s · %s · Stufe %d · Gold %d · Essenz %d" % [solar.time_text(), status, level, gold, essence]
 	health_bar.set_value(health / max_health)
 	health_bar.set_text("LEBEN", "%d / %d" % [health, max_health])
 	stamina_bar.set_value(combat.stamina / CombatRules.MAX_STAMINA)
@@ -3479,6 +3515,12 @@ func _refresh_ui() -> void:
 	var objective := _current_objective()
 	objective_text.text = _objective_hint(objective)
 	if is_instance_valid(chronicle.caption): chronicle.caption.visible = not photo
+	watch.update_marker()
+	watch_text.text = watch.guidance()
+	if kitchen.meal >= 0:
+		if not watch_text.text.is_empty(): watch_text.text += "\n"
+		watch_text.text += kitchen.timer()
+	watch_text.visible = not watch_text.text.is_empty()
 	timeline_text.text = chronicle.guidance()
 	timeline_text.visible = not timeline_text.text.is_empty()
 	if timeline_text.visible: timeline_text.modulate = chronicle.caption.modulate
@@ -3558,6 +3600,8 @@ func _refresh_ui() -> void:
 		_refresh_inventory()
 		_refresh_journal()
 		_refresh_menu_details()
+		watch_panel.refresh()
+		kitchen.refresh()
 
 ## Compass bearings, damage vignette and the region title card.
 func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool) -> void:
@@ -3568,7 +3612,7 @@ func _refresh_instruments(objective: Dictionary, max_health: float, touch: bool)
 		marks.append([atan2(to.x, -to.z), Holo.GOLD])
 	for mark in open_world.markers() + _extra_markers():
 		var to: Vector3 = mark[0] - player.position
-		if Vector2(to.x, to.z).length() < 60 or (is_instance_valid(chronicle.beacon) and mark[0] == chronicle.beacon.global_position):
+		if Vector2(to.x, to.z).length() < 60 or mark[1] == StarWatch.TINT or (is_instance_valid(chronicle.beacon) and mark[0] == chronicle.beacon.global_position):
 			marks.append([atan2(to.x, -to.z), mark[1]])
 	compass.marks = marks
 	_refresh_motion()
@@ -3630,6 +3674,7 @@ func _toggle_map() -> void:
 		[Color("#7fe9a8"), "Händlerin"], [Color("#9fc8ff"), "Kopfgeld"], [Color("#ffd166"), "Truhe"], [Color("#d6a8ff"), "Erinnerungsstein"],
 		[Color("#ff6a5a"), "Feindlager"], [Color("#ff5a4a"), "Gegner"], [Color("#ff8c5a"), "Grenze der Region"]]
 	if world_links.seamless(): legend.append([Holo.GOLD, "Grenze des Territoriums"])
+	if watch.target() != null: legend.append([StarWatch.TINT, "Sternwacht"])
 	if is_instance_valid(chronicle.beacon): legend.append([chronicle.caption.modulate, "Zeitanker"])
 	world_map.set_travel(_travel_rows(), _fast_travel)
 	world_map.continent = world_links.continent_rows()
@@ -3840,7 +3885,7 @@ func _save_progress() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"version": 1, "world": selected_world, "avatar": selected_avatar, "palette": selected_palette, "class_style": selected_class, "progress": progress, "inventory": inventory, "essence": essence, "xp": xp, "hotbar": hotbar, "quality": quality, "reduced_motion": reduced_motion, "equipped": equipped,
-			"chronicle": chronicle.to_save(), "gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
+			"kitchen": kitchen.to_save(), "star_watch": watch.to_save(), "chronicle": chronicle.to_save(), "gold": gold, "world_state": world_state, "settings": settings, "overdrive": ultimates.to_save() if ultimates != null else {},
 			"companion": companions.companion_id if companions != null else "", "dragons": riding.to_save() if riding != null else {},
 			"sigil": sigil.to_save() if sigil != null else {}}))
 
@@ -3892,6 +3937,8 @@ func _load_progress() -> void:
 		if int(inventory.get(saved_equipped, 0)) > 0: equipped = saved_equipped
 		if worlds[selected_world].id == "endworld" and not Rules.endworld_unlocked(progress): selected_world = 0
 		chronicle.load_save(data.get("chronicle"))
+		watch.load_save(data.get("star_watch"))
+		kitchen.load_save(data.get("kitchen"))
 		xp = clampi(int(data.get("xp", 0)), 0, Rules.xp_for_level(Rules.MAX_LEVEL))
 		var saved_hotbar: Variant = data.get("hotbar", [])
 		if saved_hotbar is Array and saved_hotbar.size() == 2:

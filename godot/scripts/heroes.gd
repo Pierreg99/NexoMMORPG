@@ -55,10 +55,10 @@ func max_health(level: int) -> float:
 	return roundf(Rules.max_health(level) * stat("health"))
 
 func speed_factor() -> float:
-	return stat("speed") * (haste if game.clock < haste_until else 1.0)
+	return stat("speed") * (1.08 if game.watch.has_boon(0) else 1.0) * (haste if game.clock < haste_until else 1.0)
 
 func ability_cooldown(base: float, level: int) -> float:
-	return base * stat("cooldown") * CombatRules.cooldown_scale(level)
+	return base * (.94 if game.watch.has_boon(2) else 1.0) * stat("cooldown") * CombatRules.cooldown_scale(level)
 
 func ability_radius(radius: float) -> float:
 	var p := _passive("radius")
@@ -70,11 +70,12 @@ func xp(amount: int) -> int:
 
 func stamina_factor() -> float:
 	var p := _passive("stamina")
-	return stat("stamina") * (float(p.value) if not p.is_empty() else 1.0)
+	return stat("stamina") * (1.12 if game.watch.has_boon(1) else 1.0) * (float(p.value) if not p.is_empty() else 1.0)
 
 ## Every hit the traveler lands passes here (melee, abilities, class skill, pulses and burns).
 func outgoing(target: Dictionary, amount: float) -> float:
 	amount *= stat("damage")
+	if game.kitchen.meal == game.kitchen.BREAD: amount *= 1.12
 	var p := _passive("low_health_damage")
 	if not p.is_empty() and game.health < max_health(game._player_level()) * float(p.threshold): amount *= float(p.value)
 	p = _passive("lock_damage")
@@ -90,6 +91,7 @@ func outgoing(target: Dictionary, amount: float) -> float:
 ## Incoming damage after guard: armor and Standhaft; Gottesschild refuses a lethal hit once a minute.
 func incoming(amount: float) -> float:
 	last_hurt_at = game.clock
+	if game.kitchen.meal == game.kitchen.BROTH: amount *= .85
 	var armor := stat("armor")
 	var p := _passive("fortify")
 	if not p.is_empty() and game.health < max_health(game._player_level()) * float(p.threshold): armor += float(p.value)

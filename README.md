@@ -28,6 +28,12 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 ## Neu im Godot-Client
 
+**Sternwacht · 24 Geschichten am Lagerfeuer.** Öffne **Menü → Reise → Sternwacht** und folge dem türkisfarbenen Signal. Nach dem ersten Erinnerungsstein kannst du nachts einen zweiten suchen oder zwei Patrouillen besiegen. Kehre zum Feuer zurück, um einen Stern zu entzünden. In der Lagerküche bereitest du dich mit Vorräten aus Truhen und vom Händler auf die nächste Reise vor.
+
+[![Auralis Basin in Godot bei Mittag, Sonnenuntergang und Nacht](docs/qa/sternwacht/zeit.jpg)](docs/qa/GODOT_STERNWACHT.md)
+
+[So funktionieren Rast, Rezepte und Segen](docs/qa/GODOT_STERNWACHT.md) · Die Erweiterung ist im Quellstand ab 0.3.1 enthalten. Die veröffentlichte APK 0.3.0 enthält die Planeten und Zeitreisen.
+
 **Sechs Planeten, drei Epochen.** Öffne **Menü → Reise → Zeitreise**, wähle einen Planeten und eine Epoche und bestätige den Sprung. Folge dem Zeitanker auf der Karte. Zu Fuß löst du die Aktion mit **E**, **Y** am Xbox-Controller oder **Aktion** auf dem Touchscreen aus. Auf Borealis IX kannst du so einen Eiskern versiegeln, später die Aufzeichnung entschlüsseln und in der Zukunft den Ruf der verschollenen Expedition empfangen.
 
 [![Borealis IX, Ferrum, Thalassa und Vespera im Godot-Client](docs/qa/planetary-expeditions/worlds.jpg)](docs/qa/GODOT_PLANETS_TIME_TRAVEL.md)
