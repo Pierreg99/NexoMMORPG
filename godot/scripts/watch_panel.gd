@@ -74,7 +74,7 @@ func setup(owner: Node3D, sound_tab: VBoxContainer) -> void:
 			game.soundscape.set(key, value / 100.0)
 			label.text = "%s · %d %%" % [text, value]
 			if key == "effects": game.soundscape.cue("glass", .32)
-			game._save_progress())
+			game.settings_panel.save_later())
 	refresh()
 
 func _button(text: String, parent: Control, handler: Callable) -> Button:

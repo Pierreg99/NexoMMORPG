@@ -320,7 +320,7 @@ func _poll_pad() -> void:
 	var now: float = game.clock
 	if held:
 		if pad_since < 0: pad_since = now
-		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+		var stick: Vector2 = game.controls.right_stick()
 		if stick.length() > .5:
 			# Up, right, down, left -> slots 1..4.
 			var a := wrapf(atan2(stick.x, -stick.y), 0, TAU)

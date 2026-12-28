@@ -38,11 +38,23 @@ var burns: Array = []
 var hits_landed := 0
 var parries := 0
 var dodged := 0
+const ECHO_WINDOW := 3.0
+const ECHO_COLOR := Color("#6dffe1")
+var echo_until := -1.0
+
+func _prime_echo() -> void:
+	echo_until = game.clock + ECHO_WINDOW
+	game.immersion_wake = game.clock
+	game.soundscape.cue("glass", .32, 1.18)
+
+func echo_ready() -> bool:
+	return game.clock < echo_until and game.health > 0
 
 func _init(owner: Node3D) -> void:
 	game = owner
 
 func reset_world() -> void:
+	echo_until = -1.0
 	attack = {}
 	combo_step = -1
 	attack_held_since = -1.0
@@ -140,7 +152,10 @@ func start_attack(heavy: bool, charge: float = 0.0) -> bool:
 	if not _spend(CombatRules.HEAVY_STAMINA if heavy else float(profile.stamina)): return false
 	combo_step = 2 if heavy else CombatRules.next_step(combo_step, game.clock - last_attack_end)
 	var scale := 1.35 if heavy else 1.0
-	attack = {"heavy": heavy, "charge": charge, "start": game.clock, "step": combo_step, "hit": false, "weapon": id,
+	# Commit the charge only once the attack cost is paid. A miss or cancel spends it.
+	var echo := echo_ready()
+	echo_until = -1.0
+	attack = {"echo": echo, "heavy": heavy, "charge": charge, "start": game.clock, "step": combo_step, "hit": false, "weapon": id,
 		"duration": float(profile.duration) * scale, "windup": float(profile.windup) * scale, "strike": float(profile.strike) * scale}
 	combo_buffer = false
 	_face_target()
@@ -175,6 +190,8 @@ func _melee_hit() -> void:
 	var level_scale: float = Rules.damage_scale(game._player_level())
 	var damage := CombatRules.heavy_damage(str(attack.weapon), float(attack.charge), level_scale) if heavy else CombatRules.light_damage(str(attack.weapon), int(attack.step), level_scale)
 	damage *= game.heroes.stat("melee")
+	var echo: bool = attack.get("echo", false)
+	if echo and not heavy: damage *= 1.5
 	var reach := float(profile.reach) * (1.15 if heavy else 1.0)
 	var push := float(profile.push) if heavy or int(attack.step) == 2 else 0.0
 	var facing: Vector3 = game.visual.global_basis.z
@@ -191,7 +208,17 @@ func _melee_hit() -> void:
 	if landed > 0:
 		hitstop(.075 if heavy else .035)
 		if game.display != null: game.display.rumble(.25 if heavy else .12, .45 if heavy else .0, .12 if heavy else .06)
-	_slash(reach, float(profile.arc), Color(str(profile.color)), heavy)
+	if echo and landed > 0:
+		if heavy:
+			game.fx._shockwave(game.player.position, 4.5, ECHO_COLOR, .45, .16)
+			for foe in game.patrols + game.enemies:
+				if foe.health > 0 and not foe.get("boss", false) and foe.body.position.distance_squared_to(game.player.position) <= 4.5 * 4.5:
+					foe.root_until = maxf(foe.root_until, game.clock + 1.8)
+			game.notice = "Echowelle · Gegner im Umkreis festgesetzt"
+		else:
+			stamina = minf(CombatRules.MAX_STAMINA, stamina + 15.0)
+			game.notice = "Echokonter · +50 % Schaden und Ausdauer zurück"
+	_slash(reach, float(profile.arc), ECHO_COLOR if echo else Color(str(profile.color)), heavy)
 	if heavy and profile.has("special") and float(attack.charge) >= .5: earned += _special(str(profile.special), damage, Color(str(profile.color)), facing)
 	game._grant_xp(earned)
 
@@ -319,12 +346,15 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 		return
 	if dodging() and CombatRules.dodge_invulnerable(game.clock - dodge_start):
 		dodged += 1
-		damage_number(game.player.position + Vector3.UP * 2.2, "Ausgewichen", Color("#9fe8ff"))
+		var precise: bool = game.clock - dodge_start <= .16 and amount > 0
+		if precise: _prime_echo()
+		damage_number(game.player.position + Vector3.UP * 2.2, "Perfekt!" if precise else "Ausgewichen", ECHO_COLOR)
 		return
 	var to: Vector3 = attacker.body.position - game.player.position
 	var guard := CombatRules.guarded(amount, blocking, game.clock - block_start, game.visual.global_basis.z, to, game.equipped == "item-shield")
 	if guard.parry:
 		parries += 1
+		if amount > 0: _prime_echo()
 		attacker.root_until = game.clock + 1.6
 		game._play_animation(attacker.visual, "Hit")
 		stamina = minf(CombatRules.MAX_STAMINA, stamina + 15)

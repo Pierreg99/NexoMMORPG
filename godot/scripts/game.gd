@@ -75,7 +75,6 @@ const MAX_GOLD := 9999999
 const ANCHORS := [Vector2(6, 5), Vector2(14, -7), Vector2(-9, -10)]
 const PORTAL := Vector2(16, 0)
 const CAMP := Vector2(-6, 0)
-const CONTROLS_HELP := "TASTATUR UND MAUS\nWASD bewegen · Shift sprinten · Leertaste springen\nLinke Maustaste / F: Angriff, halten für schweren Schlag\nC / Alt: ausweichen · Strg / V: blocken, rechtzeitig = Parade\nQ, 1–4: Fähigkeiten · 5–8: Overdrive · X: Nexus-Auge · E: interagieren · Tab: Ziel erfassen\nIn der Luft: Leertaste Doppelsprung, halten zum Gleiten, C Luftsprint · Z im Flug sinken\nT: Waffe wechseln · R: heilen · M: Weltkarte · H: Fotomodus\nB: Enterhaken · gegen steile Wände laufen: Klettern · bergab sprinten oder Z: Rutschen\nN: Drachen rufen · E am Drachen: aufsteigen · im Sattel W/S Tempo · A/D Kurve · Leertaste/Z Höhe · Shift Boost · F Feueratem · C Rolle\nJ: Fahrzeug rufen (erneut: nächstes Modell) · K: Flugzeug rufen · Hover-Auto: E einsteigen · W/S Gas und Bremse · A/D lenken · Shift Boost · Leertaste Drift · F Bordkanone · C Schwebesprung\nHyperplane: E einsteigen · Leertaste steigen · Z sinken · W/S Schub · A/D Kurve · Shift Boost · F Kanonen\nRechte Maustaste: Kamera · Mausrad: Zoom · Esc: Menü\n\nGAMEPAD\nLinker Stick bewegen · L3 sprinten · A springen\nX: Angriff, halten für schweren Schlag · B: ausweichen\nLT: blocken · RT: Fähigkeit · RB / LB: Shade Step / Rime Barrier\nY: interagieren (in der Luft Enterhaken, ohne Ziel Drachen rufen) · R3: Ziel · Steuerkreuz: heilen, Waffe, Fähigkeit 3 / 4\nStart: Menü · Back: Fotomodus\n\nTOUCH\nLinkes Feld bewegen · rechtes Feld Aktionen · freie Fläche ziehen: Kamera"
 
 var worlds: Array = []
 ## The campaign regions come first (worlds.json); realms and planets (realms.json) follow them.
@@ -133,6 +132,7 @@ var title_cards := true
 var title_at := -100.0
 # Touch controls appear on touch screens, or once a touch arrives (emulators, tests).
 var touch_seen := false
+var external_input := false
 var hotbar_select: Array = []
 var open_world: RefCounted
 var kitchen: CampKitchen
@@ -179,7 +179,9 @@ var gold := 0
 var world_state: Dictionary = {}
 # Camera sensitivity (mouse/touch, right stick), camera distance, inverted vertical look, sprint toggle.
 var settings := {"look": 1.0, "stick": 1.0, "distance": 5.4, "invert_y": false, "sprint_toggle": false, "shake": true, "numbers": true,
-	"auto_lock": true, "hud_scale": 1.0, "touch_scale": 1.0, "touch_opacity": .85, "left_handed": false, "bindings": {}}
+	"auto_lock": true, "hud_scale": 1.0, "touch_scale": 1.0, "touch_opacity": .85, "left_handed": false, "bindings": {}, "pad_bindings": {},
+	"touch_look": 1.0, "touch_run": true, "touch_deadzone": .12, "touch_fixed": false}
+var settings_panel := preload("res://scripts/settings_panel.gd").new()
 var settings_widgets: Dictionary = {}
 var sprint_latched := false
 var phase_until := 0.0
@@ -425,25 +427,18 @@ func _bind_inputs() -> void:
 	axes.merge({"ui_up": axes.forward, "ui_down": axes.back, "ui_left": axes.left, "ui_right": axes.right})
 	for action in axes:
 		var event := InputEventJoypadMotion.new()
+		event.device = -1
 		event.axis = axes[action][0]
 		event.axis_value = axes[action][1]
 		InputMap.action_add_event(action, event)
-	# Gamepad: X light/hold heavy, B dodge, LT guard, RT selected skill, Y anchor/portal, R3 lock-on, D-pad heal/weapon/slots 3-4.
-	var triggers := {"block": JOY_AXIS_TRIGGER_LEFT, "cast": JOY_AXIS_TRIGGER_RIGHT}
-	for action in triggers:
-		if not InputMap.has_action(action): InputMap.add_action(action, .18)
-		var trigger := InputEventJoypadMotion.new()
-		trigger.axis = triggers[action]
-		trigger.axis_value = 1.0
-		InputMap.action_add_event(action, trigger)
-	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_Y, "attack": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK, "menu": JOY_BUTTON_START, "photo": JOY_BUTTON_BACK, "dash": JOY_BUTTON_RIGHT_SHOULDER, "shield": JOY_BUTTON_LEFT_SHOULDER,
-		"lock": JOY_BUTTON_RIGHT_STICK, "heal": JOY_BUTTON_DPAD_DOWN, "weapon": JOY_BUTTON_DPAD_UP, "skill3": JOY_BUTTON_DPAD_LEFT, "skill4": JOY_BUTTON_DPAD_RIGHT,
-		"overdrive": JOY_BUTTON_TOUCHPAD, "class_skill": JOY_BUTTON_MISC1}
+	# Gameplay buttons and triggers are installed by Controls.apply_saved.
+	var buttons := {"menu": JOY_BUTTON_START}
 	buttons.merge({"ui_accept": JOY_BUTTON_A, "ui_left": JOY_BUTTON_DPAD_LEFT, "ui_right": JOY_BUTTON_DPAD_RIGHT,
 		"ui_up": JOY_BUTTON_DPAD_UP, "ui_down": JOY_BUTTON_DPAD_DOWN})
 	if not InputMap.has_action("overdrive"): InputMap.add_action("overdrive", .18)
 	for action in buttons:
 		var event := InputEventJoypadButton.new()
+		event.device = -1
 		event.button_index = buttons[action]
 		InputMap.action_add_event(action, event)
 
@@ -1915,7 +1910,7 @@ func _physics_process(delta: float) -> void:
 		# Sinking: Z on the keyboard, Block on the touch pad, LT on a gamepad.
 		var sink := held and (Input.is_action_pressed("descend") or Input.is_action_pressed("block") or _touch_held("block"))
 		if vehicles.driving():
-			var drive := Vehicles.drive_input(controls.device, direction, Input.get_action_strength("cast") if pad else 0.0, Input.get_action_strength("block") if pad else 0.0)
+			var drive := Vehicles.drive_input(controls.device, direction, Input.get_action_strength("cast") if pad and held else 0.0, Input.get_action_strength("block") if pad and held else 0.0)
 			vehicles.physics(delta, drive, boost, jump, held and combat.is_held("attack"), held and combat.edge("dodge") == 1)
 			combat.update_pose(pose, delta)
 		elif aircraft.flying(): aircraft.physics(delta, Vehicles.drive_input(controls.device, direction), boost, jump, sink, held and combat.is_held("attack"))
@@ -2018,8 +2013,8 @@ func _physics_process(delta: float) -> void:
 			var to_lock: Vector3 = combat.lock_target.body.position - player.position
 			camera_rig.rotation.y = lerp_angle(camera_rig.rotation.y, atan2(-to_lock.x, -to_lock.z), minf(1, delta * 5))
 	if not menu_open:
-		var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		if right.length() > float(settings.get("pad_deadzone", .18)): _look(right * delta * 2.5 * float(settings.stick))
+		var right: Vector2 = controls.right_stick()
+		if not Input.is_action_pressed("overdrive") and right.length() > float(settings.get("pad_deadzone", .18)): _look(right * delta * 2.5 * float(settings.stick))
 	if not photo and not menu_open:
 		_update_enemies(delta)
 		_update_patrols(delta)
@@ -2247,6 +2242,7 @@ func _grant_xp(amount: int) -> void:
 	_save_progress()
 
 func _respawn() -> void:
+	combat.echo_until = -1.0
 	if health > 0: return
 	notice = "Du bist zum Expeditionslager zurückgekehrt. Dein Fortschritt bleibt erhalten."
 	health = _max_health(_player_level())
@@ -2585,6 +2581,15 @@ func _touch_held(action: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	controls.observe(event)
+	# A hybrid device can use the full screen with a physical keyboard or pad.
+	# Wait until all fingers are up. The next tap restores the pads immediately.
+	if event is InputEventScreenTouch and event.pressed and external_input:
+		_reveal_touch()
+	elif _show_touch() and touch_points.is_empty() and look_pointer < 0 and controls.stick.index < 0:
+		if ((event is InputEventKey or event is InputEventJoypadButton) and event.pressed) or (event is InputEventJoypadMotion and absf(event.axis_value) > .5):
+			external_input = true
+			_refresh_ui()
+			_layout_ui()
 	# Typing a name or motto: the keys are letters, not actions; Esc leaves the field.
 	if event is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit:
 		if event.is_action_pressed("menu"):
@@ -2596,16 +2601,18 @@ func _input(event: InputEvent) -> void:
 		var quiet := event is InputEventMouseButton and (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT
 		for action in ["forward", "back", "left", "right", "sprint", "jump"]: quiet = quiet or event.is_action(action)
 		if not quiet: immersion_wake = clock
-	if event is InputEventKey and event.pressed and not event.echo and not Display.mobile():
+	if event is InputEventKey and event.pressed and not event.echo and not Display.mobile() and controls.capturing.is_empty():
 		var key := event as InputEventKey
 		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
 			display.toggle_fullscreen()
 			if is_instance_valid(settings_widgets.get("window_mode")): (settings_widgets.window_mode as OptionButton).select(int(settings.window_mode))
 			get_viewport().set_input_as_handled()
 			return
+	var send_action: bool = not event is InputEventJoypadMotion or controls.trigger_edge(event)
 	if controls.input(event):
 		get_viewport().set_input_as_handled()
 		return
+	if not send_action: return
 	if event is InputEventScreenTouch and not touch_seen: _reveal_touch()
 	if event is InputEventScreenTouch and event.pressed and not menu_open and not photo:
 		# Buttons first: the floating stick's zone must not swallow Sprint and Jump beside it.
@@ -2634,11 +2641,14 @@ func _input(event: InputEvent) -> void:
 			look_pointer = event.index
 			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and event.index == look_pointer:
-		_look(event.relative * .004 * float(settings.look))
+		_look(event.relative * .004 * float(settings.touch_look))
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not menu_open:
 		_look(event.relative * .004 * float(settings.look))
-	if event.is_action_pressed("menu"): _toggle_menu()
+	if event.is_action_pressed("menu"):
+		_toggle_menu()
+		return
+	if menu.visible: return
 	if event.is_action_pressed("map"): _toggle_map()
 	if event.is_action_pressed("identity") and not photo:
 		if sigil.editor_open(): sigil.close()
@@ -2659,7 +2669,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse attacks only count when no interface element took the click; touch screens use the attack button.
-	if event is InputEventMouseButton and not DisplayServer.is_touchscreen_available():
+	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and not menu_open and not photo:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			combat.mouse_attack = event.pressed and not menu_open and not photo
 			if event.pressed: combat.press("attack")
@@ -2673,6 +2683,10 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if controls != null:
+			controls.cancel_capture()
+			controls.triggers_down.clear()
+		if controls != null and controls.stick != null: controls.stick.release()
 		touch_points.clear()
 		look_pointer = -1
 		if combat != null: combat.mouse_attack = false
@@ -2825,7 +2839,17 @@ func _build_ui() -> void:
 	menu_status.add_theme_color_override("font_color", Color("#ffe3aa"))
 	menu_tabs = TabContainer.new()
 	menu_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	menu_tabs.add_theme_font_size_override("font_size", 13)
+	menu_tabs.add_theme_font_size_override("font_size", 14)
+	var bar := menu_tabs.get_tab_bar()
+	bar.add_theme_font_size_override("font_size", 14)
+	for state in ["tab_selected", "tab_unselected", "tab_hovered"]:
+		var tab_style := ui.theme.get_stylebox(state, "TabContainer").duplicate() as StyleBoxFlat
+		tab_style.content_margin_left = 6
+		tab_style.content_margin_right = 6
+		tab_style.content_margin_top = 13
+		tab_style.content_margin_bottom = 13
+		menu_tabs.add_theme_stylebox_override(state, tab_style)
+		bar.add_theme_stylebox_override(state, tab_style)
 	menu_column.add_child(menu_tabs)
 	pad_hint = _label("", menu_column, 12)
 	pad_hint.add_theme_color_override("font_color", Color("#9fe8ff"))
@@ -2908,60 +2932,84 @@ func _build_ui() -> void:
 	palette_select = _selector("Farbvariante · vorhandene Geometrie", names, figure)
 	palette_select.select(selected_palette + 1)
 	palette_select.item_selected.connect(func(i: int): selected_palette = i - 1; _apply_avatar(); _save_progress())
-	# Steuerung: camera feel, sprint mode and every binding.
-	var steering := _menu_tab("Steuerung")
-	watch_panel.setup(self, steering)
-	_setting_slider("look", "Kamera · Maus und Touch", .3, 2.5, .05, steering)
+	settings_panel.setup(self)
+	var control_pages := settings_panel.pages(_menu_tab("Steuerung"), ["Kamera", "Touch", "Gamepad", "Komfort"])
+	var steering := control_pages[0]
+	watch_panel.setup(self, control_pages[3])
+	_setting_slider("look", "Kamera · Maus", .3, 2.5, .05, steering)
 	_setting_slider("stick", "Kamera · rechter Stick", .3, 2.5, .05, steering)
 	_setting_slider("distance", "Kameraabstand", 2.5, 9.0, .1, steering)
 	_setting_check("invert_y", "Vertikale Kamera umkehren", steering)
 	_setting_check("sprint_toggle", "Sprint umschalten statt halten", steering)
-	Holo.title(_label("KOMFORT", steering, 15), 15)
-	_setting_check("auto_lock", "Zielhilfe · getroffenen Gegner automatisch erfassen", steering)
+	steering = control_pages[3]
+	_setting_check("auto_lock", "Zielhilfe nach Treffern", steering)
 	_setting_check("shake", "Bildschirmwackeln bei Treffern", steering)
 	_setting_check("numbers", "Schadenszahlen anzeigen", steering)
 	_setting_slider("hud_scale", "HUD-Größe", .75, 1.4, .05, steering)
-	Holo.title(_label("TOUCH", steering, 15), 15)
+	_label("Echokonter · Parade oder frühes Ausweichen lädt ein Echo. Innerhalb von 3 s angreifen. Antippen verstärkt den Treffer, Halten setzt Gegner in der Nähe fest.", steering, 14)
+	steering = control_pages[1]
+	_setting_slider("touch_look", "Kamera · Wischtempo", .3, 2.5, .05, steering)
+	_setting_slider("touch_deadzone", "Stick · Totzone", .05, .4, .01, steering)
+	_setting_check("touch_fixed", "Feste Stickposition", steering)
+	_setting_check("touch_run", "Bei vollem Ausschlag sprinten", steering)
 	_setting_slider("touch_scale", "Touch-Tasten · Größe", .75, 1.5, .05, steering)
 	_setting_slider("touch_opacity", "Touch-Tasten · Deckkraft", .3, 1.0, .05, steering)
 	_setting_check("left_handed", "Linkshänder · Stick rechts, Aktionen links", steering)
 	for key in ["hud_scale", "touch_scale", "touch_opacity"]: (settings_widgets[key] as HSlider).value_changed.connect(func(_v: float) -> void: _layout_ui())
 	(settings_widgets["left_handed"] as CheckBox).toggled.connect(func(_v: bool) -> void: _layout_ui())
 	# Controller: dead zone, vibration and button labels.
-	Holo.title(_label("CONTROLLER", steering, 15), 15)
+	steering = control_pages[2]
+	settings_panel.device_info = _label("Gamepad", steering, 15)
+	settings_panel.device_info.add_theme_color_override("font_color", Holo.GOLD)
+	_setting_select("pad_style", "Tastensymbole", Display.PAD_STYLES, steering, func(_i: int) -> void: controls.refresh_rows())
 	_setting_slider("pad_deadzone", "Stick-Totzone", .05, .45, .01, steering)
 	(settings_widgets["pad_deadzone"] as HSlider).value_changed.connect(func(_v: float) -> void: display.apply_deadzone())
-	_setting_check("vibration", "Vibration · Controller, am Handy beim Touch-Spiel", steering)
+	_setting_check("vibration", "Vibration · Gamepad und Handy", steering)
 	_setting_slider("vibration_strength", "Vibrationsstärke", .1, 1.0, .05, steering)
-	var pad_help := _label(display.pad_text("GAMEPAD" + CONTROLS_HELP.get_slice("GAMEPAD", 1)), steering, 12)
-	_setting_select("pad_style", "Tastensymbole", Display.PAD_STYLES, steering, func(_i: int) -> void: pad_help.text = display.pad_text("GAMEPAD" + CONTROLS_HELP.get_slice("GAMEPAD", 1)))
-	steering.move_child(pad_help, -1)
-	# Tasten: every keyboard binding, rebindable.
+	_button("Gamepad belegen", steering, func() -> void:
+		menu_tabs.current_tab = 5
+		controls.select_bindings(1)
+		controls.focus_menu())
+	_label("Start öffnet das Menü. Die Schultertasten wechseln den Reiter. Bild ↑ / ↓ wechselt per Tastatur.", steering, 14)
+	Holo.title(_label("XINPUT  /  VORLAGEN", steering, 15), 15)
+	_label("Ersetzt die Gamepad-Belegung. Für Controller ohne Touchpad oder Share-Taste.", steering, 14)
+	_button("Kampf · Back für Auge, rechts für Klasse", steering, _pad_preset.bind(1))
+	_button("Reise · Back für Karte, links / rechts für Drache und Haken", steering, _pad_preset.bind(2)).add_theme_font_size_override("font_size", 14)
+	_button("Standardbelegung", steering, _pad_preset.bind(0))
 	controls.build_rows(_menu_tab("Tasten"))
-	# Grafik: profile, motion and photo mode.
-	var graphics := _menu_tab("Grafik")
+	var gfx := settings_panel.pages(_menu_tab("Grafik"), ["Profil", "Welt", "Anzeige"])
+	var graphics := gfx[2]
 	_setting_select("window_mode", "Anzeige" + ("" if Display.mobile() else " · F11 oder Alt+Enter wechselt"), Display.window_names(), graphics, func(_i: int) -> void: display.apply_window())
-	_setting_select("hud_mode", "Oberfläche · blendet sich in Ruhe aus und kommt im Kampf zurück", Display.HUD_MODES, graphics, func(_i: int) -> void: immersion_wake = clock)
+	_setting_select("hud_mode", "Oberfläche", Display.HUD_MODES, graphics, func(_i: int) -> void: immersion_wake = clock)
+	graphics = gfx[0]
 	var profile_names: Array = []
 	for profile in Display.PROFILES: profile_names.append(str(profile.name))
 	profile_names.append("Benutzerdefiniert")
 	profile_select = _selector("Grafikprofil", profile_names, graphics)
 	profile_select.select(int(settings.profile) if int(settings.profile) >= 0 else Display.CUSTOM)
 	profile_select.item_selected.connect(_select_profile)
-	var detected := _label("Dieses Gerät: %s · empfohlen: %s" % [Display.device_text(), Display.PROFILES[Display.detect()].name], graphics, 12)
-	detected.add_theme_color_override("font_color", Color("#9fb8c8"))
-	quality_select = _selector("Detailstufe · Schatten, Vegetation, Sichtweite, Effekte", Display.DETAIL_NAMES, graphics)
+	settings_panel.summary = _label("", graphics, 15)
+	settings_panel.summary.add_theme_color_override("font_color", Holo.GOLD)
+	var suggested := Display.detect()
+	_button("Empfohlen · " + str(Display.PROFILES[suggested].name), graphics, _select_profile.bind(suggested))
+	var detected := _label(Display.device_text(), graphics, 13)
+	detected.add_theme_color_override("font_color", Holo.MUTED)
+	graphics = gfx[1]
+	quality_select = _selector("Detailstufe", Display.DETAIL_NAMES, graphics)
 	quality_select.select(quality)
 	quality_select.item_selected.connect(func(i: int): quality = i; _custom_graphics())
-	_setting_select("view_distance", "Sichtweite · Gelände bis zum Horizont", Display.VIEW_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
-	_setting_select("flora_density", "Vegetationsdichte · Bäume, Büsche, Gras", Display.FLORA_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_select("view_distance", "Sichtweite", Display.VIEW_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	_setting_select("flora_density", "Vegetationsdichte", Display.FLORA_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
 	_setting_select("shadows", "Schatten", Display.SHADOW_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
 	_setting_slider("fov", "Sichtfeld", Display.FOV_RANGE.x, Display.FOV_RANGE.y, 1.0, graphics)
-	(settings_widgets["fov"] as HSlider).value_changed.connect(func(_v: float) -> void: _apply_quality())
+	(settings_widgets["fov"] as HSlider).value_changed.connect(func(value: float) -> void:
+		if not photo and not vehicles.driving() and not aircraft.flying() and not riding.riding(): camera.fov = value)
+	graphics = gfx[0]
 	_setting_slider("render_scale", "3D-Auflösung", .5, 1.0, .05, graphics)
-	(settings_widgets["render_scale"] as HSlider).value_changed.connect(func(_v: float) -> void: _custom_graphics())
-	_setting_select("fps_limit", "Bildraten-Limit (FPS)", Display.FPS_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
-	_setting_select("msaa", "Kantenglättung (MSAA)", Display.MSAA_NAMES, graphics, func(_i: int) -> void: _custom_graphics())
+	(settings_widgets["render_scale"] as HSlider).value_changed.connect(func(_v: float) -> void: _custom_graphics(false))
+	_setting_select("fps_limit", "Bildraten-Limit (FPS)", Display.FPS_NAMES, graphics, func(_i: int) -> void: _custom_graphics(false))
+	_setting_select("msaa", "Kantenglättung (MSAA)", Display.MSAA_NAMES, graphics, func(_i: int) -> void: _custom_graphics(false))
+	graphics = gfx[2]
 	_setting_check("vsync", "VSync · gegen Bildreißen", graphics)
 	(settings_widgets["vsync"] as CheckBox).toggled.connect(func(_v: bool) -> void: display.apply_rendering())
 	_setting_check("show_fps", "Bildrate anzeigen", graphics)
@@ -2970,7 +3018,8 @@ func _build_ui() -> void:
 	motion_check.button_pressed = reduced_motion
 	graphics.add_child(motion_check)
 	motion_check.toggled.connect(func(value: bool): reduced_motion = value; _apply_quality())
-	_button("Fotomodus · H", graphics, _toggle_photo)
+	motion_check.custom_minimum_size.y = 48
+	_button("Fotomodus", graphics, _toggle_photo)
 	# Merchant window: buy from the stock, sell what the traveler carries.
 	shop = _panel()
 	ui.add_child(shop)
@@ -3007,11 +3056,12 @@ func _build_ui() -> void:
 	prompt_text.add_theme_constant_override("outline_size", 7)
 	# Touch movement: an analog stick (full tilt sprints) with sprint and jump beside it.
 	controls.stick = Controls.Stick.new()
+	controls.stick.options = settings
 	ui.add_child(controls.stick)
 	movement_pad = GridContainer.new()
 	movement_pad.columns = 1
 	ui.add_child(movement_pad)
-	for action in ["sprint", "jump"]: _touch_button(action, movement_pad)
+	for action in ["skill3", "skill4", "sprint", "jump"]: _touch_button(action, movement_pad)
 	boss_bar = BossBar.new()
 	ui.add_child(boss_bar)
 	action_pad = GridContainer.new()
@@ -3051,6 +3101,14 @@ func _menu_tab(title: String) -> VBoxContainer:
 	scroll.add_child(column)
 	return column
 
+func _pad_preset(index: int) -> void:
+	controls.pad_preset(index)
+	menu_tabs.current_tab = 5
+	controls.select_bindings(1)
+	controls.filter_rows(1 if index == 1 else 0)
+	controls.focus_menu()
+	controls.binding_help.text = ["Standardbelegung aktiv", "Kampf · Back halten und mit dem rechten Stick wählen", "Reise · Back öffnet die Karte"][index]
+
 func _setting_slider(key: String, title: String, low: float, high: float, step: float, parent: Node) -> void:
 	var caption := _label("", parent, 14)
 	var slider := HSlider.new()
@@ -3058,7 +3116,7 @@ func _setting_slider(key: String, title: String, low: float, high: float, step: 
 	slider.max_value = high
 	slider.step = step
 	slider.value = float(settings[key])
-	slider.custom_minimum_size.y = 34
+	slider.custom_minimum_size.y = 44
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(slider)
 	# Sliders draw no focus frame: the caption lights up while the gamepad is on the slider.
@@ -3070,7 +3128,7 @@ func _setting_slider(key: String, title: String, low: float, high: float, step: 
 		settings[key] = value
 		show.call(value)
 		if key == "distance" and not photo: camera_arm.spring_length = value
-		_save_progress())
+		if not applying_profile: settings_panel.save_later())
 	settings_widgets[key] = slider
 
 ## A choice stored as an index in the settings.
@@ -3102,15 +3160,17 @@ func _select_profile(index: int) -> void:
 	notice = "Grafikprofil: " + str(Display.PROFILES[index].name)
 
 ## A value changed by hand: the profile becomes custom.
-func _custom_graphics() -> void:
+func _custom_graphics(world_detail := true) -> void:
 	if applying_profile: return
 	settings.profile = Display.CUSTOM
 	if profile_select != null: profile_select.select(Display.CUSTOM)
-	_apply_quality()
+	if world_detail: _apply_quality()
+	else: display.apply_rendering()
 
 func _setting_check(key: String, title: String, parent: Node) -> void:
 	var box := CheckBox.new()
 	box.text = title
+	box.custom_minimum_size.y = 46
 	box.button_pressed = bool(settings[key])
 	parent.add_child(box)
 	box.toggled.connect(func(value: bool) -> void:
@@ -3339,12 +3399,13 @@ func _refresh_menu_details() -> void:
 ## the mouse events Android emulates from the same touch, which used to fire every button twice
 ## (a car entered and left at once, a summon cycling past the wanted model). Held buttons show pressed.
 func _touch_button(action: String, parent: Node) -> void:
-	var names := {"forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
+	var names := {"skill3": "Slot 3", "skill4": "Slot 4", "forward": "Vor", "back": "Zurück", "left": "Links", "right": "Rechts", "sprint": "Sprint", "jump": "Sprung", "interact": "Aktion · E", "cast": "Wirken · Q", "dash": "Schritt · 1", "shield": "Schild · 2",
 		"attack": "Angriff · F", "dodge": "Ausweichen · C", "block": "Block · Strg", "lock": "Ziel · Tab", "heal": "Heilen · R", "class_skill": "Klasse · G",
 		"grapple": "Haken · B", "dragon": "Drache · N", "vehicle": "Fahrzeug · J", "aircraft": "Flugzeug · K", "weapon": "Waffe · T"}
 	var button := Button.new()
-	button.text = names[action]
-	button.custom_minimum_size = Vector2(64 if action in ["forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
+	button.text = str(names[action]).get_slice(" · ", 0)
+	button.add_theme_font_size_override("font_size", 15)
+	button.custom_minimum_size = Vector2(76 if action in ["skill3", "skill4", "forward", "back", "left", "right", "sprint", "jump"] else 90, 48)
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
@@ -3392,8 +3453,12 @@ func _touch_action(action: String) -> void:
 		"vehicle": vehicles.summon()
 		"aircraft": aircraft.summon()
 
+func _show_touch() -> bool:
+	return not external_input and (touch_seen or DisplayServer.is_touchscreen_available())
+
 ## Shows the touch pads and lays them out at once; hidden containers skip their children's layout.
 func _reveal_touch() -> void:
+	external_input = false
 	touch_seen = true
 	_refresh_ui()
 	for pad in [movement_pad, action_pad]: pad.notification(Container.NOTIFICATION_SORT_CHILDREN)
@@ -3420,8 +3485,9 @@ func _layout_ui() -> void:
 	map_button.size = Vector2(104, 44)
 	restore_button.position = menu_button.position
 	restore_button.size = menu_button.size
-	menu.position = Vector2(maxf(left_edge, right_edge - 460), top_edge + 60)
-	menu.size = Vector2(minf(460, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
+	menu.position = Vector2(maxf(left_edge, right_edge - 540), top_edge + 60)
+	menu.size = Vector2(minf(540, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
+	settings_panel.layout(left_edge, bottom_edge)
 	star_chart.layout_preview()
 	watch_panel.layout_chart()
 	shop.position = menu.position
@@ -3439,7 +3505,7 @@ func _layout_ui() -> void:
 	var span := minf(380, right - left)
 	compass.size = Vector2(maxf(0, span), 30)
 	compass.position = Vector2(left + (right - left - span) * .5, top_edge)
-	hud_overdrive.place(size, touch_seen or DisplayServer.is_touchscreen_available(), action_pad.get_combined_minimum_size().y * float(settings.touch_scale))
+	hud_overdrive.place(size, _show_touch(), action_pad.get_combined_minimum_size().y * float(settings.touch_scale))
 	hud_overdrive.position -= Vector2(inset.z, inset.w)
 	title_card.size = Vector2(minf(720, size.x - 32), 90)
 	title_card.position = Vector2(size.x * .5 - title_card.size.x * .5, size.y * .24)
@@ -3455,7 +3521,7 @@ func _layout_ui() -> void:
 	if settings.left_handed:
 		action_pad.position = Vector2(left_edge, bottom_edge - pad_size.y)
 		stick.home = Vector2(right_edge - 8 - stick_size.x, bottom_edge - 8 - stick_size.y)
-		movement_pad.position = stick.home - Vector2(side_pad.x + 14, 0)
+		movement_pad.position = stick.home + Vector2(-side_pad.x - 14, stick_size.y - side_pad.y)
 	else:
 		action_pad.position = Vector2(right_edge - pad_size.x, bottom_edge - pad_size.y)
 		stick.home = Vector2(left_edge + 8, bottom_edge - 8 - stick_size.y)
@@ -3492,7 +3558,7 @@ func _refresh_ui() -> void:
 		if fps_label.visible: fps_label.text = "%d FPS · 3D %d %%" % [Engine.get_frames_per_second(), roundi(float(settings.render_scale) * 100.0)]
 	if pad_hint != null:
 		pad_hint.visible = menu_open and controls.device == "pad"
-		if pad_hint.visible: pad_hint.text = display.pad_text("LB / RB: Reiter · Steuerkreuz oder Stick: auswählen · A: bestätigen · B: zurück · Start: schließen")
+		if pad_hint.visible: pad_hint.text = display.pad_text("LB / RB · Reiter     A · Wählen     B · Zurück     Start · Menü")
 	var world: Dictionary = worlds[selected_world]
 	var state := _progress_for(str(world.id))
 	var bits := int(state.anchors)
@@ -3532,25 +3598,27 @@ func _refresh_ui() -> void:
 			objective_marker.position = Vector3(target.x, _ground(target.x, target.z) + .12, target.z)
 			objective_caption.position = target + Vector3.UP * 3.5
 			objective_caption.text = "NEXUS-WÄCHTER" if objective.kind == "boss" else "PORTAL" if objective.kind == "portal" else "ANKER" if objective.kind == "anchor" else "WÄCHTER"
-	var slots := [["Q", selected_skill], ["1", 4], ["2", 2], ["3", hotbar[0]], ["4", hotbar[1]]]
+	var slots := [["cast", selected_skill], ["dash", 4], ["shield", 2], ["skill3", hotbar[0]], ["skill4", hotbar[1]]]
 	var parts: PackedStringArray = []
 	var entries: Array = []
 	for slot in slots:
 		var slot_skill: Dictionary = skills[int(slot[1])]
 		var wait := maxf(0, float(cooldowns.get(slot_skill.id, 0)) - clock)
-		parts.append("%s %s%s" % [slot[0], slot_skill.name, " %.0fs" % ceilf(wait) if wait > 0 else ""])
-		entries.append({"key": slot[0], "name": str(slot_skill.name).get_slice(" ", 0), "mode": int(slot_skill.mode), "color": str(slot_skill.color),
+		parts.append("%s %s%s" % [controls.shortcut(slot[0]), slot_skill.name, " %.0fs" % ceilf(wait) if wait > 0 else ""])
+		entries.append({"key": controls.shortcut(slot[0]), "name": str(slot_skill.name).get_slice(" ", 0), "mode": int(slot_skill.mode), "color": str(slot_skill.color),
 			"wait": snappedf(wait, .1), "total": float(slot_skill.cooldown) * CombatRules.cooldown_scale(level)})
 	if not heroes.current.is_empty():
 		var class_skill: Dictionary = heroes.current.skill
-		entries.append({"key": "G", "name": str(class_skill.name).get_slice(" ", 0), "mode": int(class_skill.fx), "color": str(heroes.current.color),
+		entries.append({"key": controls.shortcut("class_skill"), "name": str(class_skill.name).get_slice(" ", 0), "mode": int(class_skill.fx), "color": str(heroes.current.color),
 			"wait": snappedf(heroes.remaining(), .1), "total": heroes.total()})
-		parts.append("G %s%s" % [class_skill.name, " %.0fs" % ceilf(heroes.remaining()) if heroes.remaining() > 0 else ""])
+		parts.append("%s %s%s" % [controls.shortcut("class_skill"), class_skill.name, " %.0fs" % ceilf(heroes.remaining()) if heroes.remaining() > 0 else ""])
 	hotbar_view.set_slots(entries)
 	var weapon_name: String = CombatRules.weapon(combat.weapon_id()).name
-	var touch := touch_seen or DisplayServer.is_touchscreen_available()
+	var touch := _show_touch()
 	# Touch layouts have no hotbar; the slot line keeps 3 and 4 readable there.
 	combat_text.text = "%s%s · %s%s" % [weapon_name, " · Ziel erfasst" if not combat.lock_target.is_empty() else "", xp_text, "\n" + " · ".join(parts) if touch else ""]
+	if combat.echo_ready():
+		combat_text.text += "\nEcho %.1f s · %s antippen für Konter, halten für Welle" % [combat.echo_until - clock, controls.glyph("attack")]
 	message_text.text = notice
 	_refresh_instruments(objective, max_health, touch)
 	hud.reset_size()
@@ -3568,7 +3636,7 @@ func _refresh_ui() -> void:
 	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
 	menu.visible = menu_open and not shop_open and not world_map.visible and not photo and not territories.panel_open() and not sigil.editor_open()
 	shop.visible = shop_open and not photo
-	var pads := touch_seen or DisplayServer.is_touchscreen_available()
+	var pads := touch
 	movement_pad.visible = pads and not menu_open and not photo
 	action_pad.visible = pads and not menu_open and not photo
 	if pads: _touch_pad_mode()
@@ -3580,7 +3648,7 @@ func _refresh_ui() -> void:
 	var verb := prompt_text.text.get_slice(" · ", 1) if prompt_text.visible else ""
 	var action_button: Button = touch_buttons["interact"]
 	if pad_mode.is_empty():
-		var action_caption := (verb.left(13) + "…" if verb.length() > 14 else verb) if not verb.is_empty() else "Aktion · E"
+		var action_caption := (verb.left(13) + "…" if verb.length() > 14 else verb) if not verb.is_empty() else "Aktion"
 		if action_button.text != action_caption: action_button.text = action_caption
 	action_button.modulate = Color(1.25, 1.15, .75) if not verb.is_empty() and pad_mode.is_empty() else Color.WHITE
 	boss_bar.show_status(_boss_status() if not photo and not menu_open else {})
@@ -3588,12 +3656,12 @@ func _refresh_ui() -> void:
 	minimap.visible = not menu_open and not photo
 	if minimap.visible: minimap.queue_redraw()
 	# Touch buttons show the remaining cooldown of the ability they cast.
-	for entry in [["cast", selected_skill, "Wirken · Q"], ["dash", 4, "Schritt · 1"], ["shield", 2, "Schild · 2"]]:
+	for entry in [["cast", selected_skill, "Wirken"], ["dash", 4, "Schritt"], ["shield", 2, "Schild"], ["skill3", hotbar[0], "Slot 3"], ["skill4", hotbar[1], "Slot 4"]]:
 		var wait := maxf(0, float(cooldowns.get(skills[int(entry[1])].id, 0)) - clock)
 		var caption: String = entry[2] if wait <= 0 else "%s %ds" % [str(entry[2]).get_slice(" ·", 0), ceili(wait)]
 		if touch_buttons[entry[0]].text != caption: touch_buttons[entry[0]].text = caption
 	var class_wait: float = heroes.remaining()
-	var class_caption := "Klasse · G" if class_wait <= 0 else "Klasse %ds" % ceili(class_wait)
+	var class_caption := "Klasse" if class_wait <= 0 else "Klasse %ds" % ceili(class_wait)
 	if touch_buttons["class_skill"].text != class_caption: touch_buttons["class_skill"].text = class_caption
 	touch_buttons["class_skill"].modulate = heroes.color().lerp(Color.WHITE, .55) if class_wait <= 0 else Color.WHITE
 	if menu_open and not shop_open and not world_map.visible:
@@ -3774,6 +3842,8 @@ func _toggle_menu() -> void:
 		return
 	if photo: _toggle_photo()
 	menu_open = not menu_open
+	controls.cancel_capture()
+	combat.mouse_attack = false
 	photo = false
 	touch_points.clear()
 	look_pointer = -1
@@ -3973,6 +4043,12 @@ func _load_progress() -> void:
 			if not saved_settings.has("profile"): settings.profile = Display.CUSTOM
 			var saved_bindings: Variant = saved_settings.get("bindings", {})
 			settings.bindings = saved_bindings if saved_bindings is Dictionary else {}
+			var pad: Variant = saved_settings.get("pad_bindings", {})
+			settings.pad_bindings = pad if pad is Dictionary else {}
+			settings.touch_look = clampf(float(saved_settings.get("touch_look", settings.look)), .3, 2.5)
+			settings.touch_fixed = bool(saved_settings.get("touch_fixed", false))
+			settings.touch_run = bool(saved_settings.get("touch_run", true))
+			settings.touch_deadzone = clampf(float(saved_settings.get("touch_deadzone", .12)), .05, .4)
 		health = _max_health(_player_level())
 	loading = false
 

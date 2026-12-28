@@ -16,7 +16,7 @@ Nach einem, drei und sechs Sternen schaltest du nacheinander Windschritt (+8 % L
 
 ## Rast und Lagerküche
 
-Ein Tag dauert 30 Minuten in der offenen Welt. In der Sternwacht kannst du die Tageszeit anhalten. Außerhalb des Kampfes kannst du am Feuer bis 6, 12, 18 oder 22 Uhr ruhen und dabei Leben und Ausdauer auffüllen. Die Lautstärke für Umgebung und Effekte regelst du getrennt unter **Steuerung**.
+Ein Tag dauert 30 Minuten in der offenen Welt. In der Sternwacht kannst du die Tageszeit anhalten. Außerhalb des Kampfes kannst du am Feuer bis 6, 12, 18 oder 22 Uhr ruhen und dabei Leben und Ausdauer auffüllen. Die Lautstärke für Umgebung und Effekte regelst du getrennt unter **Steuerung → Komfort**.
 
 ![Feuerstelle mit Dreibein und Kochtopf bei Nacht](sternwacht/hearth.jpg)
 

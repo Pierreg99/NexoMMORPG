@@ -14,9 +14,13 @@ godot --path godot
 
 The preparation script stages generated assets in `godot/Assets/` and `godot/Data/`. It verifies the local [landscape sources](landscape/manifest.json) before import. The project uses GL Compatibility.
 
+## Echo counters and inputs
+
+Parry or dodge just before impact, then attack within three seconds. Tap to deal 50% more damage and recover stamina on a hit, or hold to root nearby non-boss enemies. Open **Steuerung** for touch and controller settings, **Tasten** to rebind a keyboard or gamepad, and **Grafik** for profiles, world detail and display settings. Page Up / Down and the shoulder buttons change tabs. [Controls, XInput presets and tests](../docs/qa/GODOT_ECHO.md)
+
 ## Sternwacht
 
-Open **Menü → Reise → Sternwacht** to start a local story in any of the 24 worlds. Read the marked stone, then follow a second signal at night (19:00–05:00) or defeat two patrols. Switch the tracked route at any time. On foot at the fire, use **E**, **Y** or **Aktion** to finish the story. Interact again to rest or open **Inventar → Lagerküche**. Time, recipes in effect and regional progress persist in the existing local save. Adjust ambience and effects in **Steuerung**.
+Open **Menü → Reise → Sternwacht** to start a local story in any of the 24 worlds. Read the marked stone, then follow a second signal at night (19:00–05:00) or defeat two patrols. Switch the tracked route at any time. On foot at the fire, use **E**, **Y** or **Aktion** to finish the story. Interact again to rest or open **Inventar → Lagerküche**. Time, recipes in effect and regional progress persist in the existing local save. Adjust ambience and effects in **Steuerung → Komfort**.
 
 [Controls, rewards, captures and test commands](../docs/qa/GODOT_STERNWACHT.md)
 

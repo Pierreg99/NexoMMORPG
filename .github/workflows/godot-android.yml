@@ -65,6 +65,13 @@ jobs:
         run: timeout 120s godot --headless --path godot --script res://tests/landscape_test.gd
       - name: Check fast travel, controller focus and all 24 map destinations
         run: timeout 180s godot --headless --path godot --script res://tests/map_travel_test.gd
+      - name: Check touch, keyboard, controller remaps and combat counters
+        run: |
+          mkdir -p build/godot
+          set -o pipefail
+          timeout 120s godot --headless --path godot --script res://tests/settings_test.gd 2>&1 | tee build/godot/settings.log
+          grep -Eq '^Settings: [0-9]+ checks, 0 failures' build/godot/settings.log
+          if grep -q 'ERROR:' build/godot/settings.log; then exit 1; fi
       - name: Follow both star trails and verify camp meals across 24 worlds
         run: |
           mkdir -p build/godot

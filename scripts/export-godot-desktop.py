@@ -53,7 +53,9 @@ def export(godot: str, target: str) -> None:
                 "Esc öffnet das Menü. Unter Reise → Zeitreise wählst du einen Planeten\n"
                 "und eine Epoche. Gehe zum Zeitanker und drücke E. M öffnet die Karte.\n"
                 "Unter Reise → Sternwacht folgst du den türkisfarbenen Signalen.\n"
-                "Am Feuer kannst du mit E rasten und im Inventar kochen.\n"))
+                "Am Feuer kannst du mit E rasten und im Inventar kochen.\n"
+                "Unter Steuerung findest du die Gamepad-Vorlagen. Unter Tasten kannst du\n"
+                "Tastatur und Gamepad getrennt belegen. Bild hoch/runter wechselt den Reiter.\n"))
         with zipfile.ZipFile(archive) as z:
             damaged = z.testzip()
             if damaged:
