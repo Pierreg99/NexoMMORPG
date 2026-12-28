@@ -53,6 +53,9 @@ uniform float shore_band_b = 0.0;
 uniform float snow_line_b = 100000.0;
 uniform vec4 far_tint_b : source_color = vec4(0.5, 0.55, 0.45, 1.0);
 uniform float albedo_scale_b = 1.0;
+uniform float hyperreal_detail : hint_range(0.0, 1.0) = 0.0;
+uniform float rain_wetness : hint_range(0.0, 1.0) = 0.0;
+uniform float micro_detail_strength : hint_range(0.0, 1.5) = 0.55;
 varying vec3 world_position;
 varying vec3 world_normal;
 varying vec4 masks;
@@ -120,6 +123,14 @@ void fragment() {
 		surface_roughness = mix(surface_roughness, texture(roughness_map, rotated_uv).r, blend * 0.7);
 	}
 	// Further out the same texture at six times the scale hides the repeat.
+	if (detail_enabled && hyperreal_detail > 0.01) {
+		float near_micro = (1.0 - smoothstep(14.0, 62.0, distance_to_eye)) * hyperreal_detail;
+		vec2 micro_uv = uv * 3.17 + vec2(0.61, 0.29);
+		vec3 micro_n = texture(normal_map, micro_uv).rgb * 2.0 - 1.0;
+		surface_normal = normalize(mix(surface_normal, normalize(surface_normal + micro_n * micro_detail_strength * 0.42), near_micro));
+		float micro_var = dot(texture(albedo_map, micro_uv).rgb, vec3(0.333)) - 0.5;
+		surface_color *= 1.0 + micro_var * 0.14 * near_micro;
+	}
 	vec3 broad = texture(albedo_map, uv * 0.163 + vec2(0.21, 0.47)).rgb;
 	surface_color = mix(surface_color, mix(surface_color, broad, 0.6), far_mix);
 	float macro = macro_noise(ground_position);
@@ -200,9 +211,10 @@ void fragment() {
 	// Sand along the shore, then the damp band just above the water.
 	float shore = shore_band > 0.0 ? 1.0 - smoothstep(wet_level + shore_band * 0.6, wet_level + shore_band, world_position.y + macro * 0.4) : 0.0;
 	surface_color = mix(surface_color, shore_tint.rgb * (0.48 + 0.36 * grain + macro * 0.09), shore * (1.0 - rock) * 0.85);
-	float wet = 1.0 - smoothstep(wet_level, wet_level + 0.9, world_position.y);
-	surface_color *= 1.0 - wet * 0.32;
-	surface_roughness = mix(surface_roughness, 0.42, wet * 0.8);
+	float shore_wet = 1.0 - smoothstep(wet_level, wet_level + 0.9, world_position.y);
+	float wet = max(shore_wet, rain_wetness * (0.65 + 0.35 * hyperreal_detail));
+	surface_color *= 1.0 - wet * 0.30;
+	surface_roughness = mix(surface_roughness, 0.24, wet * 0.82);
 	// Snow above the snow line; it slides off the steepest faces.
 	float snow_edge = snow_line + large * 40.0 + macro * 6.0;
 	float scour = cliff ? (rock_sample.g - 0.55) * rock : 0.0;
@@ -227,5 +239,5 @@ void fragment() {
 	vec3 perturbed = normalize(n + strength * (relief - n * dot(n, relief)));
 	NORMAL = mat3(VIEW_MATRIX) * perturbed;
 	METALLIC = 0.0;
-	SPECULAR = 0.25;
+	SPECULAR = mix(0.25, 0.48, clamp(wet * 0.85 + hyperreal_detail * 0.12, 0.0, 1.0));
 }

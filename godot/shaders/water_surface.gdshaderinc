@@ -33,6 +33,10 @@ uniform bool lava = false;
 uniform bool motion_enabled = true;
 uniform float animation_seconds = 0.0;
 uniform float ripple_strength : hint_range(0.0, 1.0) = 0.7;
+uniform float hyperreal_water : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 sun_direction = vec3(0.45, 0.58, 0.68);
+uniform vec3 sun_color : source_color = vec3(1.0, 0.92, 0.78);
+uniform vec3 sky_horizon_color : source_color = vec3(0.68, 0.80, 0.90);
 uniform sampler2D crust_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D crust_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 // On the continent each territory keeps its own sea or lava: one texel per tile, white where this sheet
@@ -77,6 +81,10 @@ void fragment() {
 		vec3 swell = texture(ripple_map, p / 17.0 - vec2(0.052, 0.016) * t).rgb - 0.5;
 		vec3 chop = texture(ripple_map, turn * p / 4.7 - vec2(0.11, 0.025) * t + swell.rg * 0.08).rgb - 0.5;
 		vec2 slope = (swell.xy * 0.42 + chop.xy * turn * 0.55) * ripple_strength * distance_fade;
+		if (hyperreal_water > 0.01) {
+			vec3 capillary = texture(ripple_map, (turn * p) / 1.85 + vec2(0.09, -0.14) * t).rgb - 0.5;
+			slope += (capillary.xy * 0.28) * hyperreal_water * ripple_strength * distance_fade;
+		}
 #else
 		float wave_a = dot(p, vec2(0.85, 0.35)) * 2.0 + t * 0.9 + sin(p.y * 0.2) * 0.8;
 		float wave_b = dot(p, vec2(-0.28, 0.96)) * 3.5 - t * 1.2 + sin(p.x * 0.15) * 1.1;
@@ -105,15 +113,20 @@ void fragment() {
 		float lace = texture(ripple_map, p * 0.81 + chop.rg * 0.12 - vec2(t * 0.08)).b - 0.5;
 		foam *= smoothstep(-0.3, 0.31, lace + 0.7 * chop.z + 0.45 * swell.z);
 		foam *= (1.0 - smoothstep(25.0, 95.0, length(VERTEX)));
-		vec3 deep = tint.rgb * vec3(0.35, 0.45, 0.58);
-		vec3 lagoon = tint.rgb * vec3(1.4, 1.24, 1.15);
-		ALBEDO = mix(deep, lagoon, exp(-column * 0.65));
+		vec3 deep = tint.rgb * vec3(0.30, 0.42, 0.58);
+		vec3 lagoon = tint.rgb * vec3(1.42, 1.28, 1.16);
+		vec3 beer = exp(-column * vec3(0.46, 0.19, 0.11));
+		vec3 base_water = mix(deep, lagoon, exp(-column * 0.65));
+		ALBEDO = mix(base_water, mix(deep, lagoon * beer, 0.72), hyperreal_water);
 		ALBEDO = mix(ALBEDO, vec3(0.45, 0.52, 0.49), foam);
 #ifdef WATER_REFLECTION
 		vec4 reflection = reflected_scene(VERTEX, reflect(-VIEW, NORMAL), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
 		float reflectivity = reflection.a * clamp(fresnel * 0.92, 0.0, 0.87) * (1.0 - foam);
 		ALBEDO *= 1.0 - reflectivity;
-		EMISSION = reflection.rgb * reflectivity * 0.81;
+		vec3 sky_fallback = sky_horizon_color * fresnel * (1.0 - reflection.a) * (1.0 - foam) * 0.45 * hyperreal_water;
+		vec3 sun_view = normalize((VIEW_MATRIX * vec4(normalize(sun_direction), 0.0)).xyz);
+		float glint = pow(max(dot(reflect(-sun_view, NORMAL), VIEW), 0.0), 180.0) * (1.0 - foam) * hyperreal_water;
+		EMISSION = reflection.rgb * reflectivity * 0.82 + sky_fallback + sun_color * glint * 1.15;
 #endif
 		ROUGHNESS = 0.21 + (1.0 - distance_fade) * 0.10 + foam * 0.39;
 		ALPHA = clamp(mix(tint.a + 0.12, 0.09, shallow) + fresnel * 0.31 + foam * 0.76, 0.0, 1.0);

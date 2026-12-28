@@ -59,6 +59,7 @@ const EnemyRoles = preload("res://scripts/enemy_roles.gd")
 const Mythic = preload("res://scripts/mythic.gd")
 const MythicAI = preload("res://scripts/mythic_ai.gd")
 const Display = preload("res://scripts/display.gd")
+const HyperRealism = preload("res://scripts/hyper_realism.gd")
 const Controls = preload("res://scripts/controls.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const HoloWidgets = preload("res://scripts/holo_widgets.gd")
@@ -584,6 +585,7 @@ func _territory_material(home: String, other: String) -> Material:
 
 # Newly streamed border pairs and cached patches must use the same detail level.
 func _terrain_quality(material: ShaderMaterial) -> void:
+	HyperRealism.apply_terrain_uniforms(material, quality, 0.0)
 	material.set_shader_parameter("detail_enabled", quality > 0)
 	var cliff := quality > 0 and bool(material.get_meta("cliff", false))
 	var stone := "res://landscape/cliff" if cliff else "res://Assets/Textures/dark_rock_02"
@@ -1151,7 +1153,7 @@ func _create_lighting(world: Dictionary) -> void:
 	sky_material.set_shader_parameter("cloud_tint",Color(str(world.cloud)) if world.has("cloud") else Color("#d9e1ea") if biome<7 else Color(sky_pair[1]).lightened(.25))
 	sky_material.set_shader_parameter("cloud_detail", quality > 0)
 	sky.sky_material = sky_material
-	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+	sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality >= 2 else Sky.RADIANCE_SIZE_128
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -1222,6 +1224,7 @@ func _create_lighting(world: Dictionary) -> void:
 	sunlight.directional_shadow_max_distance = 45
 	world_root.add_child(sunlight)
 	sky_material.set_shader_parameter("sun_direction",sunlight.transform.basis.z)
+	HyperRealism.apply_environment(environment, sunlight, sky_material, world, quality, "", terrain_field != null)
 	if realm_sets != null: realm_sets.sky(sky_material, world)
 	fill_light = DirectionalLight3D.new()
 	fill_light.rotation_degrees = Vector3(-24, 145, 0)
@@ -2461,10 +2464,10 @@ func _apply_quality() -> void:
 	# Frame-rate limit, vsync, anti-aliasing and 3D resolution come from the graphics profile (display.gd).
 	if display != null: display.apply_rendering()
 	var shadow := Display.shadow_level(settings, quality)
-	_contact_quality(quality == 2 and shadow > 0 and not Display.mobile())
+	_contact_quality(quality >= 2 and shadow > 0 and not Display.mobile())
 	if sunlight != null: sunlight.shadow_enabled = shadow > 0
 	if fill_light != null: fill_light.visible = quality > 0
-	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4][quality]
+	for index in range(accent_lights.size()): accent_lights[index].visible = index < [0, 2, 4, 6][clampi(quality, 0, 3)]
 	if terrain_material != null: _terrain_quality(terrain_material)
 	for material in territory_materials.values(): _terrain_quality(material)
 	# The large regions are seen to the horizon: far plane, shadow reach and terrain detail follow the profile.
@@ -2472,33 +2475,34 @@ func _apply_quality() -> void:
 	if camera != null: camera.far = view if terrain_field != null else 4000.0
 	if sunlight != null:
 		# Near shadows stay sharp close by; far shadows reach across the region.
-		sunlight.directional_shadow_max_distance = ([50.0, 140.0][clampi(shadow - 1, 0, 1)] if shadow > 0 else 45.0) if terrain_field != null else 45.0
-		sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if shadow == 2 and quality == 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sunlight.directional_shadow_max_distance = ((220.0 if quality >= 3 and shadow == 2 else [50.0, 140.0][clampi(shadow - 1, 0, 1)]) if shadow > 0 else 45.0) if terrain_field != null else 45.0
+		sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if shadow == 2 and quality >= 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if terrain_stream != null:
 		terrain_stream.set_quality(quality)
 		terrain_stream.horizon = view
 	if wild_flora != null:
 		wild_flora.set_quality(quality)
-		wild_flora.set_density_factor(Display.flora_factor(settings))
+		wild_flora.set_density_factor(Display.flora_factor(settings, quality))
 	if camera != null and vehicles != null and aircraft != null and riding != null and not vehicles.driving() and not aircraft.flying() and not riding.riding() and not photo: camera.fov = base_fov()
 	if weather != null: weather.set_quality(quality, reduced_motion)
 	for material in water_materials:
 		# Only the detailed water variant requests a depth copy. Lava stays on the basic shader.
 		var coastal := quality > 0 and not bool(material.get_shader_parameter("lava"))
 		var target := CoastalShader if coastal else WaterShader
-		if coastal and quality == 2 and not Display.mobile(): target = ReflectiveShader
+		if coastal and quality >= 2 and not Display.mobile(): target = ReflectiveShader
 		if material.shader != target:
 			if not coastal: material.set_shader_parameter("ripple_map", null)
 			material.shader = target
 			if coastal: material.set_shader_parameter("ripple_map", load("res://landscape/ripples.png"))
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 		material.set_shader_parameter("ripple_strength", .35 if quality == 0 else .7 if quality == 1 else 1.0)
+		HyperRealism.apply_water_uniforms(material, quality, sunlight, env.environment.fog_light_color if env != null and env.environment != null else Color("#aec7dc"))
 	for material in quantum_fields: material.set_shader_parameter("motion_enabled", not reduced_motion)
 	Holo.material().set_shader_parameter("motion", 0.0 if reduced_motion else 1.0)
 	for panel in quantum_panels: panel.visible = quality > 0
 	for detail in quantum_detail: detail.visible = quality > 0
 	if env != null and env.environment.sky != null:
-		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality == 2 else Sky.RADIANCE_SIZE_128
+		env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_256 if quality >= 2 else Sky.RADIANCE_SIZE_128
 		env.environment.glow_enabled = quality > 0
 		var sky_material := env.environment.sky.sky_material as ShaderMaterial
 		if sky_material != null:
@@ -2506,8 +2510,9 @@ func _apply_quality() -> void:
 			sky_material.set_shader_parameter("cloud_detail", quality > 0)
 			sky_material.set_shader_parameter("daylight", daylight)
 			sky_material.set_shader_parameter("sky_map", load("res://landscape/daylight.jpg") if daylight else null)
+		HyperRealism.apply_environment(env.environment, sunlight, sky_material, worlds[selected_world], quality, "", terrain_field != null)
 	for i in range(decorative.size()):
-		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
+		if is_instance_valid(decorative[i]): decorative[i].visible = quality >= 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
 	BiomeFlora.apply_quality(flora, quality, reduced_motion)
 	if is_instance_valid(world_root): _set_ambient_animation(world_root)
 	_save_progress()
@@ -3819,7 +3824,7 @@ func _load_progress() -> void:
 			if data.has("sigil"): sigil.load_save(data.sigil)
 			else: sigil.spec = sigil.fallback()
 		selected_world = clampi(int(data.get("world", 0)), 0, worlds.size() - 1)
-		quality = clampi(int(data.get("quality", quality)), 0, 2)
+		quality = clampi(int(data.get("quality", quality)), 0, 3)
 		reduced_motion = bool(data.get("reduced_motion", false))
 		var saved_progress: Variant = data.get("progress", {})
 		if saved_progress is Dictionary:

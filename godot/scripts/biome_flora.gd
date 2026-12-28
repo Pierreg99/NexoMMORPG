@@ -932,11 +932,12 @@ static func apply_quality(state: Dictionary, quality: int, reduced_motion: bool)
 		var node: MultiMeshInstance3D = chunk.node
 		if not is_instance_valid(node): continue
 		var total: int = chunk.total
-		node.multimesh.visible_instance_count = total if chunk.solid else maxi(0, int(ceil(total * float(state.density[quality]))))
+		var q := clampi(quality, 0, 2)
+		node.multimesh.visible_instance_count = total if chunk.solid else maxi(0, int(ceil(total * float(state.density[q]))))
 		var ranges: Array = state.ranges.get(chunk.kind, [0.0, 0.0, 0.0])
-		node.visibility_range_end = ranges[quality]
+		node.visibility_range_end = ranges[q]
 		if not chunk.solid and chunk.kind not in state.small_kinds:
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality >= 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for material in state.get("materials", []):
 		material.set_shader_parameter("motion_enabled", not reduced_motion)
 

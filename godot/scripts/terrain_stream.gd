@@ -46,9 +46,9 @@ func setup(source: TerrainField.Field, surface: Material, quality: int) -> void:
 
 ## Cinematic keeps fine patches farther out than Balanced or Performance.
 func set_quality(quality: int) -> void:
-	detail = [1.1, 1.4, 1.9][clampi(quality, 0, 2)]
+	detail = [1.1, 1.4, 1.9, 2.2][clampi(quality, 0, 3)]
 	# A finer outline for distant ridges on PC. Both Android tiers keep their grid.
-	full_grid_limit = 1280.0 if quality == 2 else 320.0
+	full_grid_limit = 1600.0 if quality >= 3 else (1280.0 if quality == 2 else 320.0)
 	horizon = [2600.0, 5000.0, 8000.0][clampi(quality, 0, 2)]
 	focus = Vector3.INF
 

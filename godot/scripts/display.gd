@@ -21,12 +21,13 @@ const PROFILES := [
 	{"name": "Ausgewogen · Android-Oberklasse", "quality": 1, "render_scale": .9, "fps_limit": 2, "msaa": 1},
 	{"name": "Hoch · PC", "quality": 2, "render_scale": 1.0, "fps_limit": 2, "msaa": 1},
 	{"name": "Ultra · PC", "quality": 2, "render_scale": 1.0, "fps_limit": 5, "msaa": 2},
+	{"name": "Hyperreal · PC", "quality": 3, "render_scale": 1.0, "fps_limit": 5, "msaa": 2},
 ]
-const CUSTOM := 5
+const CUSTOM := 6
 const FPS := [30, 45, 60, 90, 120, 0]
 const FPS_NAMES := ["30", "45", "60", "90", "120", "Unbegrenzt"]
 const MSAA_NAMES := ["Aus", "2×", "4×"]
-const DETAIL_NAMES := ["Niedrig", "Mittel", "Hoch"]
+const DETAIL_NAMES := ["Niedrig", "Mittel", "Hoch", "Hyperreal"]
 ## Index 0 of each list is Auto: the value the detail level brings.
 const VIEW := [1500.0, 2600.0, 5000.0, 8000.0]
 const VIEW_NAMES := ["Auto · nach Detailstufe", "1,5 km", "2,6 km", "5 km", "8 km"]
@@ -95,12 +96,13 @@ static func load_into(settings: Dictionary, saved: Dictionary) -> void:
 ## Terrain horizon and far plane in metres: the setting, else what the detail level brings.
 static func view_metres(settings: Dictionary, quality: int) -> float:
 	var pick := int(settings.get("view_distance", 0))
-	return float(VIEW[pick - 1]) if pick > 0 else [2600.0, 5000.0, 8000.0][clampi(quality, 0, 2)]
+	return float(VIEW[pick - 1]) if pick > 0 else [2600.0, 5000.0, 8000.0, 8000.0][clampi(quality, 0, 3)]
 
 ## Vegetation per square metre relative to the detail level's own density.
-static func flora_factor(settings: Dictionary) -> float:
+static func flora_factor(settings: Dictionary, quality: int = 1) -> float:
 	var pick := int(settings.get("flora_density", 0))
-	return float(FLORA[pick - 1]) if pick > 0 else 1.0
+	if pick > 0: return float(FLORA[pick - 1])
+	return 1.3 if quality >= 3 else 1.0
 
 ## Shadows: 0 off, 1 near (sharp, close by), 2 far.
 static func shadow_level(settings: Dictionary, quality: int) -> int:
