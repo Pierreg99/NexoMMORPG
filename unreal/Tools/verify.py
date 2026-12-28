@@ -40,6 +40,11 @@ def main():
         if terrain_meta.is_file():
             import gzip
             meta=json.loads(terrain_meta.read_text());(OUT/'terrain').mkdir(exist_ok=True);lines=[str(len(meta['regions']))]
+            worlds=json.loads((terrain_meta.parent/'worlds.json').read_text(encoding='utf-8'))['worlds']
+            realms=json.loads((terrain_meta.parent/'realms.json').read_text(encoding='utf-8'))['realms']
+            expected={world['id'] for world in worlds+realms}
+            if len(expected)!=len(worlds)+len(realms) or set(meta['regions'])!=expected:
+                raise RuntimeError('Expected one heightfield per campaign region, realm and planet')
             for region,info in meta['regions'].items():
                 raw=OUT/'terrain'/(region+'.raw');raw.write_bytes(gzip.decompress((ROOT/'unreal/Content/Data/terrain'/(region+'.bin.gz')).read_bytes()))
                 water=info.get('water',{});level=water.get('level');probes=info.get('probes',[])
