@@ -1,0 +1,211 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "baseline": "2ad2913e934d2e78fe9062b325eac488be20e0cd",
+  "views": [
+    {
+      "eye": "(-175.0, 3.023283, 140.0)",
+      "height": 600,
+      "profile": "Hoch · PC",
+      "shot": "3-basin",
+      "width": 960,
+      "before": {
+        "draw_calls": 938,
+        "primitives": 1619808,
+        "texture_bytes": 182899245
+      },
+      "after": {
+        "draw_calls": 945,
+        "primitives": 1176016,
+        "texture_bytes": 172827419
+      }
+    },
+    {
+      "eye": "(16.0, 2.764437, 29.0)",
+      "height": 600,
+      "profile": "Hoch · PC",
+      "shot": "3-woodland",
+      "width": 960,
+      "before": {
+        "draw_calls": 3021,
+        "primitives": 4300993,
+        "texture_bytes": 182899245
+      },
+      "after": {
+        "draw_calls": 3027,
+        "primitives": 3419641,
+        "texture_bytes": 172827419
+      }
+    },
+    {
+      "eye": "(-100.0, 6.751847, -200.0)",
+      "height": 600,
+      "profile": "Hoch · PC",
+      "shot": "3-pass",
+      "width": 960,
+      "before": {
+        "draw_calls": 784,
+        "primitives": 704210,
+        "texture_bytes": 185258541
+      },
+      "after": {
+        "draw_calls": 791,
+        "primitives": 541558,
+        "texture_bytes": 175186715
+      }
+    },
+    {
+      "eye": "(46.0, 2.86334, -185.0)",
+      "height": 600,
+      "profile": "Hoch · PC",
+      "shot": "3-coast",
+      "width": 960,
+      "before": {
+        "draw_calls": 382,
+        "primitives": 288283,
+        "texture_bytes": 186148717
+      },
+      "after": {
+        "draw_calls": 385,
+        "primitives": 265471,
+        "texture_bytes": 174678763
+      }
+    },
+    {
+      "eye": "(-175.0, 3.023283, 140.0)",
+      "height": 600,
+      "profile": "Ausgewogen · Android-Oberklasse",
+      "shot": "2-basin",
+      "width": 960,
+      "before": {
+        "draw_calls": 384,
+        "primitives": 639544,
+        "texture_bytes": 181787285
+      },
+      "after": {
+        "draw_calls": 384,
+        "primitives": 439054,
+        "texture_bytes": 168973699
+      }
+    },
+    {
+      "eye": "(16.0, 2.764437, 29.0)",
+      "height": 600,
+      "profile": "Ausgewogen · Android-Oberklasse",
+      "shot": "2-woodland",
+      "width": 960,
+      "before": {
+        "draw_calls": 1441,
+        "primitives": 1442857,
+        "texture_bytes": 181787285
+      },
+      "after": {
+        "draw_calls": 1441,
+        "primitives": 1173527,
+        "texture_bytes": 168973699
+      }
+    },
+    {
+      "eye": "(-100.0, 6.751847, -200.0)",
+      "height": 600,
+      "profile": "Ausgewogen · Android-Oberklasse",
+      "shot": "2-pass",
+      "width": 960,
+      "before": {
+        "draw_calls": 315,
+        "primitives": 259338,
+        "texture_bytes": 181525137
+      },
+      "after": {
+        "draw_calls": 318,
+        "primitives": 208074,
+        "texture_bytes": 168711551
+      }
+    },
+    {
+      "eye": "(46.0, 2.86334, -185.0)",
+      "height": 600,
+      "profile": "Ausgewogen · Android-Oberklasse",
+      "shot": "2-coast",
+      "width": 960,
+      "before": {
+        "draw_calls": 211,
+        "primitives": 134349,
+        "texture_bytes": 181541521
+      },
+      "after": {
+        "draw_calls": 212,
+        "primitives": 120157,
+        "texture_bytes": 167329807
+      }
+    },
+    {
+      "eye": "(-175.0, 3.023283, 140.0)",
+      "height": 600,
+      "profile": "Akku · Android",
+      "shot": "0-basin",
+      "width": 960,
+      "before": {
+        "draw_calls": 181,
+        "primitives": 294613,
+        "texture_bytes": 171367305
+      },
+      "after": {
+        "draw_calls": 181,
+        "primitives": 282253,
+        "texture_bytes": 139910262
+      }
+    },
+    {
+      "eye": "(16.0, 2.764437, 29.0)",
+      "height": 600,
+      "profile": "Akku · Android",
+      "shot": "0-woodland",
+      "width": 960,
+      "before": {
+        "draw_calls": 544,
+        "primitives": 506327,
+        "texture_bytes": 171367305
+      },
+      "after": {
+        "draw_calls": 544,
+        "primitives": 471587,
+        "texture_bytes": 139910262
+      }
+    },
+    {
+      "eye": "(-100.0, 6.751847, -200.0)",
+      "height": 600,
+      "profile": "Akku · Android",
+      "shot": "0-pass",
+      "width": 960,
+      "before": {
+        "draw_calls": 150,
+        "primitives": 128793,
+        "texture_bytes": 171367305
+      },
+      "after": {
+        "draw_calls": 150,
+        "primitives": 127893,
+        "texture_bytes": 138512134
+      }
+    },
+    {
+      "eye": "(46.0, 2.86334, -185.0)",
+      "height": 600,
+      "profile": "Akku · Android",
+      "shot": "0-coast",
+      "width": 960,
+      "before": {
+        "draw_calls": 118,
+        "primitives": 75507,
+        "texture_bytes": 165791285
+      },
+      "after": {
+        "draw_calls": 118,
+        "primitives": 75507,
+        "texture_bytes": 135732262
+      }
+    }
+  ]
+}

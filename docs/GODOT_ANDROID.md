@@ -2,7 +2,7 @@
 
 Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Weltkatalogen wie die Unreal-Migration. Sie ersetzt weder den bisherigen Browser-Prototyp noch das Unreal-Projekt. Ziel ist eine **ARM64-Entwicklungs-APK für Android**, einschließlich Xiaomi Pad 7, mit dem Compatibility-/OpenGL-ES-Renderer.
 
-Die aktuelle signierte Entwicklungs-APK liegt im Arbeitsbereich unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält den Worldscale-Pass mit Vegetation, geschichtetem Gelände, Patrouillen und 30 Stufen. Außerdem sind der Overdrive-Pass, zehn kosmetische Klassenstile, die infernalischen Ebenen, Waffen und der Fotomodus enthalten. Die Datei ist **126.902.282 Bytes** groß. [Aktueller Export-/Signaturbericht](qa/worldscale-2026-10-25/android.json) · [Worldscale-Prüfstand](qa/WORLDSCALE_2026-10-25.md). Der GitHub-Release-Dateiupload wurde zuletzt am Upload-Endpunkt mit HTTP 401 abgewiesen; ein APK-Download ist deshalb noch nicht veröffentlicht. Installation und Spielbetrieb auf dem physischen Tablet sind noch nicht bestätigt.
+Das Skript erzeugt die signierte Entwicklungs-APK unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält 24 Welten mit lokalem Fortschritt. Über **Menü → Reise → Zeitreise** lassen sich auf sechs Planeten jeweils drei Epochen besuchen. Die Größe und die SHA-256-Prüfsumme stehen im Bericht jedes Exports. [Bilder und Prüfablauf](qa/GODOT_PLANETS_TIME_TRAVEL.md)
 
 ## Voraussetzungen
 
@@ -24,7 +24,7 @@ python3 scripts/prepare-godot-assets.py
 godot --editor --path godot
 ```
 
-Die Vorbereitung prüft die Quell-SHA256 und kopiert die 46 vorhandenen GLBs, vier JSON-Kataloge und benötigten Texturen in das ignorierte Godot-Assetverzeichnis. Es werden keine doppelten Modellquellen eingecheckt. Nach Änderungen an den ursprünglichen Assets muss die Vorbereitung erneut laufen; `--check` erkennt einen veralteten Stand.
+Die Vorbereitung prüft die Quell-SHA256 und kopiert die 46 vorhandenen GLBs, gemeinsame JSON-Kataloge, 24 Höhenfelder und die benötigten Texturen in das ignorierte Godot-Assetverzeichnis. Es werden keine doppelten Modellquellen eingecheckt. Nach Änderungen an den ursprünglichen Assets muss die Vorbereitung erneut laufen; `--check` erkennt einen veralteten Stand.
 
 ## APK bauen
 
@@ -42,7 +42,7 @@ Ausgaben:
 - `build/android-godot/godot-android-report.json`
 - `build/android-godot/godot-android-export.log`
 
-Das Werkzeug bereitet die Assets vor, importiert sie mit Godot und exportiert das Preset **Android ARM64**. Es verlangt eine tatsächlich neu erzeugte APK, prüft deren ARM64-Bibliotheken, die vier gemeinsamen JSON-Kataloge und die zusätzlichen Overdrive-Profile, die Android-Signatur und die Paketdaten mit `apksigner` und `aapt2`. `zipalign` prüft zusätzlich die 16-KiB-Ausrichtung der nativen Bibliotheken im APK-Archiv. Erst nach diesen Prüfungen ersetzt die neue APK die letzte erfolgreiche Ausgabe. Ein fehlgeschlagener Lauf schreibt einen Fehlerbericht und gibt einen Fehlerstatus zurück.
+Das Werkzeug bereitet die Assets vor, importiert sie mit Godot und exportiert das Preset **Android ARM64**. Es verlangt eine tatsächlich neu erzeugte APK, prüft deren ARM64-Bibliotheken, die gemeinsamen Kataloge, alle Höhenfelder, die Landschaftstexturen und das Lizenzverzeichnis, die Android-Signatur und die Paketdaten mit `apksigner` und `aapt2`. `zipalign` prüft zusätzlich die 16-KiB-Ausrichtung der nativen Bibliotheken im APK-Archiv. Erst nach diesen Prüfungen ersetzt die neue APK die letzte erfolgreiche Ausgabe. Ein fehlgeschlagener Lauf schreibt einen Fehlerbericht und gibt einen Fehlerstatus zurück.
 
 Die Prüfung umfasst auch alle mitgelieferten Shaderressourcen. Direkt gepackte Shader müssen den Quellen entsprechen; bei konvertierten Ressourcen muss die Export-Zuordnung auf eine tatsächlich vorhandene Paketdatei zeigen.
 
@@ -65,7 +65,7 @@ Wenn bereits eine APK mit anderer Signatur installiert ist, akzeptiert Android s
 
 ## Aussagegrenzen
 
-Ein bestandener APK-Export belegt noch keinen Start auf einem physischen Xiaomi Pad 7. Installation, Kamera, gleichzeitige Touch-Eingaben, alle zwölf Regionen, Questabschluss, Speicherfortsetzung und längere Spielzeiten müssen auf dem Zielgerät geprüft werden. Gemessene Bildraten, Speicherbedarf und Temperaturwerte gehören in den Gerätebericht.
+Ein bestandener APK-Export belegt noch keinen Start auf einem physischen Xiaomi Pad 7. Installation, Kamera, gleichzeitige Touch-Eingaben, alle 24 Welten und die drei Epochen, Questabschluss, Speicherfortsetzung und längere Spielzeiten müssen auf dem Zielgerät geprüft werden. Gemessene Bildraten, Speicherbedarf und Temperaturwerte gehören in den Gerätebericht.
 
 Die verwendete vorgefertigte Godot-4.6.3-Vorlage liefert bei `aapt2` einen Hinweis auf einen ungenutzten Ressourcenverweis auf `themed_icon.xml`. Dieser Hinweis bleibt im Exportbericht sichtbar. Signatur-, Manifest- und Archivprüfungen laufen dennoch separat; die APK wird nicht nachträglich verändert, um den Hinweis zu unterdrücken.
 
