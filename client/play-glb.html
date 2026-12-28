@@ -10,12 +10,13 @@
 <link rel="stylesheet" href="./styles/combat-hud.css">
 <link rel="stylesheet" href="./styles/rpg-hud.css">
 <link rel="stylesheet" href="./styles/mmo-hud.css">
+<link rel="stylesheet" href="./styles/npc-dialog-hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
 </head>
 <body>
-<header class="panel"><strong>NEXO<span>AURALIS BASIN</span></strong><small><a href="../index.html">Übersicht</a> &nbsp;·&nbsp; <a href="./models-viewer.html?model=neralyth">Modelle</a></small></header>
+<header class="panel"><strong>NEXO<span>AURALIS BASIN</span></strong><small><a href="../index.html">Übersicht</a> &nbsp;·&nbsp; <a href="./models-viewer.html?model=neralyth">Modelle</a><button id="hudCompactToggle" type="button" aria-pressed="false">HUD Kompakt</button></small></header>
 <div id="status" class="panel" role="status" aria-live="polite">Deine Expedition wird vorbereitet …</div>
 <aside id="menu" class="panel" aria-label="Expedition und Grafik"><b>Deine Expedition</b>
 <label for="hero">Reisender</label><select id="hero"><option>Lade Modellkatalog …</option></select>
@@ -71,6 +72,9 @@ import {
 import { createRpgHud } from './presentation/rpg-hud.mjs';
 import { createMountAvatarSync } from './graphics/mount-avatar-sync.mjs';
 import { createMmoHud } from './presentation/mmo-hud.mjs';
+import { findNearbyNpc, buyFromNpc, sellToNpc, repairEquipmentWithNpc, acceptNpcQuest, completeNpcQuest } from './logic/world-npcs.mjs';
+import { createNpcActors } from './graphics/npc-actors.mjs';
+import { createNpcDialogHud } from './presentation/npc-dialog-hud.mjs';
 const $=id=>document.getElementById(id),status=$('status'),hero=$('hero'),dragon=$('dragon'),quality=$('renderQuality'),keys=new Set();
 const params=new URLSearchParams(location.search),currentRegion=regionId(params.get('region')),exploring=currentRegion!=='auralis',regionDefinition=REGION_DEFINITIONS[currentRegion];
 for(const [id,definition] of Object.entries(REGION_DEFINITIONS))$('region').add(new Option(definition.name,id));
@@ -167,6 +171,25 @@ const rpgHud=createRpgHud({
  onSaveNow:()=>{persistRpgState();return {ok:true,message:'RPG state saved locally.'};},
  onImportJson:(raw)=>{const r=deserializeRpgSave(raw);if(!r.ok)return r;rpgState=r.state;persistRpgState();return {ok:true,message:'Imported RPG save (Lv. '+rpgState.level+').'};},
  onResetRpg:()=>{rpgState=createRpgState();persistRpgState();return {ok:true,message:'RPG progression reset.'};}
+});
+
+const sampleNpcY=(x,z)=>exploring?environment.sampleHeight(x,z):0;
+const npcActors=createNpcActors(scene,currentRegion,sampleNpcY,rpgState);
+let nearbyNpc=null;
+const npcDialogHud=createNpcDialogHud({
+ mount:document.body,
+ getRpgState:()=>rpgState,
+ onAcceptQuest:(npcId,qid)=>{const r=acceptNpcQuest(rpgState,npcId,qid);if(r.ok){rpgState=r.state;persistRpgState();rpgHud.update();npcActors.syncQuestMarkers(rpgState);return {ok:true,message:'Quest angenommen: '+r.quest.title};}return r;},
+ onCompleteQuest:(npcId,qid)=>{const r=completeNpcQuest(rpgState,npcId,qid);if(r.ok){rpgState=r.state;persistRpgState();rpgHud.update();npcActors.syncQuestMarkers(rpgState);return {ok:true,message:'Quest abgeschlossen: '+r.quest.title+(r.levelsGained?' (Stufenaufstieg!)':'')};}return r;},
+ onBuyItem:(npcId,itemId,qty)=>{const r=buyFromNpc(rpgState,npcId,itemId,qty);if(r.ok){rpgState=r.state;persistRpgState();rpgHud.update();return {ok:true,message:'Gekauft: '+r.quantity+'x '+r.itemName+' (-'+r.spent+' Gold)'};}return r;},
+ onSellItem:(npcId,itemId,qty)=>{const r=sellToNpc(rpgState,npcId,itemId,qty);if(r.ok){rpgState=r.state;persistRpgState();rpgHud.update();return {ok:true,message:'Verkauft: '+r.quantity+'x '+r.itemName+' (+'+r.earned+' Gold)'};}return r;},
+ onRepairEquipment:(npcId)=>{const r=repairEquipmentWithNpc(rpgState,npcId);if(r.ok){rpgState=r.state;persistRpgState();rpgHud.update();return {ok:true,message:r.repairedCount+' Ausruestungsteile repariert (-'+r.cost+' Gold).'};}return r;},
+ onClose:()=>{keys.clear();renderer.domElement.focus();}
+});
+$('hudCompactToggle').addEventListener('click',()=>{
+ const compact=document.body.classList.toggle('hud-compact');
+ $('hudCompactToggle').setAttribute('aria-pressed',String(compact));
+ $('hudCompactToggle').textContent=compact?'HUD Voll':'HUD Kompakt';
 });
 const atmosphereSync=createAtmosphereSync(scene,renderer,{regionColor:'#58f4ec'});
 function persistWorldState(){if(!worldState)return;try{localStorage.setItem(WORLD_SAVE_KEY,serializeWorldState(worldState));}catch{}}
@@ -315,7 +338,13 @@ if(player){heroActor=actor;heroOK=true;const activeSkin=mmoHud?.getActiveSkin();
 }catch(e){if(version!==(player?heroVersion:dragonVersion))return;const actor=fallback(pos,player?0x4be9ef:0xd66a99);if(player)heroActor=actor;else dragonActor=actor;
 setLoaded();report(entry.id+' konnte nicht geladen werden · Platzhalter aktiv',true);console.error(e);}}
 function interact(){
- if(exploring)return;
+ if(!exploring){
+  const auralisTarget=getNearbyAuralisTarget({x:position.x,z:position.z},{x:dragonPosition.x,z:dragonPosition.z},gameState);
+  if(!auralisTarget&&nearbyNpc){npcDialogHud.open(nearbyNpc.npc.id);return;}
+ }else{
+  if(nearbyNpc){npcDialogHud.open(nearbyNpc.npc.id);return;}
+  return;
+ }
  const target=getNearbyAuralisTarget({x:position.x,z:position.z},{x:dragonPosition.x,z:dragonPosition.z},gameState);
  const result=interactWithAuralis(gameState,target);gameState=result.state;
  const messages={
@@ -348,6 +377,7 @@ $('resetProgress').addEventListener('click',()=>{
 refreshQuestUi();
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
+if(e.code==='Escape'&&npcDialogHud.isOpen()){npcDialogHud.close();e.preventDefault();return;}
 if(e.code==='Escape'&&rpgHud.isOpen()){rpgHud.setOpen(false);e.preventDefault();return;}
 if(e.code==='KeyI'&&!e.repeat){rpgHud.toggleTab('inventory');e.preventDefault();return;}
 if(e.code==='KeyJ'&&!e.repeat){rpgHud.toggleTab('quests');e.preventDefault();return;}
@@ -417,6 +447,9 @@ if(worldState){
  worldHud?.update({nearbyPortal});
 }
 combatHud?.update(dt,gameState.position);
+nearbyNpc=findNearbyNpc(currentRegion,gameState.position);
+npcDialogHud.updateProximity(nearbyNpc);
+npcActors.update(dt,clock.elapsedTime,position,$('reduceMotion').checked);
 for(const actor of sceneryActors)actor.mixer?.update(dt);
 for(const [id,item] of shardActors){const visible=!gameState.collectedShards.includes(id);item.root.visible=visible;if(visible){const still=$('reduceMotion').checked;item.root.position.y=.1+(still?0:Math.sin(clock.elapsedTime*2+item.index)*.12);if(!still)item.root.rotation.y+=dt*.7;}}
 const target=new THREE.Vector3(position.x,position.y+1.5,position.z);camera.position.add(target.clone().sub(lastTarget));orbit.target.copy(target);orbit.update();lastTarget.copy(target);

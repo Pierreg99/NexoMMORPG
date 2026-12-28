@@ -41,7 +41,7 @@ function tree(directory,filter=()=>true){
   }
 }
 function json(path,value){mkdirSync(dirname(resolve(output,path)),{recursive:true});writeFileSync(resolve(output,path),JSON.stringify(value,null,2)+'\n');copied.add(path);}
-for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','client/styles/combat-hud.css','client/styles/rpg-hud.css','client/styles/mmo-hud.css','data/world-regions.json','data/character-skins.json','data/precision-overdrive.json','data/dragons.json'])copy(file);
+for(const file of ['client/play-glb.html','client/models-viewer.html','client/gallery.html','client/gallery.mjs','client/gallery.css','client/gallery-logic.mjs','client/styles/auralis.css','client/styles/world-hud.css','client/styles/combat-hud.css','client/styles/rpg-hud.css','client/styles/mmo-hud.css','client/styles/npc-dialog-hud.css','data/world-regions.json','data/character-skins.json','data/precision-overdrive.json','data/dragons.json'])copy(file);
 tree('client/quick');tree('client/graphics',path=>path.endsWith('.mjs'));tree('client/logic',path=>path.endsWith('.mjs'));tree('client/presentation',path=>path.endsWith('.mjs'));tree('client/vendor/three');
 copy('assets/previews/world/auralis.png');
 
