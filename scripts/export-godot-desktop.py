@@ -51,7 +51,14 @@ def export(godot: str, target: str) -> None:
                 f"Entpacke den ganzen Ordner. Starte {name} neben Nexo.pck.\n"
                 "WASD bewegt die Figur. Halte die rechte Maustaste für die Kamera.\n"
                 "Esc öffnet das Menü. Unter Reise → Zeitreise wählst du einen Planeten\n"
-                "und eine Epoche. Gehe zum Zeitanker und drücke E. M öffnet die Karte.\n"))
+                "und eine Epoche. Gehe zum Zeitanker und drücke E. M öffnet die Karte.\n"
+                "Unter Reise → Sternwacht folgst du den türkisfarbenen Signalen.\n"
+                "Am Feuer kannst du mit E rasten und im Inventar kochen.\n"
+                "Unter Steuerung findest du die Gamepad-Vorlagen. Unter Tasten kannst du\n"
+                "Tastatur und Gamepad getrennt belegen. Bild hoch/runter wechselt den Reiter.\n"
+                "Unter Steuerung → Touch → Touch-Tasten anpassen kannst du zwei Layouts\n"
+                "und Fähigkeiten für Touchscreens einrichten. Halte im Spiel die goldenen\n"
+                "Pfeile gedrückt, um direkt zum Editor zu gelangen.\n"))
         with zipfile.ZipFile(archive) as z:
             damaged = z.testzip()
             if damaged:

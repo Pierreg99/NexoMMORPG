@@ -65,6 +65,26 @@ jobs:
         run: timeout 120s godot --headless --path godot --script res://tests/landscape_test.gd
       - name: Check fast travel, controller focus and all 24 map destinations
         run: timeout 180s godot --headless --path godot --script res://tests/map_travel_test.gd
+      - name: Check touch, keyboard, controller remaps and combat counters
+        run: |
+          mkdir -p build/godot
+          set -o pipefail
+          timeout 120s godot --headless --path godot --script res://tests/settings_test.gd 2>&1 | tee build/godot/settings.log
+          grep -Eq '^Settings: [0-9]+ checks, 0 failures' build/godot/settings.log
+          if grep -q 'ERROR:' build/godot/settings.log; then exit 1; fi
+      - name: Test touch layouts, spell bindings, multitouch and save recovery
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path godot --script res://tests/touch_test.gd 2>&1 | tee build/godot/touch.log
+          grep -Eq '^Touch: [0-9]+ checks, 0 failures' build/godot/touch.log
+          if grep -q 'ERROR:' build/godot/touch.log; then exit 1; fi
+      - name: Follow both star trails and verify camp meals across 24 worlds
+        run: |
+          mkdir -p build/godot
+          set -o pipefail
+          timeout 300s godot --headless --path godot --script res://tests/watch_test.gd 2>&1 | tee build/godot/watch.log
+          grep -Eq '^Watch: [0-9]+ checks, 0 failures' build/godot/watch.log
+          if grep -q 'ERROR:' build/godot/watch.log; then exit 1; fi
       - name: Check all six planetary timelines and save compatibility
         run: |
           mkdir -p build/godot

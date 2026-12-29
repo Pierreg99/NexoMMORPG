@@ -18,4 +18,6 @@ Fotografische PBR-Texturen: [Poly Haven](https://polyhaven.com/), [CC0 1.0](http
 
 Für die Landschaften stammen `leafy_grass`, `aerial_rocks_02`, `jacaranda_tree`, `grass_medium_01`, `fir_tree_01` und `kloofendal_48d_partly_cloudy_puresky` von [Poly Haven](https://polyhaven.com/) unter [CC0 1.0](https://polyhaven.com/license). `landscape/manifest.json` nennt die Originaldateien, SHA-256-Prüfsummen und Bearbeitungsschritte. Die Baumfernsicht entsteht mit `tests/bake_forest.gd` aus den Bäumen des Spiels. `tests/bake_ripples.gd` erzeugt die Wellenkarte. Alle Daten liegen lokal vor.
 
+Für die Sternwacht wurden zwei Tonfolgen mit OpenAI Sound für dieses Projekt generiert. Aus den Aufnahmen entstanden durch Schnitt, Pegelanpassung und Überblendung sieben Stereo-Schleifen und sieben Mono-Effekte (Ogg Vorbis, 32 kHz). Sie liegen in `godot/audio/` und werden lokal abgespielt.
+
 Repository: https://github.com/Pierreg99/NexoMMORPG

@@ -4,6 +4,8 @@ Die Godot-Variante ist ein eigener nativer Client mit denselben Modell- und Welt
 
 Das Skript erzeugt die signierte Entwicklungs-APK unter `build/android-godot/Nexo-arm64-debug.apk`. Sie enthält 24 Welten mit lokalem Fortschritt. Über **Menü → Reise → Zeitreise** lassen sich auf sechs Planeten jeweils drei Epochen besuchen. Die Größe und die SHA-256-Prüfsumme stehen im Bericht jedes Exports. [Bilder und Prüfablauf](qa/GODOT_PLANETS_TIME_TRAVEL.md)
 
+Ab Version 0.3.3 kannst du die goldenen Pfeile im Spiel gedrückt halten, um Tasten und Fähigkeiten für **Reise** und **Kampf** einzurichten. Ein kurzer Tipp wechselt die Belegung. [Touch-Editor und Geräteprüfung](qa/GODOT_TOUCH.md)
+
 ## Voraussetzungen
 
 - **Godot 4.6.3 Standard** und die dazu passenden Android-Exportvorlagen. Im Editor lassen sich diese über *Editor → Manage Export Templates* installieren. [Offizieller Download](https://github.com/godotengine/godot-builds/releases/tag/4.6.3-stable)

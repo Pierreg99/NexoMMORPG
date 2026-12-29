@@ -216,7 +216,7 @@ func prompt() -> String:
 		var c: RefCounted = game.controls
 		# Touch buttons name their vehicle action themselves; keys and pads get their glyphs.
 		if c.device == "touch": return gauge
-		if c.device == "pad": return "%s Aussteigen · RT/LT Gas/Bremse · %s Boost · %s Drift · %s Hüpfer · %s Kanone · %s" % [c.glyph("interact"), game.display.pad_label(JOY_BUTTON_RIGHT_SHOULDER), c.glyph("jump"), c.glyph("dodge"), c.glyph("attack"), gauge]
+		if c.device == "pad": return "%s Aussteigen · %s/%s Gas/Bremse · %s Boost · %s Drift · %s Hüpfer · %s Kanone · %s" % [c.glyph("interact"), c.glyph("cast"), c.glyph("block"), c.glyph("dash"), c.glyph("jump"), c.glyph("dodge"), c.glyph("attack"), gauge]
 		return "%s Aussteigen · %s Boost · %s Drift · %s Hüpfer · %s Kanone · %s" % [c.glyph("interact"), c.glyph("sprint"), c.glyph("jump"), c.glyph("dodge"), c.glyph("attack"), gauge]
 	var car := _nearest()
 	return "" if car.is_empty() else "E / Y · %s fahren" % car.data.name

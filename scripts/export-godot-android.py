@@ -164,6 +164,14 @@ def main() -> int:
                     if not imported or "assets/" + imported.group(1) not in names:
                         raise RuntimeError("APK is missing an imported model resource: " + model["id"])
                 report["importedModelResourcesVerified"] = len(models)
+                report["audioClipsVerified"] = []
+                for clip in sorted((project / "audio").glob("*.ogg")):
+                    relative = clip.relative_to(project).as_posix()
+                    metadata = archive.read("assets/" + relative + ".import").decode("utf-8")
+                    imported = re.search(r'path="res://([^"]+)"', metadata)
+                    if not imported or "assets/" + imported.group(1) not in names:
+                        raise RuntimeError("APK is missing an imported audio clip: " + relative)
+                    report["audioClipsVerified"].append(relative)
                 report["architectureTexturesVerified"] = []
                 for texture in sorted((ROOT / "assets/textures/architecture").glob("*.png")):
                     relative = "Assets/Textures/" + texture.name

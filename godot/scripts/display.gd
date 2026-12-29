@@ -18,7 +18,7 @@ extends RefCounted
 const PROFILES := [
 	{"name": "Akku · Android", "quality": 0, "render_scale": .6, "fps_limit": 0, "msaa": 0},
 	{"name": "Mobil · Android", "quality": 0, "render_scale": .8, "fps_limit": 2, "msaa": 0},
-	{"name": "Ausgewogen · Android-Oberklasse", "quality": 1, "render_scale": .9, "fps_limit": 2, "msaa": 1},
+	{"name": "Ausgewogen · PC und Mobil", "quality": 1, "render_scale": .9, "fps_limit": 2, "msaa": 1},
 	{"name": "Hoch · PC", "quality": 2, "render_scale": 1.0, "fps_limit": 2, "msaa": 1},
 	{"name": "Ultra · PC", "quality": 2, "render_scale": 1.0, "fps_limit": 5, "msaa": 2},
 ]
@@ -180,7 +180,7 @@ func pad_style() -> String:
 	if chosen > 0: return str(PAD_STYLES[chosen])
 	var pads := Input.get_connected_joypads()
 	if pads.is_empty(): return "Xbox"
-	var name := Input.get_joy_name(pads[0]).to_lower()
+	var name := Input.get_joy_name(game.controls.active_pad()).to_lower()
 	for hint in ["playstation", "dualshock", "dualsense", "ps4", "ps5", "sony"]:
 		if name.contains(hint): return "PlayStation"
 	for hint in ["nintendo", "switch", "pro controller", "joy-con"]:
@@ -217,7 +217,8 @@ func rumble(weak: float, strong: float, seconds: float) -> void:
 	if not bool(game.settings.vibration) or game.test_mode: return
 	var strength := float(game.settings.vibration_strength)
 	if game.controls.device == "pad":
-		for pad in Input.get_connected_joypads(): Input.start_joy_vibration(pad, clampf(weak * strength, 0, 1), clampf(strong * strength, 0, 1), seconds)
+		var pad: int = game.controls.active_pad()
+		if pad >= 0: Input.start_joy_vibration(pad, clampf(weak * strength, 0, 1), clampf(strong * strength, 0, 1), seconds)
 	elif game.controls.device == "touch" and OS.has_feature("android"):
 		Input.vibrate_handheld(int(seconds * 1000.0), clampf(maxf(weak, strong) * strength, .1, 1.0))
 
@@ -270,7 +271,12 @@ func immersion(delta: float) -> void:
 	for pad: CanvasItem in [game.action_pad, game.movement_pad, game.controls.stick]:
 		if is_instance_valid(pad): pad.modulate.a = pads
 	# Held touch buttons show pressed.
+	if not game.action_pad.visible: return
 	for action in game.touch_buttons:
-		var button: Button = game.touch_buttons[action]
-		var held: bool = game._touch_held(action)
-		if button.button_pressed != held: button.set_pressed_no_signal(held)
+		var down: bool = game._touch_held(action)
+		var charge := 0.0
+		if action == "attack" and down and game.combat.attack_held_since >= 0:
+			charge = clampf((game.clock - game.combat.attack_held_since) / game.CombatRules.MAX_CHARGE, 0, 1)
+		elif action == "switch" and down:
+			charge = game.touch_play.layout_charge()
+		game.touch_buttons[action].hold(down, charge)

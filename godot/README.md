@@ -14,6 +14,22 @@ godot --path godot
 
 The preparation script stages generated assets in `godot/Assets/` and `godot/Data/`. It verifies the local [landscape sources](landscape/manifest.json) before import. The project uses GL Compatibility.
 
+## Touch layouts for PC and Android
+
+Tap the gold arrows to switch between **Reise** and **Kampf**. Hold for 0.65 seconds to edit, or open **Menü → Steuerung → Touch → Touch-Tasten anpassen**. Drag an action onto another to swap positions and sizes. Select a skill slot and **Fähigkeit wählen** to bind a spell for this profile. Choose **Standard** inside the spellbook to follow the normal hotbar. **Speichern** applies both layouts. **Abbrechen**, Esc or gamepad B discards the draft.
+
+Tap **Laufen** to follow the camera heading, then touch the stick to stop. Tap a visible enemy in the camera area to lock on or release. Slide a charging attack away from the button to cancel. Tap the Overdrive ring to show or fold the four ultimate abilities. [Screenshots and test guide](../docs/qa/GODOT_TOUCH.md)
+
+## Echo counters and inputs
+
+Parry or dodge just before impact, then attack within three seconds. Tap to deal 50% more damage and recover stamina on a hit, or hold to root nearby non-boss enemies. Open **Steuerung** for touch and controller settings, **Tasten** to rebind a keyboard or gamepad, and **Grafik** for profiles, world detail and display settings. Page Up / Down and the shoulder buttons change tabs. [Controls, XInput presets and tests](../docs/qa/GODOT_ECHO.md)
+
+## Sternwacht
+
+Open **Menü → Reise → Sternwacht** to start a local story in any of the 24 worlds. Read the marked stone, then follow a second signal at night (19:00–05:00) or defeat two patrols. Switch the tracked route at any time. On foot at the fire, use **E**, **Y** or **Aktion** to finish the story. Interact again to rest or open **Inventar → Lagerküche**. Time, recipes in effect and regional progress persist in the existing local save. Adjust ambience and effects in **Steuerung → Komfort**.
+
+[Controls, rewards, captures and test commands](../docs/qa/GODOT_STERNWACHT.md)
+
 ## Package the game
 
 Install Godot 4.6.3 Standard with matching export templates. Run these commands from the repository root with Godot on PATH.
@@ -99,6 +115,7 @@ On-screen controls provide movement, sprint, jump, interaction and skills. An ad
 godot --headless --path godot --script res://tests/rules_test.gd
 godot --headless --path godot --script res://tests/chronicle_test.gd
 godot --headless --path godot --script res://tests/map_travel_test.gd
+godot --headless --path godot --script res://tests/touch_test.gd
 godot --headless --path godot --script res://tests/landscape_test.gd
 godot --headless --path godot -- --smoke-test --smoke-report=/absolute/path/runtime-smoke.json
 godot --headless --path godot --script res://tests/campaign_test.gd -- --campaign-report=/absolute/path/campaign-report.json

@@ -180,7 +180,9 @@ func prompt() -> String:
 	match str(entry.kind):
 		"merchant": return "E / Y · Mit %s handeln" % entry.title
 		"quest": return "E / Y · Mit %s sprechen" % entry.title
-		"shrine": return "E / Y · Erinnerungsstein lesen" if not (int(s.lore) & (1 << int(entry.id))) else "Erinnerungsstein · gelesen"
+		"shrine":
+			if game.watch.target() == entry.position: return "E / Y · Sternwacht"
+			return "E / Y · Erinnerungsstein lesen" if not (int(s.lore) & (1 << int(entry.id))) else "Erinnerungsstein · gelesen"
 		"chest":
 			if int(s.chests) & (1 << int(entry.id)): return "Truhe · leer"
 			if entry.has("camp") and not (int(s.camps) & (1 << int(entry.camp))): return "Lagertruhe · erst das Feindlager befreien"
@@ -193,7 +195,9 @@ func interact() -> bool:
 	match str(entry.kind):
 		"merchant": game._open_shop()
 		"quest": talk_quest()
-		"shrine": read_shrine(entry)
+		"shrine":
+			read_shrine(entry)
+			game.watch.read(entry)
 		"chest": open_chest(entry)
 	return true
 
@@ -218,6 +222,7 @@ func open_chest(entry: Dictionary) -> bool:
 		names.append(game._item_label(id))
 	game._play_animation(entry.node, "Open")
 	game.combat.damage_number(entry.position + Vector3.UP * 1.6, "+%d Gold" % loot.gold, Color("#ffd166"))
+	game.soundscape.cue("glass", .4)
 	game.notice = "Truhe geöffnet: " + ", ".join(names)
 	game._save_progress()
 	return true
@@ -274,6 +279,7 @@ func defeated(target: Dictionary) -> int:
 		game.inventory[material] = mini(999, int(game.inventory.get(material, 0)) + (2 if elite else 1))
 		game.combat.damage_number(target.body.position + Vector3.UP * 3.4, "+ " + game._item_label(material), Color("#9fe8ff"))
 	game.gold += gold
+	game.watch.defeat(target)
 	game.combat.damage_number(target.body.position + Vector3.UP * 3.0, "+%d Gold" % gold, Color("#ffd166"))
 	if target.has("camp"):
 		var camp := int(target.camp)
