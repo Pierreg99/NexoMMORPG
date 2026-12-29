@@ -55,7 +55,10 @@ def export(godot: str, target: str) -> None:
                 "Unter Reise → Sternwacht folgst du den türkisfarbenen Signalen.\n"
                 "Am Feuer kannst du mit E rasten und im Inventar kochen.\n"
                 "Unter Steuerung findest du die Gamepad-Vorlagen. Unter Tasten kannst du\n"
-                "Tastatur und Gamepad getrennt belegen. Bild hoch/runter wechselt den Reiter.\n"))
+                "Tastatur und Gamepad getrennt belegen. Bild hoch/runter wechselt den Reiter.\n"
+                "Unter Steuerung → Touch → Touch-Tasten anpassen kannst du zwei Layouts\n"
+                "und Fähigkeiten für Touchscreens einrichten. Halte im Spiel die goldenen\n"
+                "Pfeile gedrückt, um direkt zum Editor zu gelangen.\n"))
         with zipfile.ZipFile(archive) as z:
             damaged = z.testzip()
             if damaged:

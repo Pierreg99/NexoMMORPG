@@ -89,7 +89,7 @@ class Hotbar extends Control:
 			var outline := PackedVector2Array([origin + Vector2(cut, 0), origin + Vector2(side, 0), origin + Vector2(side, side - cut), origin + Vector2(side - cut, side), origin + Vector2(0, side), origin + Vector2(0, cut)])
 			draw_colored_polygon(outline, Color(.012, .04, .066, .86))
 			if ready: draw_colored_polygon(outline, Color(color, .14))
-			_glyph(int(slot.mode), origin + Vector2(side, side) * .5, side * .3, color if ready else Color(color, .4))
+			glyph(self, int(slot.mode), origin + Vector2(side, side) * .5, side * .3, color if ready else Color(color, .4))
 			if not ready:
 				# Remaining cooldown as a dark sweep that shrinks clockwise.
 				var fraction := clampf(float(slot.wait) / maxf(.01, float(slot.total)), 0, 1)
@@ -110,51 +110,51 @@ class Hotbar extends Control:
 			draw_string(font, Vector2(origin.x - 6, side + 14), str(slot.name), HORIZONTAL_ALIGNMENT_CENTER, side + 12, 12, Holo.TEXT)
 
 	## Vector glyph per ability mode, drawn at `center` with radius `r`.
-	func _glyph(mode: int, center: Vector2, r: float, color: Color) -> void:
+	static func glyph(canvas: Control, mode: int, center: Vector2, r: float, color: Color) -> void:
 		match mode:
 			0: # Magma Forge: flame
-				draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r), center + Vector2(r * .62, r * .25), center + Vector2(r * .3, r), center + Vector2(-r * .3, r), center + Vector2(-r * .62, r * .25)]), color)
-				draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r * .2), center + Vector2(r * .28, r * .55), center + Vector2(0, r * .9), center + Vector2(-r * .28, r * .55)]), Color(0, 0, 0, .45))
+				canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r), center + Vector2(r * .62, r * .25), center + Vector2(r * .3, r), center + Vector2(-r * .3, r), center + Vector2(-r * .62, r * .25)]), color)
+				canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r * .2), center + Vector2(r * .28, r * .55), center + Vector2(0, r * .9), center + Vector2(-r * .28, r * .55)]), Color(0, 0, 0, .45))
 			1: # Coral Surge: waves
 				for row in range(2):
 					var wave := PackedVector2Array()
 					for k in range(13):
 						var x := -r + 2 * r * k / 12.0
 						wave.append(center + Vector2(x, (row - .5) * r * .8 + sin(k * .9) * r * .22))
-					draw_polyline(wave, color, 2.5)
+					canvas.draw_polyline(wave, color, 2.5)
 			2: # Rime Barrier: hexagonal shield
 				var hexagon := PackedVector2Array()
 				for k in range(7): hexagon.append(center + Vector2.from_angle(PI / 6 + k * TAU / 6) * r)
-				draw_polyline(hexagon, color, 2.5)
-				draw_line(center + Vector2(0, -r * .55), center + Vector2(0, r * .55), color, 2)
+				canvas.draw_polyline(hexagon, color, 2.5)
+				canvas.draw_line(center + Vector2(0, -r * .55), center + Vector2(0, r * .55), color, 2)
 			3: # Rootstrider Call: branching roots
-				draw_line(center + Vector2(0, -r), center + Vector2(0, r), color, 2.5)
+				canvas.draw_line(center + Vector2(0, -r), center + Vector2(0, r), color, 2.5)
 				for k in [-1, 1]:
-					draw_line(center + Vector2(0, -r * .1), center + Vector2(k * r * .8, -r * .7), color, 2)
-					draw_line(center + Vector2(0, r * .35), center + Vector2(k * r * .7, r * .9), color, 2)
+					canvas.draw_line(center + Vector2(0, -r * .1), center + Vector2(k * r * .8, -r * .7), color, 2)
+					canvas.draw_line(center + Vector2(0, r * .35), center + Vector2(k * r * .7, r * .9), color, 2)
 			4: # Shade Step: chevrons
 				for k in range(2):
 					var x := (k - .5) * r * .8
-					draw_polyline(PackedVector2Array([center + Vector2(x - r * .35, -r * .7), center + Vector2(x + r * .35, 0), center + Vector2(x - r * .35, r * .7)]), color, 3)
+					canvas.draw_polyline(PackedVector2Array([center + Vector2(x - r * .35, -r * .7), center + Vector2(x + r * .35, 0), center + Vector2(x - r * .35, r * .7)]), color, 3)
 			5: # Star Rift: four-point star
 				var star := PackedVector2Array()
 				for k in range(8): star.append(center + Vector2.from_angle(-PI / 2 + k * PI / 4) * (r if k % 2 == 0 else r * .3))
-				draw_colored_polygon(star, color)
+				canvas.draw_colored_polygon(star, color)
 			6: # Hyper Fold: nested rotated frames
 				for k in range(2):
 					var frame := PackedVector2Array()
 					var size := r * (1.0 - k * .45)
 					for c in range(5): frame.append(center + Vector2.from_angle(PI / 4 * k + c * TAU / 4) * size)
-					draw_polyline(frame, color, 2)
+					canvas.draw_polyline(frame, color, 2)
 			7: # Quantum Echo: rings
-				draw_arc(center, r, 0, TAU, 32, color, 2)
-				draw_arc(center, r * .55, 0, TAU, 24, color, 2)
-				draw_circle(center, r * .16, color)
+				canvas.draw_arc(center, r, 0, TAU, 32, color, 2)
+				canvas.draw_arc(center, r * .55, 0, TAU, 24, color, 2)
+				canvas.draw_circle(center, r * .16, color)
 			_: # Devil Nova: burst
 				for k in range(8):
 					var dir := Vector2.from_angle(k * TAU / 8)
-					draw_line(center + dir * r * .3, center + dir * r * (1.0 if k % 2 == 0 else .7), color, 2.5)
-				draw_circle(center, r * .22, color)
+					canvas.draw_line(center + dir * r * .3, center + dir * r * (1.0 if k % 2 == 0 else .7), color, 2.5)
+				canvas.draw_circle(center, r * .22, color)
 
 ## Heading strip: cardinal points, the camera heading and bearings of objectives and places.
 class Compass extends Control:

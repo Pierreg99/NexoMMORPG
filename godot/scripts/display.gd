@@ -271,7 +271,12 @@ func immersion(delta: float) -> void:
 	for pad: CanvasItem in [game.action_pad, game.movement_pad, game.controls.stick]:
 		if is_instance_valid(pad): pad.modulate.a = pads
 	# Held touch buttons show pressed.
+	if not game.action_pad.visible: return
 	for action in game.touch_buttons:
-		var button: Button = game.touch_buttons[action]
-		var held: bool = game._touch_held(action)
-		if button.button_pressed != held: button.set_pressed_no_signal(held)
+		var down: bool = game._touch_held(action)
+		var charge := 0.0
+		if action == "attack" and down and game.combat.attack_held_since >= 0:
+			charge = clampf((game.clock - game.combat.attack_held_since) / game.CombatRules.MAX_CHARGE, 0, 1)
+		elif action == "switch" and down:
+			charge = game.touch_play.layout_charge()
+		game.touch_buttons[action].hold(down, charge)

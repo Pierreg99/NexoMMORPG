@@ -54,6 +54,7 @@ func _init(owner: Node3D) -> void:
 	game = owner
 
 func reset_world() -> void:
+	game.touch_play.reset()
 	echo_until = -1.0
 	attack = {}
 	combo_step = -1
@@ -73,6 +74,7 @@ func _available() -> bool:
 func is_held(action: String) -> bool:
 	if not _available(): return false
 	if action == "attack" and mouse_attack: return true
+	if action == "block" and game.traversal.flying(): return Input.is_action_pressed(action)
 	return Input.is_action_pressed(action) or game._touch_held(action)
 
 ## 1 on press, -1 on release, 0 otherwise; taps shorter than a physics frame are kept by `pressed`.
@@ -80,7 +82,7 @@ func edge(action: String) -> int:
 	var now := is_held(action)
 	var before: bool = held.get(action, false)
 	held[action] = now
-	if pressed.get(action, false):
+	if pressed.has(action):
 		pressed.erase(action)
 		if _available() and not before: return 1
 	if Input.is_action_just_pressed(action) and _available(): return 1
@@ -88,8 +90,15 @@ func edge(action: String) -> int:
 	if before and not now: return -1
 	return 0
 
-func press(action: String) -> void:
-	pressed[action] = true
+func press(action: String, spell := -1) -> void:
+	pressed[action] = spell
+
+## Capture the spell at touchdown. A profile switch before the next physics
+## tick must not change the cast. Physical inputs still use the normal hotbar.
+func _slot_edge(action: String, slot: int) -> void:
+	var spell: int = pressed.get(action, -1)
+	if edge(action) == 1:
+		game._cast(spell if spell >= 0 else game.hotbar[slot])
 
 # ---------------------------------------------------------------- state queries
 
@@ -125,8 +134,8 @@ func update(delta: float, moving: Vector3) -> void:
 	if edge("lock") == 1: toggle_lock()
 	if edge("weapon") == 1: cycle_weapon()
 	if edge("heal") == 1: quick_heal()
-	if edge("skill3") == 1: game._cast(game.hotbar[0])
-	if edge("skill4") == 1: game._cast(game.hotbar[1])
+	_slot_edge("skill3", 0)
+	_slot_edge("skill4", 1)
 	if edge("dodge") == 1: dodge(moving)
 	var was_blocking := blocking
 	blocking = is_held("block") and not attacking() and not dodging() and game.clock >= guard_broken_until
@@ -377,6 +386,7 @@ func receive_hit(amount: float, attacker: Dictionary) -> void:
 	if damage > 0:
 		flinch_at = game.clock
 		if not game.reduced_motion: shake = maxf(shake, .08)
+		game.touch_play.running = false
 		if game.display != null: game.display.rumble(.35, clampf(damage / 25.0, .2, 1.0), .18)
 	if game.health == 0: game._respawn.call_deferred()
 

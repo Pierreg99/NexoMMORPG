@@ -16,7 +16,7 @@ Ein bezahlter Angriff verbraucht das Echo, auch wenn du verfehlst. Bei zu wenig 
 Öffne das Menü mit **Esc**, **Start** oder **Menü**. Wechsle den Reiter mit **Bild ↑ / ↓**, **LB / RB** oder durch Antippen. Das Steuerkreuz und der linke Stick bewegen den Fokus. Die Menüsteuerung bleibt unabhängig von der Spielbelegung.
 
 - **Steuerung → Kamera** trennt Maus, rechten Stick und Kameraabstand. Unter **Komfort** findest du unter anderem Zielhilfe, Ton und HUD-Größe.
-- **Steuerung → Touch** stellt Wischtempo, Totzone, Stickposition, automatischen Sprint und Linkshändermodus ein. Am Bewegungsstick liegen zusätzlich Slot 3 und 4. Die zugehörigen Fähigkeiten wählst du im Reiter **Fähigkeiten**.
+- **Steuerung → Touch** stellt Wischtempo, Totzone, Stickposition, automatischen Sprint und Linkshändermodus ein. Die Grundbelegung für Slot 3 und 4 wählst du im Reiter **Fähigkeiten**. Ab 0.3.3 lassen sich [zwei Touch-Layouts](GODOT_TOUCH.md) mit eigenen Belegungen speichern.
 - **Steuerung → Gamepad** zeigt das aktive Gerät. Bewege beide Sticks, um die Totzone zu prüfen. Die goldenen Kreise markieren sie. Symbole gibt es für Xbox, PlayStation und Nintendo. Weitere von Godot erkannte Controller verwenden das gleiche Belegungssystem.
 - **Tasten** trennt Tastatur und Gamepad. Wähle Reise, Kampf oder Spezial. Drücke die Schaltfläche neben einer Aktion und anschließend die neue Taste oder einen Trigger. **Esc** oder **Start** bricht ab. Ein erneuter Druck auf die Schaltfläche bricht ebenfalls ab.
 

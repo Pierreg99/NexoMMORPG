@@ -1,13 +1,14 @@
 extends Control
 ## Overdrive HUD in the holo_widgets style: a segmented charge ring, four chamfered ultimate slots with
 ## vector glyphs, keys, cost bars and cooldown sweeps, plus the Nexus Eye energy gauge. Touch: tap a
-## slot to cast, tap the eye gauge to toggle. Set `ultimates`, `eye` and `game` after creating it.
+## slot to cast, tap the eye gauge to toggle, tap the ring to show or fold the slots.
 
 const Holo = preload("res://scripts/holo_theme.gd")
 const SIZE := Vector2(372, 78)
 const RING := 34.0
 const SLOT := 50.0
 const GAP := 8.0
+const CENTER := Vector2(RING + 4, RING + 4)
 
 var game: Node3D
 var ultimates: RefCounted
@@ -21,18 +22,14 @@ func _init() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 
-## Bottom right on desktop, above the action pad on touch layouts.
-func place(view: Vector2, touch: bool, pad_height: float = 0.0) -> void:
-	size = SIZE
-	var bottom := view.y - 16 - (pad_height + 12 if touch else 0.0)
-	position = Vector2(view.x - 16 - SIZE.x, bottom - SIZE.y)
+func compact() -> bool:
+	return game._show_touch() and game._touch_profile().compact
 
 func _process(_delta: float) -> void:
-	if game != null: visible = not game.photo and not game.menu_open
 	if not visible or ultimates == null: return
 	var slots: Array = ultimates.slots()
 	var full: bool = ultimates.charge_ratio() >= 1.0
-	var parts := [JSON.stringify(slots), snappedf(ultimates.charge(), .5)]
+	var parts := [JSON.stringify(slots), snappedf(ultimates.charge(), .5), game._show_touch(), compact()]
 	if eye != null: parts.append_array([snappedf(eye.energy_ratio(), .01), eye.active(), ceilf(eye.cooldown_left())])
 	if (full or (eye != null and eye.active())) and not game.reduced_motion: parts.append(Time.get_ticks_msec() / 50)
 	var next := str(parts)
@@ -41,10 +38,19 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventScreenTouch or not event.pressed: return
-	var local: Vector2 = event.position - global_position
-	for i in range(slot_rects.size()):
+	if not event is InputEventScreenTouch or not event.pressed or not visible: return
+	if game == null or game.menu_open or game.photo or not game._show_touch(): return
+	var local: Vector2 = get_global_transform().affine_inverse() * event.position
+	if local.distance_to(CENTER) <= RING + 4:
+		game._touch_profile().compact = not compact()
+		game.settings_panel.save_later()
+		game.immersion_wake = game.clock
+		queue_redraw()
+		get_viewport().set_input_as_handled()
+		return
+	for i in range(0 if compact() else slot_rects.size()):
 		if (slot_rects[i] as Rect2).has_point(local):
+			game.touch_play.running = false
 			ultimates.cast(i)
 			get_viewport().set_input_as_handled()
 			return
@@ -58,7 +64,7 @@ func _draw() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var motion := 0.0 if game != null and game.reduced_motion else 1.0
 	# Charge ring.
-	var center := Vector2(RING + 4, RING + 4)
+	var center := CENTER
 	var ratio: float = ultimates.charge_ratio()
 	var full := ratio >= 1.0
 	var accent := Holo.GOLD if full else Holo.VIOLET
@@ -77,12 +83,19 @@ func _draw() -> void:
 			draw_arc(center, RING + 5, a, a + .7, 10, Color(Holo.GOLD, .5 + .5 * glow), 2.0)
 	var percent := "%d" % int(ratio * 100)
 	draw_string(font, center + Vector2(-RING, 1), percent, HORIZONTAL_ALIGNMENT_CENTER, RING * 2, 17, Color.WHITE)
-	draw_string(font, center + Vector2(-RING, 14), "OVERDRIVE" if not full else "BEREIT", HORIZONTAL_ALIGNMENT_CENTER, RING * 2, 8, Color(accent, .95))
+	var folded := compact()
+	var label := "BEREIT" if full else "OVERDRIVE"
+	draw_string(font, center + Vector2(-RING, 14), label, HORIZONTAL_ALIGNMENT_CENTER, RING * 2, 8, Color(accent, .95))
+	if game._show_touch():
+		var badge := center + Vector2(26, -23)
+		draw_circle(badge, 10, Color("#091624"))
+		draw_line(badge - Vector2(5,0), badge + Vector2(5,0), Holo.GOLD, 2)
+		if folded: draw_line(badge - Vector2(0,5), badge + Vector2(0,5), Holo.GOLD, 2)
 	# Ultimate slots.
 	var slots: Array = ultimates.slots()
 	slot_rects.clear()
 	var x0 := RING * 2 + 16
-	for i in range(slots.size()):
+	for i in range(0 if folded else slots.size()):
 		var slot: Dictionary = slots[i]
 		var origin := Vector2(x0 + i * (SLOT + GAP), 2)
 		slot_rects.append(Rect2(origin, Vector2(SLOT, SLOT + 16)))
@@ -115,8 +128,9 @@ func _draw() -> void:
 		line.append(outline[0])
 		draw_polyline(line, Color(color, .95 if ready or active else .45), 2.0 if slot.selected else 1.5)
 		if slot.selected: draw_polyline(line, Color.WHITE, 1.0)
-		draw_string(font, origin + Vector2(5, 13), str(slot.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
-		draw_string(font, origin + Vector2(SLOT - 16, 13), str(slot.pad), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Holo.MUTED, .8))
+		if not game._show_touch():
+			draw_string(font, origin + Vector2(5, 13), str(slot.key), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+			draw_string(font, origin + Vector2(SLOT - 16, 13), str(slot.pad), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Holo.MUTED, .8))
 		var short := str(slot.name).get_slice(" ", 0)
 		draw_string_outline(font, Vector2(origin.x - 4, SLOT + 14), short, HORIZONTAL_ALIGNMENT_CENTER, SLOT + 8, 11, 4, Color(0, 0, 0, .85))
 		draw_string(font, Vector2(origin.x - 4, SLOT + 14), short, HORIZONTAL_ALIGNMENT_CENTER, SLOT + 8, 11, Holo.TEXT)
@@ -149,7 +163,7 @@ func _draw() -> void:
 		var lit := clampf((energy - float(k) / segments) * segments, 0, 1)
 		draw_rect(Rect2(ex + ew * .5 - 7, y, 14, seg_h), Color(.01, .035, .055, .78))
 		if lit > 0: draw_rect(Rect2(ex + ew * .5 - 7, y + seg_h * (1.0 - lit), 14, seg_h * lit), Color(Holo.CYAN, .95 if on else .6))
-	var caption := "G · AUGE"
+	var caption: String = "AUGE" if game._show_touch() else game.controls.shortcut("eye") + " · AUGE"
 	var cooldown: float = eye.cooldown_left()
 	if on: caption = "%.0f s" % eye.time_left()
 	elif cooldown > 0: caption = "%d s" % ceili(cooldown)

@@ -72,6 +72,12 @@ jobs:
           timeout 120s godot --headless --path godot --script res://tests/settings_test.gd 2>&1 | tee build/godot/settings.log
           grep -Eq '^Settings: [0-9]+ checks, 0 failures' build/godot/settings.log
           if grep -q 'ERROR:' build/godot/settings.log; then exit 1; fi
+      - name: Test touch layouts, spell bindings, multitouch and save recovery
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path godot --script res://tests/touch_test.gd 2>&1 | tee build/godot/touch.log
+          grep -Eq '^Touch: [0-9]+ checks, 0 failures' build/godot/touch.log
+          if grep -q 'ERROR:' build/godot/touch.log; then exit 1; fi
       - name: Follow both star trails and verify camp meals across 24 worlds
         run: |
           mkdir -p build/godot

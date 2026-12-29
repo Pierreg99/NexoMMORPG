@@ -3,6 +3,8 @@ extends Control
 ## work without it on narrow displays. Switching sections never reapplies values.
 const Holo = preload("res://scripts/holo_theme.gd")
 const Graphics = preload("res://scripts/display.gd")
+const Layout = preload("res://scripts/touch_layout.gd")
+const Orb = preload("res://scripts/touch_orb.gd")
 var game: Node3D
 var sections := {}
 var selected := {}
@@ -99,10 +101,34 @@ func _process(delta: float) -> void:
 		game.controls.refresh_rows()
 	device_info.text = "Kein Gamepad verbunden" if id < 0 else "%s · %s" % [Input.get_joy_name(id), style]
 	summary.text = "%s  ·  3D %d %%  ·  %s FPS  ·  MSAA %s" % [Graphics.DETAIL_NAMES[game.quality], roundi(game.settings.render_scale * 100), Graphics.FPS_NAMES[game.settings.fps_limit], Graphics.MSAA_NAMES[game.settings.msaa]]
-	if visible: queue_redraw()
+	# The touch diagram only changes on layout or page changes, which already
+	# queue a redraw. Gamepad axes and FPS still update at the live cadence.
+	if visible and (game.menu_tabs.current_tab != 4 or selected[game.menu_tabs.get_child(4).get_child(0)] != 1):
+		queue_redraw()
 
 func _write(at: Vector2, text: String, color := Holo.TEXT, points := 16, span := -1.0) -> void:
 	draw_string(Holo.body_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, span, points, color)
+
+func _touch_preview(width: float) -> void:
+	var model: Layout = game.touch_layout
+	var profile: Dictionary = game._touch_profile()
+	var factor := minf(132 / (Layout.FIELD.y * model.unit), width / model.safe.size.x)
+	var bounds := Vector2(model.safe.size.x, Layout.FIELD.y * model.unit)
+	var origin := Vector2(24 + (width - bounds.x * factor) * .5, 65)
+	var top := Vector2(model.safe.position.x, model.safe.end.y - bounds.y)
+	draw_rect(Rect2(origin, bounds * factor), Color(Holo.CYAN, .035))
+	draw_rect(Rect2(origin, bounds * factor), Color(Holo.CYAN, .42), false, 1)
+	var meter := model.meter_rect()
+	draw_rect(Rect2(origin + (meter.position - top) * factor, meter.size * factor), Color(Holo.CYAN, .17))
+	for key in Layout.PLACES:
+		if key in profile.hidden: continue
+		var at := origin + (model.screen(Layout.point(profile.slots[key])) - top) * factor
+		var r := model.diameter(profile.slots, key) * factor * .5
+		var ink: Color = Orb.COLORS.get(key, Holo.MUTED)
+		draw_circle(at, r, Color(ink, .3 * game.settings.touch_opacity), true, -1, true)
+		draw_arc(at, r, 0, TAU, 28, ink, 1.3, true)
+		if key == "stick": draw_circle(at, r * .34, ink)
+		elif key == "switch": draw_line(at - Vector2(r*.55,0), at + Vector2(r*.55,0), ink, 2)
 
 func _draw() -> void:
 	if not game.menu.visible: return
@@ -112,7 +138,11 @@ func _draw() -> void:
 	var width := size.x - 48
 	var head := "KAMERA UND EINGABE"
 	var badge: String = {"touch":"Touch", "pad":game.display.pad_style(), "kbm":"Maus + Tastatur"}[c.device]
-	if page == 6:
+	var preview: bool = page == 4 and selected[game.menu_tabs.get_child(4).get_child(0)] == 1
+	if preview:
+		head = "TOUCH  /  " + str(Layout.TITLES[settings.touch_layout.active]).to_upper()
+		badge = "Stick rechts" if settings.left_handed else "Stick links"
+	elif page == 6:
 		head = "GRAFIK  /  VORSCHAU"
 		badge = "%d FPS" % Engine.get_frames_per_second() if game.settings.show_fps else "Live"
 	elif page == 5:
@@ -122,7 +152,9 @@ func _draw() -> void:
 	_write(Vector2(24, 34), head, Holo.CYAN, 17)
 	_write(Vector2(size.x - 154, 34), badge, Holo.GOLD, 16)
 	draw_line(Vector2(24, 48), Vector2(size.x - 24, 48), Color(Holo.CYAN, .34))
-	if page == 6:
+	if preview:
+		_touch_preview(width)
+	elif page == 6:
 		var metres := Graphics.view_metres(settings, game.quality)
 		var shadow := Graphics.shadow_level(settings, game.quality)
 		var fields := [["3D-Auflösung", settings.render_scale, "%d %%" % roundi(settings.render_scale * 100)],
@@ -173,6 +205,6 @@ func _draw() -> void:
 		else:
 			var hints := [
 				["Maus · rechte Taste halten und ziehen", "Gamepad · rechter Stick", "Touch · über die freie Fläche wischen"],
-				["Stick rechts" if settings.left_handed else "Stick links", "Feste Position" if settings.touch_fixed else "Start unter dem Daumen", "Vollanschlag sprintet" if settings.touch_run else "Sprint über die Taste"],
+				[],
 				[], ["Parade oder präzises Ausweichen lädt ein Echo.", "3 s Zeit · Angriff antippen für +50 % Schaden.", "Halten setzt Gegner im Umkreis fest."]]
 			for i in 3: _write(Vector2(24, 87 + 45 * i), hints[index][i], Holo.TEXT, 17, width)
