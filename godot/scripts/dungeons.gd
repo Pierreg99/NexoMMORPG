@@ -132,7 +132,7 @@ func _hex(parent: Node3D, radius: float, width: float, material: Material, y: fl
 		_part(parent, BoxMesh.new(), material, Vector3(cos(a) * apothem, y, sin(a) * apothem), Vector3(radius, .03, width), Vector3(0, -(a + PI / 2), 0))
 
 func _label(text: String, color: Color, height: float, size: int = 30) -> Label3D:
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.text = text
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font = game.Holo.body_font

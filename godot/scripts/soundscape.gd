@@ -9,6 +9,17 @@ const CLIPS := {
 	"gravel": preload("res://audio/gravel.ogg"), "slash": preload("res://audio/slash.ogg"),
 	"spell": preload("res://audio/spell.ogg"), "glass": preload("res://audio/glass.ogg")
 }
+## One positional voice, shared across species. Range, gain and pitch
+## compensate for the different scale and brightness of the recordings.
+const CALLS := {
+	"fauna-stag": [preload("res://audio/wild-stag.ogg"), 23.0, .79, .93],
+	"fauna-fox": [preload("res://audio/wild-fox.ogg"), 18.0, .54, .87],
+	"fauna-frog": [preload("res://audio/wild-frog.ogg"), 14.0, .45, .90],
+	"fauna-bird": [preload("res://audio/wild-falcon.ogg"), 32.0, .32, .94],
+}
+var wildlife_voice: AudioStreamPlayer3D
+var wildlife_delay := .0
+var wildlife_gain := .0
 var game: Node3D
 var ambience := .55
 var effects := .65
@@ -24,6 +35,9 @@ var last := Vector3.ZERO
 
 func _init(owner: Node3D) -> void:
 	game = owner
+	wildlife_voice = AudioStreamPlayer3D.new()
+	wildlife_voice.unit_size = 6.0
+	game.add_child(wildlife_voice)
 	if DisplayServer.get_name() == "headless": return
 	for i in 7:
 		var player := AudioStreamPlayer.new()
@@ -39,6 +53,8 @@ func _init(owner: Node3D) -> void:
 func bind() -> void:
 	last = game.player.position
 	stride = 0
+	wildlife_voice.stop()
+	wildlife_delay = 0.0
 	if fire == null: return
 	fire.position = game.solar.hearth()
 	for voice in voices: voice.stop()
@@ -63,7 +79,28 @@ func cue(clip: String, gain := .48, pitch := 1.0) -> void:
 	player.pitch_scale = pitch
 	player.play()
 
+func _wildlife_muted() -> bool:
+	return ambience <= 0.0 or game.menu_open or game.photo or game.warp.active() or game.dungeons.inside()
+
+func animal_call(id: String, at: Vector3) -> bool:
+	if wildlife_delay > 0.0 or _wildlife_muted() or not CALLS.has(id): return false
+	var call: Array = CALLS[id]
+	if at.distance_to(game.player.position) >= float(call[1]): return false
+	wildlife_voice.position = at
+	wildlife_voice.stream = call[0]
+	wildlife_voice.max_distance = call[1]
+	wildlife_gain = call[2]
+	wildlife_voice.volume_db = linear_to_db(ambience * wildlife_gain)
+	wildlife_voice.pitch_scale = float(call[3]) + .04 * sin(game.clock)
+	wildlife_voice.play()
+	wildlife_delay = 5.0
+	return true
+
 func update(delta: float) -> void:
+	wildlife_delay = maxf(.0, wildlife_delay - delta)
+	if wildlife_voice.playing:
+		if _wildlife_muted(): wildlife_voice.stop()
+		else: wildlife_voice.volume_db = linear_to_db(ambience * wildlife_gain)
 	if fire == null: return
 	var choice := bed()
 	if current != choice:

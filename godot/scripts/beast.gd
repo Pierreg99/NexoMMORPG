@@ -7,9 +7,13 @@ extends Node3D
 ## - The raptor: a feathered body, hooked beak and layered feather cards on three-bone wings and the tail.
 ## - The frog: a squat wet body, bulging eyes and folded jumping legs with webbed feet.
 ## - The beetle: an iridescent shell of two wing cases, a horned head and six jointed legs.
-## Clips are procedural: Idle, Walk, Run, Hop, Fly, Jump, Attack_A, Hit and Death (`game._play_animation`
+## Clips are procedural: Idle, Graze, Alert, Walk, Run, Hop, Fly, Jump, Attack_A, Hit and Death (`game._play_animation`
 ## forwards clip names to `play_clip`). The head turns toward the traveler. Faces +Z, feet at y = 0.
 
+const Gait = preload("res://scripts/animal_gait.gd")
+const Falcon = preload("res://scripts/animal_falcon.gd")
+const Eye = preload("res://scripts/animal_eye.gd")
+const Quad = preload("res://scripts/animal_quadruped.gd")
 const DD = preload("res://scripts/dread_dragon.gd")
 const HideShader = preload("res://shaders/beast.gdshader")
 const FeatherShader = preload("res://shaders/beast_feather.gdshader")
@@ -17,35 +21,36 @@ const MembraneShader = preload("res://shaders/dragon_membrane.gdshader")
 
 const SPECIES := {
 	"fauna-fox": {"kind": "quad", "name": "Fuchs", "length": .42, "hips": .3, "withers": .31, "hip": [.075, .085], "belly": [.07, .085],
-		"chest": [.085, .105], "neck": [.13, .09, .055], "head": [.21, .068, .066, .55], "ears": [.09, .042], "tail": [5, .46, .04, .085, .1],
+		"chest": [.085, .105], "neck": [.112, .11, .069], "head": [.19, .077, .07, .55], "ears": [.102, .039], "tail": [6, .48, .048, .086, .165],
 		"front": [.032, .018], "hind": [.045, .02], "foot": "paw", "fur": 1.3, "mode": 0, "density": 70.0,
-		"base": "#c4561c", "belly_color": "#f3e9dc", "mark": "#1c1512", "glow_color": "#000000", "glow": 0.0,
-		"socks": true, "tail_tip": true, "muzzle": true, "eye": "#3a2410"},
+		"base": "#a4491b", "belly_color": "#d9c6a9", "mark": "#241a19", "glow_color": "#000000", "glow": 0.0,
+		"socks": true, "tail_tip": true, "muzzle": true, "eye": "#af681a", "pupil": Vector2(.25, .6)},
 	"mount-emberhound": {"kind": "quad", "name": "Glutläufer", "length": 1.1, "hips": .92, "withers": 1.02, "hip": [.2, .23], "belly": [.19, .24],
-		"chest": [.25, .33], "neck": [.42, .32, .16], "head": [.52, .16, .15, .55], "ears": [.16, .07], "tail": [6, 1.05, .075, .1, .4],
+		"chest": [.25, .33], "neck": [.36, .34, .217], "head": [.49, .187, .17, .55], "ears": [.16, .07], "tail": [6, 1.05, .075, .1, .4],
 		"front": [.1, .06], "hind": [.13, .065], "foot": "claw", "fur": .8, "mode": 0, "density": 45.0,
 		"base": "#2b1c18", "belly_color": "#4a2c20", "mark": "#120c0a", "glow_color": "#ff5a1a", "glow": 1.4,
 		"socks": true, "mane": true, "cracks": true, "eye": "#ff8a2a", "eye_glow": 2.4},
 	"mount-tidestrider": {"kind": "quad", "name": "Gezeitenläufer", "length": 1.15, "hips": .98, "withers": 1.08, "hip": [.19, .2], "belly": [.17, .2],
-		"chest": [.21, .24], "neck": [.62, .5, .11], "head": [.44, .11, .1, .62], "ears": [], "tail": [7, 1.55, .14, .07, .25],
+		"chest": [.21, .24], "neck": [.52, .55, .136], "head": [.44, .13, .123, .62], "ears": [], "tail": [7, 1.55, .14, .07, .25],
 		"front": [.08, .05], "hind": [.11, .06], "foot": "claw", "fur": 0.0, "mode": 1, "density": 34.0, "spots": 1.0,
 		"base": "#1e6670", "belly_color": "#c4e6d8", "mark": "#0a2c36", "glow_color": "#58f4ec", "glow": 1.0,
 		"fins": true, "frill": true, "eye": "#58f4ec", "eye_glow": 1.6},
 	"fauna-stag": {"kind": "quad", "name": "Hirsch", "length": 1.08, "hips": .98, "withers": 1.06, "hip": [.17, .24], "belly": [.18, .28],
-		"chest": [.2, .31], "neck": [.42, .3, .15], "head": [.44, .1, .115, .5], "ears": [.17, .065], "tail": [3, .16, .05, .045, .08],
+		"chest": [.2, .31], "neck": [.40, .46, .153], "head": [.418, .134, .143, .5], "ears": [.21, .064], "tail": [3, .16, .05, .045, .08],
 		"front": [.065, .035], "hind": [.085, .04], "foot": "hoof", "fur": .6, "mode": 0, "density": 80.0,
-		"base": "#7b4a2a", "belly_color": "#eadfca", "mark": "#2a1a10", "glow_color": "#000000", "glow": 0.0,
-		"tail_tip": true, "muzzle": true, "antlers": true, "eye": "#1a1008"},
-	"fauna-bird": {"kind": "bird", "name": "Greiffalke", "body": .34, "span": 1.5, "base": "#5c3d24", "belly_color": "#efe7d8", "mark": "#21160e",
-		"beak": "#e7b546", "head_white": true},
-	"fauna-frog": {"kind": "frog", "name": "Juwelfrosch", "length": .22, "base": "#3c9a3c", "belly_color": "#e8e2b4", "mark": "#173b17",
-		"glow_color": "#9dff6a", "glow": .35},
-	"fauna-beetle": {"kind": "beetle", "name": "Hornkäfer", "length": .3, "base": "#1e6e60", "belly_color": "#0d1a18", "mark": "#0a1412",
+		"base": "#784331", "belly_color": "#c8aa82", "mark": "#2a1a10", "glow_color": "#000000", "glow": 0.0,
+		"tail_tip": true, "muzzle": true, "antlers": true, "eye": "#704024", "pupil": Vector2(.66, .32)},
+	"fauna-bird": {"kind": "bird", "name": "Greiffalke", "body": .38, "span": 1.69, "base": "#5c3d24", "belly_color": "#efe7d8", "mark": "#21160e",
+		"eye": "#bd8833", "beak": "#e7b546", "head_white": true},
+	"fauna-frog": {"kind": "frog", "name": "Juwelfrosch", "length": .22, "base": "#329047", "belly_color": "#cfbd63", "mark": "#173b17",
+		"glow_color": "#b2ed75", "glow": .24, "eye": "#c48d27", "pupil": Vector2(.69, .27)},
+	"fauna-beetle": {"kind": "beetle", "name": "Hornkäfer", "length": .3, "eye": "#2b4952", "base": "#195348", "belly_color": "#0d1a18", "mark": "#0a1412",
 		"glow_color": "#000000", "glow": 0.0},
 }
 
 static var rig_cache := {}
 static var mesh_cache := {}
+static var horn_material: StandardMaterial3D
 
 var id := ""
 var spec: Dictionary = {}
@@ -59,6 +64,13 @@ var pace := 1.0
 var frozen := false
 var look := Vector2.ZERO
 var hide_material: ShaderMaterial
+var coat := ""
+var tier := -1
+var parts := {}
+var blend_from := {}
+var blend_offset := Vector3.ZERO
+var last_pose := {}
+var last_offset := Vector3.ZERO
 
 static func has_species(key: String) -> bool:
 	return SPECIES.has(key)
@@ -92,7 +104,7 @@ static func _quad_rig(s: Dictionary) -> Dictionary:
 	_row(rows, "root", "", root)
 	_row(rows, "spine1", "root", Vector3(0, (hh + ws) * .5 + .02 * length, 0))
 	_row(rows, "chest", "spine1", Vector3(0, ws, length * .5))
-	var neck_base := Vector3(0, ws + float(chest[1]) * .3, length * .5 + float(chest[0]) * .55)
+	var neck_base := Vector3(0, ws + float(chest[1]) * .03, length * .5 + float(chest[0]) * .24)
 	_row(rows, "neck", "chest", neck_base)
 	var head_base := neck_base + Vector3(0, float(neck[1]), float(neck[0]))
 	_row(rows, "head", "neck", head_base)
@@ -107,17 +119,21 @@ static func _quad_rig(s: Dictionary) -> Dictionary:
 	for side in [["r", 1.0], ["l", -1.0]]:
 		var n: String = side[0]
 		var x: float = side[1]
-		var hw := float(hip[0]) * .72 * x
+		if not s.ears.is_empty(): _row(rows, "ear_" + n, "head", Quad.ear_root(s, head_base, x))
+		_row(rows, "eye_" + n, "head", Quad.eye_center(s, head_base, x))
+		var hw := float(hip[0]) * .54 * x
 		_row(rows, "hip_" + n, "root", Vector3(hw, hh - float(hip[1]) * .25, -length * .5))
 		_row(rows, "knee_" + n, "hip_" + n, Vector3(hw * 1.05, hh * .55, -length * .5 + hh * .16))
 		_row(rows, "hock_" + n, "knee_" + n, Vector3(hw * 1.05, hh * .26, -length * .5 - hh * .1))
-		_row(rows, "hfoot_" + n, "hock_" + n, Vector3(hw * 1.05, .02, -length * .5 - hh * .04))
-		var cw := float(chest[0]) * .62 * x
-		_row(rows, "shoulder_" + n, "chest", Vector3(cw, ws - float(chest[1]) * .45, length * .5 - .02))
+		_row(rows, "hfoot_" + n, "hock_" + n, Vector3(hw * 1.05, float(s.hind[1]) * .62, -length * .5 - hh * .04))
+		var cw := float(chest[0]) * .54 * x
+		_row(rows, "shoulder_" + n, "chest", Vector3(cw, ws - float(chest[1]) * .45, length * .482))
 		_row(rows, "elbow_" + n, "shoulder_" + n, Vector3(cw * 1.04, ws * .55, length * .5 - ws * .08))
 		_row(rows, "wrist_" + n, "elbow_" + n, Vector3(cw * 1.04, ws * .17, length * .5 - ws * .02))
-		_row(rows, "ffoot_" + n, "wrist_" + n, Vector3(cw * 1.04, .02, length * .5 + ws * .05))
-	return _pack(rows)
+		_row(rows, "ffoot_" + n, "wrist_" + n, Vector3(cw * 1.04, float(s.front[1]) * .62, length * .5 + ws * .05))
+	var result := _pack(rows)
+	result.legs = Gait.legs(result.pos)
+	return result
 
 static func _bird_rig(s: Dictionary) -> Dictionary:
 	var b: float = s.body
@@ -126,14 +142,15 @@ static func _bird_rig(s: Dictionary) -> Dictionary:
 	_row(rows, "root", "", Vector3(0, .55 * b, 0))
 	_row(rows, "chest", "root", Vector3(0, .6 * b, .3 * b))
 	_row(rows, "neck", "chest", Vector3(0, .76 * b, .45 * b))
-	_row(rows, "head", "neck", Vector3(0, .9 * b, .56 * b))
+	_row(rows, "head", "neck", Vector3(0, .764 * b, .567 * b))
 	_row(rows, "tail", "root", Vector3(0, .52 * b, -.45 * b))
 	for side in [["r", 1.0], ["l", -1.0]]:
 		var n: String = side[0]
 		var x: float = side[1]
+		_row(rows, "eye_" + n, "head", Vector3(.123 * x, .785, .63) * b)
 		_row(rows, "wing_" + n, "chest", Vector3(.12 * b * x, .72 * b, .2 * b))
-		_row(rows, "fore_" + n, "wing_" + n, Vector3(span * .17 * x, .74 * b, .16 * b))
-		_row(rows, "hand_" + n, "fore_" + n, Vector3(span * .31 * x, .74 * b, .08 * b))
+		_row(rows, "fore_" + n, "wing_" + n, Vector3(span * .134 * x, .74 * b, .16 * b))
+		_row(rows, "hand_" + n, "fore_" + n, Vector3(span * .25 * x, .74 * b, .08 * b))
 		_row(rows, "thigh_" + n, "root", Vector3(.08 * b * x, .42 * b, .02 * b))
 		_row(rows, "shin_" + n, "thigh_" + n, Vector3(.09 * b * x, .2 * b, .04 * b))
 		_row(rows, "foot_" + n, "shin_" + n, Vector3(.09 * b * x, .02, .07 * b))
@@ -144,15 +161,18 @@ static func _frog_rig(s: Dictionary) -> Dictionary:
 	var rows: Array = []
 	_row(rows, "root", "", Vector3(0, .28 * f, -.05 * f))
 	_row(rows, "head", "root", Vector3(0, .32 * f, .3 * f))
+	_row(rows, "throat", "head", Vector3(0, .191, .261) * f)
 	for side in [["r", 1.0], ["l", -1.0]]:
 		var n: String = side[0]
 		var x: float = side[1]
+		_row(rows, "eye_" + n, "head", Vector3(.172 * x, .431, .309) * f)
 		_row(rows, "hip_" + n, "root", Vector3(.2 * f * x, .25 * f, -.25 * f))
 		_row(rows, "knee_" + n, "hip_" + n, Vector3(.42 * f * x, .2 * f, .05 * f))
 		_row(rows, "ankle_" + n, "knee_" + n, Vector3(.34 * f * x, .08 * f, -.3 * f))
-		_row(rows, "toe_" + n, "ankle_" + n, Vector3(.4 * f * x, .02, .1 * f))
+		_row(rows, "toe_" + n, "ankle_" + n, Vector3(.433 * x, .026, .057) * f)
 		_row(rows, "arm_" + n, "root", Vector3(.18 * f * x, .22 * f, .22 * f))
-		_row(rows, "hand_" + n, "arm_" + n, Vector3(.26 * f * x, .02, .34 * f))
+		_row(rows, "elbow_" + n, "arm_" + n, Vector3(.358 * x, .173, .129) * f)
+		_row(rows, "hand_" + n, "elbow_" + n, Vector3(.295 * x, .026, .384) * f)
 	return _pack(rows)
 
 static func _beetle_rig(s: Dictionary) -> Dictionary:
@@ -168,8 +188,8 @@ static func _beetle_rig(s: Dictionary) -> Dictionary:
 			var z := (.22 - k * .2) * l
 			_row(rows, "leg%d_%s" % [k, n], "root", Vector3(.12 * l * x, .18 * l, z))
 			_row(rows, "shin%d_%s" % [k, n], "leg%d_%s" % [k, n], Vector3(.32 * l * x, .24 * l, z + (.06 - k * .06) * l))
-			_row(rows, "tarsus%d_%s" % [k, n], "shin%d_%s" % [k, n], Vector3(.5 * l * x, .01, z + (.12 - k * .12) * l))
-		_row(rows, "antenna_" + n, "head", Vector3(.06 * l * x, .3 * l, .48 * l))
+			_row(rows, "tarsus%d_%s" % [k, n], "shin%d_%s" % [k, n], Vector3(.438 * l * x, .016 * l, z + (.182 - k * .182) * l))
+		_row(rows, "antenna_" + n, "head", Vector3(.068 * l * x, .28 * l, .44 * l))
 	return _pack(rows)
 
 static func _rig_for(key: String) -> Dictionary:
@@ -203,360 +223,6 @@ static func _limb(hide: DD.Surface, joints: Array, radii: Array, bones: Array, c
 			tints.append((colors[segment] as Color).lerp(colors[segment + 1], f))
 	DD._tube(hide, points, sizes, weights, tints, sides, Vector3.FORWARD, 2.0)
 
-static func _quad(surface: DD.Surface, a: Vector3, b: Vector3, c: Vector3, d: Vector3, wa: Dictionary, wb: Dictionary, color_root: Color, color_tip: Color) -> void:
-	# a, b at the root (u 0 and 1), c, d at the tip.
-	var i0 := surface.add(a, Vector2(0, 0), color_root, wa)
-	var i1 := surface.add(b, Vector2(1, 0), color_root, wa)
-	var i2 := surface.add(d, Vector2(1, 1), color_tip, wb)
-	var i3 := surface.add(c, Vector2(0, 1), color_tip, wb)
-	surface.tri(i0, i1, i2)
-	surface.tri(i0, i2, i3)
-
-# ---------------------------------------------------------------- quadruped
-
-static func _quad_mesh(key: String, tier: int) -> Dictionary:
-	var s: Dictionary = SPECIES[key]
-	var r := _rig_for(key)
-	var hide := DD.Surface.new()
-	var horn := DD.Surface.new()
-	var eye := DD.Surface.new()
-	var fin := DD.Surface.new()
-	var length: float = s.length
-	var hip: Array = s.hip
-	var belly_s: Array = s.belly
-	var chest: Array = s.chest
-	var neck: Array = s.neck
-	var head: Array = s.head
-	var tail: Array = s.tail
-	var fur: float = s.fur
-	var count := int(tail[0])
-	# Spine loft from the tail tip to the back of the head.
-	var names: Array = []
-	for k in range(count, 0, -1): names.append("tail%d" % k)
-	names.append_array(["root", "spine1", "chest", "neck", "head"])
-	var points: Array = []
-	var stations: Array = []
-	var tip: Vector3 = r.pos["tail%d" % count]
-	var before: Vector3 = r.pos["tail%d" % (count - 1)] if count > 1 else r.pos.root
-	points.append(tip + (tip - before).normalized() * .05 * length)
-	stations.append([.004, .004, 0.0, 1.0])
-	for k in range(count, 0, -1):
-		points.append(r.pos["tail%d" % k])
-		var f := float(k) / count
-		var radius := lerpf(float(tail[2]), float(tail[3]), smoothstep(0.0, .5, f)) * (1.0 - smoothstep(.65, 1.0, f) * .8)
-		stations.append([radius, radius, 0.0, f])
-	points.append(r.pos.root)
-	stations.append([float(hip[0]), float(hip[1]), 0.0, 0.0])
-	points.append(r.pos.spine1)
-	stations.append([float(belly_s[0]), float(belly_s[1]), float(belly_s[1]) * .1, 0.0])
-	points.append(r.pos.chest)
-	stations.append([float(chest[0]), float(chest[1]), float(chest[1]) * .25, 0.0])
-	points.append(r.pos.neck)
-	stations.append([float(neck[2]), float(neck[2]) * 1.15, 0.0, 0.0])
-	points.append(r.pos.head)
-	stations.append([float(head[1]) * .8, float(head[2]) * .8, 0.0, 0.0])
-	var ext: Array = [(points[0] as Vector3) * 2.0 - points[1]]
-	ext.append_array(points)
-	ext.append((points[-1] as Vector3) * 2.0 - points[-2])
-	var sides := 20 if tier > 0 else 12
-	var step := maxf(.012, length * (.05 if tier > 0 else .1))
-	var rings: Array = []
-	var v := 0.0
-	var last: Vector3 = points[0]
-	var bone_names: Array = ["tail%d" % count]
-	bone_names.append_array(names)
-	for i in range(points.size() - 1):
-		var seg_length := ((points[i + 1] as Vector3) - (points[i] as Vector3)).length()
-		var steps := maxi(2, ceili(seg_length / step))
-		var b0: int = r.index[bone_names[i]]
-		var b1: int = r.index[bone_names[i + 1]]
-		for k in range(steps + (1 if i == points.size() - 2 else 0)):
-			var f := float(k) / steps
-			var p: Vector3 = DD._catmull(ext[i], ext[i + 1], ext[i + 2], ext[i + 3], f)
-			var tangent: Vector3 = (DD._catmull(ext[i], ext[i + 1], ext[i + 2], ext[i + 3], minf(f + .02, 1.0)) - DD._catmull(ext[i], ext[i + 1], ext[i + 2], ext[i + 3], maxf(f - .02, 0.0))).normalized()
-			var right := Vector3.UP.cross(tangent).normalized()
-			var up := tangent.cross(right)
-			var e := smoothstep(0.0, 1.0, f)
-			var w := lerpf(float(stations[i][0]), float(stations[i + 1][0]), e)
-			var h := lerpf(float(stations[i][1]), float(stations[i + 1][1]), e)
-			var drop := lerpf(float(stations[i][2]), float(stations[i + 1][2]), e)
-			var tail_f := lerpf(float(stations[i][3]), float(stations[i + 1][3]), e)
-			v += (p - last).length() / maxf(.02, TAU * (w + h) * .5)
-			last = p
-			var weights := {b0: 1.0 - f, b1: f} if b0 != b1 else {b0: 1.0}
-			var torso := i >= count and i <= count + 2
-			var ring := PackedInt32Array()
-			for j in range(sides + 1):
-				var a := float(j) / sides * TAU
-				var sa := sin(a)
-				var ca := cos(a)
-				var rib := .02 * sin(v * 9.0) * absf(sa) if torso and ca < .2 and str(s.mode) == "1" else 0.0
-				var x := w * signf(sa) * pow(absf(sa), .8) * (1.0 + rib)
-				var y := h * pow(ca, .85) if ca >= 0.0 else -h * pow(-ca, .75)
-				var belly := smoothstep(-.2, -.7, ca)
-				if s.get("tail_tip", false): belly = maxf(belly, smoothstep(.7, .95, tail_f))
-				var mark := 0.0
-				if s.get("mane", false) and i >= count + 2: mark = smoothstep(.4, .9, ca)
-				var glow := absf(sa) * smoothstep(.6, -.2, ca) if s.get("cracks", false) and torso else 0.0
-				if str(s.mode) == "1": glow = smoothstep(.1, .8, ca) * .8
-				ring.append(hide.add(p + right * x + up * (y - drop * (1.0 - ca) * .5), Vector2(float(j) / sides, v), Color(belly, mark, glow, fur * (1.3 if tail_f > 0 else 1.0)), weights))
-			rings.append(ring)
-	for i in range(rings.size() - 1): DD._stitch(hide, rings[i], rings[i + 1])
-	_quad_head(hide, horn, eye, r, s, tier)
-	for side in [1.0, -1.0]: _quad_legs(hide, horn, r, s, side, tier)
-	if s.get("fins", false): _fins(fin, r, s, points, bone_names, tier)
-	if s.get("antlers", false):
-		for side in [1.0, -1.0]: _antlers(horn, r, s, side)
-	if s.get("mane", false): _mane(horn, r, s)
-	return {"hide": hide, "horn": horn, "eye": eye, "fin": fin}
-
-static func _quad_head(hide: DD.Surface, horn: DD.Surface, eye: DD.Surface, r: Dictionary, s: Dictionary, tier: int) -> void:
-	var head: Array = s.head
-	var length: float = head[0]
-	var w0: float = head[1]
-	var h0: float = head[2]
-	var snout: float = head[3]
-	var base: Vector3 = r.pos.head
-	var hw := {r.index.head: 1.0}
-	var jw := {r.index.jaw: 1.0}
-	var forward := Vector3(0, -.22, 1).normalized()
-	var right := Vector3.UP.cross(forward).normalized()
-	var up := forward.cross(right)
-	var sides := 18 if tier > 0 else 10
-	var steps := 14 if tier > 0 else 8
-	var start := 1.0 - snout
-	# Upper head: cranium, cheeks and snout tapering to the nose; the underside is the mouth line.
-	var rings: Array = []
-	for k in range(steps + 1):
-		var t := float(k) / steps
-		var w := w0 * (lerpf(.85, 1.0, smoothstep(0.0, .3, t)) if t < start else lerpf(.62, .2, smoothstep(start, 1.0, t)))
-		var top := h0 * (lerpf(.9, 1.0, smoothstep(0.0, .3, t)) if t < start else lerpf(.62, .22, smoothstep(start, 1.0, t)))
-		var bottom := h0 * lerpf(.75, .12, smoothstep(.2, 1.0, t))
-		var center := base + forward * (t * length)
-		var ring := PackedInt32Array()
-		for j in range(sides + 1):
-			var a := float(j) / sides * TAU
-			var sa := sin(a)
-			var ca := cos(a)
-			var x := w * signf(sa) * pow(absf(sa), .7)
-			var y := top * pow(ca, .8) if ca >= 0.0 else -bottom * pow(-ca, .9)
-			# Brow over the eyes.
-			if ca > 0: y += h0 * .12 * DD._gauss(t - .38, .1) * smoothstep(.2, .7, absf(sa))
-			var belly := smoothstep(-.1, -.6, ca) if s.get("muzzle", false) else 0.0
-			if s.get("muzzle", false): belly = maxf(belly, smoothstep(start + .1, 1.0, t) * smoothstep(.3, -.5, ca))
-			var mark := smoothstep(.92, 1.0, t)
-			ring.append(hide.add(center + right * x + up * y, Vector2(float(j) / sides, t * 2.0), Color(belly, mark, .0, float(s.fur) * .6), hw))
-		rings.append(ring)
-	for i in range(rings.size() - 1): DD._stitch(hide, rings[i], rings[i + 1])
-	DD._cap(hide, rings[-1], base + forward * (length * 1.01), Color(0, 1, 0, 0), hw, false)
-	# Lower jaw.
-	rings = []
-	for k in range(steps + 1):
-		var t := lerpf(.3, .95, float(k) / steps)
-		var w := w0 * lerpf(.62, .15, smoothstep(.3, 1.0, t))
-		var depth := h0 * lerpf(.4, .08, smoothstep(.3, 1.0, t))
-		var center := base + forward * (t * length) - up * h0 * lerpf(.55, .12, smoothstep(.2, 1.0, t))
-		var ring := PackedInt32Array()
-		for j in range(sides + 1):
-			var a := float(j) / sides * TAU
-			var sa := sin(a)
-			var ca := cos(a)
-			var y := depth * .15 * ca if ca >= 0.0 else -depth * pow(-ca, .8)
-			var mouth := smoothstep(.3, .7, ca)
-			ring.append(hide.add(center + right * (w * signf(sa) * pow(absf(sa), .7)) + up * y, Vector2(float(j) / sides, t * 2.0),
-				Color(1.0 if s.get("muzzle", false) else .3, mouth * .7, 0, float(s.fur) * .5), jw))
-		rings.append(ring)
-	for i in range(rings.size() - 1): DD._stitch(hide, rings[i], rings[i + 1])
-	DD._cap(hide, rings[0], base + forward * (.3 * length) - up * h0 * .5, Color(0, 0, 0, 0), jw, true)
-	# Nose, eyes, ears, teeth and the frill.
-	var nose := base + forward * (length * .99) + up * h0 * .12
-	DD._ellipsoid(horn, nose, Vector3(w0 * .2, h0 * .14, h0 * .1), Basis.looking_at(-forward, Vector3.UP), hw, Color(.04, .035, .035), 4, 8)
-	for side in [1.0, -1.0]:
-		var at: Vector3 = base + forward * (length * .36) + right * (w0 * .78 * side) + up * (h0 * .38)
-		var out: Vector3 = (right * side * .9 + forward * .45).normalized()
-		DD._ellipsoid(eye, at, Vector3(w0 * .17, w0 * .15, w0 * .15), Basis.looking_at(-out, Vector3.UP), hw, Color.WHITE, 5, 10)
-		var ears: Array = s.ears
-		if not ears.is_empty():
-			var root_at: Vector3 = base + forward * (length * .12) + right * (w0 * .55 * side) + up * (h0 * .7)
-			var ear_length: float = ears[0]
-			DD._horn(hide, root_at, root_at + (right * side * .18 + up * .8 - forward * .15) * ear_length * .55, root_at + (right * side * .3 + up * 1.0 - forward * .3) * ear_length,
-				float(ears[1]), hw, Color(0, 0, 0, .5), Color(0, 1.0 if s.get("socks", false) else .3, 0, .5), 7, 4, Vector2(.32, 1.0), forward)
-		if s.get("jaw_teeth", true) and str(s.foot) == "claw":
-			var fang: Vector3 = base + forward * (length * .8) + right * (w0 * .32 * side) - up * (h0 * .1)
-			DD._horn(horn, fang, fang - up * h0 * .18, fang - up * h0 * .3 + forward * h0 * .05, w0 * .07, hw, Color(.85, .8, .7), Color(.95, .92, .85), 5, 3)
-		if s.get("frill", false):
-			for k in range(4):
-				var f := k / 3.0
-				var spine_root: Vector3 = base + forward * (length * .05) + right * (w0 * .8 * side) + up * (h0 * (.6 - f * .7))
-				var spine_tip: Vector3 = spine_root + (right * side * .9 + up * (.4 - f * .6) - forward * .5).normalized() * h0 * 2.2
-				DD._horn(horn, spine_root, spine_root.lerp(spine_tip, .5) + up * h0 * .1, spine_tip, h0 * .08, hw, Color(.1, .3, .32), Color(.55, .95, .9), 5, 4)
-
-static func _quad_legs(hide: DD.Surface, horn: DD.Surface, r: Dictionary, s: Dictionary, side: float, tier: int) -> void:
-	var n := "r" if side > 0 else "l"
-	var sides := 12 if tier > 0 else 7
-	var samples := 4 if tier > 0 else 2
-	var front: Array = s.front
-	var hind: Array = s.hind
-	var fur: float = s.fur
-	var plain := Color(.0, 0, 0, fur * .7)
-	var sock := Color(.0, 1.0 if s.get("socks", false) else 0.0, 0, fur * .5)
-	var hip_at: Vector3 = r.pos["hip_" + n]
-	var shoulder_at: Vector3 = r.pos["shoulder_" + n]
-	var hb: Array = [r.index["hip_" + n], r.index["knee_" + n], r.index["hock_" + n], r.index["hfoot_" + n]]
-	var hthick: float = hind[0]
-	var hthin: float = hind[1]
-	_limb(hide, [hip_at + Vector3(0, hthick * .4, 0), r.pos["knee_" + n], r.pos["hock_" + n], r.pos["hfoot_" + n]],
-		[Vector2(hthick * 1.6, hthick * 1.9), Vector2(hthick, hthick * 1.1), Vector2(hthin, hthin * 1.1), Vector2(hthin * .9, hthin)], hb, [plain, plain, sock, sock], .35, sides, samples)
-	DD._muscle(hide, hip_at.lerp(r.pos["knee_" + n], .35) + Vector3(0, 0, hthick * .5), (r.pos["knee_" + n] as Vector3) - hip_at,
-		Vector3(hthick * 1.5, hthick * 1.6, hthick * 2.6), {hb[0]: 1.0}, plain, tier)
-	var fb: Array = [r.index["shoulder_" + n], r.index["elbow_" + n], r.index["wrist_" + n], r.index["ffoot_" + n]]
-	var fthick: float = front[0]
-	var fthin: float = front[1]
-	_limb(hide, [shoulder_at + Vector3(0, fthick * .5, 0), r.pos["elbow_" + n], r.pos["wrist_" + n], r.pos["ffoot_" + n]],
-		[Vector2(fthick * 1.5, fthick * 1.8), Vector2(fthick, fthick * 1.05), Vector2(fthin, fthin * 1.05), Vector2(fthin * .9, fthin)], fb, [plain, plain, sock, sock], .3, sides, samples)
-	DD._muscle(hide, shoulder_at.lerp(r.pos["elbow_" + n], .3) + Vector3(0, 0, fthick * .4), (r.pos["elbow_" + n] as Vector3) - shoulder_at,
-		Vector3(fthick * 1.4, fthick * 1.5, fthick * 2.4), {fb[0]: 1.0}, plain, tier)
-	for foot in [["hfoot_", hthin], ["ffoot_", fthin]]:
-		var at: Vector3 = r.pos[str(foot[0]) + n]
-		var size: float = foot[1]
-		var w := {r.index[str(foot[0]) + n]: 1.0}
-		match str(s.foot):
-			"hoof":
-				DD._tube(horn, [at + Vector3(0, size * 1.2, 0), at + Vector3(0, .0, size * .2)], [Vector2(size, size), Vector2(size * 1.15, size * 1.1)], [w, w],
-					[Color(.08, .06, .05), Color(.12, .1, .08)], 8, Vector3.FORWARD)
-			"claw":
-				DD._ellipsoid(hide, at + Vector3(0, size * .6, size * .7), Vector3(size * 1.5, size * .8, size * 2.0), Basis(), w, sock, 4, 8)
-				for k in range(3):
-					var toe := at + Vector3((k - 1) * size * .8, size * .3, size * 2.2)
-					DD._horn(horn, toe, toe + Vector3(0, .0, size * .8), toe + Vector3(0, -size * .5, size * 1.2), size * .35, w, Color(.06, .05, .05), Color(.3, .27, .24), 5, 3)
-			_:
-				DD._ellipsoid(hide, at + Vector3(0, size * .5, size * .9), Vector3(size * 1.3, size * .7, size * 1.8), Basis(), w, sock, 4, 8)
-
-static func _fins(fin: DD.Surface, r: Dictionary, s: Dictionary, points: Array, bones: Array, tier: int) -> void:
-	# A dorsal sail from the neck down the tail: a membrane strip with a scalloped edge on fin rays.
-	var chest: Array = s.chest
-	var top_h := float(chest[1]) * 1.6
-	var steps := 28 if tier > 0 else 14
-	var row_a := PackedInt32Array()
-	var row_b := PackedInt32Array()
-	for k in range(steps + 1):
-		var f := float(k) / steps
-		var at := (points.size() - 2) * (.15 + f * .7)
-		var i := clampi(int(at), 0, points.size() - 2)
-		var g := at - i
-		var p: Vector3 = (points[i] as Vector3).lerp(points[i + 1], g)
-		var height := top_h * sin(f * PI) * (.75 + .25 * absf(sin(f * PI * 7.0)))
-		var w := {r.index[bones[i]]: 1.0 - g, r.index[bones[mini(i + 1, bones.size() - 1)]]: g + .001}
-		row_a.append(fin.add(p + Vector3.UP * float(chest[1]) * .6, Vector2(f, 0), Color.WHITE, w))
-		row_b.append(fin.add(p + Vector3.UP * (float(chest[1]) * .6 + height), Vector2(f, 1), Color.WHITE, w))
-	DD._stitch(fin, row_a, row_b)
-	DD._stitch(fin, row_b, row_a)
-
-static func _antlers(horn: DD.Surface, r: Dictionary, s: Dictionary, side: float) -> void:
-	var head: Array = s.head
-	var base: Vector3 = r.pos.head + Vector3(float(head[1]) * .5 * side, float(head[2]) * .8, float(head[0]) * .15)
-	var w := {r.index.head: 1.0}
-	var size := .95
-	var a := base
-	var b := base + Vector3(.2 * side, .42, -.16) * size
-	var c := base + Vector3(.5 * side, .78, -.36) * size
-	var bone := Color(.78, .7, .56)
-	var dark := Color(.42, .33, .24)
-	DD._horn(horn, a, b, c, .032, w, dark, bone, 7, 8)
-	for t in [.28, .5, .72, .9]:
-		var p := a.lerp(b, t).lerp(b.lerp(c, t), t)
-		var tine: Vector3 = p + Vector3(.04 * side, .22, .14 - t * .1) * size * (1.0 - t * .3)
-		DD._horn(horn, p, p.lerp(tine, .5) + Vector3(0, .02, 0), tine, .02 * (1.0 - t * .4), w, dark, bone, 5, 4)
-	# The brow tine points forward over the face.
-	DD._horn(horn, a + Vector3(0, .05, 0), a + Vector3(.03 * side, .1, .1) * size * 1.6, a + Vector3(.05 * side, .14, .26) * size * 1.6, .018, w, dark, bone, 5, 4)
-
-static func _mane(horn: DD.Surface, r: Dictionary, s: Dictionary) -> void:
-	# Obsidian spines along the neck and shoulders, ember-tipped.
-	var neck_base: Vector3 = r.pos.neck
-	var head_base: Vector3 = r.pos.head
-	var chest_at: Vector3 = r.pos.chest
-	var neck: Array = s.neck
-	for k in range(9):
-		var f := k / 8.0
-		var at := chest_at.lerp(neck_base, minf(f * 2.0, 1.0)).lerp(head_base, maxf(f * 2.0 - 1.0, 0.0) * .8)
-		var bone := "chest" if f < .3 else ("neck" if f < .85 else "head")
-		var w := {r.index[bone]: 1.0}
-		var root_at := at + Vector3(0, float(neck[2]) * 1.05, -.02)
-		var length := float(neck[2]) * (1.4 - absf(f - .4) * 1.2)
-		DD._horn(horn, root_at, root_at + Vector3(0, length * .6, -length * .3), root_at + Vector3(0, length, -length * .9), float(neck[2]) * .22, w,
-			Color(.05, .04, .04), Color(1.0, .42, .12), 5, 4, Vector2(.4, 1.0))
-
-# ---------------------------------------------------------------- bird, frog, beetle
-
-static func _bird_mesh(key: String, tier: int) -> Dictionary:
-	var s: Dictionary = SPECIES[key]
-	var r := _rig_for(key)
-	var hide := DD.Surface.new()
-	var horn := DD.Surface.new()
-	var eye := DD.Surface.new()
-	var feather := DD.Surface.new()
-	var b: float = s.body
-	var span: float = s.span
-	var white := bool(s.get("head_white", false))
-	# Body: a teardrop loft from the tail base through the chest to the crown of the head.
-	var points := [Vector3(0, .5 * b, -.5 * b), r.pos.root, r.pos.chest, r.pos.neck, r.pos.head, (r.pos.head as Vector3) + Vector3(0, .02 * b, .1 * b)]
-	var sizes := [Vector2(.05, .04) * b, Vector2(.2, .21) * b, Vector2(.2, .23) * b, Vector2(.1, .11) * b, Vector2(.11, .12) * b, Vector2(.03, .03) * b]
-	var weights := [{r.index.tail: 1.0}, {r.index.root: 1.0}, {r.index.chest: 1.0}, {r.index.neck: 1.0}, {r.index.head: 1.0}, {r.index.head: 1.0}]
-	var colors := [Color(0, .3, 0, 1), Color(.3, 0, 0, 1), Color(.7, 0, 0, 1), Color(1.0 if white else .5, 0, 0, 1), Color(1.0 if white else 0.0, 0, 0, 1), Color(1.0 if white else 0.0, 0, 0, 1)]
-	var rings: Array = DD._tube(hide, points, sizes, weights, colors, 16 if tier > 0 else 10, Vector3.UP, 1.0)
-	DD._cap(hide, rings[0], points[0] - Vector3(0, 0, .02 * b), colors[0], weights[0], true)
-	DD._cap(hide, rings[-1], points[-1] + Vector3(0, 0, .01 * b), colors[-1], weights[-1], false)
-	var hw := {r.index.head: 1.0}
-	var beak_at: Vector3 = (r.pos.head as Vector3) + Vector3(0, .0, .12 * b)
-	var beak := Color(str(s.beak))
-	DD._horn(horn, beak_at, beak_at + Vector3(0, .01 * b, .12 * b), beak_at + Vector3(0, -.08 * b, .17 * b), .045 * b, hw, beak, Color(.15, .12, .1), 8, 6, Vector2(.8, 1.0))
-	for side in [1.0, -1.0]:
-		var eye_at: Vector3 = (r.pos.head as Vector3) + Vector3(.085 * b * side, .03 * b, .06 * b)
-		DD._ellipsoid(eye, eye_at, Vector3(.028, .028, .022) * b, Basis.looking_at(-Vector3(side, 0, .4).normalized(), Vector3.UP), hw, Color.WHITE, 4, 8)
-		var n := "r" if side > 0 else "l"
-		# Legs with yellow scales and dark talons.
-		var lw := [{r.index["thigh_" + n]: 1.0}, {r.index["shin_" + n]: 1.0}, {r.index["foot_" + n]: 1.0}]
-		DD._tube(horn, [r.pos["thigh_" + n], r.pos["shin_" + n], r.pos["foot_" + n]], [Vector2(.03, .03) * b, Vector2(.02, .02) * b, Vector2(.018, .018) * b], lw, [beak, beak, beak], 6, Vector3.FORWARD)
-		for k in range(4):
-			var toe: Vector3 = (r.pos["foot_" + n] as Vector3)
-			var dir := Vector3((k - 1.5) * .5, 0, 1.0 if k < 3 else -1.0).normalized()
-			DD._horn(horn, toe, toe + dir * .08 * b, toe + dir * .13 * b - Vector3(0, .04 * b, 0), .012 * b, lw[2], beak, Color(.08, .07, .06), 5, 3)
-		# Feather cards: primaries fan from the hand, secondaries trail the forearm, coverts lie over them.
-		var shoulder: Vector3 = r.pos["wing_" + n]
-		var elbow: Vector3 = r.pos["fore_" + n]
-		var hand: Vector3 = r.pos["hand_" + n]
-		var tip := hand + Vector3(span * .19 * side, 0, -.02 * b)
-		var bw := {r.index["wing_" + n]: 1.0}
-		var fw := {r.index["fore_" + n]: 1.0}
-		var hand_w := {r.index["hand_" + n]: 1.0}
-		var count := 9 if tier > 0 else 6
-		for k in range(count):
-			var f := float(k) / (count - 1)
-			var at := hand.lerp(tip, f * .8)
-			var dir := Vector3(side * lerpf(.15, 1.0, f), 0, -lerpf(1.0, .25, f)).normalized()
-			var length := span * lerpf(.18, .23, f)
-			var width := .055 * span * .5
-			var across: Vector3 = Vector3(-dir.z, 0, dir.x) * width * .5 * side
-			_quad(feather, at - across, at + across, at - across * .6 + dir * length, at + across * .6 + dir * length, hand_w, hand_w, Color(0, .2, 0, 1), Color(0, 1, 0, 1))
-		for k in range(count + 1):
-			var f := float(k) / count
-			var at := shoulder.lerp(hand, f)
-			var dir := Vector3(side * .12, 0, -1).normalized()
-			var length := span * lerpf(.13, .17, f)
-			var across := Vector3(span * .03 * side, 0, 0)
-			var w := bw if f < .3 else (fw if f < .9 else hand_w)
-			_quad(feather, at - across + Vector3(0, -.003, 0), at + across, at - across * .5 + dir * length, at + across * .5 + dir * length, w, w, Color(.2, 0, 0, 1), Color(0, .45, 0, 1))
-			_quad(feather, at - across + Vector3(0, .006, .005), at + across + Vector3(0, .006, .005), at + Vector3(0, .006, 0) - across * .5 + dir * length * .5, at + Vector3(0, .006, 0) + across * .5 + dir * length * .5, w, w, Color(.1, 0, 0, 1), Color(.0, .15, 0, 1))
-	# Tail fan.
-	var tail_at: Vector3 = r.pos.tail
-	var tw := {r.index.tail: 1.0}
-	for k in range(8):
-		var a := lerpf(-.5, .5, k / 7.0)
-		var dir := Vector3(sin(a), -.15, -cos(a)).normalized()
-		var across := Vector3(cos(a), 0, sin(a)) * .03 * b
-		_quad(feather, tail_at - across, tail_at + across, tail_at - across + dir * .55 * b, tail_at + across + dir * .55 * b, tw, tw, Color(.1, 0, 0, 1), Color(0, .6, 0, 1))
-	return {"hide": hide, "horn": horn, "eye": eye, "feather": feather}
-
 static func _frog_mesh(key: String, tier: int) -> Dictionary:
 	var s: Dictionary = SPECIES[key]
 	var r := _rig_for(key)
@@ -566,28 +232,74 @@ static func _frog_mesh(key: String, tier: int) -> Dictionary:
 	var f: float = s.length
 	var rw := {r.index.root: 1.0}
 	var hw := {r.index.head: 1.0}
-	var points := [Vector3(0, .26 * f, -.42 * f), Vector3(0, .3 * f, -.2 * f), Vector3(0, .33 * f, .08 * f), Vector3(0, .32 * f, .3 * f), Vector3(0, .26 * f, .46 * f)]
-	var sizes := [Vector2(.12, .1) * f, Vector2(.27, .19) * f, Vector2(.3, .19) * f, Vector2(.26, .15) * f, Vector2(.08, .05) * f]
-	var ws := [rw, rw, {r.index.root: .5, r.index.head: .5}, hw, hw]
-	var colors := [Color(.3, .4, .6, 0), Color(.3, .4, .6, 0), Color(.3, .4, .6, 0), Color(.3, .2, .4, 0), Color(.4, .2, .2, 0)]
-	var rings: Array = DD._tube(hide, points, sizes, ws, colors, 18 if tier > 0 else 10, Vector3.UP, 1.0)
-	DD._cap(hide, rings[0], points[0] - Vector3(0, 0, .03 * f), colors[0], rw, true)
-	DD._cap(hide, rings[-1], points[-1] + Vector3(0, 0, .02 * f), colors[-1], hw, false)
+	var sides := 20 if tier else 12
+	var green := Color(.04, .06, .36, 0)
+	var gold := Color(.78, .02, .08, 0)
+	var charcoal := Color(.0, .91, .08, 0)
+	# Broad, flat snout and a pale belly under a broken dorsolateral stripe.
+	var prev := PackedInt32Array()
+	for m in [Vector4(-.47, .24, .046, .048), Vector4(-.39, .26, .187, .134), Vector4(-.24, .268, .256, .192),
+			Vector4(-.065, .271, .292, .217), Vector4(.118, .281, .287, .211), Vector4(.273, .295, .286, .17),
+			Vector4(.396, .285, .235, .12), Vector4(.478, .268, .141, .079), Vector4(.507, .261, .033, .036)]:
+		var t := smoothstep(-.01, .31, m.x)
+		var weight := {r.index.root: 1.0 - t, r.index.head: t}
+		var ring := PackedInt32Array()
+		for j in sides + 1:
+			var u := float(j) / sides
+			var a := u * TAU + PI
+			var c := cos(a)
+			var p := Vector3(m.z * sin(a), m.y + m.w * c, m.x) * f
+			var pale := 1.0 - smoothstep(-.6, -.19, c)
+			var stripe := DD._gauss(c - .59, .137)
+			var mask := DD._gauss(c - .26, .22)
+			ring.append(hide.add(p, Vector2(u, m.x * .75), Color(maxf(.93 * pale, .61 * stripe), .77 * mask, .67, 0), weight))
+		if prev.is_empty(): DD._cap(hide, ring, Vector3(0, .24, -.48) * f, green, rw, true)
+		else: DD._stitch(hide, prev, ring)
+		prev = ring
+	DD._cap(hide, prev, Vector3(0, .26, .511) * f, green, hw, false)
+	DD._ellipsoid(hide, r.pos.throat, Vector3(.208, .127, .154) * f, Basis(), {r.index.throat: 1.0}, gold, 6, 12)
+	var mouth := Color("#392f18")
 	for side in [1.0, -1.0]:
 		var n := "r" if side > 0 else "l"
-		# Bulging eyes on top of the head, gold with a black pupil.
-		var at := Vector3(.12 * f * side, .46 * f, .3 * f)
-		DD._ellipsoid(hide, at - Vector3(0, .03 * f, 0), Vector3(.075, .06, .075) * f, Basis(), hw, Color(0, 0, 0, 0), 5, 10)
-		DD._ellipsoid(eye, at + Vector3(.01 * side, .01, .015) * f, Vector3(.06, .055, .06) * f, Basis.looking_at(-Vector3(side, .3, .5).normalized(), Vector3.UP), hw, Color.WHITE, 5, 10)
-		var limb_color := [Color(.1, .5, .3, 0), Color(.0, .6, .3, 0), Color(.0, .6, .3, 0), Color(.0, .3, .3, 0)]
-		_limb(hide, [r.pos["hip_" + n], r.pos["knee_" + n], r.pos["ankle_" + n], r.pos["toe_" + n]], [Vector2(.09, .08) * f, Vector2(.06, .055) * f, Vector2(.045, .04) * f, Vector2(.03, .02) * f],
-			[r.index["hip_" + n], r.index["knee_" + n], r.index["ankle_" + n], r.index["toe_" + n]], limb_color, .2, 8, 3)
-		_limb(hide, [r.pos["arm_" + n], r.pos["hand_" + n]], [Vector2(.05, .045) * f, Vector2(.03, .025) * f], [r.index["arm_" + n], r.index["hand_" + n]], [limb_color[0], limb_color[3]], .1, 7, 3)
-		for k in range(4):
-			var toe: Vector3 = r.pos["toe_" + n]
-			var dir := Vector3((k - 1.5) * .45 * side, 0, 1).normalized()
-			DD._horn(hide, toe, toe + dir * .1 * f, toe + dir * .2 * f, .02 * f, {r.index["toe_" + n]: 1.0}, Color(.1, .2, .3, 0), Color(.1, .7, .3, 0), 5, 3, Vector2(1.0, .4))
-	return {"hide": hide, "horn": horn, "eye": eye}
+		var at: Vector3 = r.pos["eye_" + n]
+		var out := Vector3(side * .82, .23, .86).normalized()
+		var frame := Basis.looking_at(-out, Vector3.UP)
+		DD._ellipsoid(hide, at - out * .041 * f, Vector3(.115, .101, .099) * f, frame, hw, green, 7 if tier else 5, 12 if tier else 8)
+		DD._ellipsoid(hide, at - out * .006 * f, Vector3(.086, .077, .074) * f, frame, hw, charcoal, 5, 10)
+		Eye.lens(eye, at + out * .048 * f, out, .079 * f, .068 * f, {r.index["eye_" + n]: 1.0}, tier)
+		var ear := Vector3(.273 * side, .317, .15) * f
+		DD._ellipsoid(hide, ear, Vector3(.068, .063, .021) * f, Basis(Vector3.UP, PI * .5), hw, Color(.25, .68, .0, 0), 4, 9)
+		var nose := Vector3(.088 * side, .335, .459) * f
+		DD._ellipsoid(horn, nose, Vector3(.018, .012, .02) * f, Basis(), hw, mouth, 3, 6)
+		DD._tube(horn, [Vector3(.262 * side, .243, .326) * f, Vector3(.213 * side, .235, .416) * f, Vector3(.132 * side, .234, .478) * f, Vector3(0, .249, .512) * f],
+			[Vector2.ONE * .005 * f, Vector2.ONE * .009 * f, Vector2.ONE * .008 * f, Vector2.ONE * .007 * f], [hw, hw, hw, hw], [mouth, mouth, mouth, mouth], 5, Vector3.UP)
+		_limb(hide, [r.pos["hip_" + n], r.pos["knee_" + n], r.pos["ankle_" + n], r.pos["toe_" + n]],
+			[Vector2(.115, .105) * f, Vector2(.085, .071) * f, Vector2(.056, .05) * f, Vector2(.034, .026) * f],
+			[r.index["hip_" + n], r.index["knee_" + n], r.index["ankle_" + n], r.index["toe_" + n]], [green, green, charcoal, green], .24, 10 if tier else 7, 3)
+		_limb(hide, [r.pos["arm_" + n], r.pos["elbow_" + n], r.pos["hand_" + n]],
+			[Vector2(.067, .06) * f, Vector2(.054, .045) * f, Vector2(.033, .023) * f],
+			[r.index["arm_" + n], r.index["elbow_" + n], r.index["hand_" + n]], [green, green, gold], .11, 8 if tier else 6, 3)
+		for foot in ["toe_" + n, "hand_" + n]:
+			var root: Vector3 = r.pos[foot]
+			var w := {r.index[foot]: 1.0}
+			DD._ellipsoid(hide, root, Vector3(.042, .027, .046) * f, Basis(), w, green, 4, 7)
+			var span := .226 if foot.begins_with("toe") else .146
+			var last := -1
+			var center := hide.add(root, Vector2(.5, 0), green, w)
+			for k in 4:
+				var spread: float = (k - 1.5) * .51 * side
+				var dir := Vector3(sin(spread), 0, cos(spread))
+				var tip := root + dir * f * span * (.82 + .25 * sin(k)) - Vector3.UP * .011 * f
+				var middle := root.lerp(tip, .63)
+				var idx := hide.add(middle, Vector2(k * .15, .35), gold, w)
+				if last >= 0:
+					if side > 0: hide.tri(center, idx, last)
+					else: hide.tri(center, last, idx)
+				last = idx
+				DD._tube(hide, [root, middle, tip], [Vector2.ONE * .016 * f, Vector2.ONE * .011 * f, Vector2.ONE * .009 * f],
+					[w, w, w], [green, gold, gold], 5 if tier else 4, Vector3.UP)
+				if tier: DD._ellipsoid(hide, tip, Vector3(.019, .011, .021) * f, Basis(), w, gold, 3, 5)
+	return {"hide": hide,"horn": horn,"eye": eye}
 
 static func _beetle_mesh(key: String, tier: int) -> Dictionary:
 	var s: Dictionary = SPECIES[key]
@@ -598,7 +310,7 @@ static func _beetle_mesh(key: String, tier: int) -> Dictionary:
 	var l: float = s.length
 	var rw := {r.index.root: 1.0}
 	var hw := {r.index.head: 1.0}
-	var rings := 6 if tier > 0 else 4
+	var rings := 9 if tier > 0 else 5
 	var sides := 16 if tier > 0 else 10
 	# Underside, pronotum and head; the two wing cases close over the abdomen.
 	DD._ellipsoid(hide, Vector3(0, .22 * l, -.08 * l), Vector3(.2, .1, .34) * l, Basis(), rw, Color(1, 0, 0, 0), rings, sides)
@@ -606,36 +318,82 @@ static func _beetle_mesh(key: String, tier: int) -> Dictionary:
 	DD._ellipsoid(hide, Vector3(0, .24 * l, .4 * l), Vector3(.1, .08, .08) * l, Basis(), hw, Color(.3, 0, 0, 0), rings, sides)
 	for side in [1.0, -1.0]:
 		var n := "r" if side > 0 else "l"
-		DD._ellipsoid(hide, Vector3(.1 * l * side, .32 * l, -.1 * l), Vector3(.11, .13, .34) * l, Basis(), {r.index["case_" + n]: 1.0}, Color(0, 0, 0, 0), rings, sides)
-		DD._ellipsoid(eye, Vector3(.08 * l * side, .27 * l, .44 * l), Vector3(.025, .025, .025) * l, Basis(), hw, Color.WHITE, 3, 6)
+		var case_weight := {r.index["case_" + n]: 1.0}
+		var seam := Color("#735338")
+		var dark := Color("#231c19")
+		# Two half-shells share the same curved dome, with fine longitudinal ridges.
+		var last := PackedInt32Array()
+		var count := 15 if tier else 8
+		for i in rings + 1:
+			var t := float(i) / rings
+			var radius := sqrt(maxf(.003, 1.0 - pow(2.0 * t - 1.0, 2.0)))
+			var row := PackedInt32Array()
+			for j in count + 1:
+				var u := float(j) / count
+				var angle := (u if side > 0 else 1.0 - u) * 2.12
+				var rib := 1.0 + (.022 * cos(angle * 19.0) if tier else 0.0)
+				var p := Vector3((.003 + sin(angle) * radius * .223 * rib) * side, .269 + cos(angle) * radius * .187 * rib, -.46 + .658 * t) * l
+				var rim := smoothstep(1.35, 1.82, angle)
+				row.append(hide.add(p, Vector2(u, t), Color(rim, .52 if j % 3 == 0 else .03, 0, 0), case_weight))
+			if i > 0: DD._stitch(hide, last, row)
+			last = row
+		var out := Vector3(side, .04, .57).normalized()
+		var face := Vector3(.08 * side, .255, .432) * l
+		DD._ellipsoid(horn, face, Vector3(.036, .038, .03) * l, Basis.looking_at(-out), hw, dark, 5, 8)
+		Eye.lens(eye, face + out * .019 * l, out, .032 * l, .029 * l, hw, tier)
 		for k in range(3):
-			var legs := [r.index["leg%d_%s" % [k, n]], r.index["shin%d_%s" % [k, n]], r.index["tarsus%d_%s" % [k, n]]]
-			var joints := [r.pos["leg%d_%s" % [k, n]], r.pos["shin%d_%s" % [k, n]], r.pos["tarsus%d_%s" % [k, n]]]
-			DD._tube(horn, joints, [Vector2(.025, .025) * l, Vector2(.02, .02) * l, Vector2(.008, .008) * l], [{legs[0]: 1.0}, {legs[1]: 1.0}, {legs[2]: 1.0}],
-				[Color(.05, .05, .05), Color(.08, .08, .07), Color(.1, .09, .08)], 6, Vector3.UP)
+			var leg := {r.index["leg%d_%s" % [k, n]]: 1.0}
+			var shin := {r.index["shin%d_%s" % [k, n]]: 1.0}
+			var foot := {r.index["tarsus%d_%s" % [k, n]]: 1.0}
+			var start: Vector3 = r.pos["leg%d_%s" % [k, n]]
+			var knee: Vector3 = r.pos["shin%d_%s" % [k, n]]
+			var end: Vector3 = r.pos["tarsus%d_%s" % [k, n]]
+			var toe := end + Vector3(.063 * side, -.007, (1 - k) * .034) * l
+			DD._tube(horn, [start, start.lerp(knee, .76), knee, end.lerp(knee, .29), end, toe],
+				[Vector2.ONE * .029 * l, Vector2(.046, .034) * l, Vector2.ONE * .024 * l, Vector2(.027, .02) * l, Vector2.ONE * .012 * l, Vector2.ONE * .007 * l],
+				[leg, leg, shin, shin, foot, foot], [dark, dark, seam, dark, dark, seam], 7 if tier else 5, Vector3.UP)
+			if tier:
+				DD._ellipsoid(horn, knee, Vector3.ONE * .031 * l, Basis(), shin, seam, 4, 6)
+				for tip in [-1, 1]:
+					DD._horn(horn, toe, toe + Vector3(.023 * side, .009, .013 * tip) * l, toe + Vector3(.037 * side, -.008, .018 * tip) * l, .008 * l, foot, dark, seam, 4, 2)
 		var antenna: Vector3 = r.pos["antenna_" + n]
-		DD._tube(horn, [antenna, antenna + Vector3(.06 * side, .05, .1) * l, antenna + Vector3(.1 * side, .06, .18) * l], [Vector2(.008, .008) * l, Vector2(.006, .006) * l, Vector2(.016, .016) * l],
-			[hw, hw, hw], [Color(.05, .05, .05), Color(.05, .05, .05), Color(.1, .1, .1)], 5, Vector3.UP)
+		var tip := antenna + Vector3(.19 * side, .045, .174) * l
+		var aw := {r.index["antenna_" + n]: 1.0}
+		DD._tube(horn, [antenna, antenna + Vector3(.083 * side, .072, .089) * l, tip],
+			[Vector2.ONE * .012 * l, Vector2.ONE * .008 * l, Vector2.ONE * .006 * l], [aw, aw, aw], [dark, seam, dark], 5, Vector3.UP)
+		DD._ellipsoid(horn, tip, Vector3(.021, .017, .031) * l, Basis(Vector3.UP, .76 * side), aw, seam, 4, 7)
 		DD._horn(horn, Vector3(.04 * l * side, .2 * l, .46 * l), Vector3(.06 * l * side, .18 * l, .52 * l), Vector3(.02 * l * side, .17 * l, .56 * l), .02 * l, hw, Color(.06, .05, .04), Color(.2, .15, .1), 5, 3)
 	# The great horn curving up from the head and a smaller one from the pronotum.
 	DD._horn(horn, Vector3(0, .28 * l, .44 * l), Vector3(0, .4 * l, .58 * l), Vector3(0, .62 * l, .56 * l), .05 * l, hw, Color(.05, .04, .04), Color(.25, .2, .14), 7, 6)
 	DD._horn(horn, Vector3(0, .4 * l, .26 * l), Vector3(0, .5 * l, .32 * l), Vector3(0, .54 * l, .4 * l), .035 * l, rw, Color(.05, .04, .04), Color(.25, .2, .14), 6, 4)
 	return {"hide": hide, "horn": horn, "eye": eye}
 
-static func _meshes(key: String, tier: int) -> Dictionary:
-	var cache_key := "%s:%d" % [key, tier]
+## All skinned parts share a motion envelope. The dragon surface builder's
+## default 14 m box is much too large for a frog or a beetle.
+static func _bounds(s: Dictionary) -> AABB:
+	match str(s.kind):
+		"bird": return AABB(Vector3(-1.1, -.86, -1.1), Vector3(2.2, 2.25, 2.1))
+		"frog": return AABB(Vector3(-.2, -.06, -.36), Vector3(.4, .54, .63))
+		"beetle": return AABB(Vector3(-.23, -.05, -.24), Vector3(.46, .33, .51))
+	var l: float = s.length
+	var reach := maxf(l * 1.65, float(s.tail[1]) + .36 * l)
+	return AABB(Vector3(-reach, -l, -reach - .6 * l), Vector3(reach * 2.0, l * 4.5, reach + l * 3.1))
+
+static func _meshes(key: String, level: int, antlers: bool) -> Dictionary:
+	var cache_key := "%s:%d:%d" % [key, level, int(antlers)]
 	if mesh_cache.has(cache_key): return mesh_cache[cache_key]
 	var surfaces := {}
 	match str(SPECIES[key].kind):
-		"bird": surfaces = _bird_mesh(key, tier)
-		"frog": surfaces = _frog_mesh(key, tier)
-		"beetle": surfaces = _beetle_mesh(key, tier)
-		_: surfaces = _quad_mesh(key, tier)
+		"bird": surfaces = Falcon.build(SPECIES[key], _rig_for(key), level)
+		"frog": surfaces = _frog_mesh(key, level)
+		"beetle": surfaces = _beetle_mesh(key, level)
+		_: surfaces = Quad.build(SPECIES[key], _rig_for(key), level, antlers)
 	var meshes := {}
 	for part in surfaces:
 		var surface: DD.Surface = surfaces[part]
 		if surface.indices.is_empty(): continue
 		meshes[part] = surface.commit()
+		meshes[part].custom_aabb = _bounds(SPECIES[key])
 	mesh_cache[cache_key] = meshes
 	return meshes
 
@@ -662,8 +420,9 @@ func setup(key: String, quality: int) -> void:
 	add_child(skeleton)
 	hide_material = ShaderMaterial.new()
 	hide_material.shader = HideShader
+	hide_material.set_shader_parameter("fine", quality > 0)
 	var kind := str(spec.kind)
-	hide_material.set_shader_parameter("mode", 2 if kind == "beetle" else (1 if kind == "frog" else int(spec.get("mode", 0))))
+	hide_material.set_shader_parameter("mode", 2 if kind == "beetle" else (3 if kind == "frog" else int(spec.get("mode", 0))))
 	hide_material.set_shader_parameter("base_color", Color(str(spec.base)))
 	hide_material.set_shader_parameter("belly_color", Color(str(spec.belly_color)))
 	hide_material.set_shader_parameter("mark_color", Color(str(spec.mark)))
@@ -671,45 +430,141 @@ func setup(key: String, quality: int) -> void:
 	hide_material.set_shader_parameter("glow", float(spec.get("glow", 0.0)))
 	hide_material.set_shader_parameter("density", float(spec.get("density", 40.0 if kind != "frog" else 18.0)))
 	hide_material.set_shader_parameter("spots", float(spec.get("spots", 1.0 if kind == "frog" else 0.0)))
-	var eye_material := StandardMaterial3D.new()
-	eye_material.albedo_color = Color(str(spec.get("eye", "#c89a2a" if kind == "frog" else "#120c08")))
-	eye_material.roughness = .05
-	eye_material.metallic_specular = 1.0
-	eye_material.clearcoat_enabled = true
-	if spec.has("eye_glow"):
-		eye_material.emission_enabled = true
-		eye_material.emission = eye_material.albedo_color
-		eye_material.emission_energy_multiplier = float(spec.eye_glow)
-	var feather_material := ShaderMaterial.new()
-	feather_material.shader = FeatherShader
-	feather_material.set_shader_parameter("base_color", Color(str(spec.base)))
-	feather_material.set_shader_parameter("belly_color", Color(str(spec.belly_color)))
-	feather_material.set_shader_parameter("mark_color", Color(str(spec.mark)))
-	var fin_material := ShaderMaterial.new()
-	fin_material.shader = MembraneShader
-	fin_material.set_shader_parameter("membrane_color", Color(str(spec.base)).lightened(.15))
-	fin_material.set_shader_parameter("vein_color", Color(str(spec.mark)))
-	fin_material.set_shader_parameter("ember_color", Color(str(spec.get("glow_color", "#58f4ec"))))
-	fin_material.set_shader_parameter("tatter", 0.0)
-	var materials := {"hide": hide_material, "horn": DD._horn_material(), "eye": eye_material, "feather": feather_material, "fin": fin_material}
-	var meshes := _meshes(key, 1 if quality > 0 else 0)
+	# Keratin on a millimetre-sized nose needs softer highlights than
+	# the shared dragon horns. Keep this variant cached and independent.
+	if horn_material == null:
+		horn_material = DD._horn_material().duplicate()
+		horn_material.vertex_color_is_srgb = true
+		horn_material.roughness = .62
+		horn_material.metallic_specular = .34
+		horn_material.normal_scale = .26
+	var materials := {"hide": hide_material, "horn": horn_material, "eye": Eye.material(spec)}
+	if kind == "bird":
+		var feathers := ShaderMaterial.new()
+		feathers.shader = FeatherShader
+		feathers.set_shader_parameter("base_color", Color(str(spec.base)))
+		feathers.set_shader_parameter("belly_color", Color(str(spec.belly_color)))
+		feathers.set_shader_parameter("mark_color", Color(str(spec.mark)))
+		materials.feather = feathers
+	if spec.get("fins", false):
+		var fins := ShaderMaterial.new()
+		fins.shader = MembraneShader
+		fins.set_shader_parameter("membrane_color", Color(str(spec.base)).lightened(.15))
+		fins.set_shader_parameter("vein_color", Color(str(spec.mark)))
+		fins.set_shader_parameter("ember_color", Color(str(spec.glow_color)))
+		fins.set_shader_parameter("tatter", 0.0)
+		materials.fin = fins
+	tier = 1 if quality > 0 else 0
+	var meshes := _meshes(key, tier, spec.get("antlers", false))
 	for part in meshes:
 		var instance := MeshInstance3D.new()
 		instance.name = str(part).capitalize()
 		instance.mesh = meshes[part]
 		instance.skeleton = NodePath("..")
 		instance.material_override = materials[part]
-		if part in ["eye", "feather", "fin"]: instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if part == "eye" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if part == "eye": instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skeleton.add_child(instance)
+		parts[part] = instance
 	_evaluate()
 
+func _swap_meshes() -> void:
+	var antlers := id == "fauna-stag" and coat not in ["hind", "fawn"]
+	var meshes := _meshes(id, tier, antlers)
+	for part in parts: parts[part].mesh = meshes[part]
+
+## Coat colour and markings are instance-specific. Hinds and calves share
+## one antler-free mesh and the same skeleton as the stag.
+func set_coat(next: String, pattern: float = 0.0) -> void:
+	hide_material.set_shader_parameter("seed", pattern)
+	if coat == next: return
+	coat = next
+	var base := Color(str(spec.base))
+	var belly := Color(str(spec.belly_color))
+	if id == "fauna-stag":
+		_swap_meshes()
+		hide_material.set_shader_parameter("spots", 1.0 if coat == "fawn" else 0.0)
+		if coat == "hind": base = Color("#985e40")
+		if coat == "fawn":
+			base = Color("#b56934")
+			belly = Color("#ffedc7")
+	elif id == "mount-tidestrider":
+		if coat == "dusk":
+			base = Color("#54438d")
+			belly = Color("#c3bce9")
+		var fins: ShaderMaterial = parts.fin.material_override
+		fins.set_shader_parameter("membrane_color", base.lightened(.15))
+		fins.set_shader_parameter("vein_color", base.darkened(.44))
+	elif id == "fauna-fox" and coat == "winter":
+		base = Color("#bfc8cf")
+		belly = Color("#efe9dc")
+	hide_material.set_shader_parameter("base_color", base)
+	hide_material.set_shader_parameter("belly_color", belly)
+
+func set_quality(quality: int, reduced: bool) -> void:
+	hide_material.set_shader_parameter("still", reduced)
+	var level := 1 if quality > 0 else 0
+	if tier == level: return
+	tier = level
+	hide_material.set_shader_parameter("fine", tier > 0)
+	_swap_meshes()
+
 # ---------------------------------------------------------------- control
+
+func display_name() -> String:
+	match coat:
+		"hind": return "Hirschkuh"
+		"fawn": return "Hirschkalb"
+		"winter": return "Winterfuchs"
+		"dusk": return "Gezeitenläufer · Dämmerung"
+	return str(spec.name)
+
+## Aim at the *posed* head, even while grazing or jumping. The second
+## distance includes the full silhouette and space for an orbit.
+func photo_frame(shot: int) -> Dictionary:
+	var head := skeleton.get_bone_global_pose(rig.index.head)
+	var lift := skeleton.get_bone_pose_position(0).y - float(rig.pos.root.y)
+	var center := Vector3.ZERO
+	var profile := Vector2.ZERO
+	var angle := .38 if shot == 0 else 1.04
+	var pitch := -.14
+	match str(spec.kind):
+		"bird":
+			center = Vector3(0, .23 + lift, -.04)
+			profile = Vector2(.42, 2.45)
+			angle = .51
+			pitch = -.31
+		"frog":
+			center = Vector3(0, .064 + lift, -.038 if lift > .03 else .012)
+			profile = Vector2(.246, .54 if lift > .03 else .415)
+			pitch = -.29
+		"beetle":
+			center = Vector3(0, .085, .012)
+			profile = Vector2(.302, .59)
+			pitch = -.35
+		_:
+			center = Vector3(0, float(spec.withers) * .93, .02)
+			if id == "fauna-fox": center.z = -.095
+			if id == "fauna-stag" and coat == "stag": center.y += .22
+			if clip == "Graze": center.y = float(spec.withers) * .67
+			profile = Vector2(float(spec.head[0]) * 2.98, float(spec.length) * 3.65)
+	if shot == 0:
+		center = head.origin
+		if spec.kind == "quad": center = head * Vector3(0, 0, float(spec.head[0]) * .48)
+		angle += atan2(head.basis.z.x, head.basis.z.z)
+		if id == "fauna-stag":
+			angle += .67 if clip == "Graze" else .45
+			pitch = -.25
+	var distance := profile.x if shot == 0 else profile.y
+	if shot == 2: distance = maxf(3.2, distance * 1.82)
+	return {"at": to_global(center), "length": distance * scale.x, "yaw": rotation.y + angle, "pitch": pitch}
 
 func play_clip(next: String) -> void:
 	if next == "Hit":
 		hit_at = time
 		return
 	if next == clip: return
+	blend_from = last_pose
+	blend_offset = last_offset
 	clip = next
 	clip_start = time
 
@@ -723,19 +578,32 @@ func pose_at(next: String, seconds: float) -> void:
 func set_pace(value: float) -> void:
 	pace = value
 
-## Ground speed in m/s at which the walk (or run) cycle at pace 1 keeps the feet planted: each foot
-## sweeps 2 * leg * sin(swing) back during its half-cycle stance. Zero for the bird.
+## Distance per second at pace one, shared by the root and the foot solver.
 func natural_speed(running: bool) -> float:
-	if str(spec.kind) != "quad":
-		return .55 if str(spec.kind) == "frog" else (.25 if str(spec.kind) == "beetle" else 0.0)
-	var leg: float = spec.hips
-	var period := (.55 if running else 1.0) * sqrt(float(spec.withers) / .6)
-	return 2.0 * leg * sin(.38 * (1.35 if running else 1.0)) * 2.0 / period
+	match str(spec.kind):
+		"frog": return .55
+		"beetle": return .224 if running else .127
+		"bird": return 0.0
+		_: return Gait.speed(spec, running)
+
+## One hop per cycle. Ground translation only happens between take-off and landing.
+static func hop_progress(seconds: float) -> float:
+	return floorf(seconds) + clampf((fposmod(seconds, 1.0) - .15) / .45, 0.0, 1.0)
+
+func step_distance(delta: float) -> float:
+	var elapsed := delta * pace
+	if clip == "Hop":
+		var ct := time - clip_start
+		elapsed = hop_progress(ct + elapsed) - hop_progress(ct)
+	return natural_speed(clip == "Run") * scale.x * elapsed
 
 func _process(delta: float) -> void:
+	advance(delta)
+
+func advance(delta: float, pose: bool = true) -> void:
 	if frozen: return
 	time += delta * pace
-	_evaluate()
+	if pose: _evaluate()
 
 static func _e(x: float, y: float = 0.0, z: float = 0.0) -> Quaternion:
 	return Quaternion.from_euler(Vector3(x, y, z))
@@ -756,7 +624,7 @@ func _evaluate() -> void:
 		_: offset = _quad_pose(local, t, ct)
 	# The head turns toward the traveler when near and calm.
 	var want := Vector2.ZERO
-	if DD.watch != Vector3.INF and clip in ["Idle", "Walk"] and is_inside_tree() and global_position.distance_to(DD.watch) < 12.0:
+	if DD.watch != Vector3.INF and clip in ["Idle", "Walk", "Alert"] and is_inside_tree() and global_position.distance_to(DD.watch) < 12.0:
 		var target: Vector3 = global_transform.affine_inverse() * DD.watch
 		var head_at: Vector3 = rig.pos.head
 		var to := target - head_at
@@ -769,6 +637,20 @@ func _evaluate() -> void:
 	if hit > 0:
 		_turn(local, "head", _e(-.4 * hit))
 		_turn(local, "root", _e(-.12 * hit))
+	if not blend_from.is_empty() and not frozen and ct < .14:
+		var fade := smoothstep(.0, .14, ct)
+		offset = blend_offset.lerp(offset, fade)
+		for bone in rig.index:
+			var start: Quaternion = blend_from.get(bone, Quaternion.IDENTITY)
+			local[bone] = start.slerp(local.get(bone, Quaternion.IDENTITY), fade)
+	else:
+		blend_from = {}
+	last_pose = local
+	last_offset = offset
+	if rig.index.has("eye_r"):
+		var close := 1.0 - smoothstep(.0, .115, absf(fposmod(t, 4.93) - 3.65))
+		for n in ["eye_l", "eye_r"]:
+			skeleton.set_bone_pose_scale(rig.index[n], Vector3(1, 1.0 - .94 * close, 1))
 	for row in rig.rows:
 		var bone_name := str(row[0])
 		skeleton.set_bone_pose_rotation(int(rig.index[bone_name]), local.get(bone_name, Quaternion.IDENTITY))
@@ -779,38 +661,38 @@ func _quad_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 	var ws: float = spec.withers
 	var breath := sin(t * 1.6)
 	var count := int((spec.tail as Array)[0])
-	# Tail sway and a slow breathing rise in every clip.
-	for k in range(1, count + 1): _turn(local, "tail%d" % k, _e(.04, .12 * sin(t * 1.3 - k * .5)))
+	for k in range(1, count + 1):
+		var swing := .078 * sin(t * 1.41 - k * .59)
+		_turn(local, "tail%d" % k, _e(.016 + .038 * sin(t * 1.05 - k * .43), swing))
+	for n in ["l","r"]:
+		var side := 1.0 if n == "r" else -1.0
+		var flick := pow(maxf(0.0, sin(t * 1.64 + side * .81)), 34)
+		_turn(local, "ear_" + n, _e(-.16 * flick, side * (flick * .43 + .09 * sin(t * 1.06 + side)), -side * .18 * flick))
 	match clip:
 		"Walk", "Run", "Jump":
 			var run := clip == "Run"
-			var period := (.55 if run else 1.0) * sqrt(ws / .6)
-			var p := ct * TAU / period
-			var amp := 1.35 if run else 1.0
-			# Walk: lateral sequence. Run: a gallop with the hind pair and fore pair close together.
-			var offsets := {"hip_l": 0.0, "shoulder_l": .25, "hip_r": .5, "shoulder_r": .75} if not run else {"hip_l": 0.0, "hip_r": .12, "shoulder_l": .5, "shoulder_r": .62}
-			for key in offsets:
-				var lp: float = p + float(offsets[key]) * TAU
-				var swing := sin(lp)
-				var lift := maxf(0.0, cos(lp))
-				var n: String = key.right(1)
-				if key.begins_with("hip"):
-					_turn(local, key, _e(-.38 * swing * amp))
-					_turn(local, "knee_" + n, _e(-.3 * lift * amp))
-					_turn(local, "hock_" + n, _e(.7 * lift * amp))
-					_turn(local, "hfoot_" + n, _e(-.4 * lift))
-				else:
-					_turn(local, key, _e(-.34 * swing * amp))
-					_turn(local, "elbow_" + n, _e(.15 * lift))
-					_turn(local, "wrist_" + n, _e(.9 * lift * amp))
-					_turn(local, "ffoot_" + n, _e(-.3 * lift))
-			offset.y = -.04 * ws * absf(sin(p * (1.0 if run else 2.0)))
-			if run: _turn(local, "spine1", _e(.12 * sin(p)))
-			_turn(local, "neck", _e(.06 * sin(p * 2.0)))
-			_turn(local, "head", _e(-.05 * sin(p * 2.0)))
+			var cycles := ct / Gait.period(spec, run)
+			offset.y = Gait.stride(rig.legs, spec, local, cycles, run)
+			var p := cycles * TAU
+			_turn(local, "neck", _e(.057 * sin(p * 2.0) + (.12 if run else .0)))
+			_turn(local, "head", _e(-.048 * sin(p * 2.0)))
+			_turn(local, "tail1", _e((.34 if run else .04) + .088 * sin(p)))
 			if clip == "Jump":
-				var k := clampf(ct / .8, 0, 1)
-				offset.y += sin(k * PI) * ws * .6
+				offset.y += sin(clampf(ct / .8, 0, 1) * PI) * ws * .6
+		"Graze":
+			var deer := id == "fauna-stag"
+			var feed := smoothstep(.0, .98, ct) * (1.0 - smoothstep(3.66, 4.52, ct))
+			var dip := feed * (1.0 - .047 * pow(maxf(0.0, sin(ct * 5.2)), 3.0))
+			var lower := dip * (2.07 if deer else 1.66)
+			offset.y = -ws * (.029 if deer else .008) * dip
+			Gait.crouch(rig.legs, local, -offset.y)
+			_turn(local, "neck", _e(lower, .125 * sin(ct * 1.8) * feed))
+			_turn(local, "head", _e((.946 if deer else .827) * dip - lower, .12 * sin(ct * 2.7) * feed))
+			_turn(local, "jaw", _e(.094 * maxf(0.0, sin(ct * 8.6)) * feed))
+		"Alert":
+			_turn(local, "neck", _e(-.18 + .04 * breath))
+			_turn(local, "head", _e(.11))
+			_turn(local, "tail1", _e(.32))
 		"Attack_A":
 			var crouch := clampf(ct / .3, 0, 1)
 			var lunge := clampf((ct - .3) / .2, 0, 1)
@@ -851,17 +733,19 @@ func _quad_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 func _bird_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 	var offset := Vector3.ZERO
 	if clip == "Fly":
-		var p := ct * TAU / .55
-		var up := sin(p)
+		var p := ct * TAU / .61
+		# Short bursts of powered flight separated by glides.
+		var stroke := smoothstep(-.4, .51, cos(ct * 1.15))
+		var up := sin(p) * stroke
 		for side in [["r", 1.0], ["l", -1.0]]:
 			var n: String = side[0]
 			var s: float = side[1]
-			_turn(local, "wing_" + n, _e(0, 0, s * (.65 * up - .05)))
-			_turn(local, "fore_" + n, _e(0, -s * .1 * (1.0 - up), s * .3 * sin(p - .6)))
-			_turn(local, "hand_" + n, _e(0, -s * .15 * maxf(0.0, -up), s * .35 * sin(p - 1.1)))
-			_turn(local, "thigh_" + n, _e(1.2))
-			_turn(local, "shin_" + n, _e(-1.0))
-		_turn(local, "tail", _e(.1 * sin(p - 1.0)))
+			_turn(local, "wing_" + n, _e(0, 0, s * (.57 * up + .095)))
+			_turn(local, "fore_" + n, _e(0, -s * .1 * (1.0 - up), s * .29 * sin(p - .6) * stroke))
+			_turn(local, "hand_" + n, _e(0, -s * .15 * maxf(0.0, -up), s * .33 * sin(p - 1.1) * stroke))
+			_turn(local, "thigh_" + n, _e(1.56))
+			_turn(local, "shin_" + n, _e(-.28))
+		_turn(local, "tail", _e(.10 * sin(p - 1.0) * stroke))
 		offset.y = -.04 * up
 		_turn(local, "head", _e(.1))
 	else:
@@ -880,17 +764,19 @@ func _bird_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 func _frog_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 	var offset := Vector3.ZERO
 	var f: float = spec.length
+	var call := pow(maxf(0.0, sin(t * 2.35)), 5.0) if clip == "Idle" else .0
+	skeleton.set_bone_pose_scale(rig.index.throat, Vector3(1.0 + call * .14, 1.0 + call * .32, 1.0 + call * .26))
 	if clip in ["Hop", "Walk", "Run", "Attack_A"]:
-		var k := fmod(ct, 1.0)
-		var jump := clampf((k - .15) / .45, 0, 1)
+		var k := fposmod(ct, 1.0)
+		var jump := hop_progress(k)
 		var extend := sin(jump * PI)
-		offset.y = sin(jump * PI) * f * 1.2
-		_turn(local, "root", _e(-.35 * extend))
+		offset.y = extend * f * 1.2
+		_turn(local, "root", _e(-.32 * sin(jump * TAU)))
 		for n in ["l", "r"]:
-			_turn(local, "hip_" + n, _e(.9 * extend))
-			_turn(local, "knee_" + n, _e(-.9 * extend))
-			_turn(local, "ankle_" + n, _e(1.2 * extend))
-			_turn(local, "arm_" + n, _e(-.6 * extend))
+			_turn(local, "hip_" + n, _e(2.03 * extend))
+			_turn(local, "knee_" + n, _e(-1.68 * extend))
+			_turn(local, "ankle_" + n, _e(2.41 * extend))
+			_turn(local, "arm_" + n, _e(-.44 * extend))
 	else:
 		# Idle: the throat pulses and the frog shifts its weight now and then.
 		offset.y = .01 * f * sin(t * 6.0)
@@ -907,9 +793,9 @@ func _beetle_pose(local: Dictionary, t: float, ct: float) -> Vector3:
 			# Tripod gait: front and back legs of one side move with the middle leg of the other.
 			var group := (k + (0 if s > 0 else 1)) % 2
 			var lp := p + group * PI
-			var swing := sin(lp) if walking else .05 * sin(t * 2.0 + k)
+			var swing := sin(lp) if walking else .0
 			var lift := maxf(0.0, cos(lp)) if walking else 0.0
-			_turn(local, "leg%d_%s" % [k, n], _e(0, .35 * swing * s, s * .35 * lift))
+			_turn(local, "leg%d_%s" % [k, n], _e(0, -.33 * swing * s, s * .32 * lift))
 		_turn(local, "antenna_" + n, _e(.2 * sin(t * 3.0 + s), .15 * sin(t * 2.3)))
-		_turn(local, "case_" + n, _e(0, 0, s * (.05 * sin(t * 1.5) if not walking else 0.0)))
-	return Vector3(0, .004 * sin(p * 2.0) if walking else 0.0, 0)
+		_turn(local, "case_" + n, _e(0, 0, s * (.024 * sin(t * 1.5) if not walking else 0.0)))
+	return Vector3(0, .001 * sin(p * 2.0) if walking else 0.0, 0)

@@ -93,7 +93,7 @@ func build(points: Array) -> void:
 	var host: Node3D = game._model("nexus-scout-mini-pilot" if str(spec[0]) in ["lab", "lander", "dome", "observatory"] else "nexo-explorer-01", root, Vector3(stand.x, game._ground(stand.x, stand.z), stand.z))
 	game.ActorLook.apply(game, host, "npc", Color(str(spec[3])))
 	host.rotation.y = node.rotation.y + PI
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.text = "%s · %s" % [spec[4], spec[5]]
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font = game.Holo.body_font

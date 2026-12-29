@@ -88,7 +88,7 @@ func build() -> void:
 		pois.append(entry)
 
 func _label(entry: Dictionary) -> Label3D:
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.text = str(entry.title)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font_size = 30

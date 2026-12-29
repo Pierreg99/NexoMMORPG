@@ -124,7 +124,7 @@ func environment(base: Dictionary) -> Dictionary:
 func bind(site: Node3D, lamp: StandardMaterial3D) -> void:
 	beacon = site
 	signal_light = lamp
-	caption = Label3D.new()
+	caption = game._new_world_caption()
 	caption.name = "Zeitanker"
 	caption.position = Vector3.UP * 5.55
 	caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED

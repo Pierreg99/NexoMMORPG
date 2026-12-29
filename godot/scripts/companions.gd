@@ -75,7 +75,7 @@ func _spawn(spec: Dictionary, at: Vector3, yaw: float, following: bool) -> void:
 	game.world_root.add_child(root)
 	root.position = at
 	root.rotation.y = yaw
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.text = "%s · %s" % [spec.name, spec.title]
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font = game.Holo.body_font

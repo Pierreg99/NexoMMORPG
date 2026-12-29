@@ -102,8 +102,7 @@ func _run() -> void:
 	game.player.position = animal.node.position + Vector3(2.5, 0, 0)
 	var start: Vector3 = animal.node.position
 	for frame in range(30):
-		game._wildlife_react(1.0 / 30.0)
-		game._place_wildlife(game.clock)
+		game.wilds.tick(1.0 / 30.0)
 	var fled: float = Vector2(animal.node.position.x - game.player.position.x, animal.node.position.z - game.player.position.z).length()
 	if not require(fled > 2.5 + 1.5, "Animals bolt away from the traveler"): return
 	rows.append({"view": "wildlife-flee", "from": snappedf(start.distance_to(game.player.position), .1), "to": snappedf(fled, .1)})

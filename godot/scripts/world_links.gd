@@ -174,7 +174,7 @@ func build(points: Array) -> void:
 		node.rotation.y = atan2(p.x, p.y)
 		var tint := Color(str(game.worlds[to].accent))
 		_build_kind(node, str(link.kind), tint)
-		var label := Label3D.new()
+		var label: Label3D = game._new_world_caption()
 		label.text = "→ %s\n%s" % [str(game.worlds[to].name).to_upper(), str(link.name)]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.font = game.Holo.body_font
@@ -243,7 +243,7 @@ func _build_borders(here: String) -> void:
 			post.position = Vector3(p.x, float(game._ground(p.x, p.y)) - .1, p.y)
 			kit._cyl(post, Vector3(0, .8, 0), .22, 1.6, kit.mats.stone, .8, 1.0, 6)
 			kit._ball(post, Vector3(0, 1.75, 0), Vector3.ONE * .38, kit._glow(tint, 2.0), false, 8)
-		var label := Label3D.new()
+		var label: Label3D = game._new_world_caption()
 		label.text = "GRENZE · %s\n%s" % [str(game.worlds[to].name).to_upper(), row[2] if not str(row[2]).is_empty() else direction_name(dir)]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.font = game.Holo.body_font

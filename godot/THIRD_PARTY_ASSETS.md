@@ -20,4 +20,6 @@ Für die Landschaften stammen `leafy_grass`, `aerial_rocks_02`, `jacaranda_tree`
 
 Für die Sternwacht wurden zwei Tonfolgen mit OpenAI Sound für dieses Projekt generiert. Aus den Aufnahmen entstanden durch Schnitt, Pegelanpassung und Überblendung sieben Stereo-Schleifen und sieben Mono-Effekte (Ogg Vorbis, 32 kHz). Sie liegen in `godot/audio/` und werden lokal abgespielt.
 
+Die vier kurzen Tierlaute in `godot/audio/wild-*.ogg` wurden mit OpenAI Sound für NEXO erzeugt, geschnitten und in Mono mit 32 kHz als Ogg Vorbis gespeichert.
+
 Repository: https://github.com/Pierreg99/NexoMMORPG
