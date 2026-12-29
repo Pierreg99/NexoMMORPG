@@ -206,6 +206,15 @@ func _encounter() -> void:
 	_check(herd[2].node.parts.horn.mesh == high and herd[2].node.coat == "fawn", "cached detail restored without losing coat")
 	_check(bird.position.distance_to(flying.origin) < .24 and bird.position != flying.origin, "resume from held flight position")
 	game.player.position = camp
+	# Exercise the catch-up thresholds without manufacturing an alarm.
+	var mother := Wildlife._xz(herd[1].node.position)
+	var young: Dictionary = herd[2]
+	wild._forage(young, mother + Vector2.RIGHT * 5.0)
+	_check(young.state == "follow" and young.target == mother and young.node.clip == "Run", "a separated calf catches up")
+	wild._forage(young, mother + Vector2.RIGHT * 3.2)
+	_check(young.state == "follow", "calf keeps following through the threshold")
+	wild._forage(young, mother + Vector2.RIGHT * 2.4)
+	_check(young.state != "follow" and young.node.clip != "Run", "calf slows down near its mother")
 
 func _trail() -> void:
 	var wild: Wildlife = game.wilds
@@ -226,6 +235,40 @@ func _trail() -> void:
 			arrived += 1
 			_check(wild.safe(Wildlife._xz(entry.node.position)), "new range has dry terrain")
 	_check(arrived > 0 and heads == game.wildlife.size(), "trail wildlife without extra actors")
+
+## Close in on the calf from a changing direction, then leave. Independent
+## escape headings used to put the calf tens of metres from the hind.
+func _family_run(wild: Wildlife, id: String) -> void:
+	if wild.deer.size() != 3: return
+	var hind: Beast = wild.deer[1].node
+	var calf: Beast = wild.deer[2].node
+	var spread := 0.0
+	var clearance := INF
+	var alarm := false
+	var origin := calf.position
+	for frame in 330:
+		var t := frame / 30.0
+		if t < 5.2:
+			var dir := Vector2.RIGHT.rotated(1.72 + minf(t, 4.0) * .35)
+			var radius := lerpf(12.0, .75, smoothstep(.0, 3.8, t))
+			game.player.position = calf.position + Vector3(dir.x, 0, dir.y) * radius
+			game.player.velocity = Vector3.RIGHT * 6.6
+		else:
+			game.player.position = Vector3.UP * 55.0
+			game.player.velocity = Vector3.ZERO
+		_step(1)
+		if calf.clip == "Run" and hind.clip == "Run": alarm = true
+		spread = maxf(spread, calf.position.distance_to(hind.position))
+		for i in 3:
+			var a: Beast = wild.deer[i].node
+			var b: Beast = wild.deer[(i + 1) % 3].node
+			var distance := Wildlife._xz(a.position).distance_to(Wildlife._xz(b.position))
+			clearance = minf(clearance, distance / (a.scale.x + b.scale.x))
+	_check(alarm and calf.position.distance_to(origin) > 3.0, id + " family escapes")
+	_check(spread < wild.deer[2].sense.x, "%s calf remains within sight (%.2f m)" % [id, spread])
+	_check(clearance > .6, "%s deer pass without overlap (%.2f)" % [id, clearance])
+	_check(wild.deer.all(func(member): return member.state != "flee"), id + " herd settles")
+	print("Family ", id, " widest gap ", snappedf(spread, .01), " m")
 
 func _region() -> void:
 	var id := str(game.worlds[game.selected_world].id)
@@ -262,6 +305,7 @@ func _region() -> void:
 	_check(safe, id + " walkable dry land outside obstacles")
 	_check(valid, id + " ground contact and flight clearance")
 	_check(not wild.safe(Vector2(wild.radius + 3.0, 0)), id + " boundary")
+	_family_run(wild, id)
 	print("Wildlife: ", id, " ground ", walkers.size(), " birds ", game.wildlife.size() - walkers.size())
 
 func _run() -> void:

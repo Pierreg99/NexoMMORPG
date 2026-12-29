@@ -21,6 +21,7 @@ var rng := RandomNumberGenerator.new()
 var boxes: Array
 var obstacles := {}
 var deer: Array[Dictionary] = []
+var escape := Vector2.ZERO
 var camp: Array[Beast] = []
 var reduced := false
 var browse_in := .0
@@ -254,6 +255,9 @@ func _state(entry: Dictionary, state: String, duration: float) -> void:
 			if node.spec.kind == "quad": game.soundscape.animal_call(node.id, node.position)
 			node.play_clip("Hop" if entry.clip == "Hop" else "Run")
 			node.pace = entry.sense.w / maxf(.74, node.scale.x)
+		"follow":
+			node.play_clip("Run")
+			node.pace = 1.28
 		"walk":
 			node.play_clip(entry.clip)
 			node.pace = 1.1 if node.coat != "fawn" else 1.57
@@ -268,6 +272,12 @@ func _forage(entry: Dictionary, at: Vector2) -> void:
 	if node.coat == "fawn" and deer.size() > 1:
 		home = _xz(deer[1].node.position)
 		reach = 2.8
+		# Walking alone barely closes the gap to a moving adult. Follow in
+		# short bursts, then fall back to browsing inside the smaller radius.
+		if at.distance_to(home) > (reach if entry.state == "follow" else 4.0):
+			entry.target = home
+			_state(entry, "follow", .8)
+			return
 	var returning := at.distance_to(home) > reach * 1.15
 	if not returning and entry.state in ["walk", "rest"] and node.spec.kind == "quad":
 		_state(entry, "graze", 4.65)
@@ -302,23 +312,70 @@ func _react(entry: Dictionary, at: Vector2, distance: float, alarm: bool, travel
 	elif entry.remaining <= 0.0:
 		_forage(entry, at)
 
+## The nearest threatened animal chooses the way out. Keep that direction
+## through the short run after the traveler leaves. Independent radial
+## steering would scatter the family when the traveler gets between them.
+func _herd_alarm(visitor: Vector3, noise: float) -> bool:
+	if game.health <= 0 or deer.is_empty(): return false
+	var nearest := INF
+	var course := Vector2.ZERO
+	for member in deer:
+		var offset: Vector3 = member.node.position - visitor
+		var distance := offset.length()
+		if distance >= member.sense.y * noise or distance >= nearest: continue
+		nearest = distance
+		course = _xz(offset).normalized()
+		if course.is_zero_approx(): course = member.heading
+	if nearest == INF: return false
+	escape = course
+	return true
+
+func _herd_course(entry: Dictionary, at: Vector2, away: Vector2) -> Vector2:
+	var node: Beast = entry.node
+	var course := escape
+	if deer.size() == 3:
+		# The calf runs beside the hind. Match world speeds through stride
+		# frequency, letting the leader slow down when the other falls behind.
+		var calf := node.coat == "fawn"
+		var partner := _xz(deer[2 if node.coat == "hind" else 1].node.position) - at
+		course += partner.limit_length(4.0) * (.21 if calf else .095)
+		var ahead := partner.dot(escape)
+		var pace := clampf(1.0 + ahead * .043, .83, 1.08 if calf else 1.0)
+		node.pace = entry.sense.w * pace / node.scale.x
+	# If the shared route crosses the threat, veer around it first.
+	if at.distance_squared_to(entry.threat) < 10.0 and course.dot(away) < .15:
+		course = course.slide(away) + away * .26
+	return course.normalized()
+
+## Choose a passing side before bodies meet. A moving neighbor can enter
+## the path between probes, so also check the actual step before committing.
+func _herd_clear(node: Beast, at: Vector2) -> bool:
+	for member in deer:
+		var other: Beast = member.node
+		if other == node: continue
+		var gap := .63 * (node.scale.x + other.scale.x)
+		if _xz(other.position).distance_squared_to(at) < gap * gap: return false
+	return true
+
 func _steer(entry: Dictionary, at: Vector2) -> Vector2:
 	var node: Beast = entry.node
 	var fleeing: bool = entry.state == "flee"
 	var want: Vector2 = at - entry.threat if fleeing else entry.target - at
 	want = want.normalized() if want.length_squared() > .001 else entry.heading
 	if node.id == "fauna-stag":
+		if fleeing: want = _herd_course(entry, at, want)
 		for other in deer:
 			if other.node == node: continue
 			var apart := at - _xz(other.node.position)
 			var gap := apart.length()
 			if gap < 2.5: want += apart.normalized() * (2.5 - gap) * .8
 		want = want.normalized()
-	var step := clampf(node.natural_speed(fleeing) * node.pace * node.scale.x * .34, .42, 1.65)
+	var step := clampf(node.natural_speed(node.clip == "Run") * node.pace * node.scale.x * .34, .42, 1.65)
 	if node.clip == "Hop": step = .58 * node.scale.x
 	for angle in FAN:
 		var dir := want.rotated(angle)
 		var peek := at + dir * step
+		if node.id == "fauna-stag" and not _herd_clear(node, at + dir * minf(step, .78)): continue
 		if not safe(peek): continue
 		if step > .8 and not safe(at.lerp(peek, .5)): continue
 		return dir
@@ -335,7 +392,7 @@ func _move(entry: Dictionary, at: Vector2, delta: float) -> void:
 			entry.remaining = 0.0
 			return
 		entry.course = _steer(entry, at)
-		entry.probe = .21
+		entry.probe = .11 if fleeing and node.id == "fauna-stag" else .21
 		if entry.course == Vector2.ZERO:
 			_state(entry, "rest", .9)
 			return
@@ -358,6 +415,10 @@ func _move(entry: Dictionary, at: Vector2, delta: float) -> void:
 		var grade: float = entry.slope.dot(dir)
 		advance /= sqrt(1.0 + grade * grade)
 		var next := at + dir * advance
+		if node.id == "fauna-stag" and not _herd_clear(node, next):
+			entry.probe = .0
+			_align(entry, at)
+			return
 		var h: float = game._ground(next.x, next.y)
 		if (not _clear(next) or absf(h - node.position.y) > advance * .95 + .001
 				or not OW.dry(biome, next.x, next.y) or OW.in_lava(biome, next.x, next.y)):
@@ -427,12 +488,7 @@ func tick(delta: float) -> void:
 		browse_in = 1.25
 	var noisy: bool = game.combat.attacking() or _xz(game.player.velocity).length_squared() > 32.0
 	var sound := 1.58 if noisy else 1.0
-	var herd_alarm := false
-	if game.health > 0:
-		for member in deer:
-			if member.node.position.distance_to(visitor) < member.sense.y * sound:
-				herd_alarm = true
-				break
+	var herd_alarm := _herd_alarm(visitor, sound)
 	for node in camp:
 		if node.position.distance_squared_to(visitor) < 70.0 * 70.0: node.advance(delta)
 	for entry in game.wildlife:
@@ -445,7 +501,7 @@ func tick(delta: float) -> void:
 			var at := _xz(node.position)
 			_react(entry, at, distance / sound if game.health > 0 else INF, herd_alarm and node.id == "fauna-stag", traveler, delta)
 			match entry.state:
-				"flee", "walk": _move(entry, at, delta)
+				"flee", "walk", "follow": _move(entry, at, delta)
 				"watch": _observe(entry, at, traveler, delta)
 		# Root motion always advances at the physics rate. Sample joint poses
 		# less often beyond reading distance, with a tighter budget on Android.

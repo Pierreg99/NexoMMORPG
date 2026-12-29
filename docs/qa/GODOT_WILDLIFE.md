@@ -4,7 +4,7 @@
 
 ## Tiere finden und beobachten
 
-In Auralis findest du einen Fuchs nahe dem Lager. Etwas weiter draußen grasen Rothirsche. Geh langsam auf die Tiere zu. Sie unterbrechen die Futtersuche und wenden sich dir zu. Wenn du rennst oder angreifst, reagieren sie früher. Schon ein erschrockenes Kalb kann die ganze Herde zur Flucht bewegen. Halte Abstand, dann beruhigen sie sich und suchen wieder Futter.
+In Auralis findest du einen Fuchs nahe dem Lager. Etwas weiter draußen grasen Rothirsche. Geh langsam auf die Tiere zu. Sie unterbrechen die Futtersuche und wenden sich dir zu. Wenn du rennst oder angreifst, reagieren sie früher. Schon ein erschrockenes Kalb kann die ganze Herde zur Flucht bewegen. Das am stärksten bedrängte Tier gibt die Fluchtrichtung vor. Die Hirschkuh verlangsamt ihren Lauf, wenn das Kalb zurückfällt. Mit kurzen Sprints schließt es wieder auf. Halte Abstand, dann beruhigen sich die Tiere und suchen wieder Futter.
 
 | Ort | Was sich beobachten lässt |
 |---|---|
@@ -69,6 +69,8 @@ Nahe Tiere erhalten auf jedem Physikschritt eine neue Pose. In der Ferne werden 
 Der isolierte Gelenktest bewegte 14 Tiere über 600 Schritte je Durchlauf nach 120 Schritten zum Aufwärmen. Der mittlere der drei Laufmediane lag vorher bei 494 µs und danach bei 506 µs pro Schritt für alle 14 Tiere. Die entsprechenden Werte für das 95. Perzentil lagen bei 1.190 und 1.292 µs. Die Laufzeiten schwankten auf dem geteilten Linux-Rechner. Diese Messung erfasst ausschließlich die Aktualisierung der Posen ohne Grafik, Wegwahl und übrige Spielwelt.
 
 Der Fußtest prüft alle vier Beine der vier Vierbeiner an 33 Stellen der Standphase im Schritt und im Galopp. Auf einer ebenen Geraden blieb die Abweichung unter einem Millimeter. Im Gelände richtet sich der Körper nach der lokalen Neigung. Einzelne Hufe können an steilen Kanten vom Boden abweichen.
+
+Der Fluchttest nähert sich dem Kalb in jeder der zwölf Hirschwelten aus wechselnder Richtung. Nach 5,2 Sekunden zieht sich die Figur zurück. Der Test misst elf Sekunden lang den Abstand zwischen Mutter und Kalb, prüft den Platz zwischen den Tieren und beobachtet, ob sich die Herde beruhigt. Im Testlauf betrug der größte Abstand in Auralis 2,90 Meter und in Celestial 9,86 Meter. In allen zwölf Szenarien blieb er unter der Sichtweite von 12 Metern.
 
 ## Prüfungen wiederholen
 
