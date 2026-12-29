@@ -259,7 +259,7 @@ func build() -> void:
 			obelisk.position = Vector3(0, 3.0, 0)
 			mark.add_child(obelisk)
 			banner(mark, Vector3(2.0, 0, 0), inward, to, id, 8.5)
-			var words := Label3D.new()
+			var words: Label3D = game._new_world_caption()
 			words.text = "%s  ⇄  %s" % [name_of(id).to_upper(), name_of(to).to_upper()]
 			words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			words.font = Holo.body_font

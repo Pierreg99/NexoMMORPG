@@ -471,7 +471,7 @@ func _update_pulses() -> void:
 func damage_number(at: Vector3, text: String, color: Color) -> void:
 	if not is_instance_valid(game.world_root): return
 	if text.is_valid_int() and not bool(game.settings.get("numbers", true)): return
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.text = text
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
@@ -538,7 +538,7 @@ func animate(delta: float) -> void:
 		if is_instance_valid(lock_marker): lock_marker.visible = false
 	else:
 		if not is_instance_valid(lock_marker) and is_instance_valid(game.world_root):
-			lock_marker = Label3D.new()
+			lock_marker = game._new_world_caption()
 			lock_marker.text = "◆"
 			lock_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			lock_marker.no_depth_test = true

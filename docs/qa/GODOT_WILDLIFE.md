@@ -21,7 +21,7 @@ Die Tiere gehören zur lokalen Spielwelt. Sie sind friedlich und bringen keine K
 ## Fotografieren auf PC und Android
 
 1. Öffne auf der Oberfläche zu Fuß mit **H** oder unter **Menü → Grafik → Anzeige → Fotomodus** die Kamera. Am Xbox-Controller ist standardmäßig die Ansichtstaste belegt.
-2. Unter **Motiv** stehen deine Figur und die Tiere im Umkreis von 55 Metern, nach Entfernung sortiert. Wähle zum Beispiel **Hirschkalb**. Der Fotomodus hält Bewegung und Pose fest.
+2. Unter **Motiv** stehen deine Figur und die Tiere im Umkreis von 55 Metern, nach Entfernung sortiert. Wähle zum Beispiel **Hirschkalb**. Der Fotomodus hält Bewegung und Pose fest. Namen, Wegweiser und schwebende Kampftexte verschwinden aus dem Bild.
 3. **Porträt** richtet sich nach dem Kopf, auch beim Grasen. **Ganzkörper** und **Panorama** zeigen mehr Umgebung. Ziehe auf dem Touchscreen, halte die rechte Maustaste oder drehe den rechten Stick.
 4. **Ausblenden** versteckt das Aufnahmefeld. **Einblenden** holt es zurück. **PNG ohne Bedienelemente speichern** speichert unter `user://Screenshots`. **Zum Spiel** stellt die vorherige Kamera wieder her.
 

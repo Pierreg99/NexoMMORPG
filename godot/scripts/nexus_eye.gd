@@ -186,7 +186,7 @@ func _glow(color: Color, alpha: float) -> StandardMaterial3D:
 	return material
 
 func _label(color: Color, size: int) -> Label3D:
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.fixed_size = true

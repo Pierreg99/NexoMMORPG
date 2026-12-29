@@ -55,6 +55,8 @@ const Dungeons = preload("res://scripts/dungeons.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const NexusWarden = preload("res://scripts/nexus_warden.gd")
 const Beast = preload("res://scripts/beast.gd")
+# Render layer 20 belongs to floating NPC, combat, route and objective text.
+const WORLD_TEXT_LAYER := 1 << 19
 const Wildlife = preload("res://scripts/wildlife.gd")
 const TerrainField = preload("res://scripts/terrain_field.gd")
 const TerrainStream = preload("res://scripts/terrain_stream.gd")
@@ -690,6 +692,13 @@ func _model(id: String, parent: Node3D, position: Vector3, clip: String = "Idle"
 	_play_animation(node, clip)
 	return node
 
+## All 3D captions share a camera layer. Photo mode can hide even a label
+## spawned midway through an orbit without overriding any visibility rules.
+func _new_world_caption() -> Label3D:
+	var label := Label3D.new()
+	label.layers = WORLD_TEXT_LAYER
+	return label
+
 func _beast(id: String, parent: Node3D, position: Vector3, clip: String = "Idle") -> Node3D:
 	var beast: Node3D = Beast.new()
 	beast.setup(id, quality)
@@ -1011,7 +1020,7 @@ func _build_world() -> void:
 		_spawn_enemy(portal_at + Vector3(-3.5, -1.4, 0), true, 3)
 		if progress_here.get("boss_defeated", false) or progress_here.claimed: enemies[3].health = 0.0
 	objective_marker = _ring(world_root, Vector3.ZERO, 1.15, _energy_material(Color("#f5d38b")))
-	objective_caption = Label3D.new()
+	objective_caption = _new_world_caption()
 	objective_caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	objective_caption.font_size = 32
 	objective_caption.pixel_size = .006
@@ -1536,7 +1545,7 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int, role: String = "", a
 	var model := _model(model_id, body, Vector3.ZERO)
 	model.scale = Vector3.ONE * model_scale * (1.1 if elite else 1.0)
 	ActorLook.apply(self, model, "elite" if elite else "enemy", Color(str(kind.tint)) if kind.has("tint") and camp < 0 else Color(0, 0, 0, 0))
-	var label := Label3D.new()
+	var label := _new_world_caption()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 2.5 if elite else 2.0
 	label.font_size = 26
@@ -1821,7 +1830,7 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 	var model := _warden(body, look)
 	model.scale = Vector3.ONE * (1.4 if boss else 1.0)
 	ActorLook.apply(self, model, "boss" if boss else "guardian")
-	var label := Label3D.new()
+	var label := _new_world_caption()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 4.3 if boss else 3.0
 	label.font_size = 28
@@ -3932,7 +3941,8 @@ func _select_photo_subject(index: int) -> void:
 func _toggle_photo() -> void:
 	photo = not photo
 	if photo:
-		photo_snapshot = {"yaw": camera_rig.rotation.y, "pitch": camera_pitch.rotation.x, "fov": camera.fov, "distance": camera_arm.spring_length, "near": camera.near, "position": camera_rig.position}
+		photo_snapshot = {"yaw": camera_rig.rotation.y, "pitch": camera_pitch.rotation.x, "fov": camera.fov, "distance": camera_arm.spring_length, "near": camera.near, "position": camera_rig.position, "layers": camera.cull_mask}
+		camera.cull_mask &= ~WORLD_TEXT_LAYER
 		_photo_subject_menu()
 		if controls.device == "pad" and not photo_motif.disabled: photo_motif.grab_focus.call_deferred()
 		player.velocity.x = 0
@@ -3942,6 +3952,7 @@ func _toggle_photo() -> void:
 	else:
 		photo_animal = null
 		photo_subjects.clear()
+		camera.cull_mask = photo_snapshot.get("layers", camera.cull_mask)
 		camera.near = photo_snapshot.get("near", .05)
 		camera_rig.position = photo_snapshot.get("position", player.position + Vector3.UP*1.5)
 		camera_rig.rotation.y = float(photo_snapshot.get("yaw", camera_rig.rotation.y))

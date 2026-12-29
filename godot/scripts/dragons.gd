@@ -170,7 +170,7 @@ func _spawn_tyrant() -> void:
 	var model: Node3D = game._dread(str(species.id), body, Vector3.ZERO, "Fly", "elder") if has_species(str(species.id)) else game._model(str(species.id), body, Vector3.ZERO, "Fly")
 	model.scale = Vector3.ONE * float(tuning.scale) * float(species.get("scale", 1.0))
 	game.ActorLook.apply(game, model, "boss")
-	var label := Label3D.new()
+	var label: Label3D = game._new_world_caption()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = 6.5
 	label.font_size = 34

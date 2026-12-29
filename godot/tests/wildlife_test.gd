@@ -120,7 +120,14 @@ func _audio() -> void:
 func _photos() -> void:
 	var old_lens := Vector3(game.camera.near, game.camera.fov, game.camera_arm.spring_length)
 	var old_rig: Transform3D = game.camera_rig.transform
+	var layers: int = game.camera.cull_mask
+	var captions: Array = game.find_children("*", "Label3D", true, false)
+	_check(not captions.is_empty() and captions.all(func(label): return (label.layers & layers) != 0), "gameplay camera includes world text")
 	game._toggle_photo()
+	_check(captions.all(func(label): return (label.layers & game.camera.cull_mask) == 0), "hide every world caption in photo mode")
+	var late: Label3D = game._new_world_caption()
+	_check((late.layers & game.camera.cull_mask) == 0, "also omit newly spawned captions")
+	late.free()
 	game.photo_tools.button_pressed = true
 	game.photo_tools.pressed.emit()
 	game._refresh_ui()
@@ -148,6 +155,7 @@ func _photos() -> void:
 		_check(game.photo_animal == null and game.photo_pose.visible, "return to character")
 		game.photo_motif.item_selected.emit(1)
 	game._toggle_photo()
+	_check(game.camera.cull_mask == layers, "restore camera layers on exit")
 	_check(old_lens == Vector3(game.camera.near, game.camera.fov, game.camera_arm.spring_length), "restore near clip, FOV and spring arm")
 	_check(old_rig.is_equal_approx(game.camera_rig.transform) and game.photo_subjects.is_empty(), "restore camera and release subjects")
 
