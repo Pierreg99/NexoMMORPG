@@ -14,6 +14,14 @@ godot --path godot
 
 The preparation script stages generated assets in `godot/Assets/` and `godot/Data/`. It verifies the local [landscape sources](landscape/manifest.json) before import. The project uses GL Compatibility.
 
+## Wildlife and photography
+
+Walk slowly toward the deer in Auralis to see them raise their heads. Running or attacking startles the herd from farther away. Look for winter foxes in Frostspire and Borealis, frogs in Tideglass and beetles in Emberforge.
+
+Press **H** or open **Menü → Grafik → Anzeige → Fotomodus**. On foot, choose a nearby animal under **Motiv**. Try **Porträt**, **Ganzkörper** or **Panorama**, rotate the camera and save a PNG without the controls. **Zum Spiel** restores your previous camera. Adjust calls under **Steuerung → Komfort → Umgebung**.
+
+[Images, simulation checks and mobile graphics](../docs/qa/GODOT_WILDLIFE.md)
+
 ## Touch layouts for PC and Android
 
 Tap the gold arrows to switch between **Reise** and **Kampf**. Hold for 0.65 seconds to edit, or open **Menü → Steuerung → Touch → Touch-Tasten anpassen**. Drag an action onto another to swap positions and sizes. Select a skill slot and **Fähigkeit wählen** to bind a spell for this profile. Choose **Standard** inside the spellbook to follow the normal hotbar. **Speichern** applies both layouts. **Abbrechen**, Esc or gamepad B discards the draft.

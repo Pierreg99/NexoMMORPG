@@ -28,6 +28,10 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 
 ## Neu im Godot-Client
 
+**Wildtiere in 0.3.4.** In Auralis grasen Hirsch, Hirschkuh und Kalb zusammen. Geh langsam auf die Herde zu und beobachte, wie die Tiere aufhorchen. Öffne mit **H** oder unter **Menü → Grafik → Anzeige → Fotomodus** die Kamera. Wähle unter **Motiv** ein Tier aus der Nähe und speichere ein Bild ohne Bedienfelder. [Tierporträts, Steuerung und Prüfungen](docs/qa/GODOT_WILDLIFE.md)
+
+[![Eine Hirschfamilie mit geflecktem Kalb im Godot-Client](docs/qa/wildlife/family.jpg)](docs/qa/GODOT_WILDLIFE.md)
+
 **Touch-Layouts in 0.3.3.** Tippe die goldenen Pfeile an, um zwischen **Reise** und **Kampf** zu wechseln. Halte sie gedrückt, um den Stick zu verschieben, Tasten zu tauschen oder fünf Fähigkeiten pro Layout auszuwählen. Du erreichst den Editor auch über **Menü → Steuerung → Touch → Touch-Tasten anpassen**. [Anleitung und Spielaufnahmen](docs/qa/GODOT_TOUCH.md)
 
 [![Touch-Editor mit Quantum Echo auf Slot 3](docs/qa/touch/binding.jpg)](docs/qa/GODOT_TOUCH.md)
@@ -67,12 +71,12 @@ Die Clients nutzen dieselben vorhandenen Modellquellen; ihr Funktions- und Prüf
 | **18 Heldenklassen** | Von Wächter bis Drachenritter. Jede Klasse hat eigene Werte, ein Passiv, eine Klassenfähigkeit (G / Share) und ein eigenes Rüstungskit. |
 | **Fähigkeiten** | 31 eigene Wirk-Animationen für 9 Fähigkeiten, 18 Klassenfähigkeiten und 4 Overdrives. Die 18 Klassenfähigkeiten haben außerdem eigene Effekte, zum Beispiel Hex-Wände, Arkannova, Klingentornado, Lichtlanze, Knochenklauen, Pfeilhagel, Zeitkuppel und Drachenfeuer. |
 | **Balance** | `scripts/balance.py` bewertet Schaden, Reichweite, Kontrolle, Schutz und Bewegung pro Sekunde Abklingzeit. Alle Fähigkeiten liegen innerhalb von ±12 %, alle Klassen innerhalb von ±8 %. Die Werte gelten gleich in Godot, Unreal und Unity. |
-| **Tiere** | Fuchs, Hirsch-Herde (neu), Greiffalke, Juwelfrosch, Hornkäfer, Glutläufer und Gezeitenläufer. Alle haben ein Skelett, Fell-, Schuppen- oder Chitin-Shader und laufen, galoppieren, hüpfen oder fliegen. |
+| **Tiere** | Fuchs, Rothirsch, Greiffalke, Juwelfrosch, Hornkäfer, Glutläufer und Gezeitenläufer. Wildtiere reagieren auf Nähe, Lauftempo und Angriffe. Im Fotomodus kannst du Fell, Federn und Schuppen aus der Nähe betrachten. |
 | **Feen** | Je Region ein leuchtender Pilzring mit vier tanzenden Feen. Der **Feensegen** (E / Y) gibt volles Leben und 20 s mehr Tempo. |
 
 [![Großlandschaften – Luftbild und Wanderblick, tatsächliche Godot-Aufnahmen](docs/qa/landscapes-2026-10-26/vistas-1.jpg)](docs/qa/LANDSCAPES_2026-10-26.md)
 
-[![Prozedurale Tiere – tatsächliche Godot-Aufnahmen](docs/qa/creatures-2026-10-26/animals.jpg)](docs/qa/SKILLS_CREATURES_2026-10-26.md)
+[![Fuchs im Fotomodus von Godot 0.3.4](docs/qa/wildlife/photomode.jpg)](docs/qa/GODOT_WILDLIFE.md)
 
 <table>
   <tr>

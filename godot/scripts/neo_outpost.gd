@@ -9,6 +9,7 @@ const OW = preload("res://scripts/open_world_rules.gd")
 const Rules = preload("res://scripts/world_rules.gd")
 const BillboardShader = preload("res://shaders/holo_billboard.gdshader")
 const SPIRE_HEIGHT := 22.0
+const PAD_OFFSET := Vector2(-sin(.3), -cos(.3)) * 13.0
 
 ## Deterministic flat site away from the camp, objectives and points of interest; null if none fits.
 static func site(biome: int, world_index: int, pois: Array, homes: Array, boxes: Array, radius: float) -> Variant:
@@ -174,7 +175,7 @@ static func build(game: Node3D, at: Vector2) -> Node3D:
 		var panel: MeshInstance3D = game._mesh(root, board, Vector3(cos(a) * 8.2, 5.2, sin(a) * 8.2), Vector3.ONE, material)
 		panel.rotation.y = -a + PI / 2
 	# Landing pad for hover cars at the plaza edge.
-	var pad_at := Vector3(0, .02, 0) + Vector3.FORWARD.rotated(Vector3.UP, .3) * 13.0
+	var pad_at := Vector3(PAD_OFFSET.x, .02, PAD_OFFSET.y)
 	pad_at.y = Rules.height(biome, at.x + pad_at.x, at.y + pad_at.z) - base_y + .04
 	game._mesh(root, Architecture.deck(), pad_at, Vector3(1.05, 1.0, 1.05), dark)
 	var pad_ring := TorusMesh.new()

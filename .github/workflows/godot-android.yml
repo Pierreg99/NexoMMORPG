@@ -78,6 +78,12 @@ jobs:
           timeout 120s godot --headless --path godot --script res://tests/touch_test.gd 2>&1 | tee build/godot/touch.log
           grep -Eq '^Touch: [0-9]+ checks, 0 failures' build/godot/touch.log
           if grep -q 'ERROR:' build/godot/touch.log; then exit 1; fi
+      - name: Check animal rigs, wildlife, photo subjects and terrain across 24 worlds
+        run: |
+          set -o pipefail
+          timeout 300s godot --headless --path godot --script res://tests/wildlife_test.gd 2>&1 | tee build/godot/wildlife.log
+          grep -Eq '^Wildlife: [0-9]+ checks, 0 failures' build/godot/wildlife.log
+          if grep -q 'ERROR:' build/godot/wildlife.log; then exit 1; fi
       - name: Follow both star trails and verify camp meals across 24 worlds
         run: |
           mkdir -p build/godot

@@ -55,6 +55,7 @@ const Dungeons = preload("res://scripts/dungeons.gd")
 const DreadDragon = preload("res://scripts/dread_dragon.gd")
 const NexusWarden = preload("res://scripts/nexus_warden.gd")
 const Beast = preload("res://scripts/beast.gd")
+const Wildlife = preload("res://scripts/wildlife.gd")
 const TerrainField = preload("res://scripts/terrain_field.gd")
 const TerrainStream = preload("res://scripts/terrain_stream.gd")
 const WildFlora = preload("res://scripts/wild_flora.gd")
@@ -109,6 +110,7 @@ var worldscale: Dictionary = {}
 var flora: Dictionary = {}
 var patrols: Array = []
 var wildlife: Array = []
+var wilds: Wildlife
 var dragon: Node3D
 var dragon_perch := Vector3.ZERO
 var patrol_random := RandomNumberGenerator.new()
@@ -215,7 +217,13 @@ var photo_clip := "Idle"
 var photo_orbit := false
 var photo_paused := false
 var photo_target_height := 1.0
+var photo_tools: Button
+var photo_motif: OptionButton
+var photo_subjects: Array[Beast] = []
+var photo_animal: Beast
+var photo_pose: VBoxContainer
 var photo_panel: PanelContainer
+var photo_height := 520.0
 var photo_status: Label
 var camera_arm: SpringArm3D
 var capture_busy := false
@@ -943,6 +951,7 @@ func _build_world() -> void:
 	quantum_detail.clear()
 	patrols.clear()
 	wildlife.clear()
+	wilds = null
 	if combat != null: combat.reset_world()
 	if fx != null: fx.reset()
 	if eye != null: eye.reset()
@@ -1014,14 +1023,16 @@ func _build_world() -> void:
 	dragon.rotation.y = 2.8
 	ActorLook.apply(self, dragon, "dragon", Color(str(dragons._species(str(world.dragon)).breath)))
 	dragon_perch = dragon.position
-	var mounts := ["mount-tidestrider", "mount-emberhound", "mount-tidestrider-blocky"]
-	_model(mounts[selected_world % 3], world_root, Vector3(-11, _ground(-11, 5), 5))
+	var mount_id := "mount-emberhound" if selected_world % 3 == 1 else "mount-tidestrider"
+	var camp_mount := _beast(mount_id, world_root, Vector3(-11, _ground(-11, 5), 5))
+	if selected_world % 3 == 2: camp_mount.set_coat("dusk")
 	if selected_world >= 8 and selected_world < campaign_count:
 		var visitors := ["terragon", "nyxflame", "pyrax-blocky", "sylvara-blocky"]
 		_model(visitors[selected_world - 8], world_root, Vector3(-17, _ground(-17, 6), 6))
 	var fauna := "fauna-frog" if int(world.biome) in [3, 5] else "fauna-beetle" if int(world.biome) == 4 else "fauna-fox"
-	_model(fauna, world_root, Vector3(-10, _ground(-10, -6.5), -6.5))
-	_model("fauna-bird", world_root, Vector3(3, _ground(3, 9.5) + 4.2, 9.5), "Fly")
+	var resident := _beast(fauna, world_root, Vector3(-10.7, _ground(-10.7, -5.15), -5.15))
+	if int(world.biome) == 1: resident.set_coat("winter")
+
 	var camp := ["prop-crate", "prop-barrel", "prop-signpost", "prop-lantern", "prop-banner", "prop-campfire"]
 	var clips := ["", "", "", "", "Wave", "Loop"]
 	for i in range(camp.size()):
@@ -1055,7 +1066,8 @@ func _build_world() -> void:
 	dungeons.build()
 	companions.build()
 	story.enter_region()
-	_spawn_wildlife()
+	wilds = Wildlife.new(self)
+	wilds.spawn()
 	fairy_ring.build()
 	# Through a gate the traveler arrives at its counterpart; otherwise at camp on a safe spot.
 	if not world_links.arrive():
@@ -1544,80 +1556,6 @@ func _spawn_creature(home: Vector3, elite: bool, camp: int, role: String = "", a
 	patrols.append(patrol)
 	return patrol
 
-func _spawn_wildlife() -> void:
-	# Ambient, non-hostile animals roam the outer meadow; birds circle above the district.
-	var biome := int(worlds[selected_world].biome)
-	var ground_kind := "fauna-frog" if biome in [3, 5] else "fauna-beetle" if biome in [4, 2, 9] else "fauna-fox"
-	var clip := "Hop" if ground_kind == "fauna-frog" else "Walk"
-	var random := RandomNumberGenerator.new()
-	random.seed = 777 + selected_world
-	for i in range(5):
-		var center := Vector2.ZERO
-		for attempt in range(24):
-			var angle := random.randf() * TAU
-			center = Vector2(cos(angle), sin(angle)) * random.randf_range(26, 44)
-			# Keep the herd on dry land, clear of lava basins and the landmark districts.
-			if _ground(center.x, center.y) > -.2 and not (biome in [2, 9] and center.x > 20) and not (biome >= 6 and center.x > 22): break
-		var node := _model(ground_kind, world_root, Vector3(center.x, _ground(center.x, center.y), center.y), clip)
-		ActorLook.apply(self, node, "animal")
-		wildlife.append({"node": node, "center": center, "phase": random.randf() * TAU, "radius": random.randf_range(3, 6), "speed": random.randf_range(.12, .2), "flying": false, "clip": clip})
-	# A small herd of red deer grazes in the green and frozen regions, away from the camp.
-	if biome in [0, 1, 4, 6, 7, 8]:
-		var meadow := Vector2(-30, -22).rotated(selected_world * .7)
-		if _ground(meadow.x, meadow.y) < -.2: meadow = Vector2(-24, 18)
-		for i in range(3):
-			var node := _model("fauna-stag", world_root, Vector3(meadow.x, _ground(meadow.x, meadow.y), meadow.y), "Walk")
-			node.scale = Vector3.ONE * (1.0 if i == 0 else .85)
-			wildlife.append({"node": node, "center": meadow, "phase": i * 1.9, "radius": 4.0 + i * 1.5, "speed": .07 + i * .015, "flying": false, "clip": "Walk"})
-	for i in range(3):
-		var node := _model("fauna-bird", world_root, Vector3.ZERO, "Fly")
-		wildlife.append({"node": node, "center": Vector2(random.randf_range(-10, 10), random.randf_range(-10, 10)), "phase": i * 2.1, "radius": 14.0 + i * 6.0, "speed": .22 - i * .04, "flying": true, "height": 9.0 + i * 2.5})
-	_place_wildlife(0.0)
-
-func _place_wildlife(seconds: float) -> void:
-	for entry in wildlife:
-		if not is_instance_valid(entry.node): continue
-		var a: float = entry.phase + seconds * float(entry.speed)
-		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
-		var at: Vector2 = entry.center + Vector2(cos(a), sin(a)) * float(entry.radius) + offset
-		var y := _ground(at.x, at.y) + (float(entry.height) if entry.flying else 0.0)
-		# Procedural animals step at the rate their actual ground speed needs, so the feet never slide.
-		var since := seconds - float(entry.get("placed_at", seconds))
-		if since > .001 and not entry.flying and entry.node.has_method("natural_speed"):
-			var running: bool = entry.node.clip == "Run"
-			var natural: float = entry.node.natural_speed(running) * entry.node.scale.x
-			if natural > 0.0:
-				var ground_speed := Vector2(entry.node.position.x - at.x, entry.node.position.z - at.y).length() / since
-				var want := clampf(ground_speed / natural, .35, 3.0)
-				entry.node.set_pace(lerpf(float(entry.node.pace), want, clampf(since * 6.0, 0, 1)))
-		entry.placed_at = seconds
-		entry.node.position = Vector3(at.x, y, at.y)
-		var away: Vector2 = entry.get("away", Vector2.ZERO)
-		entry.node.rotation.y = atan2(away.x, away.y) if away != Vector2.ZERO else -a + (0.0 if entry.speed > 0 else PI)
-
-## Ground animals bolt away from a traveler who comes within 7 m and drift back once left alone.
-func _wildlife_react(delta: float) -> void:
-	for entry in wildlife:
-		if entry.flying or not is_instance_valid(entry.node): continue
-		var offset: Vector2 = entry.get("offset", Vector2.ZERO)
-		var away := Vector2(entry.node.position.x - player.position.x, entry.node.position.z - player.position.z)
-		var fleeing := away.length() < 7.0 and health > 0
-		# A startled animal bolts as fast as its gallop carries it (at most 9 m/s).
-		if fleeing: offset += away.normalized() * delta * float(entry.get("flee", 9.0))
-		else: offset = offset.move_toward(Vector2.ZERO, delta * 1.2)
-		entry.offset = offset.limit_length(16.0)
-		entry.away = away.normalized() if fleeing else Vector2.ZERO
-		if entry.node.has_method("set_pace"):
-			# Procedural animals break into a gallop (frogs hop faster) and settle back to their walk;
-			# _place_wildlife matches the step rate to the ground speed.
-			var calm := str(entry.get("clip", "Walk"))
-			entry.node.play_clip(calm if calm == "Hop" else ("Run" if fleeing else calm))
-			if not entry.has("flee") and entry.node.has_method("natural_speed"):
-				entry.flee = minf(9.0, maxf(entry.node.natural_speed(true) * entry.node.scale.x * 3.0, 2.5))
-			continue
-		var animator := _animation_player(entry.node)
-		if animator != null: animator.speed_scale = 2.2 if fleeing else 1.0
-
 ## The region's dragon on a 60 s cycle: perched, takeoff, a banking circuit over the region, landing.
 func _fly_dragon(seconds: float) -> void:
 	if not is_instance_valid(dragon): return
@@ -1896,6 +1834,7 @@ func _spawn_enemy(position: Vector3, boss: bool, anchor: int) -> void:
 func _physics_process(delta: float) -> void:
 	if player == null or worlds.is_empty(): return
 	clock += delta
+	if wilds != null: wilds.tick(delta)
 	if not touch_points.is_empty(): touch_play.check_shortcut()
 	solar.tick(delta)
 	kitchen.tick(delta)
@@ -2002,7 +1941,7 @@ func _physics_process(delta: float) -> void:
 		_play_animation(visual, photo_clip)
 		var animator := _animation_player(visual)
 		if animator != null: animator.speed_scale = 0.0 if photo_paused else 1.0
-		camera_rig.position = player.position + Vector3(0, photo_target_height, 0)
+		if not is_instance_valid(photo_animal): camera_rig.position = player.position + Vector3(0, photo_target_height, 0)
 		if photo_orbit and not reduced_motion: camera_rig.rotation.y += delta * .14
 	else:
 		# Clip choice and playback rate follow the actual ground speed, so feet do not slide while accelerating.
@@ -2080,13 +2019,7 @@ func _process(delta: float) -> void:
 	if aircraft != null: aircraft.update(delta)
 	if companions != null and is_instance_valid(world_root): companions.update(delta)
 	if eye != null: eye.update(delta)
-	if reduced_motion:
-		# Reduced motion parks the animals: they stand instead of walking in place.
-		for entry in wildlife:
-			if is_instance_valid(entry.node) and not entry.flying and entry.node.has_method("play_clip"): entry.node.play_clip("Idle")
 	if not reduced_motion:
-		_wildlife_react(delta)
-		_place_wildlife(clock)
 		_fly_dragon(clock)
 		dragons.animate(clock)
 		if dungeons != null: dungeons.animate(clock)
@@ -2571,6 +2504,7 @@ func _apply_quality() -> void:
 	for i in range(decorative.size()):
 		if is_instance_valid(decorative[i]): decorative[i].visible = quality == 2 or (i % 4 != 0 if quality == 1 else i % 3 == 0)
 	BiomeFlora.apply_quality(flora, quality, reduced_motion)
+	if wilds != null: wilds.settings(quality, reduced_motion)
 	if is_instance_valid(world_root): _set_ambient_animation(world_root)
 	_save_progress()
 
@@ -2670,9 +2604,9 @@ func _input(event: InputEvent) -> void:
 				touch_play.finish(event)
 				look_pointer = -1
 			return
-		if photo and photo_panel.get_global_rect().has_point(event.position): return
+		if photo_panel.visible and photo_panel.get_global_rect().has_point(event.position): return
 		# Let the UI receive the emulated mouse press before capturing a look drag.
-		for button in [menu_button, map_button, restore_button]:
+		for button in [menu_button, map_button, restore_button, photo_tools]:
 			if button.visible and button.get_global_rect().has_point(event.position): return
 		if not menu_open and not territories.covers(event.position) and look_pointer < 0:
 			look_pointer = event.index
@@ -2846,7 +2780,9 @@ func _build_ui() -> void:
 		line.add_theme_constant_override("outline_size", 8)
 	menu_button = _button("Menü · Esc", ui, _toggle_menu)
 	map_button = _button("Karte · M", ui, _toggle_map)
-	restore_button = _button("HUD zeigen", ui, _toggle_photo)
+	restore_button = _button("Zum Spiel", ui, _toggle_photo)
+	photo_tools = _button("Ausblenden", ui, _toggle_photo_tools)
+	photo_tools.toggle_mode = true
 	photo_panel = _panel()
 	ui.add_child(photo_panel)
 	var photo_scroll := ScrollContainer.new()
@@ -2856,21 +2792,27 @@ func _build_ui() -> void:
 	photo_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	photo_scroll.add_child(photo_column)
 	Holo.title(_label("FILMISCHE AUFNAHME", photo_column, 18), 18)
+	photo_motif = _selector("Motiv", ["Meine Figur"], photo_column)
+	photo_motif.item_selected.connect(_select_photo_subject)
 	var shots := _selector("Bildaufbau", ["Porträt", "Ganzkörper", "Panorama"], photo_column)
 	shots.select(photo_shot)
 	shots.item_selected.connect(_set_photo_shot)
-	var clips := _selector("Animation im Stand", ["Idle", "Walk", "Run"], photo_column)
+	photo_pose = VBoxContainer.new()
+	photo_column.add_child(photo_pose)
+	var clips := _selector("Animation im Stand", ["Idle", "Walk", "Run"], photo_pose)
 	clips.item_selected.connect(func(i: int): photo_clip = ["Idle", "Walk", "Run"][i])
 	var pause := CheckBox.new()
 	pause.text = "Figurenanimation anhalten"
-	photo_column.add_child(pause)
+	photo_pose.add_child(pause)
 	pause.toggled.connect(func(value: bool): photo_paused = value)
 	var orbit := CheckBox.new()
 	orbit.text = "Langsame Kamerafahrt"
 	photo_column.add_child(orbit)
 	orbit.toggled.connect(func(value: bool): photo_orbit = value)
 	_button("PNG ohne Bedienelemente speichern", photo_column, _capture_photo)
-	photo_status = _label("Ziehen: Kamera · H / Zurück: Spiel\nWeniger Bewegung deaktiviert die Kamerafahrt.", photo_column, 12)
+	photo_status = _label("Ziehe zum Drehen der Kamera.\nWeniger Bewegung deaktiviert die Kamerafahrt.", photo_column, 12)
+	photo_column.minimum_size_changed.connect(func():
+		photo_panel.size.y = minf(photo_height, maxf(260.0, photo_column.get_combined_minimum_size().y + 40)))
 	menu = _panel()
 	ui.add_child(menu)
 	var menu_column := VBoxContainer.new()
@@ -3625,8 +3567,11 @@ func _layout_ui() -> void:
 	menu_button.size = Vector2(124, 52 if _show_touch() else 44)
 	map_button.position = Vector2(right_edge - 236, top_edge)
 	map_button.size = Vector2(104, menu_button.size.y)
-	restore_button.position = menu_button.position
-	restore_button.size = menu_button.size
+	var control_width := minf(158, (right_edge - left_edge - 8.0) * .5)
+	restore_button.position = Vector2(right_edge - control_width, top_edge)
+	restore_button.size = Vector2(control_width, menu_button.size.y)
+	photo_tools.position = Vector2(right_edge - control_width*2.0 - 8.0, top_edge)
+	photo_tools.size = restore_button.size
 	menu.position = Vector2(maxf(left_edge, right_edge - 540), top_edge + 60)
 	menu.size = Vector2(minf(540, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
 	settings_panel.layout(left_edge, bottom_edge)
@@ -3659,7 +3604,8 @@ func _layout_ui() -> void:
 	boss_bar.size = Vector2(clampf((bar_right - bar_left) / zoom, 200, 560), 70)
 	boss_bar.position = Vector2((bar_left + bar_right - boss_bar.size.x * zoom) * .5, top_edge + 42)
 	photo_panel.position = Vector2(maxf(left_edge, right_edge - 354), top_edge + 60)
-	photo_panel.size = Vector2(minf(354, right_edge - left_edge), maxf(140, bottom_edge - top_edge - 60))
+	photo_height = maxf(140, bottom_edge - top_edge - 60)
+	photo_panel.size = Vector2(minf(354, right_edge - left_edge), minf(photo_height, 356.0 if is_instance_valid(photo_animal) else 520.0))
 
 ## The HUD's texts, bars and markers refresh 12 times a second; the compass heading, the hurt vignette
 ## and the title fade follow every physics tick (they move with the camera and the clock).
@@ -3748,8 +3694,8 @@ func _refresh_ui() -> void:
 	map_button.text = "Karte" if touch else "Karte · " + controls.shortcut("map")
 	if not touch or menu_open or photo or health <= 0: touch_play.reset()
 	restore_button.visible = photo
-	restore_button.text = "Zurück zum Spiel"
-	photo_panel.visible = photo
+	photo_tools.visible = photo
+	photo_panel.visible = photo and not photo_tools.button_pressed
 	for enemy in enemies: enemy.label.visible = not photo
 	for patrol in patrols: patrol.label.visible = not photo and patrol.body.position.distance_squared_to(player.position) < 900
 	menu.visible = menu_open and not touch_editor.visible and not shop_open and not world_map.visible and not photo and not territories.panel_open() and not sigil.editor_open()
@@ -3961,15 +3907,43 @@ func _toggle_menu() -> void:
 	_refresh_ui()
 	if menu_open and controls.device == "pad": controls.focus_menu.call_deferred()
 
+func _toggle_photo_tools() -> void:
+	photo_panel.visible = not photo_tools.button_pressed
+	photo_tools.text = "Einblenden" if photo_tools.button_pressed else "Ausblenden"
+
+func _photo_subject_menu() -> void:
+	photo_tools.set_pressed_no_signal(false)
+	photo_tools.text = "Ausblenden"
+	photo_subjects = wilds.subjects()
+	photo_motif.clear()
+	photo_motif.add_item("Meine Figur")
+	for animal in photo_subjects:
+		photo_motif.add_item("%s · %d m" % [animal.display_name(), roundi(player.position.distance_to(animal.position))])
+	photo_motif.select(0)
+	photo_motif.disabled = photo_subjects.is_empty()
+	photo_pose.show()
+
+func _select_photo_subject(index: int) -> void:
+	if not photo: return
+	photo_animal = photo_subjects[index-1] if index > 0 and index <= photo_subjects.size() else null
+	photo_pose.visible = not is_instance_valid(photo_animal)
+	_set_photo_shot(photo_shot)
+
 func _toggle_photo() -> void:
 	photo = not photo
 	if photo:
-		photo_snapshot = {"yaw": camera_rig.rotation.y, "pitch": camera_pitch.rotation.x, "fov": camera.fov, "distance": camera_arm.spring_length}
+		photo_snapshot = {"yaw": camera_rig.rotation.y, "pitch": camera_pitch.rotation.x, "fov": camera.fov, "distance": camera_arm.spring_length, "near": camera.near, "position": camera_rig.position}
+		_photo_subject_menu()
+		if controls.device == "pad" and not photo_motif.disabled: photo_motif.grab_focus.call_deferred()
 		player.velocity.x = 0
 		player.velocity.z = 0
 		dash_until = 0
 		_set_photo_shot(photo_shot)
 	else:
+		photo_animal = null
+		photo_subjects.clear()
+		camera.near = photo_snapshot.get("near", .05)
+		camera_rig.position = photo_snapshot.get("position", player.position + Vector3.UP*1.5)
 		camera_rig.rotation.y = float(photo_snapshot.get("yaw", camera_rig.rotation.y))
 		camera_pitch.rotation.x = float(photo_snapshot.get("pitch", -.18))
 		camera.fov = float(photo_snapshot.get("fov", base_fov()))
@@ -3984,10 +3958,21 @@ func _toggle_photo() -> void:
 func _set_photo_shot(index: int) -> void:
 	photo_shot = clampi(index, 0, 2)
 	if not photo: return
+	if is_instance_valid(photo_animal):
+		var frame := photo_animal.photo_frame(photo_shot)
+		camera.near = minf(.05, float(frame.length) * .035)
+		camera.fov = [38.0, 43.0, 65.0][photo_shot]
+		camera_arm.spring_length = frame.length
+		camera_rig.position = frame.at
+		camera_rig.rotation.y = frame.yaw
+		camera_pitch.rotation.x = frame.pitch
+		return
+	camera.near = photo_snapshot.get("near", .05)
 	var factor := .62 if selected_avatar == "nexus-scout-mini-pilot" else 1.0
 	camera.fov = [36.0, 48.0, 72.0][photo_shot]
 	camera_arm.spring_length = [2.0, 4.0, 9.0][photo_shot] * (1.0 if photo_shot == 2 else factor)
 	photo_target_height = [1.4, .95, 1.8][photo_shot] * factor
+	camera_rig.position = player.position + Vector3.UP * photo_target_height
 	if photo_shot != 2: camera_rig.rotation.y = visual.rotation.y + PI + .3
 	camera_pitch.rotation.x = -.08 if photo_shot == 0 else -.12 if photo_shot == 1 else -.22
 
@@ -4631,16 +4616,13 @@ func _smoke_test() -> void:
 	if not runner.is_empty():
 		var before_flee := player.position
 		player.position = runner.node.position + Vector3(1, 0, 0)
-		_wildlife_react(.1)
+		var start: Vector3 = runner.node.position
+		wilds.tick(.1)
 		_check(runner.node.clip == "Run", "a startled animal runs")
-		# The gallop's step rate follows the actual ground speed (no sliding feet).
-		runner.placed_at = clock
-		runner.node.set_pace(1.0)
-		_wildlife_react(.1)
-		_place_wildlife(clock + .1)
-		_check(float(runner.node.pace) > 1.0, "a fleeing animal steps faster to match its speed")
+		for step in 5: wilds.tick(.1)
+		_check(float(runner.node.pace) > 1.0 and runner.node.position.distance_to(player.position) > start.distance_to(player.position), "the faster stride carries a fleeing animal away")
 		player.position = before_flee
-		_wildlife_react(.1)
+		wilds.tick(.1)
 	# Imported creatures: a missing Run falls back to a faster Walk; a hit plays out before locomotion
 	# takes over; a second hit restarts it.
 	var glb: Dictionary = {}
